@@ -72,7 +72,7 @@ koogAgents = "1.3.0"
 koogPromptExecutorAll = "1.2.0-beta"
 livery = "0.38.0"
 rc-players = "4.17.0"
-litertlm = "0.18.0"
+litertlm = "0.18.1"
 litertNpu = "2.3.0"
 
 

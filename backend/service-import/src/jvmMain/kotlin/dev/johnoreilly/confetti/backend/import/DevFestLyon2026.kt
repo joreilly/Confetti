@@ -271,7 +271,7 @@ object DevFestLyon2026 {
                 feedbackId = null,
                 tags = listOfNotNull(category),
                 rooms = listOf(room),
-                speakers = speakers,
+                speakers = speakers.map { slugify(it) },
                 links = emptyList()
             )
         )

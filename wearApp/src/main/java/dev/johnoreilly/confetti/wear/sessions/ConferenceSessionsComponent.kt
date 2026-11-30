@@ -23,6 +23,7 @@ interface ConferenceSessionsComponent {
 
     fun addBookmark(sessionId: String)
     fun removeBookmark(sessionId: String)
+    fun refresh() {}
 }
 
 class DefaultConferenceSessionsComponent(
@@ -60,5 +61,9 @@ class DefaultConferenceSessionsComponent(
         coroutineScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
+    }
+
+    override fun refresh() {
+        simpleComponent.refresh(forceRefresh = true)
     }
 }

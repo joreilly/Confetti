@@ -60,6 +60,7 @@ class DefaultAuthentication(
         runBlocking {
             Firebase.auth.signOut()
         }
+        onTokenChanged(null)
     }
 }
 

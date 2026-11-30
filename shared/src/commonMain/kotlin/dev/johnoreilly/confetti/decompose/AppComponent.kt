@@ -128,10 +128,13 @@ class DefaultAppComponent(
     }
 
     private fun onUserChanged(uid: String?) {
+        val currentTab =
+            (stack.value.active.instance as? Child.Conference)?.component?.currentHomeTab()
+                ?: HomeTab.Sessions
         navigation.navigate { oldStack ->
             oldStack.map { config ->
                 when (config) {
-                    is Config.Conference -> config.copy(uid = uid)
+                    is Config.Conference -> config.copy(uid = uid, initialTab = currentTab)
                     else -> config
                 }
             }
@@ -194,6 +197,7 @@ class DefaultAppComponent(
                         onSignIn = onSignIn,
                         settingsComponent = defaultSettingsComponent,
                         initialSessionId = config.initialSessionId,
+                        initialTab = config.initialTab,
                     )
                 )
         }
@@ -238,6 +242,7 @@ class DefaultAppComponent(
             val conference: String,
             val conferenceThemeColor: String?,
             val initialSessionId: String? = null,
+            val initialTab: HomeTab = HomeTab.Sessions,
         ) : Config()
     }
 }

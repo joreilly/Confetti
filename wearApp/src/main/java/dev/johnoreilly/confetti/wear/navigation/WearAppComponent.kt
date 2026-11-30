@@ -145,6 +145,7 @@ class DefaultWearAppComponent(
         source = navigation,
         serializer = Config.serializer(),
         initialStack = { initialConfig(intent) },
+        handleBackButton = true,
         childFactory = this::buildChild,
     )
 

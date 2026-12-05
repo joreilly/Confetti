@@ -1,0 +1,23 @@
+name: confetti-wear-tile-screenshot
+# Wear OS Tile (WO-G5): 1:1 square >= 384px, circular crop on solid #000000 black
+# background, 24-bit PNG (no alpha), UI-only. Selects a conference in the Wear app
+# first so CurrentSessionsTileService renders a populated tile instead of a loading state.
+matrix:
+  locale: [en-US]
+store:
+  layout: fastlane
+  out: ../fastlane/metadata/android
+  clean: false
+  demoState: true
+steps:
+  - waitFor: { text: "droidcon London 2026", timeoutMs: 30000 }
+  - tap: "droidcon London 2026"
+  - wait: { until: still, ms: 4000 }
+  - cmd: tiles
+    op: add
+    component: dev.johnoreilly.confetti.wear.tile.CurrentSessionsTileService
+  - wait: { until: still, ms: 3000 }
+  - cmd: tiles
+    op: show
+  - wait: { until: still, ms: 5000 }
+  - storeShot: e_tile

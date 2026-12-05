@@ -1,0 +1,42 @@
+name: confetti-phone-and-tablet-screenshots
+matrix:
+  device: [phone, tablet]
+  locale: [en-US]
+store:
+  layout: fastlane
+  out: ../fastlane/metadata/android
+  clean: true
+  frame: true
+  background: "#1A1C1E"
+  captionColor: "#FFFFFF"
+  demoState: true
+  captions:
+    en-US:
+      a_conferencesScreen: "Browse tech conferences"
+      b_scheduleScreen: "Plan your conference schedule"
+      c_speakersScreen: "Discover speakers & talks"
+      d_sessionDetailsScreen: "Explore session details"
+      e_accountScreen: "Sign in & sync bookmarks"
+steps:
+  - waitFor: { text: "Skip", timeoutMs: 15000 }
+  - tap: "Skip"
+  - waitFor: { text: "2026", timeoutMs: 30000 }
+  - wait: { until: still, ms: 2000 }
+  - storeShot: a_conferencesScreen
+  - swipe: { x1: 200, y1: 600, x2: 200, y2: 200 }
+  - waitFor: { text: "KotlinConf 2026", timeoutMs: 15000 }
+  - tap: "KotlinConf 2026"
+  - waitFor: { text: "Schedule", timeoutMs: 30000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: b_scheduleScreen
+  - tap: "Building AI Agents in Kotlin with Koog. Part 1."
+  - wait: { until: still, ms: 2500 }
+  - storeShot: d_sessionDetailsScreen
+  - cmd: back
+  - wait: { until: still, ms: 2000 }
+  - tap: "Speakers"
+  - wait: { until: still, ms: 3000 }
+  - storeShot: c_speakersScreen
+  - tap: "Account"
+  - wait: { until: still, ms: 2500 }
+  - storeShot: e_accountScreen

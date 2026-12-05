@@ -1,0 +1,34 @@
+name: confetti-wear-screenshots
+# Wear OS (WO-G5): 1:1 square >= 384px, circular crop on solid #000000 black
+# background, 24-bit PNG (no alpha), UI-only (frame defaults to false).
+matrix:
+  locale: [en-US]
+store:
+  layout: fastlane
+  out: ../fastlane/metadata/android
+  clean: true
+  demoState: true
+steps:
+  - waitFor: { text: "droidcon London 2026", timeoutMs: 30000 }
+  - wait: { until: still, ms: 2000 }
+  - storeShot: a_conferencesScreen
+  - tap: "droidcon London 2026"
+  - wait: { until: still, ms: 4000 }
+  - storeShot: f_conferenceHomeScreen
+  - swipe: { x1: 227, y1: 350, x2: 227, y2: 100 }
+  - wait: { until: still, ms: 2000 }
+  - tap: "Thursday"
+  - wait: { until: still, ms: 4000 }
+  - storeShot: b_sessionsScreen
+  - tap: "Joe Birch"
+  - wait: { until: still, ms: 3000 }
+  - storeShot: c_sessionDetailsScreen
+  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
+  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
+  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
+  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
+  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
+  - waitFor: { text: "Joe Birch", timeoutMs: 10000 }
+  - tap: "Joe Birch"
+  - wait: { until: still, ms: 3000 }
+  - storeShot: d_speakerDetailsScreen

@@ -12,23 +12,26 @@ steps:
   - waitFor: { text: "droidcon London 2026", timeoutMs: 30000 }
   - wait: { until: still, ms: 2000 }
   - storeShot: a_conferencesScreen
-  - tap: "droidcon London 2026"
-  - wait: { until: still, ms: 4000 }
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/home/kotlinconf2026"
+  - waitFor: { text: "KotlinConf 2026", timeoutMs: 20000 }
+  - wait: { until: still, ms: 3000 }
   - storeShot: f_conferenceHomeScreen
-  - swipe: { x1: 227, y1: 350, x2: 227, y2: 100 }
-  - wait: { until: still, ms: 2000 }
-  - tap: "Thursday"
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/sessions/kotlinconf2026/2026-05-22"
   - wait: { until: still, ms: 4000 }
   - storeShot: b_sessionsScreen
-  - tap: "Joe Birch"
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/session/kotlinconf2026/1074938"
+  - waitFor: { text: "Friday 14:00", timeoutMs: 20000 }
   - wait: { until: still, ms: 3000 }
   - storeShot: c_sessionDetailsScreen
-  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
-  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
-  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
-  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
-  - swipe: { x1: 227, y1: 370, x2: 227, y2: 70 }
-  - waitFor: { text: "Joe Birch", timeoutMs: 10000 }
-  - tap: "Joe Birch"
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/speaker/kotlinconf2026/0392772c-28d4-47f6-bd39-47d743fb4a81"
+  - waitFor: { text: "John O'Reilly", timeoutMs: 20000 }
   - wait: { until: still, ms: 3000 }
   - storeShot: d_speakerDetailsScreen

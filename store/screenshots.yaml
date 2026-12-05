@@ -1,4 +1,4 @@
-# Confetti Play Store screenshots across Phone, 7-inch Tablet, 10-inch Tablet, Wear OS, and Wear Tile.
+# Confetti Play Store screenshots across Phone, 7-inch Tablet, 10-inch Tablet, and Wear OS.
 # Run: android-simulator store update store/screenshots.yaml
 layout: fastlane
 out: ../fastlane/metadata/android
@@ -17,8 +17,3 @@ targets:
     formFactor: wear
     args: [--no-auto-surfaces]
     scenario: wear.yaml
-  - name: wear-tile
-    apk: ../wearApp/build/outputs/apk/debug/wearApp-debug.apk
-    formFactor: wear
-    args: [--no-auto-surfaces, --launcher, --no-store-clean]
-    scenario: wear-tile.yaml

@@ -1,0 +1,34 @@
+name: confetti-tablet7-screenshots
+matrix:
+  locale: [en-US]
+store:
+  layout: fastlane
+  out: ../fastlane/metadata/android
+  clean: true
+  frame: false
+  demoState: true
+steps:
+  - waitFor: { text: "Skip", timeoutMs: 15000 }
+  - tap: "Skip"
+  - waitFor: { text: "2026", timeoutMs: 30000 }
+  - wait: { until: still, ms: 2000 }
+  - storeShot: a_conferencesScreen
+  - scrollTo: { text: "KotlinConf 2026", maxSwipes: 10 }
+  - tap: "KotlinConf 2026"
+  - waitFor: { text: "22 May, 2026", timeoutMs: 30000 }
+  - tap: "22 May, 2026"
+  - wait: { until: still, ms: 2000 }
+  - scrollTo: { text: "John O'Reilly", maxSwipes: 30 }
+  - wait: { until: still, ms: 2000 }
+  - storeShot: b_scheduleScreen
+  - tap: "John O'Reilly"
+  - wait: { until: still, ms: 2500 }
+  - storeShot: d_sessionDetailsScreen
+  - cmd: back
+  - wait: { until: still, ms: 2000 }
+  - tap: "Speakers"
+  - wait: { until: still, ms: 3000 }
+  - storeShot: c_speakersScreen
+  - tap: "Account"
+  - wait: { until: still, ms: 2500 }
+  - storeShot: e_accountScreen

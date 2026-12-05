@@ -1,5 +1,10 @@
 fastlane_version "2.68.0"
 
+import_from_git(
+    url: "https://github.com/yschimke/android-simulator",
+    path: "fastlane/Fastfile"
+)
+
 default_platform :android
 
 platform :android do
@@ -114,33 +119,36 @@ platform :android do
     end
 
 
-    desc "Upload the Play Store phone screenshots (fastlane/metadata/android/en-US/images/phoneScreenshots) to Play Console"
-    lane :uploadScreenshots do |options|
-        # supply walks every images/<type>Screenshots dir under metadata_path; the real
-        # metadata dir also has wearScreenshots, whose PNGs are unfetched git-lfs pointers
-        # locally, so scope this run to a scratch copy containing only phoneScreenshots.
-        scratch_path = File.expand_path(".uploadScreenshotsScratch")
-        FileUtils.rm_rf(scratch_path)
-        FileUtils.mkdir_p("#{scratch_path}/en-US/images")
-        FileUtils.cp_r(
-            "metadata/android/en-US/images/phoneScreenshots",
-            "#{scratch_path}/en-US/images/phoneScreenshots"
+    desc "Capture and validate Play Store screenshots across phone, tablets, and Wear OS via android-simulator"
+    lane :screenshots do |options|
+        gradle(task: ":androidApp:assembleDebug")
+        gradle(task: ":wearApp:assembleDebug")
+        android_simulator_screenshots(
+            config: options[:config] || "store/screenshots.yaml",
+            out: "fastlane/metadata/android",
+            clean: true,
+            validate: true
         )
+    end
 
-        begin
-            supply(
-                package_name: "dev.johnoreilly.confetti",
-                metadata_path: scratch_path,
-                skip_upload_apk: true,
-                skip_upload_aab: true,
-                skip_upload_metadata: true,
-                skip_upload_images: true,
-                skip_upload_screenshots: false,
-                skip_upload_changelogs: true
-            )
-        ensure
-            FileUtils.rm_rf(scratch_path)
-        end
+    desc "Upload all Play Store screenshots (phone, 7-inch/10-inch tablets, Wear OS) to Play Console"
+    lane :uploadScreenshots do |options|
+        supply(
+            package_name: "dev.johnoreilly.confetti",
+            metadata_path: "fastlane/metadata/android",
+            skip_upload_apk: true,
+            skip_upload_aab: true,
+            skip_upload_metadata: true,
+            skip_upload_images: true,
+            skip_upload_screenshots: false,
+            skip_upload_changelogs: true
+        )
+    end
+
+    desc "Regenerate and upload all Play Store screenshots to Play Console"
+    lane :updateScreenshots do |options|
+        screenshots(options)
+        uploadScreenshots(options)
     end
 
 

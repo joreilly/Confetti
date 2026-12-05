@@ -1,0 +1,24 @@
+# Confetti Play Store screenshots across Phone, 7-inch Tablet, 10-inch Tablet, and Wear OS.
+# Run: android-simulator store update store/screenshots.yaml
+layout: fastlane
+out: ../fastlane/metadata/android
+clean: true
+targets:
+  - name: phone
+    apk: ../androidApp/build/outputs/apk/debug/androidApp-debug.apk
+    qualifiers: sw360dp-w360dp-h640dp-normal-long-port-xxhdpi
+    args: [--store-device, phone]
+    scenario: phone.yaml
+  - name: tablet7
+    apk: ../androidApp/build/outputs/apk/debug/androidApp-debug.apk
+    qualifiers: sw600dp-w600dp-h960dp-large-notlong-port-xhdpi
+    args: [--store-device, sevenInch]
+    scenario: tablet7.yaml
+  - name: tablet10
+    apk: ../androidApp/build/outputs/apk/debug/androidApp-debug.apk
+    scenario: tablet10.yaml
+  - name: wear
+    apk: ../wearApp/build/outputs/apk/debug/wearApp-debug.apk
+    formFactor: wear
+    args: [--no-auto-surfaces]
+    scenario: wear.yaml

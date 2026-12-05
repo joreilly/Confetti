@@ -13,23 +13,12 @@ steps:
   - waitFor: { text: "2026", timeoutMs: 30000 }
   - wait: { until: still, ms: 2000 }
   - storeShot: a_conferencesScreen
-  - swipe: { x1: 200, y1: 600, x2: 200, y2: 200 }
-  - waitFor: { text: "KotlinConf 2026", timeoutMs: 15000 }
+  - scrollTo: { text: "KotlinConf 2026", maxSwipes: 10 }
   - tap: "KotlinConf 2026"
   - waitFor: { text: "22 May, 2026", timeoutMs: 30000 }
   - tap: "22 May, 2026"
   - wait: { until: still, ms: 2000 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - swipe: { x1: 300, y1: 780, x2: 300, y2: 140 }
-  - waitFor: { text: "John O'Reilly", timeoutMs: 10000 }
+  - scrollTo: { text: "John O'Reilly", maxSwipes: 30 }
   - wait: { until: still, ms: 2000 }
   - storeShot: b_scheduleScreen
   - tap: "John O'Reilly"

@@ -56,6 +56,7 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
+import kotlinx.coroutines.flow.map
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import kotlin.time.Duration.Companion.seconds
@@ -75,7 +76,11 @@ val appModule = module {
             // TODO override just in robolectric
             Authentication.Disabled
         }
-        WearAuthentication(get(), defaultAuthentication, get())
+        WearAuthentication(
+            mobileTokenFlow = get<PhoneSettingsSync>().settingsFlow.map { it.idToken },
+            defaultAuthentication = defaultAuthentication,
+            coroutineScope = get(),
+        )
     }
     single {
         Firebase.auth

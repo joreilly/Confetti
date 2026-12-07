@@ -5,7 +5,7 @@
     "module": "androidApp",
     "renderBasename": "SessionDetailsPreview-80cd2284.png",
     "sha256": "0785968c42b4f436884e69f29acd53a5902aa3ccb9795ce2726aa9247922fd87",
-    "sourceFile": "src/test/kotlin/dev/johnoreilly/confetti/BaseScreenshotTest.kt"
+    "sourceFile": "src/screenshotTest/kotlin/ScreenshotTest.kt"
   },
   "androidApp/activity__MainActivity": {
     "captureLabel": "",
@@ -628,7 +628,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "e5d6d453df3b822465f925f85ffb9c37479e3bffbddb3fff85dd30fcfd27bbb3",
+    "sha256": "4c013daf2ab4c7ef910ffb6bc21049367fa765c8f46e07d15740c123b5e2065e",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {

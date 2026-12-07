@@ -273,7 +273,7 @@ private fun ConferenceHeader(state: AccountUiState.Success) {
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
-                    text = state.conferenceName.take(1).ifEmpty { "C" },
+                    text = state.conferenceName.take(1).uppercase().ifEmpty { "C" },
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,

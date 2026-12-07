@@ -67,7 +67,7 @@ private fun FirebaseUser.toUser(): User {
     return DefaultUser(
         name = displayName ?: "",
         email = email,
-        photoUrl = photoURL.toString(),
+        photoUrl = photoURL,
         uid = uid,
         user_ = this
     )

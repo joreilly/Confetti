@@ -166,7 +166,9 @@ fun SettingsListView(
                                     }
                                 },
                             transformation = SurfaceTransformation(transformationSpec),
-                            icon = { AsyncImage(model = authUser.photoUrl, contentDescription = null) },
+                            icon = authUser.photoUrl?.let { photoUrl ->
+                                { AsyncImage(model = photoUrl, contentDescription = null) }
+                            },
                             onClick = { onSignOut() }
                         ) {
                             Text(stringResource(R.string.settings_sign_out))

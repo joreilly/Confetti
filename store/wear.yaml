@@ -1,0 +1,42 @@
+name: confetti-wear-screenshots
+# Wear OS (WO-G5): 1:1 square >= 384px, circular crop on solid #000000 black
+# background, 24-bit PNG (no alpha), UI-only (frame defaults to false).
+matrix:
+  locale: [en-US]
+store:
+  layout: fastlane
+  out: ../fastlane/metadata/android
+  clean: true
+  demoState: true
+steps:
+  - waitFor: { text: "droidcon London 2026", timeoutMs: 30000 }
+  - wait: { until: still, ms: 2000 }
+  - storeShot: a_conferencesScreen
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/home/kotlinconf2026"
+  - waitFor: { text: "KotlinConf 2026", timeoutMs: 20000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: f_conferenceHomeScreen
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/sessions/kotlinconf2026/2026-05-22"
+  - wait: { until: still, ms: 3000 }
+  - scrollTo: { text: "John O'Reilly", maxSwipes: 40 }
+  - wait: { until: still, ms: 2000 }
+  - storeShot: b_sessionsScreen
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/session/kotlinconf2026/1074938"
+  - waitFor: { text: "Friday 14:00", timeoutMs: 20000 }
+  - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
+  - wait: { until: still, ms: 2500 }
+  - storeShot: c_sessionDetailsScreen
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/speaker/kotlinconf2026/0392772c-28d4-47f6-bd39-47d743fb4a81"
+  - waitFor: { text: "John O'Reilly", timeoutMs: 20000 }
+  - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
+  - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
+  - wait: { until: still, ms: 2500 }
+  - storeShot: d_speakerDetailsScreen

@@ -25,7 +25,8 @@ fun SessionsRoute(
         uiState = uiState,
         sessionSelected = component::onSessionClicked,
         addBookmark = { component.addBookmark(it) },
-        removeBookmark = {  component.removeBookmark(it) }
+        removeBookmark = { component.removeBookmark(it) },
+        onRetry = component::refresh,
     )
 }
 

@@ -25,12 +25,27 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
+@Serializable
+enum class HomeTab {
+    Sessions,
+    Speakers,
+    Bookmarks,
+    Account,
+}
+
 interface HomeComponent {
 
     val conference: String
     val user: User?
     val stack: Value<ChildStack<*, Child>>
     val upcomingBookmarksCount: Flow<Int>
+
+    fun currentTab(): HomeTab = when (stack.value.active.instance) {
+        is Child.Sessions -> HomeTab.Sessions
+        is Child.Speakers -> HomeTab.Speakers
+        is Child.Bookmarks -> HomeTab.Bookmarks
+        is Child.Account -> HomeTab.Account
+    }
 
     suspend fun isAgentEnabled(): Boolean
     fun onSessionsTabClicked()
@@ -66,6 +81,7 @@ class DefaultHomeComponent(
     private val onShowAgent: () -> Unit,
     private val onVenueSelected: () -> Unit,
     private val onShowSearch: () -> Unit,
+    initialTab: HomeTab = HomeTab.Sessions,
 ) : HomeComponent, KoinComponent, ComponentContext by componentContext {
 
     private val dateService: DateService by inject()
@@ -110,7 +126,19 @@ class DefaultHomeComponent(
         childStack(
             source = navigation,
             serializer = Config.serializer(),
-            initialConfiguration = Config.Sessions,
+            initialStack = {
+                val targetConfig = when (initialTab) {
+                    HomeTab.Sessions -> Config.Sessions
+                    HomeTab.Speakers -> Config.Speakers
+                    HomeTab.Bookmarks -> Config.Bookmarks
+                    HomeTab.Account -> Config.Account
+                }
+                if (targetConfig == Config.Sessions) {
+                    listOf(Config.Sessions)
+                } else {
+                    listOf(Config.Sessions, targetConfig)
+                }
+            },
             handleBackButton = true,
             childFactory = ::child,
         )

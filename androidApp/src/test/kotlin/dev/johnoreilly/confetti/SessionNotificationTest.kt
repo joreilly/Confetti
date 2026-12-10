@@ -66,9 +66,42 @@ class SessionNotificationTest {
         assertEquals("Auditorium 1", savedIntent.getStringExtra(SessionAlarmReceiver.EXTRA_ROOM_NAME))
         assertEquals("10:00", savedIntent.getStringExtra(SessionAlarmReceiver.EXTRA_STARTS_AT_TIME))
 
-        sessionAlarmManager.cancelAlarm(sessionId)
+        sessionAlarmManager.cancelAlarm("kotlinconf2023", sessionId)
 
         assertNull(shadowAlarmManager.getNextScheduledAlarm())
+    }
+
+    @Test
+    fun testScheduleMultipleAndCancelAllAlarms() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val shadowAlarmManager = shadowOf(alarmManager)
+
+        val sessionAlarmManager = SessionAlarmManager(context)
+        val triggerTime = System.currentTimeMillis() + 100000
+
+        sessionAlarmManager.scheduleAlarm(
+            conferenceId = "kotlinconf2023",
+            sessionId = "session_1",
+            sessionTitle = "Talk 1",
+            roomName = "Room A",
+            startsAtTime = "10:00",
+            triggerTimeMillis = triggerTime
+        )
+        sessionAlarmManager.scheduleAlarm(
+            conferenceId = "droidconberlin2026",
+            sessionId = "session_2",
+            sessionTitle = "Talk 2",
+            roomName = "Room B",
+            startsAtTime = "11:00",
+            triggerTimeMillis = triggerTime + 1000
+        )
+
+        assertEquals(2, shadowAlarmManager.scheduledAlarms.size)
+
+        sessionAlarmManager.cancelAllAlarms()
+
+        assertEquals(0, shadowAlarmManager.scheduledAlarms.size)
     }
 
     @Test

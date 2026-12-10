@@ -4,8 +4,10 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
+import android.net.Uri
 import android.util.Log
+import androidx.core.content.edit
+import androidx.core.net.toUri
 
 /**
  * Manage Android alarms for sessions.
@@ -14,6 +16,7 @@ import android.util.Log
  */
 class SessionAlarmManager(private val context: Context) {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun scheduleAlarm(
         conferenceId: String,
@@ -24,6 +27,7 @@ class SessionAlarmManager(private val context: Context) {
         triggerTimeMillis: Long
     ) {
         val intent = Intent(context, SessionAlarmReceiver::class.java).apply {
+            data = alarmUri(conferenceId, sessionId)
             putExtra(SessionAlarmReceiver.EXTRA_CONFERENCE_ID, conferenceId)
             putExtra(SessionAlarmReceiver.EXTRA_SESSION_ID, sessionId)
             putExtra(SessionAlarmReceiver.EXTRA_SESSION_TITLE, sessionTitle)
@@ -31,11 +35,9 @@ class SessionAlarmManager(private val context: Context) {
             putExtra(SessionAlarmReceiver.EXTRA_STARTS_AT_TIME, startsAtTime)
         }
 
-        val requestCode = sessionId.hashCode()
-
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            requestCode,
+            0,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -48,18 +50,20 @@ class SessionAlarmManager(private val context: Context) {
                 triggerTimeMillis,
                 pendingIntent
             )
+            recordAlarm(conferenceId, sessionId)
             Log.d("SessionAlarmManager", "Scheduled alarm for $sessionId at $triggerTimeMillis")
         } catch (e: SecurityException) {
             Log.e("SessionAlarmManager", "Failed to schedule alarm due to security exception", e)
         }
     }
 
-    fun cancelAlarm(sessionId: String) {
-        val intent = Intent(context, SessionAlarmReceiver::class.java)
-        val requestCode = sessionId.hashCode()
+    fun cancelAlarm(conferenceId: String, sessionId: String) {
+        val intent = Intent(context, SessionAlarmReceiver::class.java).apply {
+            data = alarmUri(conferenceId, sessionId)
+        }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            requestCode,
+            0,
             intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         )
@@ -68,5 +72,39 @@ class SessionAlarmManager(private val context: Context) {
             pendingIntent.cancel()
             Log.d("SessionAlarmManager", "Cancelled alarm for $sessionId")
         }
+        removeRecordedAlarm(conferenceId, sessionId)
+    }
+
+    fun cancelAllAlarms() {
+        val scheduled = prefs.getStringSet(KEY_SCHEDULED_ALARMS, emptySet()).orEmpty().toSet()
+        for (entry in scheduled) {
+            val parts = entry.split(ENTRY_SEPARATOR, limit = 2)
+            if (parts.size == 2) {
+                cancelAlarm(parts[0], parts[1])
+            }
+        }
+        prefs.edit { remove(KEY_SCHEDULED_ALARMS) }
+    }
+
+    private fun recordAlarm(conferenceId: String, sessionId: String) {
+        val current = prefs.getStringSet(KEY_SCHEDULED_ALARMS, emptySet()).orEmpty().toMutableSet()
+        current.add("$conferenceId$ENTRY_SEPARATOR$sessionId")
+        prefs.edit { putStringSet(KEY_SCHEDULED_ALARMS, current) }
+    }
+
+    private fun removeRecordedAlarm(conferenceId: String, sessionId: String) {
+        val current = prefs.getStringSet(KEY_SCHEDULED_ALARMS, emptySet()).orEmpty().toMutableSet()
+        if (current.remove("$conferenceId$ENTRY_SEPARATOR$sessionId")) {
+            prefs.edit { putStringSet(KEY_SCHEDULED_ALARMS, current) }
+        }
+    }
+
+    private fun alarmUri(conferenceId: String, sessionId: String): Uri =
+        "confetti://alarm/${Uri.encode(conferenceId)}/${Uri.encode(sessionId)}".toUri()
+
+    companion object {
+        private const val PREFS_NAME = "session_alarms"
+        private const val KEY_SCHEDULED_ALARMS = "scheduled_alarms"
+        private const val ENTRY_SEPARATOR = "|"
     }
 }

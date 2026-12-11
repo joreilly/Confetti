@@ -26,6 +26,7 @@ import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.wear.AppUiState
 import dev.johnoreilly.confetti.wear.navigation.WearAppComponent.NetworkStatusAppState
+import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import kotlinx.coroutines.flow.SharingStarted
@@ -86,6 +87,7 @@ class DefaultWearAppComponent(
     private val networkRepository: NetworkRepository by inject()
     private val dataRequestRepository: DataRequestRepository by inject()
     private val wearAppHelper: WearDataLayerAppHelper by inject()
+    internal val phoneRequests: PhoneRequests by inject()
 
     override val appState: StateFlow<AppUiState?> = combine(
         phoneSettingsSync.conferenceFlow,

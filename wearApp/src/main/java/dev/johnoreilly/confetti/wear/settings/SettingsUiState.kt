@@ -12,9 +12,9 @@ sealed interface SettingsUiState {
         val authUser: User? = null,
         val phoneSettings: WearSettings? = null,
         val wearPreferences: WearPreferences? = null,
-        /** The phone has chosen the conference, so the watch can't change it. */
+        /** The phone has chosen the conference; changing it here changes the phone too. */
         val conferenceSetOnPhone: Boolean = false,
-        /** The watch is signed in through the phone, so signing out happens there. */
+        /** Signed in through the phone; signing out here signs the phone out too. */
         val signedInOnPhone: Boolean = false,
     ) : SettingsUiState
 }

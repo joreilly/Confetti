@@ -30,7 +30,7 @@ class PhoneSettingsSync(
 
     /**
      * The conference the phone's Confetti app has chosen, or null when it hasn't (or there is no
-     * phone). When set, the phone wins: the watch follows it and doesn't offer its own choice.
+     * phone). The phone owns the choice: the watch follows it, and asks the phone to change it.
      */
     val phoneConferenceFlow: Flow<String?> =
         settingsFlow.map { it.conference.takeIf { conference -> conference.isNotBlank() } }

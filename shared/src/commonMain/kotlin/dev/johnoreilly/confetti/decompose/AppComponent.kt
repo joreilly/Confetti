@@ -16,6 +16,7 @@ import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.AppComponent.Child
 import dev.johnoreilly.confetti.work.NotificationSender
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.core.component.KoinComponent
@@ -77,6 +78,8 @@ class DefaultAppComponent(
                 }
         }
 
+        followConferenceSetting()
+
         coroutineScope.launch {
             if (initialConferenceId != null) {
                 selectAndNavigateToDeepLinkedConference(initialConferenceId, initialSessionId)
@@ -99,6 +102,23 @@ class DefaultAppComponent(
         }
     }
 
+
+    /**
+     * The conference can change without this UI choosing it: a paired watch asks the phone to switch,
+     * or an App Function sets it. Follow it once the app is showing a conference or the conference
+     * list; a choice made in this UI already shows that conference, so it's a no-op then.
+     */
+    private fun followConferenceSetting() {
+        coroutineScope.launch {
+            repository.getConferenceFlow().distinctUntilChanged().collect { conference ->
+                if (conference == AppSettings.CONFERENCE_NOT_SET) return@collect
+                val configs = stack.value.items.map { it.configuration }
+                if (configs.any { it is Config.Loading || it is Config.Onboarding }) return@collect
+                if (configs.any { it is Config.Conference && it.conference == conference }) return@collect
+                showConference(conference = conference, conferenceThemeColor = repository.getConferenceThemeColor())
+            }
+        }
+    }
 
     override fun setUser(user: User?) {
         val previousUid = this.user?.uid

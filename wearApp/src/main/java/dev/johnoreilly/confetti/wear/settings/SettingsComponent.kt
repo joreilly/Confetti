@@ -39,6 +39,7 @@ class DefaultSettingsComponent(
     private val workManagerConferenceRefresh: WorkManagerConferenceRefresh by inject()
     private val wearPreferencesStore: WearPreferencesStore by inject()
     private val authentication: Authentication by inject()
+    private val phoneRequests: PhoneRequests by inject()
 
     private val coroutineScope = coroutineScope()
 
@@ -77,6 +78,8 @@ class DefaultSettingsComponent(
     }
 
     override fun signOut() {
+        // Signing out on either device signs out both: the phone owns the sign-in.
+        coroutineScope.launch { phoneRequests.signOut() }
         onSignOut()
     }
 

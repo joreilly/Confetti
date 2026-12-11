@@ -23,6 +23,8 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
                     onConferenceSelected = { conference ->
                         coroutineScope.launch {
                             repository.setConference(conference = conference.id, conferenceThemeColor = conference.themeColor)
+                            // The phone owns the choice: ask it to switch too, so both devices agree.
+                            phoneRequests.setConference(conference.id, conference.themeColor)
                         }
                         showConference(conference = conference.id)
                     },

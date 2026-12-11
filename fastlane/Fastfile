@@ -4,8 +4,8 @@ default_platform :android
 
 platform :android do
 
-    androidVersionNum = 291
-    wearVersionNum = 337
+    androidVersionNum = 292
+    wearVersionNum = 338
 
     before_all do
     end

@@ -70,7 +70,9 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
         is Config.Settings -> Child.Settings(
             DefaultSettingsComponent(
                 componentContext,
-                onNavigateToConferences = this::showConferences,
+                // Pushed, not replaceAll: Back from the picker returns to Settings
+                // instead of leaving the app with no way to cancel the switch.
+                onNavigateToConferences = { navigation.push(Config.Conferences) },
                 onSignOut = this.onSignOut,
                 onSignIn = this.onSignIn,
             )

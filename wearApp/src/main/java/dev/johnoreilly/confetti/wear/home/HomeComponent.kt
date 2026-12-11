@@ -23,6 +23,9 @@ interface HomeComponent {
 
     val bookmarksUiState: StateFlow<QueryResult<BookmarksUiState>>
 
+    /** Bookmarks are saved to the signed-in account; without one there is nothing to save to. */
+    val canBookmark: Boolean
+
     fun onSessionClicked(session: String)
     fun onDayClicked(it: LocalDate)
     fun onSettingsClicked()
@@ -43,6 +46,8 @@ class DefaultHomeComponent(
     private val coroutineScope = coroutineScope()
 
     val repository: ConfettiRepository by inject()
+
+    override val canBookmark: Boolean = user != null
 
     override val uiState: StateFlow<QueryResult<HomeUiState>> =
         repository.conferenceHomeData(conference = conference, fetchPolicy = FetchPolicy.CacheFirst).toUiState {

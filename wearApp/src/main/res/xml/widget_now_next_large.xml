@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Now/Next widget's large container (NowNextWidget). One container type per service: Glance Wear's picker offers one per provider. -->
+<wearwidget-provider
+    label="@string/widget_now_next_label"
+    description="@string/widget_now_next_description"
+    icon="@drawable/ic_launcher_round"
+    preferredType="@integer/glance_wear_container_type_large">
+
+    <container type="@integer/glance_wear_container_type_large" />
+
+</wearwidget-provider>

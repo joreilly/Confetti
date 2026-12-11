@@ -18,7 +18,9 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.BuildConfig
+import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.di.appModule
 import dev.johnoreilly.confetti.work.setupDailyRefresh
 import okhttp3.Call
@@ -81,6 +83,9 @@ open class ConfettiApplication : Application(), ImageLoaderFactory {
         })
 
         setupDailyRefresh(get())
+
+        // The widgets and complications follow the selected conference.
+        get<ConfettiRepository>().addConferenceListener { _, _ -> get<SurfaceUpdater>().updateAll() }
     }
 
     companion object {

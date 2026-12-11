@@ -185,6 +185,12 @@ dependencies {
     implementation(libs.horologist.tiles)
     implementation(libs.wear.complications.data)
 
+    // Wear Widgets (Glance Wear), which replace the tile.
+    implementation(libs.androidx.glance.wear)
+    implementation(libs.androidx.glance.wear.core)
+    implementation(libs.androidx.wear.remote.interactions)
+    implementation(libs.kotlinx.coroutines.guava)
+
     implementation(libs.androidx.protolayout.proto)
     implementation(libs.androidx.protolayout.expression)
     implementation(libs.androidx.protolayout.expression.pipeline)
@@ -234,9 +240,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling)
     implementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.androidx.tiles.tooling.preview)
-
-    screenshotTestImplementation(libs.androidx.tiles.tooling)
+    debugImplementation(libs.androidx.glance.wear.tooling.preview)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -273,7 +277,6 @@ tasks.register<PlayStoreScreenshotTask>("generateImages") {
     selectedImages.from("snapshot/SessionsScreenTest/sessionsScreen[GenericLargeRound].png")
     selectedImages.from("snapshot/SessionsDetailsTest/sessionDetailsScreen[GenericLargeRound].png")
     selectedImages.from("snapshot/SpeakerDetailsTest/speakerDetailsScreen[GenericLargeRound].png")
-    selectedImages.from("snapshot/TileScreenshotTest/tile[GenericLargeRound].png")
     selectedImages.from("snapshot/ConferenceHomeScreenTest/conferenceHomeScreen[GenericLargeRound].png")
     output.set(file("../fastlane/metadata/android/en-US/images/wearScreenshots"))
 }

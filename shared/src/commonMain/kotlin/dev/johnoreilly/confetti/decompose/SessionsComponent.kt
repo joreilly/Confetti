@@ -383,12 +383,16 @@ class SessionsSimpleComponent(
         val bookmarksData = bookmarksResponse.data
         val sessionsData = sessionsResponse.data
 
-        if (sessionsData == null || bookmarksData == null) {
-            bookmarksResponse.exception?.printStackTrace()
+        if (sessionsData == null) {
             sessionsResponse.exception?.printStackTrace()
-            bookmarksResponse.errors?.let { println(it) }
             sessionsResponse.errors?.let { println(it) }
             return SessionsUiState.Error
+        }
+        if (bookmarksData == null) {
+            // The schedule is public; a failed bookmarks fetch (offline, or an expired or
+            // rejected sign-in token) must not hide it behind "Couldn't load sessions".
+            bookmarksResponse.exception?.printStackTrace()
+            bookmarksResponse.errors?.let { println(it) }
         }
 
         val parsed = getOrParseConferenceData(sessionsData)
@@ -408,7 +412,7 @@ class SessionsSimpleComponent(
             sessionsByStartTimeList = parsed.sessionsByStartTimeList,
             speakers = parsed.speakers,
             rooms = parsed.rooms,
-            bookmarks = bookmarksData.bookmarks?.sessionIds.orEmpty().toSet(),
+            bookmarks = bookmarksData?.bookmarks?.sessionIds.orEmpty().toSet(),
             isRefreshing = isRefreshing,
             searchString = searchString,
             selectedSessionId = selectedSessionId,

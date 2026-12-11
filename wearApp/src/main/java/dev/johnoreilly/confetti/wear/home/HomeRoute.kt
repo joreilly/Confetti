@@ -37,7 +37,7 @@ fun HomeRoute(
             onBookmarksClick = {
                 component.onBookmarksClick()
             },
-            addBookmark = { component.addBookmark(it) },
-            removeBookmark = { component.removeBookmark(it) },
+            addBookmark = if (component.canBookmark) { { component.addBookmark(it) } } else null,
+            removeBookmark = if (component.canBookmark) { { component.removeBookmark(it) } } else null,
         )
 }

@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti
 
 import android.app.AlarmManager
 import android.content.Context
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.work.SessionAlarmReceiver
 import dev.johnoreilly.confetti.work.SessionAlarmManager
@@ -9,8 +10,14 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.GlobalContext.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -25,6 +32,16 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [30])
 @SQLiteMode(SQLiteMode.Mode.LEGACY)
 class SessionNotificationTest {
+
+    // The real ConfettiApplication starts SessionNotificationSender, which on the app-wide
+    // Dispatchers.Default scope cancels every alarm while nobody is signed in. Left running, that
+    // races with the alarms these tests schedule. Let startup run, then stop and drain that scope.
+    @Before
+    fun stopAppBackgroundWork() {
+        shadowOf(Looper.getMainLooper()).idle()
+        val appScope = GlobalContext.get().get<CoroutineScope>()
+        runBlocking { appScope.coroutineContext[Job]?.cancelAndJoin() }
+    }
 
     @After
     fun tearDown() {

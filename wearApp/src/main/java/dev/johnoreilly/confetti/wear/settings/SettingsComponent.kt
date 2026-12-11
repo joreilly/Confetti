@@ -39,6 +39,7 @@ class DefaultSettingsComponent(
     private val workManagerConferenceRefresh: WorkManagerConferenceRefresh by inject()
     private val wearPreferencesStore: WearPreferencesStore by inject()
     private val authentication: Authentication by inject()
+    private val phoneRequests: PhoneRequests by inject()
 
     private val coroutineScope = coroutineScope()
 
@@ -46,22 +47,17 @@ class DefaultSettingsComponent(
         combine(
             authentication.currentUser,
             appSettings.developerModeFlow(),
-            wearPreferencesStore.preferences
-        ) { authUser, developerMode, preferences ->
-
-            if (developerMode) {
-                SettingsUiState.Success(
-                    developerMode = true,
-                    authUser = authUser,
-                    wearPreferences = preferences
-                )
-            } else {
-                SettingsUiState.Success(
-                    developerMode = false,
-                    authUser = authUser,
-                    wearPreferences = preferences
-                )
-            }
+            wearPreferencesStore.preferences,
+            phoneSettingsSync.phoneConferenceFlow,
+            phoneSettingsSync.phoneSignedInFlow,
+        ) { authUser, developerMode, preferences, phoneConference, phoneSignedIn ->
+            SettingsUiState.Success(
+                developerMode = developerMode,
+                authUser = authUser,
+                wearPreferences = preferences,
+                conferenceSetOnPhone = phoneConference != null,
+                signedInOnPhone = authUser != null && phoneSignedIn,
+            )
         }
             .stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), SettingsUiState.Loading)
 
@@ -82,6 +78,8 @@ class DefaultSettingsComponent(
     }
 
     override fun signOut() {
+        // Signing out on either device signs out both: the phone owns the sign-in.
+        coroutineScope.launch { phoneRequests.signOut() }
         onSignOut()
     }
 

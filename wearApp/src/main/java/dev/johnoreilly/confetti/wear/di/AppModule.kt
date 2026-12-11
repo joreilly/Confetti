@@ -38,6 +38,7 @@ import dev.johnoreilly.confetti.decompose.ConferenceRefresh
 import dev.johnoreilly.confetti.wear.auth.WearAuthentication
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
 import dev.johnoreilly.confetti.wear.networks.WearNetworkingRules
+import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import dev.johnoreilly.confetti.wear.widget.CachedConferenceSnapshotSource
@@ -67,6 +68,7 @@ val appModule = module {
     // Confetti's own composables; the sduiDebug build overrides it with Livery's.
     single<WearComponents> { NativeWearComponents }
     singleOf(::PhoneSettingsSync)
+    single { PhoneRequests(androidContext()) }
     // The widgets and complications: what they draw, and redrawing them. sduiDebug adds its widgets.
     single<ConferenceSnapshotSource> { CachedConferenceSnapshotSource(get(), get(), get()) }
     single<SpeakerPhotos> { CoilSpeakerPhotos(get()) }

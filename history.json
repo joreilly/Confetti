@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "8fc574e8d8a5d18a274f8cd92ab14689d8e82064",
+    "generatedFrom": "be4040ed4b8711e4da2e29f604e1e5add0633357",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -3052,6 +3052,15 @@
             "path": "renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png",
             "versions": [
                 {
+                    "blob": "8d095d0b5146ecfeea9445e71bf92077561663f4",
+                    "commit": "be4040ed4b8711e4da2e29f604e1e5add0633357",
+                    "date": "2026-12-11T10:22:26Z",
+                    "sourceSha": "5844e686",
+                    "sinceCommit": "ccfc582e5f7fe0073f8c3e2d751298a6fcb187d3",
+                    "commits": 2,
+                    "occurrences": 2
+                },
+                {
                     "blob": "27295e9b082d60ef08fe3e142e67d90987fdffc0",
                     "commit": "8fc574e8d8a5d18a274f8cd92ab14689d8e82064",
                     "date": "2026-12-10T21:45:07Z",
@@ -3059,13 +3068,6 @@
                     "sinceCommit": "da241b717b8acb5ee08bb6e328fb0f24ff56971a",
                     "commits": 2,
                     "occurrences": 2
-                },
-                {
-                    "blob": "8d095d0b5146ecfeea9445e71bf92077561663f4",
-                    "commit": "ccfc582e5f7fe0073f8c3e2d751298a6fcb187d3",
-                    "date": "2026-12-07T09:16:35Z",
-                    "sourceSha": "5ddbb39b",
-                    "commits": 1
                 },
                 {
                     "blob": "04a61d9eb958dfcf2f246e0740a2786fe563ab0f",
@@ -3100,9 +3102,9 @@
                     "commits": 1
                 }
             ],
-            "observations": 15,
+            "observations": 16,
             "unstable": true,
-            "flapCount": 9
+            "flapCount": 10
         },
         "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
             "path": "renders/livery:android/LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",

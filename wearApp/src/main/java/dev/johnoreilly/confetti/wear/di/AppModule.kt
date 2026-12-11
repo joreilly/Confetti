@@ -41,7 +41,9 @@ import dev.johnoreilly.confetti.wear.networks.WearNetworkingRules
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import dev.johnoreilly.confetti.wear.widget.CachedConferenceSnapshotSource
+import dev.johnoreilly.confetti.wear.widget.CoilSpeakerPhotos
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
+import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.widget.WidgetRefreshWorker
 import dev.johnoreilly.confetti.wear.work.WearConferenceSetting
@@ -67,6 +69,7 @@ val appModule = module {
     singleOf(::PhoneSettingsSync)
     // The widgets and complications: what they draw, and redrawing them. sduiDebug adds its widgets.
     single<ConferenceSnapshotSource> { CachedConferenceSnapshotSource(get(), get(), get()) }
+    single<SpeakerPhotos> { CoilSpeakerPhotos(get()) }
     single { SurfaceUpdater(androidContext()) }
     workerOf(::WidgetRefreshWorker)
     single<Authentication> {

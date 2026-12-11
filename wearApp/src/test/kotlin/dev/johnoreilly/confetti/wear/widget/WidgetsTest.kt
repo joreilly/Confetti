@@ -2,6 +2,8 @@ package dev.johnoreilly.confetti.wear.widget
 
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.glance.wear.GlanceWearWidget
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
@@ -43,7 +45,12 @@ class WidgetsTest {
 
     @Before fun koin() {
         startKoin {
-            modules(module { single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } } })
+            modules(
+                module {
+                    single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } }
+                    single<SpeakerPhotos> { SpeakerPhotos.None }
+                }
+            )
         }
     }
 
@@ -72,6 +79,30 @@ class WidgetsTest {
                 assertTrue("${widget::class.simpleName}: a document", content.rcDocument.isNotEmpty())
             }
         }
+    }
+
+    @Test fun nowNextEmbedsThePhotosOfTheSpeakersItShows() = runBlocking {
+        val asked = mutableListOf<Collection<String>>()
+        val photos = SpeakerPhotos { _, urls ->
+            asked += urls
+            urls.associateWith {
+                Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888).circleCrop(SpeakerPhotos.SIZE_PX).asImageBitmap()
+            }
+        }
+        val without = NowNextLargeWidget(photos = SpeakerPhotos.None).capture(small = false).rcDocument.size
+        val with = NowNextLargeWidget(photos = photos).capture(small = false).rcDocument.size
+        NowNextSmallWidget(photos = photos).capture(small = true)
+
+        // 10:20: the large widget shows the bookmarked a1 (John) then b1 (Martin); the small one, a1.
+        val sessions = Previews.snapshot.slots.at(Previews.snapshot.now, 0)!!.slot.sessions.associateBy { it.id }
+        assertEquals(listOf(sessions.getValue("a1"), sessions.getValue("b1")).map { it.speakerPhotoUrl }, asked[0].toList())
+        assertEquals(listOf(sessions.getValue("a1").speakerPhotoUrl), asked[1].toList())
+        assertTrue("the photos are in the document", with > without)
+    }
+
+    @Test fun aPhotoLoaderThatFailsLeavesTheWidgetDrawn() = runBlocking {
+        val failing = SpeakerPhotos { _, _ -> error("offline") }
+        assertTrue(NowNextLargeWidget(photos = failing).capture(small = false).rcDocument.isNotEmpty())
     }
 
     @Test fun withNothingCachedEveryWidgetStillDraws() = runBlocking {

@@ -8,6 +8,7 @@ import androidx.compose.remote.creation.compose.layout.RemoteArrangement
 import androidx.compose.remote.creation.compose.layout.RemoteBox
 import androidx.compose.remote.creation.compose.layout.RemoteColumn
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
+import androidx.compose.remote.creation.compose.layout.RemoteImage
 import androidx.compose.remote.creation.compose.layout.RemoteRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
@@ -19,8 +20,11 @@ import androidx.compose.remote.creation.compose.modifier.fillMaxHeight
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
 import androidx.compose.remote.creation.compose.modifier.fillMaxWidth
 import androidx.compose.remote.creation.compose.modifier.padding
+import androidx.compose.remote.creation.compose.modifier.size
+import androidx.compose.remote.creation.compose.modifier.width
 import androidx.compose.remote.creation.compose.state.RemoteColor
 import androidx.compose.remote.creation.compose.state.RemoteFloat
+import androidx.compose.remote.creation.compose.state.RemoteImageBitmap
 import androidx.compose.remote.creation.compose.state.RemoteString
 import androidx.compose.remote.creation.compose.state.RemoteTimeVariables
 import androidx.compose.remote.creation.compose.state.max
@@ -28,6 +32,7 @@ import androidx.compose.remote.creation.compose.state.rdp
 import androidx.compose.remote.creation.compose.state.rs
 import androidx.compose.remote.creation.compose.state.rsp
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.glance.wear.AssociateWithGlanceWearWidget
@@ -57,8 +62,11 @@ import org.koin.core.component.get
 abstract class NowNextWidget(
     /** A fixed conference for previews; the watch's cache otherwise. */
     private val fixed: ConferenceSnapshotSource? = null,
+    /** Fixed speaker photos for previews; the app's image loader otherwise. */
+    private val fixedPhotos: SpeakerPhotos? = null,
 ) : GlanceWearWidget(), KoinComponent {
     private val source: ConferenceSnapshotSource by lazy { fixed ?: get() }
+    private val photos: SpeakerPhotos by lazy { fixedPhotos ?: get() }
 
     override suspend fun provideWidgetData(context: Context, params: WearWidgetParams): WearWidgetData {
         val snapshot = when (val result = source.load()) {
@@ -79,7 +87,10 @@ abstract class NowNextWidget(
 
         WidgetRefreshWorker.scheduleNextBoundary(context, snapshot)
 
-        return NowNextContent(snapshot, positioned, colors, instance).document(params)
+        val urls = NowNextContent.shown(snapshot, positioned, params).mapNotNull { it.speakerPhotoUrl }
+        val loaded = runCatching { photos.load(context, urls) }.getOrDefault(emptyMap())
+
+        return NowNextContent(snapshot, positioned, colors, instance, photos = loaded).document(params)
     }
 
     companion object {
@@ -98,6 +109,8 @@ class NowNextContent(
     private val instance: Int,
     /** The watch's own time zone, which its clock (and so the live countdown) runs in. */
     private val deviceZone: TimeZone = TimeZone.currentSystemDefault(),
+    /** Speaker photos by [speakerPhotoUrl]; a session without one is drawn without an avatar. */
+    private val photos: Map<String, ImageBitmap> = emptyMap(),
 ) {
     private val slot = positioned.slot
     private val sessions = snapshot.bookmarkedFirst(slot)
@@ -153,22 +166,49 @@ class NowNextContent(
     @Composable
     private fun SmallBody() {
         val first = sessions.firstOrNull() ?: return
-        RemoteText(
-            title(first).rs,
-            RemoteModifier.fillMaxWidth().clickable(pendingIntentAction { openSession(it, first) }),
-            color = RemoteColor(colors.onSurface),
-            fontSize = 14.rsp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        RemoteText(
-            subtitle(first, more = sessions.size - 1).rs,
-            color = RemoteColor(colors.onSurfaceVariant),
-            fontSize = 11.rsp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        WithAvatar(first, SMALL_AVATAR, RemoteModifier.fillMaxWidth().clickable(pendingIntentAction { openSession(it, first) })) {
+            RemoteText(
+                title(first).rs,
+                color = RemoteColor(colors.onSurface),
+                fontSize = 14.rsp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            RemoteText(
+                subtitle(first, more = sessions.size - 1).rs,
+                color = RemoteColor(colors.onSurfaceVariant),
+                fontSize = 11.rsp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+
+    /**
+     * [content] in a column, after the session's first speaker's photo when there is one; without a
+     * photo the column takes the whole row, so text never shifts to leave a hole.
+     */
+    @RemoteComposable
+    @Composable
+    private fun WithAvatar(
+        session: SessionDetails,
+        size: Float,
+        modifier: RemoteModifier,
+        content: @RemoteComposable @Composable () -> Unit,
+    ) {
+        val photo = session.speakerPhotoUrl?.let { photos[it] }
+        RemoteRow(modifier, verticalAlignment = RemoteAlignment.CenterVertically) {
+            if (photo != null) {
+                RemoteImage(
+                    RemoteImageBitmap(photo),
+                    session.speakers.firstOrNull()?.sessionSpeakerDetails?.name.orEmpty().rs,
+                    RemoteModifier.size(size.rdp),
+                )
+                RemoteBox(RemoteModifier.width(6.rdp)) {}
+            }
+            RemoteColumn(RemoteModifier.weight(1f)) { content() }
+        }
     }
 
     @RemoteComposable
@@ -176,7 +216,9 @@ class NowNextContent(
     private fun LargeBody() {
         val shown = sessions.take(LARGE_ROWS)
         shown.forEach { session ->
-            RemoteColumn(
+            WithAvatar(
+                session,
+                LARGE_AVATAR,
                 RemoteModifier.fillMaxWidth().padding(top = 3.rdp)
                     .clickable(pendingIntentAction { openSession(it, session) }),
             ) {
@@ -246,15 +288,23 @@ class NowNextContent(
 
     companion object {
         const val LARGE_ROWS = 2
+        private const val SMALL_AVATAR = 26f
+        private const val LARGE_AVATAR = 28f
+
+        /** The sessions the widget will draw for [positioned], whose speaker photos it needs. */
+        fun shown(snapshot: ConferenceSnapshot, positioned: TimeSlots.Positioned, params: WearWidgetParams) =
+            snapshot.bookmarkedFirst(positioned.slot).take(if (params.isSmall) 1 else LARGE_ROWS)
     }
 }
 
 internal fun LocalDateTime.hhmm(): String =
     "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
 
-class NowNextSmallWidget(fixed: ConferenceSnapshotSource? = null) : NowNextWidget(fixed)
+class NowNextSmallWidget(fixed: ConferenceSnapshotSource? = null, photos: SpeakerPhotos? = null) :
+    NowNextWidget(fixed, photos)
 
-class NowNextLargeWidget(fixed: ConferenceSnapshotSource? = null) : NowNextWidget(fixed)
+class NowNextLargeWidget(fixed: ConferenceSnapshotSource? = null, photos: SpeakerPhotos? = null) :
+    NowNextWidget(fixed, photos)
 
 @AssociateWithGlanceWearWidget(NowNextSmallWidget::class)
 class NowNextSmallWidgetService : GlanceWearWidgetService() {

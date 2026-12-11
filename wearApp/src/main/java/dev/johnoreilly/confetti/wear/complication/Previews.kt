@@ -13,22 +13,32 @@ import kotlinx.datetime.TimeZone
  * preview data): three slots, two rooms each, one session bookmarked, at 10:20 on day one.
  */
 object Previews {
-    private fun session(id: String, title: String, room: String, start: String, end: String) =
-        TestFixtures.sessionDetails.copy(
-            id = id,
-            title = title,
-            startsAt = LocalDateTime.parse(start),
-            endsAt = LocalDateTime.parse(end),
-            room = SessionDetails.Room(name = room, id = room, __typename = "Room"),
-        )
+    private val john = TestFixtures.JohnOreilly
+    private val martin = TestFixtures.MartinBonnin
+
+    private fun session(
+        id: String,
+        title: String,
+        room: String,
+        start: String,
+        end: String,
+        vararg speakers: SessionDetails.Speaker,
+    ) = TestFixtures.sessionDetails.copy(
+        id = id,
+        title = title,
+        startsAt = LocalDateTime.parse(start),
+        endsAt = LocalDateTime.parse(end),
+        room = SessionDetails.Room(name = room, id = room, __typename = "Room"),
+        speakers = speakers.toList(),
+    )
 
     val sessions = listOf(
-        session("k1", "Keynote", "Main Hall", "2026-05-21T09:00", "2026-05-21T10:00"),
-        session("a1", "Glance Wear Widgets in Practice", "Room A", "2026-05-21T10:15", "2026-05-21T11:00"),
-        session("b1", "Coroutines Beyond the Basics", "Room B", "2026-05-21T10:15", "2026-05-21T11:00"),
+        session("k1", "Keynote", "Main Hall", "2026-05-21T09:00", "2026-05-21T10:00", john, martin),
+        session("a1", "Glance Wear Widgets in Practice", "Room A", "2026-05-21T10:15", "2026-05-21T11:00", john),
+        session("b1", "Coroutines Beyond the Basics", "Room B", "2026-05-21T10:15", "2026-05-21T11:00", martin),
         session("c1", "Remote Compose Deep Dive", "Room C", "2026-05-21T10:15", "2026-05-21T11:00"),
-        session("a2", "Compose on Every Surface", "Room A", "2026-05-21T11:15", "2026-05-21T12:00"),
-        session("b2", "KMP at Scale", "Room B", "2026-05-21T11:15", "2026-05-21T12:00"),
+        session("a2", "Compose on Every Surface", "Room A", "2026-05-21T11:15", "2026-05-21T12:00", martin),
+        session("b2", "KMP at Scale", "Room B", "2026-05-21T11:15", "2026-05-21T12:00", john),
     )
 
     fun snapshot(now: String = "2026-05-21T10:20") = ConferenceSnapshot(

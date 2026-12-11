@@ -1,6 +1,8 @@
 package dev.johnoreilly.confetti.wear.widget
 
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.glance.wear.core.WearWidgetParams
@@ -12,15 +14,34 @@ import dev.johnoreilly.confetti.wear.complication.Previews
 /** The widgets on the preview conference morning ([Previews]): 10:20 on day one, one bookmark. */
 private val fixture = ConferenceSnapshotSource { ConferenceSnapshotSource.Result.Ready(Previews.snapshot) }
 
+/**
+ * The fixture speakers' real photos, bundled in this source set's `res/raw` (as the app's own
+ * previews use them), matched by their Sessionize image id; anyone else has no photo.
+ */
+private val bundledPhotos = SpeakerPhotos { context, urls ->
+    urls.mapNotNull { url ->
+        val name = when {
+            "HkquSQhsfczBGkrABwVTBc" in url -> "preview_speaker_john"
+            "UiWeCMZDxPejrFsozKmLYr" in url -> "preview_speaker_martin"
+            else -> return@mapNotNull null
+        }
+        val id = context.resources.getIdentifier(name, "raw", context.packageName)
+        // Null when the checkout has only the LFS pointer: the preview then shows no avatar.
+        val bitmap = context.resources.openRawResource(id).use { BitmapFactory.decodeStream(it) }
+            ?: return@mapNotNull null
+        url to bitmap.circleCrop(SpeakerPhotos.SIZE_PX).asImageBitmap()
+    }.toMap()
+}
+
 @Preview
 @Composable
 fun NowNextSmallPreview(@PreviewParameter(RoundSmallWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(NowNextSmallWidget(fixture), params)
+    WearWidgetPreview(NowNextSmallWidget(fixture, bundledPhotos), params)
 
 @Preview
 @Composable
 fun NowNextLargePreview(@PreviewParameter(RoundLargeWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(NowNextLargeWidget(fixture), params)
+    WearWidgetPreview(NowNextLargeWidget(fixture, bundledPhotos), params)
 
 @Preview
 @Composable
@@ -41,6 +62,6 @@ fun VenueLargePreview(@PreviewParameter(RoundLargeWidgetPreviewParams::class) pa
 @Composable
 fun NowNextNoConferencePreview(@PreviewParameter(RoundSmallWidgetPreviewParams::class) params: WearWidgetParams) =
     WearWidgetPreview(
-        NowNextSmallWidget { ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference) },
+        NowNextSmallWidget(fixed = { ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference) }),
         params,
     )

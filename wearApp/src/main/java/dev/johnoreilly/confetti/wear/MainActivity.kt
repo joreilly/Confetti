@@ -20,6 +20,7 @@ import dev.johnoreilly.confetti.wear.ui.ConfettiApp
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import org.koin.core.context.GlobalContext
 import org.koin.androidx.compose.KoinAndroidContext
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.annotation.KoinInternalApi
@@ -29,7 +30,6 @@ class MainActivity : ComponentActivity() {
     private val analyticsLogger: AnalyticsLogger by inject()
 
     val signInProcess: SignInProcess by inject()
-    private val surfaceUpdater: SurfaceUpdater by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -72,8 +72,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // Leaving the app: the schedule and bookmarks may have changed while it was open, so the
-        // widgets and complications redraw from what's now cached.
-        surfaceUpdater.updateAll()
+        // widgets and complications redraw from what's now cached. (Koin may be gone in a test.)
+        GlobalContext.getOrNull()?.getOrNull<SurfaceUpdater>()?.updateAll()
     }
 
     override fun onNewIntent(intent: Intent) {

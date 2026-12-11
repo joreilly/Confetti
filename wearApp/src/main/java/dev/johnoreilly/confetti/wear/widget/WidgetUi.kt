@@ -104,8 +104,8 @@ fun StepButton(
     description: String,
     onClick: (Context) -> PendingIntent,
 ) {
-    val modifier = RemoteModifier.width(28.rdp).fillMaxHeight()
-        .clip(RemoteRoundedCornerShape(14.rdp))
+    val modifier = RemoteModifier.width(22.rdp).fillMaxHeight()
+        .clip(RemoteRoundedCornerShape(11.rdp))
         .background(RemoteColor(if (enabled) colors.surface else colors.container))
         .semantics { contentDescription = description.rs }
     RemoteBox(

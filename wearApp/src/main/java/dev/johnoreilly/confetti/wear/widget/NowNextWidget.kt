@@ -108,7 +108,7 @@ class NowNextContent(
                 SlotStepReceiver.intent(it, instance, -1)
             }
             RemoteColumn(
-                RemoteModifier.weight(1f).fillMaxHeight().padding(horizontal = 6.rdp),
+                RemoteModifier.weight(1f).fillMaxHeight().padding(horizontal = 4.rdp),
                 verticalArrangement = RemoteArrangement.Center,
             ) {
                 Heading()

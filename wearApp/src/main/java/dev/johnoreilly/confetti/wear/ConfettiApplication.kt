@@ -70,17 +70,22 @@ open class ConfettiApplication : Application(), ImageLoaderFactory {
         }
 
         val callFactory = get<Call.Factory>()
-        URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
-            val requestType = if (request.url.pathSegments.contains("firelog")) {
-                RequestType.LogsRequest
-            } else {
-                RequestType.ApiRequest
-            }
+        try {
+            URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
+                val requestType = if (request.url.pathSegments.contains("firelog")) {
+                    RequestType.LogsRequest
+                } else {
+                    RequestType.ApiRequest
+                }
 
-            val finalRequest = request.withDefaultRequestType(requestType)
+                val finalRequest = request.withDefaultRequestType(requestType)
 
-            callFactory.newCall(finalRequest)
-        })
+                callFactory.newCall(finalRequest)
+            })
+        } catch (_: Error) {
+            // The factory can be set once per JVM. A real process creates the Application once,
+            // but Robolectric (tests, a preview render per activity) creates it again in one JVM.
+        }
 
         setupDailyRefresh(get())
 

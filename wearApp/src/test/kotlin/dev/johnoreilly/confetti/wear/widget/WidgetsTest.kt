@@ -12,7 +12,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
+import androidx.wear.watchface.complications.data.NoDataComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
+import androidx.wear.watchface.complications.data.SmallImageComplicationData
+import androidx.wear.watchface.complications.data.SmallImageType
+import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import dev.johnoreilly.confetti.wear.complication.CountdownComplicationService
 import dev.johnoreilly.confetti.wear.complication.NowNextComplicationService
 import dev.johnoreilly.confetti.wear.complication.Previews
@@ -42,13 +46,14 @@ import org.robolectric.annotation.Config
 class WidgetsTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
+    private var photos: SpeakerPhotos = SpeakerPhotos.None
 
     @Before fun koin() {
         startKoin {
             modules(
                 module {
                     single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } }
-                    single<SpeakerPhotos> { SpeakerPhotos.None }
+                    single<SpeakerPhotos> { SpeakerPhotos { context, urls -> photos.load(context, urls) } }
                 }
             )
         }
@@ -150,9 +155,43 @@ class WidgetsTest {
         val long = nowNext.render(Previews.snapshot, ComplicationType.LONG_TEXT) as LongTextComplicationData
         assertEquals("Compose on Every Surface", long.text.getTextAt(context.resources, java.time.Instant.now()).toString())
 
+        assertEquals(null, long.smallImage)
+
         val venue = Robolectric.setupService(VenueComplicationService::class.java)
         val venueText = venue.render(Previews.snapshot, ComplicationType.LONG_TEXT) as LongTextComplicationData
         assertEquals("Messe München", venueText.text.getTextAt(context.resources, java.time.Instant.now()).toString())
         assertTrue(venueText.tapAction != null)
+    }
+
+    @Test fun nowNextComplicationShowsTheSpeakerPhotoWhenItHasOne() = runBlocking {
+        val nowNext = Robolectric.setupService(NowNextComplicationService::class.java)
+        suspend fun request(type: ComplicationType) =
+            nowNext.onComplicationRequest(ComplicationRequest(1, type, false))
+
+        // No photo: long text keeps its icon only, and the image type has nothing to show.
+        assertEquals(null, (request(ComplicationType.LONG_TEXT) as LongTextComplicationData).smallImage)
+        assertTrue(request(ComplicationType.SMALL_IMAGE) is NoDataComplicationData)
+
+        val asked = mutableListOf<String>()
+        photos = SpeakerPhotos { _, urls ->
+            asked += urls
+            urls.associateWith {
+                Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888).circleCrop(SpeakerPhotos.SIZE_PX).asImageBitmap()
+            }
+        }
+        val long = request(ComplicationType.LONG_TEXT) as LongTextComplicationData
+        assertEquals(SmallImageType.PHOTO, long.smallImage?.type)
+        assertTrue(long.monochromaticImage != null)
+        val image = request(ComplicationType.SMALL_IMAGE) as SmallImageComplicationData
+        assertEquals(SmallImageType.PHOTO, image.smallImage.type)
+        assertTrue(image.tapAction != null)
+
+        // At 10:20 the next slot is 11:15, led by "Compose on Every Surface" (Martin).
+        val a2 = Previews.sessions.single { it.id == "a2" }
+        assertEquals(listOf(a2.speakerPhotoUrl, a2.speakerPhotoUrl), asked)
+
+        // Short text has no room for a photo, so it doesn't ask for one.
+        request(ComplicationType.SHORT_TEXT)
+        assertEquals(2, asked.size)
     }
 }

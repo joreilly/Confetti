@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.wear.complication
 
 import android.app.PendingIntent
+import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationText
@@ -13,17 +14,24 @@ import androidx.wear.watchface.complications.data.NoDataComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
+import androidx.wear.watchface.complications.data.SmallImage
+import androidx.wear.watchface.complications.data.SmallImageComplicationData
+import androidx.wear.watchface.complications.data.SmallImageType
 import androidx.wear.watchface.complications.data.TimeDifferenceComplicationText
 import androidx.wear.watchface.complications.data.TimeDifferenceStyle
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
+import androidx.compose.ui.graphics.asAndroidBitmap
 import dev.johnoreilly.confetti.R
+import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.wear.widget.ConferencePhase
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshot
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
 import dev.johnoreilly.confetti.wear.widget.CountdownWidget
 import dev.johnoreilly.confetti.wear.widget.DirectionsActivity
+import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
 import dev.johnoreilly.confetti.wear.widget.TimeSlot
+import dev.johnoreilly.confetti.wear.widget.speakerPhotoUrl
 import dev.johnoreilly.confetti.wear.widget.hhmm
 import dev.johnoreilly.confetti.wear.widget.openApp
 import org.koin.android.ext.android.inject
@@ -39,9 +47,13 @@ abstract class ConferenceComplicationService : SuspendingComplicationDataSourceS
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? =
         when (val result = source.load()) {
-            is ConferenceSnapshotSource.Result.Ready -> render(result.snapshot, request.complicationType)
+            is ConferenceSnapshotSource.Result.Ready -> renderRequest(result.snapshot, request.complicationType)
             is ConferenceSnapshotSource.Result.Missing -> fallback(request.complicationType, result.reason.message)
         }
+
+    /** For a live request: [render], after any loading it needs (the preview can't wait on it). */
+    protected open suspend fun renderRequest(snapshot: ConferenceSnapshot, type: ComplicationType): ComplicationData? =
+        render(snapshot, type)
 
     abstract fun render(snapshot: ConferenceSnapshot, type: ComplicationType): ComplicationData?
 
@@ -106,17 +118,35 @@ class CountdownComplicationService : ConferenceComplicationService() {
  * waking, and what's in it (your bookmark if you have one there).
  */
 class NowNextComplicationService : ConferenceComplicationService() {
-    override fun render(snapshot: ConferenceSnapshot, type: ComplicationType): ComplicationData? {
+    private val photos: SpeakerPhotos by inject()
+
+    /** Loads the speaker photo of the session it will show, for the types that can draw one. */
+    override suspend fun renderRequest(snapshot: ConferenceSnapshot, type: ComplicationType): ComplicationData? {
+        val url = if (type in PHOTO_TYPES) pick(snapshot)?.speakerPhotoUrl else null
+        val photo = url?.let { runCatching { photos.load(this, listOf(it))[it] }.getOrNull() }
+        return render(snapshot, type, photo?.asAndroidBitmap())
+    }
+
+    override fun render(snapshot: ConferenceSnapshot, type: ComplicationType): ComplicationData? =
+        render(snapshot, type, photo = null)
+
+    /** The next slot's session it shows: a bookmarked one if there is one. */
+    private fun pick(snapshot: ConferenceSnapshot): SessionDetails? =
+        snapshot.slots.next(snapshot.now)?.let { snapshot.bookmarkedFirst(it).firstOrNull() }
+
+    fun render(snapshot: ConferenceSnapshot, type: ComplicationType, photo: Bitmap?): ComplicationData? {
         val next: TimeSlot = snapshot.slots.next(snapshot.now)
             ?: return when (type) {
                 ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("Done"), text("No more sessions"))
                     .setTitle(text("Next")).setTapAction(openApp("home/${snapshot.id}", 4)).build()
                 ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("No more sessions"), text("No more sessions"))
                     .setTapAction(openApp("home/${snapshot.id}", 4)).build()
+                ComplicationType.SMALL_IMAGE -> NoDataComplicationData()
                 else -> null
             }
         val start = Instant.ofEpochSecond(snapshot.epochSecond(next.start))
         val pick = snapshot.bookmarkedFirst(next).first()
+        val speakerPhoto = photo?.let { SmallImage.Builder(Icon.createWithBitmap(it), SmallImageType.PHOTO).build() }
         val tap: PendingIntent = if (pick.id in snapshot.bookmarks) {
             openApp("session/${snapshot.id}/${pick.id}", 5)
         } else {
@@ -141,10 +171,18 @@ class NowNextComplicationService : ConferenceComplicationService() {
                             .build(),
                     )
                     .setMonochromaticImage(icon(R.drawable.ic_complication_schedule))
+                    .apply { speakerPhoto?.let { setSmallImage(it) } }
                     .setTapAction(tap).build()
             }
+            ComplicationType.SMALL_IMAGE -> speakerPhoto
+                ?.let { SmallImageComplicationData.Builder(it, description).setTapAction(tap).build() }
+                ?: NoDataComplicationData()
             else -> null
         }
+    }
+
+    private companion object {
+        val PHOTO_TYPES = setOf(ComplicationType.LONG_TEXT, ComplicationType.SMALL_IMAGE)
     }
 }
 

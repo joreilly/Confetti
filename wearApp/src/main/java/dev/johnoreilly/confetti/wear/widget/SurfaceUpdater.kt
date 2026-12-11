@@ -19,6 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 
@@ -31,14 +33,22 @@ open class SurfaceUpdater(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     open fun updateAll() {
-        updateComplications(context)
-        scope.launch {
-            updateWidgets(context)
-            updateVariantWidgets(context)
-        }
+        scope.launch { updateAllNow() }
     }
 
-    /** A build variant's own widgets (sduiDebug: the Livery next-session widgets). */
+    /** Every widget and complication, now: what [updateAll] launches, and the slot refresh runs. */
+    suspend fun updateAllNow() {
+        updateComplications(context)
+        updateWidgets(context)
+        runCatching { updateVariantWidgets(context) }.onFailure { Log.w(TAG, "Widget update failed", it) }
+    }
+
+    /** The Now/Next widgets, after a step back or forward: the build's own, whichever draws them. */
+    open suspend fun updateNowNext(context: Context) {
+        NowNextWidget.updateAll(context)
+    }
+
+    /** A build variant's own widgets (sduiDebug: its Livery widgets). */
     protected open suspend fun updateVariantWidgets(context: Context) {}
 
     companion object {
@@ -70,10 +80,16 @@ open class SurfaceUpdater(private val context: Context) {
  * Redraws the time-driven surfaces (Now/Next, the countdown, their complications) when the agenda
  * moves on: at the next slot start or end, and at midnight for the day count.
  */
-class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params), KoinComponent {
     override suspend fun doWork(): Result {
-        SurfaceUpdater.updateComplications(applicationContext)
-        SurfaceUpdater.updateWidgets(applicationContext)
+        // The app's updater, so a build variant's own widgets move on with the agenda too.
+        val updater = runCatching { get<SurfaceUpdater>() }.getOrNull()
+        if (updater != null) {
+            updater.updateAllNow()
+        } else {
+            SurfaceUpdater.updateComplications(applicationContext)
+            SurfaceUpdater.updateWidgets(applicationContext)
+        }
         return Result.success()
     }
 

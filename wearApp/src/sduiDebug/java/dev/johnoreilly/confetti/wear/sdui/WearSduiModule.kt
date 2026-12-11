@@ -10,6 +10,8 @@ import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import dev.johnoreilly.confetti.wear.sdui.widget.BookmarkedNextSession
+import dev.johnoreilly.confetti.wear.sdui.widget.ConferenceLiveryWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionSource
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
@@ -36,6 +38,8 @@ val wearSduiModule = module {
             templatesUrl = BuildConfig.TEMPLATES_URL,
             // A refreshed catalog downloads the widgets' templates too, for both containers.
             extraTargets = listOf(wearWidget(WearWidgetSlot.CONTAINER_SMALL), wearWidget(WearWidgetSlot.CONTAINER_LARGE)),
+            // Now & Next's speaker photos: the watch's own small crops, as the app's widget draws.
+            appImages = speakerPhotoImages(androidContext(), get()),
         )
     }
     single<WearComponents> {
@@ -56,9 +60,17 @@ private fun wearWidget(container: String) = PlayerCapabilities(
     themes = setOf(Target.baked(dark = true)), container = container,
 )
 
-/** The app's widgets and complications, and the next-session widgets, after a bookmark changes. */
+/**
+ * The app's complications, and this build's widgets: the next-session widgets and the conference
+ * widgets the series' catalogs draw (ConferenceLiveryWidget), in place of the app's own.
+ */
 private class WithLiveryWidgetsUpdater(context: Context) : SurfaceUpdater(context) {
     override suspend fun updateVariantWidgets(context: Context) {
         NextSessionWidget.updateAll(context)
+        ConferenceLiveryWidget.updateAll(context)
+    }
+
+    override suspend fun updateNowNext(context: Context) {
+        ConferenceLiveryWidget.updateNowNext(context)
     }
 }

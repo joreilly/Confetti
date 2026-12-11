@@ -279,11 +279,8 @@ class NowNextContent(
      * has started or isn't later today on the watch, where a fixed heading reads better.
      */
     private fun liveMinutesUntil(start: LocalDateTime): RemoteString? {
-        if (start <= snapshot.now) return null
-        val local = start.toInstant(snapshot.timeZone).toLocalDateTime(deviceZone)
-        val deviceNow = snapshot.now.toInstant(snapshot.timeZone).toLocalDateTime(deviceZone)
-        if (local.date != deviceNow.date) return null
-        val startMinute = RemoteFloat((local.hour * 60 + local.minute).toFloat())
+        val minute = snapshot.deviceMinuteOfDay(start, deviceZone) ?: return null
+        val startMinute = RemoteFloat(minute.toFloat())
         val left = max(startMinute - RemoteTimeVariables.minuteOfDay.toRemoteFloat(), RemoteFloat(0f))
         return left.toRemoteInt().toRemoteString()
     }
@@ -311,6 +308,19 @@ class NowNextContent(
         fun shown(snapshot: ConferenceSnapshot, positioned: TimeSlots.Positioned, params: WearWidgetParams) =
             snapshot.bookmarkedFirst(positioned.slot).take(if (params.isSmall) 1 else LARGE_ROWS)
     }
+}
+
+/**
+ * [start], a time at the conference, as a minute of the watch's own day in [deviceZone] (the one
+ * its clock runs in): what a widget counts down to from that clock. Null when [start] has passed
+ * or isn't later today on the watch, where a fixed time reads better than a countdown.
+ */
+fun ConferenceSnapshot.deviceMinuteOfDay(start: LocalDateTime, deviceZone: TimeZone = TimeZone.currentSystemDefault()): Int? {
+    if (start <= now) return null
+    val local = start.toInstant(timeZone).toLocalDateTime(deviceZone)
+    val deviceNow = now.toInstant(timeZone).toLocalDateTime(deviceZone)
+    if (local.date != deviceNow.date) return null
+    return local.hour * 60 + local.minute
 }
 
 internal fun LocalDateTime.hhmm(): String =

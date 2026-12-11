@@ -233,6 +233,8 @@ data class NowNextCard(
     val time: String,
     val hasPrevious: Boolean = false,
     val hasNext: Boolean = false,
+    /** The slot's start as a minute of the watch's day while it is ahead today there; null otherwise. */
+    val startMinute: Int? = null,
     /** The slot's sessions, bookmarked first; past [NowNextContract.MAX_SESSIONS] they are counted in "more". */
     val sessions: List<NowNextSession> = emptyList(),
 ) : ContractData {
@@ -244,6 +246,7 @@ data class NowNextCard(
         put(c.time, c.time.fit(time))
         put(c.hasPrevious, hasPrevious)
         put(c.hasNext, hasNext)
+        put(c.startMinute, startMinute?.takeIf { it in 0 until 24 * 60 } ?: NowNextContract.NOT_TODAY)
         val shown = sessions.take(c.sessions.max)
         shown.takeIf { it.isNotEmpty() }?.let { rows ->
             put(c.sessions, rows.map { s ->

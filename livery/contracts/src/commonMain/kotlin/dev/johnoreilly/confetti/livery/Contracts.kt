@@ -113,6 +113,9 @@ abstract class ConfettiContract(
     protected fun bool(name: String, default: Boolean = false, description: String? = null) =
         add(Input(name, InputType.Bool, default = JsonPrimitive(default), description = description))
 
+    protected fun int(name: String, default: Int, description: String? = null) =
+        add(Input(name, InputType.Int, default = JsonPrimitive(default), description = description))
+
     protected fun image(name: String, description: String? = null) =
         add(Input(name, InputType.Image, description = description))
 
@@ -445,6 +448,14 @@ object NowNextContract : ConfettiContract("confetti/now-next", 1, 0, "Now & Next
     val hasNext = bool("canStepForward", description = "there is a later slot to step forward to")
     val more = string("more", maxLength = 16, description = "the sessions not drawn, already formatted, e.g. +2 more")
 
+    /**
+     * The slot's start as a minute of the watch's own day, while it is still ahead and later today
+     * there: a design counts down to it from the watch's clock ("in 12 min"), so the widget needn't
+     * be redrawn every minute. [NOT_TODAY] when it has started or isn't today on the watch.
+     */
+    val startMinute = int("startMinute", default = NOT_TODAY,
+        description = "the slot's start as a minute of the watch's day (0-1439) while it is ahead today there, else -1")
+
     /** The slot's sessions, bookmarked first: a design draws as many as fit, up to [MAX_SESSIONS]. */
     val sessions = list("sessions", max = MAX_SESSIONS, description = "bookmarked first, then by room") {
         string("title", required = true, maxLength = 120, description = "a bookmarked session's starts with ★")
@@ -465,6 +476,9 @@ object NowNextContract : ConfettiContract("confetti/now-next", 1, 0, "Now & Next
 
     const val MAX_SESSIONS = 3
 
+    /** [startMinute] when there is nothing to count down to. */
+    const val NOT_TODAY = -1
+
     /**
      * What a photo with no picture is bound to: a widget falls back whole when an image it reads
      * has no value, so every photo is bound, and the app's image loader draws this one clear (the
@@ -482,7 +496,7 @@ object NowNextContract : ConfettiContract("confetti/now-next", 1, 0, "Now & Next
                 row("Testing coroutines without tears", "Hall 2", "John Smith"),
                 row("Gradle builds at scale", "Room 3", "Ana Lima"),
             )),
-        "kotlinconf" to mapOf(label to "Next", time to "11:15", hasPrevious to true, hasNext to true,
+        "kotlinconf" to mapOf(label to "Next", time to "11:15", startMinute to 675, hasPrevious to true, hasNext to true,
             sessions to listOf(
                 row("★ What's new in Kotlin 2.4", "Auditorium", "Alex Kotlin"),
                 row("Compose Multiplatform on iOS", "Room 14", "Sam Jet"),

@@ -33,6 +33,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteColor
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteState
+import ee.schimke.composeai.rccreation.compose.state.RemoteTimeVariables
 import ee.schimke.composeai.rccreation.compose.state.max
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
@@ -136,7 +137,16 @@ private fun SlotHeading(style: WearWidgetStyle, c: BrandColors) {
     ) {
         WearPill(input(C.label), c.primary, c.onPrimary)
         Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
-        RemoteBox(RemoteModifier.weight(1f.rf)) {}
+        // "in 12 min", counted down by the watch from its own clock while the slot is ahead today;
+        // gone once it starts (the widget is redrawn then anyway).
+        val start = inputInt(C.startMinute)
+        val now = RemoteTimeVariables.minuteOfDay
+        Label(
+            "in ".rs + (start - now).toRemoteString() + " min".rs, c.onSurface, size = 11, weight = FontWeight.Medium,
+            modifier = RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).visibleIf()),
+        )
+        // While the countdown is gone, this holds "more" to the end.
+        RemoteBox(RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).not().visibleIf())) {}
         Label(input(C.more), c.muted, size = 10, weight = FontWeight.Medium)
     }
 }

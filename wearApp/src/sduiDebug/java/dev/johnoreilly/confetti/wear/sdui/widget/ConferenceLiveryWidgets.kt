@@ -30,6 +30,7 @@ import dev.johnoreilly.confetti.wear.widget.SlotOffsets
 import dev.johnoreilly.confetti.wear.widget.SlotStepReceiver
 import dev.johnoreilly.confetti.wear.widget.WidgetColors
 import dev.johnoreilly.confetti.wear.widget.WidgetRefreshWorker
+import dev.johnoreilly.confetti.wear.widget.deviceMinuteOfDay
 import dev.johnoreilly.confetti.wear.widget.hhmm
 import dev.johnoreilly.confetti.wear.widget.messageWidget
 import dev.johnoreilly.confetti.wear.widget.openApp
@@ -179,6 +180,8 @@ abstract class LiveryNowNextWidget : ConferenceLiveryWidget(NowNextContract) {
         val card = NowNextCard(
             label = positioned.label.text,
             time = positioned.slot.start.hhmm(),
+            // The design counts down to it on the watch ("in 12 min"), as the app's widget does.
+            startMinute = snapshot.deviceMinuteOfDay(positioned.slot.start),
             hasPrevious = positioned.hasPrevious,
             hasNext = positioned.hasNext,
             sessions = sessions.map { s ->

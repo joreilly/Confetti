@@ -17,7 +17,7 @@ class ContractDataTest {
         SpeakerHeaderCard("Jane Doe", "GDE · Acme", "https://example.com/jane.png", listOf(SpeakerLink("GitHub", "https://github.com/jane"))),
         SessionHeaderCard("Keynote", "Apr 13 09:00 - 09:45", "Hall 1", roomLink = true),
         SectionCard("10:30"),
-        NowNextCard("Now", "10:30", hasPrevious = true, hasNext = true,
+        NowNextCard("Now", "10:30", hasPrevious = true, hasNext = true, startMinute = 630,
             sessions = List(4) { NowNextSession("Talk $it", "Hall $it", "Jane Doe", "https://example.com/$it.png") }),
         CountdownCard("KotlinConf 2026", "in 12 days"),
         VenueCard("Messe München", "Am Messesee, 81829 München"),
@@ -85,6 +85,12 @@ class ContractDataTest {
         // Every photo is bound, a row not drawn too: a widget falls back on an image with no value.
         assertEquals("\"${NowNextContract.NO_PHOTO}\"", NowNextCard("Now", "10:30").toJson()["photo2"].toString())
         assertFalse("more" in NowNextCard("Now", "10:30", sessions = rows.take(2)).toJson())
+    }
+
+    @Test fun nowNextCountsDownOnlyToAMinuteOfTheDay() {
+        assertEquals("675", NowNextCard("Next", "11:15", startMinute = 675).toJson()["startMinute"].toString())
+        assertEquals("-1", NowNextCard("Now", "10:30").toJson()["startMinute"].toString())
+        assertEquals("-1", NowNextCard("Next", "11:15", startMinute = 24 * 60).toJson()["startMinute"].toString())
     }
 
     @Test fun theExperimentHasBothArms() {

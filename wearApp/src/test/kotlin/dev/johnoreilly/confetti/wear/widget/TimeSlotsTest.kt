@@ -3,6 +3,7 @@ package dev.johnoreilly.confetti.wear.widget
 import dev.johnoreilly.confetti.wear.complication.Previews
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -60,6 +61,17 @@ class TimeSlotsTest {
         assertEquals(at("11:00"), WidgetRefreshWorker.nextBoundary(slots, at("10:20")))
         assertEquals(at("10:15"), WidgetRefreshWorker.nextBoundary(slots, at("10:00")))
         assertNull(WidgetRefreshWorker.nextBoundary(slots, at("13:00")))
+    }
+
+    @Test fun theCountdownStartIsAMinuteOfTheWatchsDay() {
+        // 10:20 in Berlin: the 11:15 slot is 675 on a Berlin watch, 615 on a London one.
+        val snapshot = Previews.snapshot
+        val next = LocalDateTime.parse("2026-05-21T11:15")
+        assertEquals(675, snapshot.deviceMinuteOfDay(next, TimeZone.of("Europe/Berlin")))
+        assertEquals(615, snapshot.deviceMinuteOfDay(next, TimeZone.of("Europe/London")))
+        // Started, or tomorrow on the watch: nothing to count down to.
+        assertNull(snapshot.deviceMinuteOfDay(LocalDateTime.parse("2026-05-21T10:15"), TimeZone.of("Europe/Berlin")))
+        assertNull(snapshot.deviceMinuteOfDay(LocalDateTime.parse("2026-05-21T23:30"), TimeZone.of("Asia/Tokyo")))
     }
 
     @Test fun phases() {

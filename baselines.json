@@ -1956,7 +1956,7 @@
     "functionName": "SettingsListViewLongPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewLongPreview_Devices_Large_Round-10efc2a2_SCROLL_long.png",
-    "sha256": "093ba60eb8f40ac630bb86f70673eaa448204fde35db63ee800e5c5f11bc677e",
+    "sha256": "c64aebee4c5eff57f6c6cb063c519f0c0db150bd07d436f3c58dbb5d1e7306ec",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewLongPreview_Devices - Small Round": {
@@ -1972,7 +1972,23 @@
     "functionName": "SettingsListViewLongPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewLongPreview_Devices_Small_Round-3819f245_SCROLL_long.png",
-    "sha256": "16cc28fdeba2679c21ecdb2a05ee40412164379579bfef1aa849ed58e7fb4db1",
+    "sha256": "7644f0951976a61aef89e4fbe54115ed0a4b742ab8c1f1c5334e9164b444ff14",
+    "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewManagedByPhonePreview_Devices - Large Round": {
+    "captureLabel": "",
+    "functionName": "SettingsListViewManagedByPhonePreview",
+    "module": "wearApp",
+    "renderBasename": "SettingsListViewManagedByPhonePreview_Devices_Large_Round-cb95ad5c.png",
+    "sha256": "7b37450c89c43c2b15dc870f1981d89a036981ce46e0617294bd2625cc6feeab",
+    "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewManagedByPhonePreview_Devices - Small Round": {
+    "captureLabel": "",
+    "functionName": "SettingsListViewManagedByPhonePreview",
+    "module": "wearApp",
+    "renderBasename": "SettingsListViewManagedByPhonePreview_Devices_Small_Round-c10dfe01.png",
+    "sha256": "adc8810f0048fe191fa4029432647590707494d73e226ae6d5332925a6d3c0ef",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Devices - Large Round": {
@@ -1980,7 +1996,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Devices_Large_Round-a69b53b2.png",
-    "sha256": "b4d873d1bb18bff8095ca5a098c3b053b01eddc96b58171163ee50c75e88206e",
+    "sha256": "13cead8195fa93912634407af4c7aa9609c063627547a5a023286a8aaadb1729",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Devices - Small Round": {
@@ -1988,7 +2004,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Devices_Small_Round-b17b04f2.png",
-    "sha256": "b6659a7286a53b79c4e7ccd2b176b27c2b1725113d98fdc4a6df8fbd9d9dcca8",
+    "sha256": "ceb2ea098846e87e38d1ca9837ebce407ecfe07542ceb7e5e723666eebb219af",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Large": {
@@ -1996,7 +2012,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Fonts_Large-73c8c132.png",
-    "sha256": "db401b9a5bfdd40a7b849de98c481d11d15037fd975026b1c264b73800599f31",
+    "sha256": "e1474709d5e5f39338a0d2c630f64b59979ce7d039e5199e6b44c4c6c397d628",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Larger": {
@@ -2004,7 +2020,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Fonts_Larger-56c5f9e9.png",
-    "sha256": "b4dca07b8d3c7dae3a692faa0cc30f3f6ae761c494e12cb032ddeed49567250c",
+    "sha256": "28791b9710deec1bc87ac02d1e5014e9e3ba5b39f3272c003a790e72ba1951f1",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Largest": {
@@ -2012,7 +2028,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Fonts_Largest-5fd1a530.png",
-    "sha256": "51981295c4b7413e614499e034fff05a05f3dc499a14322a2dd9eaa87897ee36",
+    "sha256": "e94c534ad87674a461bfb1a084167a70e38f9e53938e5817ab9bb1e3579c1de1",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Medium": {
@@ -2020,7 +2036,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Fonts_Medium-a595862e.png",
-    "sha256": "2e807ca6e9655a286e002bb3e975fb4cd8f87a018925cb2f7cfb168a0663b1ca",
+    "sha256": "f0650a37af9ed8837fb28cd6f313f85e130aec644733c110a691b898fc555fb2",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Normal": {
@@ -2028,7 +2044,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Fonts_Normal-5ba4d19c.png",
-    "sha256": "bb4cadbcf6ce35c849d5d43157202fe4fcfabeb364b16a373282cc300e88e707",
+    "sha256": "5c2ad97e050bfe4b77e7baecbfd1759ffee1c1217f8445da5d0ce2a38946d346",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Small": {
@@ -2036,7 +2052,7 @@
     "functionName": "SettingsListViewPreview",
     "module": "wearApp",
     "renderBasename": "SettingsListViewPreview_Fonts_Small-4660321a.png",
-    "sha256": "72ccd0aaa6866142e069437262fea7cae4caf25ac4ba167d416394315f832906",
+    "sha256": "c0615145bec3b3c63b86714ada54e1cb14f30cc4d942c6840712f154e616fb62",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/settings/SettingsListView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.speakerdetails.SpeakerDetailsViewKt.SpeakerDetailsViewPreview_Devices - Large Round": {

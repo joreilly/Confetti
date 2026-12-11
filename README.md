@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 129 preview(s) across 4 module(s) · 12 error(s) · 3 warning(s) · 8 info._
+_Auto-generated from `compose-preview/a11y/pr`. 127 preview(s) across 4 module(s) · 12 error(s) · 3 warning(s) · 8 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -347,18 +347,6 @@ _No findings._
 ### `SessionDetailViewLoadedPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionDetailViewLoadedPreview_Phone_large-23f0403a.a11y.png" width="400" />
-
-_No findings._
-
-### `SessionDetailsUILoadingPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionDetailsUILoadingPreview_Loading-fde6738e.a11y.png" width="400" />
-
-_No findings._
-
-### `SessionDetailsUIPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionDetailsUIPreview_Phone_large-7cdbb2b5.a11y.png" width="400" />
 
 _No findings._
 

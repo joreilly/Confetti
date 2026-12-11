@@ -10,7 +10,12 @@
             android:name="com.google.android.gms.permission.AD_ID"
             tools:node="remove" />
 
-    <uses-sdk tools:overrideLibrary="ai.koog.koog.agents,ai.koog.agents.core,ai.koog.agents.features.event.handler,ai.koog.agents.features.memory,ai.koog.agents.features.opentelemetry,ai.koog.agents.features.snapshot,ai.koog.agents.features.tokenizer,ai.koog.agents.features.trace,ai.koog.agents.mcp.metadata,ai.koog.agents.tools,ai.koog.agents.utils,ai.koog.embeddings.base,ai.koog.embeddings.llm,ai.koog.http.client.core,ai.koog.http.client.ktor,ai.koog.prompt.cache.files,ai.koog.prompt.cache.model,ai.koog.prompt.executor.anthropic.client,ai.koog.prompt.executor.bedrock.client,ai.koog.prompt.executor.cached,ai.koog.prompt.executor.clients,ai.koog.prompt.executor.deepseek.client,ai.koog.prompt.executor.google.client,ai.koog.prompt.executor.llms.all,ai.koog.prompt.executor.mistralai.client,ai.koog.prompt.executor.model,ai.koog.prompt.executor.ollama.client,ai.koog.prompt.executor.openai.client,ai.koog.prompt.executor.openai.client.base,ai.koog.prompt.executor.openrouter.client,ai.koog.prompt.llm,ai.koog.prompt.markdown,ai.koog.prompt.model,ai.koog.prompt.processor,ai.koog.prompt.structure,ai.koog.prompt.tokenizer,ai.koog.prompt.xml,ai.koog.rag.base,ai.koog.rag.vector,ai.koog.serialization.core,ai.koog.utils" />
+    <!--
+      Glance Wear needs API 29/30; the app's minSdk is lower. A watch only binds a widget provider
+      where it hosts widgets (Wear OS 6 and later), so the widget services never start on an older
+      one, and SurfaceUpdater skips widget updates below API 30.
+    -->
+    <uses-sdk tools:overrideLibrary="androidx.glance.wear, androidx.glance.wear.core, androidx.compose.remote.creation.compose, androidx.compose.remote.creation.core, ai.koog.koog.agents,ai.koog.agents.core,ai.koog.agents.features.event.handler,ai.koog.agents.features.memory,ai.koog.agents.features.opentelemetry,ai.koog.agents.features.snapshot,ai.koog.agents.features.tokenizer,ai.koog.agents.features.trace,ai.koog.agents.mcp.metadata,ai.koog.agents.tools,ai.koog.agents.utils,ai.koog.embeddings.base,ai.koog.embeddings.llm,ai.koog.http.client.core,ai.koog.http.client.ktor,ai.koog.prompt.cache.files,ai.koog.prompt.cache.model,ai.koog.prompt.executor.anthropic.client,ai.koog.prompt.executor.bedrock.client,ai.koog.prompt.executor.cached,ai.koog.prompt.executor.clients,ai.koog.prompt.executor.deepseek.client,ai.koog.prompt.executor.google.client,ai.koog.prompt.executor.llms.all,ai.koog.prompt.executor.mistralai.client,ai.koog.prompt.executor.model,ai.koog.prompt.executor.ollama.client,ai.koog.prompt.executor.openai.client,ai.koog.prompt.executor.openai.client.base,ai.koog.prompt.executor.openrouter.client,ai.koog.prompt.llm,ai.koog.prompt.markdown,ai.koog.prompt.model,ai.koog.prompt.processor,ai.koog.prompt.structure,ai.koog.prompt.tokenizer,ai.koog.prompt.xml,ai.koog.rag.base,ai.koog.rag.vector,ai.koog.serialization.core,ai.koog.utils" />
 
     <application
             android:name=".wear.ConfettiApplication"
@@ -79,7 +84,7 @@
                 android:name=".wear.complication.NextSessionComplicationService"
                 android:exported="true"
                 android:icon="@drawable/ic_launcher_round"
-                android:label="@string/app_name"
+                android:label="@string/complication_next_bookmark_label"
                 android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
@@ -93,20 +98,142 @@
                     android:value="900" />
         </service>
 
+
+        <!-- Complications: the next bookmark (above), the next slot, days to go, the venue. -->
         <service
-                android:name=".wear.tile.CurrentSessionsTileService"
-                android:description="@string/app_name"
+                android:name=".wear.complication.NowNextComplicationService"
                 android:exported="true"
                 android:icon="@drawable/ic_launcher_round"
-                android:label="@string/app_name"
+                android:label="@string/complication_now_next_label"
+                android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                    android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                    android:value="SHORT_TEXT,LONG_TEXT,SMALL_IMAGE" />
+            <meta-data
+                    android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                    android:value="900" />
+        </service>
+
+        <service
+                android:name=".wear.complication.CountdownComplicationService"
+                android:exported="true"
+                android:icon="@drawable/ic_launcher_round"
+                android:label="@string/complication_countdown_label"
+                android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                    android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                    android:value="SHORT_TEXT,LONG_TEXT,RANGED_VALUE" />
+            <meta-data
+                    android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                    android:value="3600" />
+        </service>
+
+        <service
+                android:name=".wear.complication.VenueComplicationService"
+                android:exported="true"
+                android:icon="@drawable/ic_launcher_round"
+                android:label="@string/complication_venue_label"
+                android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                    android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                    android:value="MONOCHROMATIC_IMAGE,SHORT_TEXT,LONG_TEXT" />
+            <meta-data
+                    android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                    android:value="0" />
+        </service>
+
+        <!-- Wear Widgets (Glance Wear): one service per container type. They replace the tile. -->
+        <service
+                android:name=".wear.widget.NowNextSmallWidgetService"
+                android:exported="true"
+                android:icon="@drawable/ic_launcher_round"
+                android:label="@string/widget_now_next_label"
                 android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
-                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
             </intent-filter>
-
             <meta-data
-                    android:name="androidx.wear.tiles.PREVIEW"
-                    android:resource="@drawable/tile_preview" />
+                    android:name="androidx.glance.wear.widget.provider"
+                    android:resource="@xml/widget_now_next_small" />
         </service>
+
+        <service
+                android:name=".wear.widget.NowNextLargeWidgetService"
+                android:exported="true"
+                android:icon="@drawable/ic_launcher_round"
+                android:label="@string/widget_now_next_label"
+                android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                    android:name="androidx.glance.wear.widget.provider"
+                    android:resource="@xml/widget_now_next_large" />
+        </service>
+
+        <service
+                android:name=".wear.widget.CountdownWidgetService"
+                android:exported="true"
+                android:icon="@drawable/ic_launcher_round"
+                android:label="@string/widget_countdown_label"
+                android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                    android:name="androidx.glance.wear.widget.provider"
+                    android:resource="@xml/widget_countdown" />
+        </service>
+
+        <service
+                android:name=".wear.widget.VenueSmallWidgetService"
+                android:exported="true"
+                android:icon="@drawable/ic_launcher_round"
+                android:label="@string/widget_venue_label"
+                android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                    android:name="androidx.glance.wear.widget.provider"
+                    android:resource="@xml/widget_venue_small" />
+        </service>
+
+        <service
+                android:name=".wear.widget.VenueLargeWidgetService"
+                android:exported="true"
+                android:icon="@drawable/ic_launcher_round"
+                android:label="@string/widget_venue_label"
+                android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                    android:name="androidx.glance.wear.widget.provider"
+                    android:resource="@xml/widget_venue_large" />
+        </service>
+
+        <!-- The Now/Next widget's ‹ and › taps. -->
+        <receiver
+                android:name=".wear.widget.SlotStepReceiver"
+                android:exported="false" />
+
+        <!-- Directions to the venue, from a widget or complication: no UI of its own. -->
+        <activity
+                android:name=".wear.widget.DirectionsActivity"
+                android:exported="false"
+                android:excludeFromRecents="true"
+                android:noHistory="true"
+                android:taskAffinity=".directions"
+                android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest> 

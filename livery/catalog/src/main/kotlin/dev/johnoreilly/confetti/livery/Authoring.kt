@@ -20,6 +20,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
@@ -93,6 +94,14 @@ fun inputBool(input: Input): RemoteBoolean {
 fun themeColor(role: String, initial: Color): RemoteColor {
     LocalTemplateScope.current.readTheme(role)
     return rememberNamedRemoteColor(role, RemoteColor(initial.toArgb()))
+}
+
+/** An int input, starting at its default until the host binds it. */
+@Composable
+fun inputInt(input: Input): RemoteInt {
+    require(input.type == InputType.Int) { "${input.name} is ${input.type}" }
+    LocalTemplateScope.current.read(input)
+    return rememberNamedRemoteInt(input.name, input.default?.jsonPrimitive?.intOrNull ?: 0)
 }
 
 /** How many items of [list] are bound (`<list>.count`, PROTOCOL §4.1); 0 until the host sets it. */

@@ -7,6 +7,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
 import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
+import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteDrawScope
@@ -30,6 +31,7 @@ import ee.schimke.composeai.rccreation.compose.modifier.visibility
 import ee.schimke.composeai.rccreation.compose.shapes.RemoteRoundedCornerShape
 import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.state.RemoteColor
+import ee.schimke.composeai.rccreation.compose.state.RemoteString
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.rs
@@ -139,26 +141,7 @@ val KotlinConfWearWidget = WearWidgetStyle(
 fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val C = SessionContract
     val c = brandColors(style.brand)
-    val defaults = if (size == WearWidgetSize.Large) RcWearHost.Default.large else RcWearHost.Default.small
-    // The watch's own corner radius (the same named value the container reads), so the illustration
-    // is cut to the host's shape: a squircle's 26 dp, a stadium's 999.
-    val corner = RemoteDp.createNamedRemoteDp(RcWearContainer.CORNER_RADIUS, defaults.cornerRadiusDp, RemoteState.Domain.User)
-    val base = RemoteColor(style.background.base)
-    RcWearTemplateContainer(
-        modifier = RemoteModifier
-            .fillMaxSize()
-            .clip(RemoteRoundedCornerShape(corner))
-            // The background's base, then the illustration, then the container's own layers, edge
-            // and content over them (its fill left clear, below).
-            .drawWithContent {
-                drawRect(RemotePaint { color = base })
-                art(style.art, c)
-                drawContent()
-            }
-            .clickable(emit(C.open)),
-        background = style.background.copy(base = Color.Transparent),
-        defaults = defaults,
-    ) {
+    WearWidgetFrame(style, size, onClick = emit(C.open)) {
         when (size) {
             // 60 dp tall: the time over the title, one line each.
             WearWidgetSize.Small -> RemoteColumn(
@@ -187,6 +170,51 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
         }
     }
 }
+
+/**
+ * A series' Wear widget container: the watch's own shape (its corner radius, read from the named
+ * value the container reads too), filled with [style]'s background and illustration, and
+ * RcWearTemplateContainer's padding round [content]. [overlay] is drawn over the whole container,
+ * padding included: what sits out at the edges, such as Now & Next's step chevrons.
+ */
+@Composable
+fun WearWidgetFrame(
+    style: WearWidgetStyle,
+    size: WearWidgetSize,
+    onClick: RemoteAction? = null,
+    overlay: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    val c = brandColors(style.brand)
+    val defaults = wearDefaults(size)
+    // The watch's own corner radius (the same named value the container reads), so the illustration
+    // is cut to the host's shape: a squircle's 26 dp, a stadium's 999.
+    val corner = RemoteDp.createNamedRemoteDp(RcWearContainer.CORNER_RADIUS, defaults.cornerRadiusDp, RemoteState.Domain.User)
+    val base = RemoteColor(style.background.base)
+    val frame = RemoteModifier
+        .fillMaxSize()
+        .clip(RemoteRoundedCornerShape(corner))
+        // The background's base, then the illustration, then the container's own layers, edge
+        // and content over them (its fill left clear, below).
+        .drawWithContent {
+            drawRect(RemotePaint { color = base })
+            art(style.art, c)
+            drawContent()
+        }
+    RemoteBox(modifier = onClick?.let { frame.clickable(it) } ?: frame) {
+        RcWearTemplateContainer(
+            modifier = RemoteModifier.fillMaxSize(),
+            background = style.background.copy(base = Color.Transparent),
+            defaults = defaults,
+        ) {
+            content()
+        }
+        overlay()
+    }
+}
+
+internal fun wearDefaults(size: WearWidgetSize) =
+    if (size == WearWidgetSize.Large) RcWearHost.Default.large else RcWearHost.Default.small
 
 /** Below this content width a large container gets the narrow layout. */
 private const val NARROW_DP = 150
@@ -239,14 +267,19 @@ private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, titleLines: Int)
 /** "Now", while the session runs: still, as a widget has no clock to pulse with. */
 @Composable
 private fun NowPill(live: RemoteBoolean, background: RemoteColor, content: RemoteColor) {
+    WearPill("Now".rs, background, content, RemoteModifier.visibility(live.visibleIf()))
+}
+
+/** A small filled pill of [text]: the session's "Now", Now & Next's slot. */
+@Composable
+internal fun WearPill(text: RemoteString, background: RemoteColor, content: RemoteColor, modifier: RemoteModifier = RemoteModifier) {
     RemoteBox(
-        modifier = RemoteModifier
-            .visibility(live.visibleIf())
+        modifier = modifier
             .clip(RemoteRoundedCornerShape(50.rdp))
             .background(background)
             .padding(horizontal = 6.rdp, vertical = 1.rdp),
     ) {
-        Label("Now".rs, content, size = 10)
+        Label(text, content, size = 10)
     }
 }
 

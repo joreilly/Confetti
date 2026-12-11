@@ -18,7 +18,9 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.BuildConfig
+import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.di.appModule
 import dev.johnoreilly.confetti.work.setupDailyRefresh
 import okhttp3.Call
@@ -68,19 +70,27 @@ open class ConfettiApplication : Application(), ImageLoaderFactory {
         }
 
         val callFactory = get<Call.Factory>()
-        URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
-            val requestType = if (request.url.pathSegments.contains("firelog")) {
-                RequestType.LogsRequest
-            } else {
-                RequestType.ApiRequest
-            }
+        try {
+            URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
+                val requestType = if (request.url.pathSegments.contains("firelog")) {
+                    RequestType.LogsRequest
+                } else {
+                    RequestType.ApiRequest
+                }
 
-            val finalRequest = request.withDefaultRequestType(requestType)
+                val finalRequest = request.withDefaultRequestType(requestType)
 
-            callFactory.newCall(finalRequest)
-        })
+                callFactory.newCall(finalRequest)
+            })
+        } catch (_: Error) {
+            // The factory can be set once per JVM. A real process creates the Application once,
+            // but Robolectric (tests, a preview render per activity) creates it again in one JVM.
+        }
 
         setupDailyRefresh(get())
+
+        // The widgets and complications follow the selected conference.
+        get<ConfettiRepository>().addConferenceListener { _, _ -> get<SurfaceUpdater>().updateAll() }
     }
 
     companion object {

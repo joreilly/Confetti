@@ -214,3 +214,75 @@ data class SectionCard(val title: String) : ContractData {
 
     override fun values(): Map<Field, Any> = mapOf(SectionContract.title to SectionContract.title.fit(title))
 }
+
+/** A session of a [NowNextCard]: its row, and its first speaker's photo. */
+data class NowNextSession(
+    val title: String,
+    val room: String? = null,
+    val speakers: String? = null,
+    /**
+     * The first speaker's photo as an image value: https, or an app image (`app:<key>`, which the
+     * app's own loader draws, at the size the design asks). Anything else draws the placeholder.
+     */
+    val photo: String? = null,
+)
+
+/** `confetti/now-next@1`. */
+data class NowNextCard(
+    val label: String,
+    val time: String,
+    val hasPrevious: Boolean = false,
+    val hasNext: Boolean = false,
+    /** The slot's start as a minute of the watch's day while it is ahead today there; null otherwise. */
+    val startMinute: Int? = null,
+    /** The slot's sessions, bookmarked first; past [NowNextContract.MAX_SESSIONS] they are counted in "more". */
+    val sessions: List<NowNextSession> = emptyList(),
+) : ContractData {
+    override val contract get() = NowNextContract
+
+    override fun values(): Map<Field, Any> = buildMap {
+        val c = NowNextContract
+        put(c.label, c.label.fit(label))
+        put(c.time, c.time.fit(time))
+        put(c.hasPrevious, hasPrevious)
+        put(c.hasNext, hasNext)
+        put(c.startMinute, startMinute?.takeIf { it in 0 until 24 * 60 } ?: NowNextContract.NOT_TODAY)
+        val shown = sessions.take(c.sessions.max)
+        shown.takeIf { it.isNotEmpty() }?.let { rows ->
+            put(c.sessions, rows.map { s ->
+                buildMap<Input, Any> {
+                    put(c.sessionTitle, c.sessionTitle.fit(s.title))
+                    s.room?.takeIf { it.isNotBlank() }?.let { put(c.sessionRoom, c.sessionRoom.fit(it)) }
+                    s.speakers?.takeIf { it.isNotBlank() }?.let { put(c.sessionSpeakers, c.sessionSpeakers.fit(it)) }
+                }
+            })
+        }
+        // Every photo is bound, a row with none (or none drawn) to the clear placeholder.
+        c.photos.forEachIndexed { i, photo ->
+            put(photo, shown.getOrNull(i)?.photo?.takeIf { it.startsWith("https://") || it.startsWith("app:") } ?: NowNextContract.NO_PHOTO)
+        }
+        (sessions.size - shown.size).takeIf { it > 0 }?.let { put(c.more, c.more.fit("+$it more")) }
+    }
+}
+
+/** `confetti/countdown@1`. */
+data class CountdownCard(val name: String, val value: String) : ContractData {
+    override val contract get() = CountdownContract
+
+    override fun values(): Map<Field, Any> = buildMap {
+        val c = CountdownContract
+        put(c.name, c.name.fit(name))
+        put(c.value, c.value.fit(value))
+    }
+}
+
+/** `confetti/venue@1`. */
+data class VenueCard(val name: String, val address: String? = null) : ContractData {
+    override val contract get() = VenueContract
+
+    override fun values(): Map<Field, Any> = buildMap {
+        val c = VenueContract
+        put(c.name, c.name.fit(name))
+        putText(c.address, address)
+    }
+}

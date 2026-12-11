@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The widget previews' tooling and its Remote Compose player (debug only) need API 29, as Glance Wear does: see main's manifest. -->
+    <uses-sdk tools:overrideLibrary="androidx.glance.wear.tooling.preview, androidx.compose.remote.player.compose, androidx.compose.remote.player.core" />
+</manifest>

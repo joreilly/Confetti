@@ -10,8 +10,7 @@ import dev.johnoreilly.confetti.toTimeZone
 import dev.johnoreilly.confetti.utils.ClientQuery.toUiState
 import dev.johnoreilly.confetti.utils.QueryResult
 import dev.johnoreilly.confetti.utils.nowAtTimeZone
-import dev.johnoreilly.confetti.wear.complication.ComplicationUpdater
-import dev.johnoreilly.confetti.wear.tile.TileUpdater
+import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onEach
@@ -35,8 +34,7 @@ class DefaultBookmarksComponent(
     private val coroutineScope = coroutineScope()
 
     val repository: ConfettiRepository by inject()
-    private val tileUpdater: TileUpdater by inject()
-    private val complicationUpdater: ComplicationUpdater by inject()
+    private val surfaceUpdater: SurfaceUpdater by inject()
 
     override val uiState: StateFlow<QueryResult<BookmarksUiState>> =
         repository.bookmarkedSessionsQuery(conference, user?.uid, user, FetchPolicy.NetworkFirst)
@@ -44,8 +42,7 @@ class DefaultBookmarksComponent(
                 it.toUiState()
             }.onEach {
                 if (it is QueryResult.Success && it.cacheInfo?.isCacheHit != true) {
-                    tileUpdater.updateAll()
-                    complicationUpdater.update()
+                    surfaceUpdater.updateAll()
                 }
             }.stateIn(coroutineScope, SharingStarted.Lazily, QueryResult.Loading)
 

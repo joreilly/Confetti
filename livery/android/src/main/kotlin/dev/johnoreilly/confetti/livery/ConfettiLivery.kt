@@ -17,6 +17,8 @@ import ee.schimke.livery.client.Clock
 import ee.schimke.livery.client.FileBlobStore
 import ee.schimke.livery.client.FileKeyValueStore
 import ee.schimke.livery.client.ImageResolver
+import okio.ByteString
+import okio.ByteString.Companion.decodeBase64
 import ee.schimke.livery.client.JavaCrypto
 import ee.schimke.livery.client.KtorFetcher
 import ee.schimke.livery.client.StaticSource
@@ -176,6 +178,11 @@ fun confettiLiveryStyling(
      * a refreshed catalog downloads their templates too.
      */
     extraTargets: List<PlayerCapabilities> = emptyList(),
+    /**
+     * The app's own images, by the key after `app:` in an image value, at the size the document
+     * draws them (a watch's speaker photos, small enough for a widget). Null for a key it hasn't.
+     */
+    appImages: suspend (key: String, widthPx: Int, heightPx: Int) -> ByteString? = { _, _, _ -> null },
 ): LiveryStyling {
     val capabilities = LiveryStyling.inApp(shaders)
     val app = context.applicationContext
@@ -212,12 +219,17 @@ fun confettiLiveryStyling(
             ImageResolver(
                 repository, fetcher, JavaCrypto,
                 directHosts = setOf("sessionize.com", "storage.googleapis.com", "githubusercontent.com"),
+                // The app's own images, and Now & Next's clear stand-in for a session with no photo.
+                app = { key, w, h -> if ("app:$key" == NowNextContract.NO_PHOTO) ClearPixel else appImages(key, w, h) },
             )
         },
         refresh = refresh,
         capabilities = capabilities,
     )
 }
+
+/** A 1×1 transparent PNG. */
+private val ClearPixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=".decodeBase64()!!
 
 @Suppress("DEPRECATION")
 private fun appVersion(context: Context): Long =

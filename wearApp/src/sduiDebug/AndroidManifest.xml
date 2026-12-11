@@ -42,5 +42,86 @@
                 android:name="androidx.glance.wear.widget.provider"
                 android:resource="@xml/next_session_widget_large" />
         </service>
+
+        <!--
+          The app's conference widgets, drawn from the conference series' Livery catalog
+          (ConferenceLiveryWidgets.kt) in place of the app's own: the app's services are removed,
+          so the picker offers each widget once, with the same names and containers.
+        -->
+        <service android:name=".wear.widget.NowNextSmallWidgetService" tools:node="remove" />
+        <service android:name=".wear.widget.NowNextLargeWidgetService" tools:node="remove" />
+        <service android:name=".wear.widget.CountdownWidgetService" tools:node="remove" />
+        <service android:name=".wear.widget.VenueSmallWidgetService" tools:node="remove" />
+        <service android:name=".wear.widget.VenueLargeWidgetService" tools:node="remove" />
+
+        <service
+            android:name=".wear.sdui.widget.LiveryNowNextSmallWidgetService"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_now_next_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_now_next_small" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryNowNextLargeWidgetService"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_now_next_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_now_next_large" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryCountdownWidgetService"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_countdown_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_countdown" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryVenueSmallWidgetService"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_venue_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_venue_small" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryVenueLargeWidgetService"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_venue_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_venue_large" />
+        </service>
     </application>
 </manifest>

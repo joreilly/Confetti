@@ -116,7 +116,7 @@ abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
         /** Each widget instance's last drawn session (conference, id): what its tap opens. */
         private val shown = ConcurrentHashMap<Int, Pair<String, String>>()
 
-        /** Redraws every placed widget: after a bookmark changes, as the tile is. */
+        /** Redraws every placed widget: after a bookmark changes. */
         suspend fun updateAll(context: Context) {
             NextSessionSmallWidget().triggerUpdateAll(context)
             NextSessionLargeWidget().triggerUpdateAll(context)
@@ -142,8 +142,8 @@ fun interface NextSessionSource {
 }
 
 /**
- * The bookmarked session on now, else the next to start, from Apollo's cache (as the tile reads
- * it): a widget never waits on the network.
+ * The bookmarked session on now, else the next to start, from Apollo's cache: a widget
+ * never waits on the network.
  */
 class BookmarkedNextSession(
     private val repository: ConfettiRepository,

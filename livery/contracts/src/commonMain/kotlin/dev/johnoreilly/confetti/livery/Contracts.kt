@@ -113,6 +113,9 @@ abstract class ConfettiContract(
     protected fun bool(name: String, default: Boolean = false, description: String? = null) =
         add(Input(name, InputType.Bool, default = JsonPrimitive(default), description = description))
 
+    protected fun int(name: String, default: Int, description: String? = null) =
+        add(Input(name, InputType.Int, default = JsonPrimitive(default), description = description))
+
     protected fun image(name: String, description: String? = null) =
         add(Input(name, InputType.Image, description = description))
 
@@ -432,9 +435,110 @@ object SectionContract : ConfettiContract("confetti/section", 1, 0, "Section hea
     )
 }
 
+/**
+ * The Wear "Now & Next" widget: one time slot of the agenda (the one on now, unless the user has
+ * stepped back or forward), its sessions bookmarked first, with a speaker's photo each. A widget's
+ * taps carry no argument the document builds, so each row has its own `open<n>` action and the
+ * steps are two actions; the app knows which sessions it bound.
+ */
+object NowNextContract : ConfettiContract("confetti/now-next", 1, 0, "Now & Next", DataSource.App, "now-next") {
+    val label = string("label", required = true, maxLength = 12, description = "how the slot relates to now: Now, Next, Earlier or Later")
+    val time = string("time", required = true, maxLength = 20, description = "the slot's start, already formatted, e.g. 10:30")
+    val hasPrevious = bool("canStepBack", description = "there is an earlier slot to step back to")
+    val hasNext = bool("canStepForward", description = "there is a later slot to step forward to")
+    val more = string("more", maxLength = 16, description = "the sessions not drawn, already formatted, e.g. +2 more")
+
+    /**
+     * The slot's start as a minute of the watch's own day, while it is still ahead and later today
+     * there: a design counts down to it from the watch's clock ("in 12 min"), so the widget needn't
+     * be redrawn every minute. [NOT_TODAY] when it has started or isn't today on the watch.
+     */
+    val startMinute = int("startMinute", default = NOT_TODAY,
+        description = "the slot's start as a minute of the watch's day (0-1439) while it is ahead today there, else -1")
+
+    /** The slot's sessions, bookmarked first: a design draws as many as fit, up to [MAX_SESSIONS]. */
+    val sessions = list("sessions", max = MAX_SESSIONS, description = "bookmarked first, then by room") {
+        string("title", required = true, maxLength = 120, description = "a bookmarked session's starts with ★")
+        string("room", maxLength = 30)
+        string("speakers", maxLength = 80, description = "names, comma separated")
+    }
+    val sessionTitle = sessions.item.getValue("title")
+    val sessionRoom = sessions.item.getValue("room")
+    val sessionSpeakers = sessions.item.getValue("speakers")
+
+    /** Each session's first speaker's photo (or [NO_PHOTO]): an image is a top-level input, so one per row. */
+    val photos = List(MAX_SESSIONS) { image("photo$it", description = "the first speaker of sessions.$it") }
+
+    val previous = action("previous", "app:previous-slot", description = "the slot before this one")
+    val next = action("next", "app:next-slot", description = "the slot after this one")
+    val agenda = action("agenda", "app:open-agenda", description = "the day's agenda, at this slot")
+    val open = List(MAX_SESSIONS) { action("open$it", "app:open-session", description = "sessions.$it") }
+
+    const val MAX_SESSIONS = 3
+
+    /** [startMinute] when there is nothing to count down to. */
+    const val NOT_TODAY = -1
+
+    /**
+     * What a photo with no picture is bound to: a widget falls back whole when an image it reads
+     * has no value, so every photo is bound, and the app's image loader draws this one clear (the
+     * design's placeholder behind it shows).
+     */
+    const val NO_PHOTO = "app:no-photo"
+
+    private fun row(title: String, room: String, speakers: String) =
+        mapOf(sessionTitle to title, sessionRoom to room, sessionSpeakers to speakers)
+
+    override val examples get() = mapOf(
+        "default" to mapOf(label to "Now", time to "10:30", hasPrevious to true, hasNext to true, more to "+2 more",
+            sessions to listOf(
+                row("★ Building adaptive apps with Compose", "Hall 1", "Jane Doe"),
+                row("Testing coroutines without tears", "Hall 2", "John Smith"),
+                row("Gradle builds at scale", "Room 3", "Ana Lima"),
+            )),
+        "kotlinconf" to mapOf(label to "Next", time to "11:15", startMinute to 675, hasPrevious to true, hasNext to true,
+            sessions to listOf(
+                row("★ What's new in Kotlin 2.4", "Auditorium", "Alex Kotlin"),
+                row("Compose Multiplatform on iOS", "Room 14", "Sam Jet"),
+            )),
+        "long" to mapOf(label to "Earlier", time to "Twenty characters xx", hasNext to true, more to "+12 more",
+            sessions to List(MAX_SESSIONS) {
+                row("A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #$it",
+                    "Room with a long name x", "Speaker One, Speaker Two, Speaker Three")
+            }),
+    )
+}
+
+/** The Wear countdown widget: days until the conference, or which day of it this is. */
+object CountdownContract : ConfettiContract("confetti/countdown", 1, 0, "Conference countdown", DataSource.App, "countdown") {
+    val name = string("name", required = true, maxLength = 40)
+    val value = string("value", required = true, maxLength = 24, description = "already formatted, e.g. in 12 days or Day 2 of 3")
+    val open = action("open", "app:open-conference")
+
+    override val examples get() = mapOf(
+        "default" to mapOf(name to "droidcon London", value to "in 12 days"),
+        "kotlinconf" to mapOf(name to "KotlinConf 2026", value to "Day 2 of 3"),
+        "long" to mapOf(name to "A conference name that is forty chars xx", value to "Twenty-four chars of day"),
+    )
+}
+
+/** The Wear venue widget: where the conference is, and directions there. */
+object VenueContract : ConfettiContract("confetti/venue", 1, 0, "Conference venue", DataSource.App, "venue") {
+    val name = string("name", required = true, maxLength = 60)
+    val address = string("address", maxLength = 120)
+    val directions = action("directions", "app:directions", description = "the watch's maps app, at the venue")
+
+    override val examples get() = mapOf(
+        "default" to mapOf(name to "Business Design Centre", address to "52 Upper Street, London N1 0QH"),
+        "kotlinconf" to mapOf(name to "Messe München", address to "Am Messesee, 81829 München"),
+        "long" to mapOf(name to "A venue name that runs on for quite a while, sixty chars xx",
+            address to "An address that runs to the full one hundred and twenty characters it may use, over three lines on a watch, at most!"),
+    )
+}
+
 val AllContracts: List<ConfettiContract> = listOf(
     ConferenceContract, SessionContract, SpeakerContract, PromoContract, BreakContract, TitleContract,
-    SpeakerHeaderContract, SessionHeaderContract, SectionContract,
+    SpeakerHeaderContract, SessionHeaderContract, SectionContract, NowNextContract, CountdownContract, VenueContract,
 )
 
 /**

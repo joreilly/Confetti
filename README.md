@@ -163,6 +163,7 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 
 | Preview | Image |
 |---------|-------|
+| `DirectionsActivity` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/activity__DirectionsActivity.png" width="150" /> |
 | `MainActivity` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/activity__MainActivity.png" width="150" /> |
 | `ConferenceHomeScreenLoading` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferenceHomeScreenLoading_Devices_Large_Round-a9d48560.png" width="150" /> |
 | `ConferenceHomeScreenWithBookmarks` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferenceHomeScreenWithBookmarks_Devices_Large_Round-53879197.png" width="150" /> |
@@ -282,9 +283,6 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `SpeakerDetailsViewPreview · scroll long` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SpeakerDetailsViewPreview_Devices_Large_Round-137728c3_SCROLL_long.png" width="150" /> |
 | `SpeakerDetailsViewPreview · scroll end` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SpeakerDetailsViewPreview_Devices_Small_Round-7bd1adb4.png" width="150" /> |
 | `SpeakerDetailsViewPreview · scroll long` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SpeakerDetailsViewPreview_Devices_Small_Round-7bd1adb4_SCROLL_long.png" width="150" /> |
-| `BookmarksTilePreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/BookmarksTilePreview_wearos_small_round-0de8cfc4.png" width="150" /> |
-| `LoginTilePreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/LoginTilePreview_wearos_small_round-8d1c5048.png" width="150" /> |
-| `NoConferenceTilePreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NoConferenceTilePreview_wearos_small_round-9c0c0598.png" width="150" /> |
 | `ColorSchemeSpecimenPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ColorSchemeSpecimenPreview-8deffbd5.png" width="150" /> |
 | `DayChipPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/DayChipPreview-bed63cff.png" width="150" /> |
 | `PlaceholderButtonPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/PlaceholderButtonPreview-6b648e89.png" width="150" /> |
@@ -311,6 +309,18 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `Color_0x800000Swatches` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/Color_0x800000Swatches-9a9417b9.png" width="150" /> |
 | `DefaultsSwatches` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/DefaultsSwatches-11a5af85.png" width="150" /> |
 | `NotSetSwatches` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NotSetSwatches-dc75f430.png" width="150" /> |
+| `CountdownPreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/CountdownPreview-e9fb0a11_PARAM_0.png" width="150" /> |
+| `CountdownPreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/CountdownPreview-e9fb0a11_PARAM_1.png" width="150" /> |
+| `NowNextLargePreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextLargePreview-9ac5145a_PARAM_0.png" width="150" /> |
+| `NowNextLargePreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextLargePreview-9ac5145a_PARAM_1.png" width="150" /> |
+| `NowNextNoConferencePreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextNoConferencePreview-9c556a5a_PARAM_0.png" width="150" /> |
+| `NowNextNoConferencePreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextNoConferencePreview-9c556a5a_PARAM_1.png" width="150" /> |
+| `NowNextSmallPreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextSmallPreview-9af68aee_PARAM_0.png" width="150" /> |
+| `NowNextSmallPreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextSmallPreview-9af68aee_PARAM_1.png" width="150" /> |
+| `VenueLargePreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/VenueLargePreview-d34e2321_PARAM_0.png" width="150" /> |
+| `VenueLargePreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/VenueLargePreview-d34e2321_PARAM_1.png" width="150" /> |
+| `VenueSmallPreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/VenueSmallPreview-f43a82ed_PARAM_0.png" width="150" /> |
+| `VenueSmallPreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/VenueSmallPreview-f43a82ed_PARAM_1.png" width="150" /> |
 | `AndroidMakers theme` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/wearthemecatalog__AndroidMakers.png" width="150" /> |
 | `Confetti (default) theme` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/wearthemecatalog__Confetti__default_.png" width="150" /> |
 | `DevFest theme` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/wearthemecatalog__DevFest.png" width="150" /> |

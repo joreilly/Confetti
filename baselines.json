@@ -1135,6 +1135,14 @@
     "sha256": "e1eed2dfa178127179470f47dbfd8066d6c7db0c4f30dc8ff085a544c735a158",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/venue/VenueView.kt"
   },
+  "wearApp/activity__DirectionsActivity": {
+    "captureLabel": "",
+    "functionName": "DirectionsActivity",
+    "module": "wearApp",
+    "renderBasename": "activity__DirectionsActivity.png",
+    "sha256": "5aad05fdd4bf3a39432a4a97a6a34e62426b8dcf6596c8724dce99cc588f05c0",
+    "sourceFile": null
+  },
   "wearApp/activity__MainActivity": {
     "captureLabel": "",
     "functionName": "MainActivity",
@@ -2087,30 +2095,6 @@
     "sha256": "bb4bef083ffa014dcb695ceda2112c6b794c80c6db2fd6e71e95cf950dc3f33f",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/speakerdetails/SpeakerDetailsView.kt"
   },
-  "wearApp/dev.johnoreilly.confetti.wear.tile.LoginTilePreviewKt.BookmarksTilePreview_wearos_small_round": {
-    "captureLabel": "",
-    "functionName": "BookmarksTilePreview",
-    "module": "wearApp",
-    "renderBasename": "BookmarksTilePreview_wearos_small_round-0de8cfc4.png",
-    "sha256": "3c0eb3d63dd444d0f0de4317ba5f90ab1177b7e5318a13b6e29d540f4c6e2af4",
-    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/tile/LoginTilePreview.kt"
-  },
-  "wearApp/dev.johnoreilly.confetti.wear.tile.LoginTilePreviewKt.LoginTilePreview_wearos_small_round": {
-    "captureLabel": "",
-    "functionName": "LoginTilePreview",
-    "module": "wearApp",
-    "renderBasename": "LoginTilePreview_wearos_small_round-8d1c5048.png",
-    "sha256": "0db20da6a495763646a4df78b830aad117ba2905d3616f1080de34b9dcb721b2",
-    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/tile/LoginTilePreview.kt"
-  },
-  "wearApp/dev.johnoreilly.confetti.wear.tile.LoginTilePreviewKt.NoConferenceTilePreview_wearos_small_round": {
-    "captureLabel": "",
-    "functionName": "NoConferenceTilePreview",
-    "module": "wearApp",
-    "renderBasename": "NoConferenceTilePreview_wearos_small_round-9c0c0598.png",
-    "sha256": "a517863894395936d2dc53aff7385fcd96790a48d00c82a12a7060bd219e717c",
-    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/tile/LoginTilePreview.kt"
-  },
   "wearApp/dev.johnoreilly.confetti.wear.ui.ComponentCatalogKt.ColorSchemeSpecimenPreview": {
     "captureLabel": "",
     "functionName": "ColorSchemeSpecimenPreview",
@@ -2318,6 +2302,102 @@
     "renderBasename": "NotSetSwatches-dc75f430.png",
     "sha256": "98a90920c4a0474ba40c9268137b269d54f3bf993a8e6fe67e5b0949cba9ee7a",
     "sourceFile": "src/screenshotTest/java/dev/johnoreilly/confetti/wear/ui/ThemeSwatches.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.CountdownPreview": {
+    "captureLabel": "parameter 0",
+    "functionName": "CountdownPreview",
+    "module": "wearApp",
+    "renderBasename": "CountdownPreview-e9fb0a11_PARAM_0.png",
+    "sha256": "01ac667e15469f529e8d17d7eb567763e704de3f9175dcf6159b2219144acd8c",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.CountdownPreview#1": {
+    "captureLabel": "parameter 1",
+    "functionName": "CountdownPreview",
+    "module": "wearApp",
+    "renderBasename": "CountdownPreview-e9fb0a11_PARAM_1.png",
+    "sha256": "b4ffe7331132a4a046b268f51e028ed387c2e6f3928e5c36f50425be97386195",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextLargePreview": {
+    "captureLabel": "parameter 0",
+    "functionName": "NowNextLargePreview",
+    "module": "wearApp",
+    "renderBasename": "NowNextLargePreview-9ac5145a_PARAM_0.png",
+    "sha256": "daf0df3a95f9d61c62e92747db265d9a5ce8b79df00e4268e6c8fba626cdf0d4",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextLargePreview#1": {
+    "captureLabel": "parameter 1",
+    "functionName": "NowNextLargePreview",
+    "module": "wearApp",
+    "renderBasename": "NowNextLargePreview-9ac5145a_PARAM_1.png",
+    "sha256": "b6631a9ede4090d45e48e6ef37754f6cce7b20f85c8072cff01006ea3863a476",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextNoConferencePreview": {
+    "captureLabel": "parameter 0",
+    "functionName": "NowNextNoConferencePreview",
+    "module": "wearApp",
+    "renderBasename": "NowNextNoConferencePreview-9c556a5a_PARAM_0.png",
+    "sha256": "054903af2cb1df35b747db65a733bcd2d05a9d811b039023fe0cddfbafe15fea",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextNoConferencePreview#1": {
+    "captureLabel": "parameter 1",
+    "functionName": "NowNextNoConferencePreview",
+    "module": "wearApp",
+    "renderBasename": "NowNextNoConferencePreview-9c556a5a_PARAM_1.png",
+    "sha256": "55058d1a6093b075c3174b9daaa215bf4fa3de5232093276d97b658102d107be",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextSmallPreview": {
+    "captureLabel": "parameter 0",
+    "functionName": "NowNextSmallPreview",
+    "module": "wearApp",
+    "renderBasename": "NowNextSmallPreview-9af68aee_PARAM_0.png",
+    "sha256": "bdbdc046de96e0722ce5b75eab5cf6810d18603104cc0d8506b734d368a60baf",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextSmallPreview#1": {
+    "captureLabel": "parameter 1",
+    "functionName": "NowNextSmallPreview",
+    "module": "wearApp",
+    "renderBasename": "NowNextSmallPreview-9af68aee_PARAM_1.png",
+    "sha256": "2769c5af6aa9921bc86c6596023c97c4162863d2d10f50e5efd305a78a397e84",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.VenueLargePreview": {
+    "captureLabel": "parameter 0",
+    "functionName": "VenueLargePreview",
+    "module": "wearApp",
+    "renderBasename": "VenueLargePreview-d34e2321_PARAM_0.png",
+    "sha256": "cadb8d1d6de6b5be07e8b8c46817cfa8f8f91a1876e52d63152914d4ea61e1a0",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.VenueLargePreview#1": {
+    "captureLabel": "parameter 1",
+    "functionName": "VenueLargePreview",
+    "module": "wearApp",
+    "renderBasename": "VenueLargePreview-d34e2321_PARAM_1.png",
+    "sha256": "b28996665c126112da4e08eba1fc42de49d0641accaa4dcd4001db1773295cde",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.VenueSmallPreview": {
+    "captureLabel": "parameter 0",
+    "functionName": "VenueSmallPreview",
+    "module": "wearApp",
+    "renderBasename": "VenueSmallPreview-f43a82ed_PARAM_0.png",
+    "sha256": "948aa97033f0ff1e9abe390a6693a3cd3f07adbf760a9109ea9500fd55f811a7",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
+  },
+  "wearApp/dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.VenueSmallPreview#1": {
+    "captureLabel": "parameter 1",
+    "functionName": "VenueSmallPreview",
+    "module": "wearApp",
+    "renderBasename": "VenueSmallPreview-f43a82ed_PARAM_1.png",
+    "sha256": "4d3b6ef7ac84713b83a69d80fe243ff70a2905fde0f5292ff22f773deb3724b6",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt"
   },
   "wearApp/wearthemecatalog__AndroidMakers": {
     "captureLabel": "",

@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "be4040ed4b8711e4da2e29f604e1e5add0633357",
+    "generatedFrom": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -8908,6 +8908,13 @@
             "path": "renders/wearApp/SettingsListViewLongPreview_Devices_Large_Round-10efc2a2_SCROLL_long.png",
             "versions": [
                 {
+                    "blob": "1cea491f86b500c828a30ae9a2b64ddcd338ec43",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
+                {
                     "blob": "81331d050aa21f04bc9737af1386bb5c19827e8c",
                     "commit": "91abcf0cd573ab78f7ad020c4555d98eeaa5418f",
                     "date": "2026-11-10T08:26:51Z",
@@ -8922,7 +8929,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 2,
+            "observations": 3,
             "unstable": false,
             "flapCount": 0
         },
@@ -8952,6 +8959,13 @@
             "path": "renders/wearApp/SettingsListViewLongPreview_Devices_Small_Round-3819f245_SCROLL_long.png",
             "versions": [
                 {
+                    "blob": "75ff6184e1e277456e03f7d1060f69d442f07450",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
+                {
                     "blob": "18fb9e7a50dc46acbf776cbd9a23dbb3428396c3",
                     "commit": "91abcf0cd573ab78f7ad020c4555d98eeaa5418f",
                     "date": "2026-11-10T08:26:51Z",
@@ -8966,13 +8980,50 @@
                     "commits": 1
                 }
             ],
-            "observations": 2,
+            "observations": 3,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewManagedByPhonePreview_Devices - Large Round": {
+            "path": "renders/wearApp/SettingsListViewManagedByPhonePreview_Devices_Large_Round-cb95ad5c.png",
+            "versions": [
+                {
+                    "blob": "418bbcbfa0aa28dbcdc1ed4efe5b87c78478a13a",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewManagedByPhonePreview_Devices - Small Round": {
+            "path": "renders/wearApp/SettingsListViewManagedByPhonePreview_Devices_Small_Round-c10dfe01.png",
+            "versions": [
+                {
+                    "blob": "5c4cd70bf001586d470916bc35d917aba94ea701",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
             "unstable": false,
             "flapCount": 0
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Devices - Large Round": {
             "path": "renders/wearApp/SettingsListViewPreview_Devices_Large_Round-a69b53b2.png",
             "versions": [
+                {
+                    "blob": "5e1d2834c084f14d2ac82dc3d7018cf6690b617f",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "ffee0acfee54d47b7d9ba512808c27391ef8bb36",
                     "commit": "2f96ac1e395b0eb613a0265b51039998eb08abf5",
@@ -9009,13 +9060,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 5,
+            "observations": 6,
             "unstable": false,
             "flapCount": 1
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Devices - Small Round": {
             "path": "renders/wearApp/SettingsListViewPreview_Devices_Small_Round-b17b04f2.png",
             "versions": [
+                {
+                    "blob": "2dda63fc5ded0c3d8982a3e9a092709941e9d8be",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "9481d4edc51c04eb6cc4a23e6587d1981518de87",
                     "commit": "2f96ac1e395b0eb613a0265b51039998eb08abf5",
@@ -9049,13 +9107,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 6,
+            "observations": 7,
             "unstable": true,
             "flapCount": 2
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Large": {
             "path": "renders/wearApp/SettingsListViewPreview_Fonts_Large-73c8c132.png",
             "versions": [
+                {
+                    "blob": "403c449c3cf03e66aecf61f17382d56f011fdfe0",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "101a33eb84de9c153253c84a75793e90dc267d11",
                     "commit": "288390789d82507d8005d6a00673367658e4f606",
@@ -9085,13 +9150,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 4,
+            "observations": 5,
             "unstable": false,
             "flapCount": 1
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Larger": {
             "path": "renders/wearApp/SettingsListViewPreview_Fonts_Larger-56c5f9e9.png",
             "versions": [
+                {
+                    "blob": "67c75c36a47de2f0fcca0619d669d3a4d7c7fe91",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "4967833f40be0c9c9bfd12290c61fbbab688c9dd",
                     "commit": "2f96ac1e395b0eb613a0265b51039998eb08abf5",
@@ -9128,13 +9200,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 5,
+            "observations": 6,
             "unstable": false,
             "flapCount": 1
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Largest": {
             "path": "renders/wearApp/SettingsListViewPreview_Fonts_Largest-5fd1a530.png",
             "versions": [
+                {
+                    "blob": "a6200a6137979de45d4d989f3ad0fdcfe974dce3",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "cf268fb8357309a4f2e70412e35a91d7ee261901",
                     "commit": "2f96ac1e395b0eb613a0265b51039998eb08abf5",
@@ -9168,13 +9247,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 6,
+            "observations": 7,
             "unstable": true,
             "flapCount": 2
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Medium": {
             "path": "renders/wearApp/SettingsListViewPreview_Fonts_Medium-a595862e.png",
             "versions": [
+                {
+                    "blob": "22c764c54a8f97872aa016fd1ec8054a8720b9dc",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "3924d2f829db6a718b4311bb23fd3d2034d80b67",
                     "commit": "288390789d82507d8005d6a00673367658e4f606",
@@ -9204,13 +9290,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 4,
+            "observations": 5,
             "unstable": false,
             "flapCount": 1
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Normal": {
             "path": "renders/wearApp/SettingsListViewPreview_Fonts_Normal-5ba4d19c.png",
             "versions": [
+                {
+                    "blob": "5114a78999430e0d545215450491fa89bddc831b",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "f63e85311a9622f91bddd2dcc5c77a731b769f9c",
                     "commit": "2f96ac1e395b0eb613a0265b51039998eb08abf5",
@@ -9247,13 +9340,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 5,
+            "observations": 6,
             "unstable": false,
             "flapCount": 1
         },
         "wearApp/dev.johnoreilly.confetti.wear.settings.SettingsListViewKt.SettingsListViewPreview_Fonts - Small": {
             "path": "renders/wearApp/SettingsListViewPreview_Fonts_Small-4660321a.png",
             "versions": [
+                {
+                    "blob": "a86c7b71f55ed28e6b93b5214cdf8fb1843983da",
+                    "commit": "0b78006f81c966c67126b5b32ae74e2c9dcfcd9a",
+                    "date": "2026-12-11T11:52:25Z",
+                    "sourceSha": "ca279113",
+                    "commits": 1
+                },
                 {
                     "blob": "1a84e6b1141e4bc58d31dd6e571f8d0c67ba1b17",
                     "commit": "2f96ac1e395b0eb613a0265b51039998eb08abf5",
@@ -9287,7 +9387,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 6,
+            "observations": 7,
             "unstable": true,
             "flapCount": 2
         },

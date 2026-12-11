@@ -17,7 +17,6 @@ pluginManagement {
                 name = "MavenCentralGoogleMirror"
             }
             mavenCentral()
-            maven("https://maven.pkg.jetbrains.space/kotlin/p/wasm/experimental")
 //            maven("https://galak.mbonnin.net/.m2/snapshots/")
         }
     }

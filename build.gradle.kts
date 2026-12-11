@@ -3,6 +3,15 @@ plugins {
     alias(libs.plugins.composeai.preview) apply false
 }
 
+// Robolectric downloads its android-all runtime jars when tests start, from Maven Central by
+// default; send it to the same Google mirror the build resolves from (see settings.gradle.kts).
+subprojects {
+    tasks.withType<Test>().configureEach {
+        systemProperty("robolectric.dependency.repo.id", "MavenCentralGoogleMirror")
+        systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
+    }
+}
+
 buildscript {
     dependencies {
         classpath("build-logic:build-logic")

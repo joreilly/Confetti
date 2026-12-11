@@ -11,6 +11,11 @@ pluginManagement {
                     includeGroupByRegex(".*android.*")
                 }
             }
+            // Google's mirror of Maven Central first: CI runners share IPs and Central answers them
+            // with 429 Too Many Requests. Central itself stays as the fallback.
+            maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+                name = "MavenCentralGoogleMirror"
+            }
             mavenCentral()
             maven("https://maven.pkg.jetbrains.space/kotlin/p/wasm/experimental")
 //            maven("https://galak.mbonnin.net/.m2/snapshots/")

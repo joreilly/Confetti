@@ -130,8 +130,8 @@ fun StepButton(
  */
 fun WearWidgetParams.stepButtonShift(): Float = horizontalPaddingDp + STEP_BUTTON_WIDTH / 2 - STEP_ICON_EDGE_GAP
 
-private const val STEP_ICON_EDGE_GAP = 10f
-const val STEP_BUTTON_WIDTH = 24f
+private const val STEP_ICON_EDGE_GAP = 9f
+const val STEP_BUTTON_WIDTH = 20f
 private const val STEP_ICON_SIZE = 28f
 
 /** A label over a value, centred in the widget: the countdown and venue widgets' small layout. */

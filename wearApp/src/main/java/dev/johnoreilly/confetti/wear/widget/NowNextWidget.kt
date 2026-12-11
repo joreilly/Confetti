@@ -11,6 +11,9 @@ import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.layout.RemoteImage
 import androidx.compose.remote.creation.compose.layout.RemoteRow
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.remote.creation.compose.shapes.RemoteCircleShape
+import androidx.compose.remote.creation.compose.vector.painterRemoteVector
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.remote.creation.compose.layout.RemoteText
@@ -19,6 +22,8 @@ import androidx.compose.remote.creation.compose.modifier.clickable
 import androidx.compose.remote.creation.compose.modifier.fillMaxHeight
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
 import androidx.compose.remote.creation.compose.modifier.fillMaxWidth
+import androidx.compose.remote.creation.compose.modifier.background
+import androidx.compose.remote.creation.compose.modifier.clip
 import androidx.compose.remote.creation.compose.modifier.padding
 import androidx.compose.remote.creation.compose.modifier.size
 import androidx.compose.remote.creation.compose.modifier.width
@@ -186,8 +191,9 @@ class NowNextContent(
     }
 
     /**
-     * [content] in a column, after the session's first speaker's photo when there is one; without a
-     * photo the column takes the whole row, so text never shifts to leave a hole.
+     * [content] in a column, after the session's first speaker's photo. When none of the shown
+     * sessions has a photo the column takes the whole row; when only some do, the others get a
+     * placeholder so the rows' text lines up.
      */
     @RemoteComposable
     @Composable
@@ -205,8 +211,18 @@ class NowNextContent(
                     session.speakers.firstOrNull()?.sessionSpeakerDetails?.name.orEmpty().rs,
                     RemoteModifier.size(size.rdp),
                 )
-                RemoteBox(RemoteModifier.width(6.rdp)) {}
+            } else if (photos.isNotEmpty()) {
+                RemoteBox(
+                    RemoteModifier.size(size.rdp).clip(RemoteCircleShape).background(RemoteColor(colors.surface)),
+                    contentAlignment = RemoteAlignment.Center,
+                ) {
+                    RemoteBox(
+                        RemoteModifier.size((size * 0.6f).rdp)
+                            .background(painterRemoteVector(Icons.Rounded.Person, RemoteColor(colors.onSurfaceVariant))),
+                    )
+                }
             }
+            if (photo != null || photos.isNotEmpty()) RemoteBox(RemoteModifier.width(5.rdp)) {}
             RemoteColumn(RemoteModifier.weight(1f)) { content() }
         }
     }
@@ -219,7 +235,7 @@ class NowNextContent(
             WithAvatar(
                 session,
                 LARGE_AVATAR,
-                RemoteModifier.fillMaxWidth().padding(top = 3.rdp)
+                RemoteModifier.fillMaxWidth().padding(top = 2.rdp)
                     .clickable(pendingIntentAction { openSession(it, session) }),
             ) {
                 RemoteText(
@@ -287,9 +303,9 @@ class NowNextContent(
         context.openApp("session/${snapshot.id}/${session.id}", session.id.hashCode())
 
     companion object {
-        const val LARGE_ROWS = 2
+        const val LARGE_ROWS = 3
         private const val SMALL_AVATAR = 26f
-        private const val LARGE_AVATAR = 28f
+        private const val LARGE_AVATAR = 24f
 
         /** The sessions the widget will draw for [positioned], whose speaker photos it needs. */
         fun shown(snapshot: ConferenceSnapshot, positioned: TimeSlots.Positioned, params: WearWidgetParams) =

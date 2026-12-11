@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1796656272578,
-    "generatedAtEpochMs": 1796656272578,
-    "expiresAtEpochMs": 1799248272578,
+    "serial": 1796997053589,
+    "generatedAtEpochMs": 1796997053589,
+    "expiresAtEpochMs": 1799589053589,
     "minClient": 8,
     "contracts": [
         {
@@ -134,6 +134,211 @@
                     "location": "A venue name that runs on for quite a while, sixty chars xx",
                     "tagline": "A tagline at its ninety character limit, to check that the header wraps and stays legibl",
                     "ticketsUrl": "https://example.com/tickets"
+                }
+            }
+        },
+        {
+            "id": "confetti/countdown",
+            "major": 1,
+            "title": "Conference countdown",
+            "inputs": {
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                },
+                "value": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 24,
+                    "description": "already formatted, e.g. in 12 days or Day 2 of 3"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-conference"
+                }
+            },
+            "examples": {
+                "default": {
+                    "name": "droidcon London",
+                    "value": "in 12 days"
+                },
+                "kotlinconf": {
+                    "name": "KotlinConf 2026",
+                    "value": "Day 2 of 3"
+                },
+                "long": {
+                    "name": "A conference name that is forty chars xx",
+                    "value": "Twenty-four chars of day"
+                }
+            }
+        },
+        {
+            "id": "confetti/now-next",
+            "major": 1,
+            "title": "Now & Next",
+            "inputs": {
+                "label": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 12,
+                    "description": "how the slot relates to now: Now, Next, Earlier or Later"
+                },
+                "time": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 20,
+                    "description": "the slot's start, already formatted, e.g. 10:30"
+                },
+                "canStepBack": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "there is an earlier slot to step back to"
+                },
+                "canStepForward": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "there is a later slot to step forward to"
+                },
+                "more": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "description": "the sessions not drawn, already formatted, e.g. +2 more"
+                },
+                "startMinute": {
+                    "type": "int",
+                    "default": -1,
+                    "description": "the slot's start as a minute of the watch's day (0-1439) while it is ahead today there, else -1"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "the first speaker of sessions.0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "the first speaker of sessions.1"
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "the first speaker of sessions.2"
+                }
+            },
+            "lists": {
+                "sessions": {
+                    "item": {
+                        "title": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 120,
+                            "description": "a bookmarked session's starts with ★"
+                        },
+                        "room": {
+                            "type": "string",
+                            "maxLength": 30
+                        },
+                        "speakers": {
+                            "type": "string",
+                            "maxLength": 80,
+                            "description": "names, comma separated"
+                        }
+                    },
+                    "max": 3,
+                    "description": "bookmarked first, then by room"
+                }
+            },
+            "actions": {
+                "previous": {
+                    "kind": "app:previous-slot",
+                    "description": "the slot before this one"
+                },
+                "next": {
+                    "kind": "app:next-slot",
+                    "description": "the slot after this one"
+                },
+                "agenda": {
+                    "kind": "app:open-agenda",
+                    "description": "the day's agenda, at this slot"
+                },
+                "open0": {
+                    "kind": "app:open-session",
+                    "description": "sessions.0"
+                },
+                "open1": {
+                    "kind": "app:open-session",
+                    "description": "sessions.1"
+                },
+                "open2": {
+                    "kind": "app:open-session",
+                    "description": "sessions.2"
+                }
+            },
+            "examples": {
+                "default": {
+                    "label": "Now",
+                    "time": "10:30",
+                    "canStepBack": true,
+                    "canStepForward": true,
+                    "more": "+2 more",
+                    "sessions": [
+                        {
+                            "title": "★ Building adaptive apps with Compose",
+                            "room": "Hall 1",
+                            "speakers": "Jane Doe"
+                        },
+                        {
+                            "title": "Testing coroutines without tears",
+                            "room": "Hall 2",
+                            "speakers": "John Smith"
+                        },
+                        {
+                            "title": "Gradle builds at scale",
+                            "room": "Room 3",
+                            "speakers": "Ana Lima"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "label": "Next",
+                    "time": "11:15",
+                    "startMinute": 675,
+                    "canStepBack": true,
+                    "canStepForward": true,
+                    "sessions": [
+                        {
+                            "title": "★ What's new in Kotlin 2.4",
+                            "room": "Auditorium",
+                            "speakers": "Alex Kotlin"
+                        },
+                        {
+                            "title": "Compose Multiplatform on iOS",
+                            "room": "Room 14",
+                            "speakers": "Sam Jet"
+                        }
+                    ]
+                },
+                "long": {
+                    "label": "Earlier",
+                    "time": "Twenty characters xx",
+                    "canStepForward": true,
+                    "more": "+12 more",
+                    "sessions": [
+                        {
+                            "title": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0",
+                            "room": "Room with a long name x",
+                            "speakers": "Speaker One, Speaker Two, Speaker Three"
+                        },
+                        {
+                            "title": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1",
+                            "room": "Room with a long name x",
+                            "speakers": "Speaker One, Speaker Two, Speaker Three"
+                        },
+                        {
+                            "title": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #2",
+                            "room": "Room with a long name x",
+                            "speakers": "Speaker One, Speaker Two, Speaker Three"
+                        }
+                    ]
                 }
             }
         },
@@ -599,6 +804,42 @@
                     "title": "A conference name that is forty chars xx"
                 }
             }
+        },
+        {
+            "id": "confetti/venue",
+            "major": 1,
+            "title": "Conference venue",
+            "inputs": {
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 60
+                },
+                "address": {
+                    "type": "string",
+                    "maxLength": 120
+                }
+            },
+            "actions": {
+                "directions": {
+                    "kind": "app:directions",
+                    "description": "the watch's maps app, at the venue"
+                }
+            },
+            "examples": {
+                "default": {
+                    "name": "Business Design Centre",
+                    "address": "52 Upper Street, London N1 0QH"
+                },
+                "kotlinconf": {
+                    "name": "Messe München",
+                    "address": "Am Messesee, 81829 München"
+                },
+                "long": {
+                    "name": "A venue name that runs on for quite a while, sixty chars xx",
+                    "address": "An address that runs to the full one hundred and twenty characters it may use, over three lines on a watch, at most!"
+                }
+            }
         }
     ],
     "designs": [
@@ -606,6 +847,16 @@
             "id": "kotlinconf-break",
             "contract": "confetti/break@1",
             "title": "KotlinConf break",
+            "author": "confetti",
+            "tags": {
+                "series": "kotlinconf"
+            },
+            "install": "Always"
+        },
+        {
+            "id": "kotlinconf-countdown",
+            "contract": "confetti/countdown@1",
+            "title": "KotlinConf countdown",
             "author": "confetti",
             "tags": {
                 "series": "kotlinconf"
@@ -628,6 +879,16 @@
             "title": "KotlinConf header (AGSL shader)",
             "author": "confetti",
             "variant": "shader",
+            "tags": {
+                "series": "kotlinconf"
+            },
+            "install": "Always"
+        },
+        {
+            "id": "kotlinconf-now-next",
+            "contract": "confetti/now-next@1",
+            "title": "KotlinConf Now & Next",
+            "author": "confetti",
             "tags": {
                 "series": "kotlinconf"
             },
@@ -773,6 +1034,16 @@
                 "series": "kotlinconf"
             },
             "install": "Always"
+        },
+        {
+            "id": "kotlinconf-venue",
+            "contract": "confetti/venue@1",
+            "title": "KotlinConf venue",
+            "author": "confetti",
+            "tags": {
+                "series": "kotlinconf"
+            },
+            "install": "Always"
         }
     ],
     "templates": [
@@ -814,6 +1085,35 @@
             ],
             "fonts": [
                 "Poppins"
+            ]
+        },
+        {
+            "sha256": "4eeec4030dfb0acb870f0c1aa81db46707501cbb2683ab8245e6d03c2c7e7be9",
+            "bytes": 2348,
+            "designId": "kotlinconf-countdown",
+            "contract": "confetti/countdown@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:small"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "name",
+                "value"
+            ],
+            "emits": [
+                "open"
             ]
         },
         {
@@ -947,6 +1247,98 @@
             ],
             "fonts": [
                 "Poppins"
+            ]
+        },
+        {
+            "sha256": "3c887a6bf324065a587ac0a3253eb11ee5fe6fb416ba68128a39c14c32507082",
+            "bytes": 10229,
+            "designId": "kotlinconf-now-next",
+            "contract": "confetti/now-next@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:large"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "label",
+                "time",
+                "startMinute",
+                "more",
+                "sessions.count",
+                "photo0",
+                "sessions.0.speakers",
+                "sessions.0.title",
+                "sessions.0.room",
+                "photo1",
+                "sessions.1.speakers",
+                "sessions.1.title",
+                "sessions.1.room",
+                "photo2",
+                "sessions.2.speakers",
+                "sessions.2.title",
+                "sessions.2.room",
+                "canStepBack",
+                "canStepForward"
+            ],
+            "emits": [
+                "agenda",
+                "open0",
+                "open1",
+                "open2",
+                "previous",
+                "next"
+            ]
+        },
+        {
+            "sha256": "1307b0a3c223b506365a6d34d05fa670d0ab0c3a29c55da504aae728379272f1",
+            "bytes": 6512,
+            "designId": "kotlinconf-now-next",
+            "contract": "confetti/now-next@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:small"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "label",
+                "time",
+                "startMinute",
+                "more",
+                "sessions.count",
+                "photo0",
+                "sessions.0.speakers",
+                "sessions.0.title",
+                "sessions.0.room",
+                "canStepBack",
+                "canStepForward"
+            ],
+            "emits": [
+                "agenda",
+                "open0",
+                "previous",
+                "next"
             ]
         },
         {
@@ -1153,8 +1545,8 @@
             ]
         },
         {
-            "sha256": "bb04f8abb321a62ad7ea64ffe722f48dbe264a4d55a5ecc8bd945de7408b714d",
-            "bytes": 6123,
+            "sha256": "e3e4a0194032084e8e8aeb35c0375426c2bb211e08f772169166579568025ec8",
+            "bytes": 6284,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1185,8 +1577,8 @@
             ]
         },
         {
-            "sha256": "10f0aee7f78d1ff5c2b3f57aa9148e96dcba64ac528f001f5ac0502cd0b26b3e",
-            "bytes": 2229,
+            "sha256": "32e52678850e1a77c60c8613f5b5931bf3b9baa113640c71c987ce8117734f56",
+            "bytes": 2390,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1593,6 +1985,63 @@
             ],
             "fonts": [
                 "Poppins"
+            ]
+        },
+        {
+            "sha256": "a4b8860a310d620cec6afd6f0d78078e9a474e1c1bdf68703f545b56d3665f07",
+            "bytes": 2913,
+            "designId": "kotlinconf-venue",
+            "contract": "confetti/venue@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:large"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "name",
+                "address"
+            ],
+            "emits": [
+                "directions"
+            ]
+        },
+        {
+            "sha256": "e05eab6f4f1ea2abaf04116fd5bebeace9a50c065861c437a7ab346614b49baf",
+            "bytes": 2361,
+            "designId": "kotlinconf-venue",
+            "contract": "confetti/venue@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:small"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "name"
+            ],
+            "emits": [
+                "directions"
             ]
         }
     ],

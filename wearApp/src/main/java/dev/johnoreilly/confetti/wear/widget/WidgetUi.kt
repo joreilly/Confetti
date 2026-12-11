@@ -124,9 +124,13 @@ fun StepButton(
     }
 }
 
-/** How far out a [StepButton] can go: most of the host's padding, keeping clear of the very edge. */
-fun WearWidgetParams.stepButtonShift(): Float = horizontalPaddingDp * 0.8f
+/**
+ * How far out a [StepButton] goes: past the host's padding, so the chevron's centre sits
+ * [STEP_ICON_EDGE_GAP] in from the widget's own edge rather than inside the content's safe bounds.
+ */
+fun WearWidgetParams.stepButtonShift(): Float = horizontalPaddingDp + STEP_BUTTON_WIDTH / 2 - STEP_ICON_EDGE_GAP
 
+private const val STEP_ICON_EDGE_GAP = 10f
 const val STEP_BUTTON_WIDTH = 24f
 private const val STEP_ICON_SIZE = 28f
 

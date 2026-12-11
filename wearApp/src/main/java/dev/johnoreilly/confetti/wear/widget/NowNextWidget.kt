@@ -109,7 +109,7 @@ class NowNextContent(
         val shift = params.stepButtonShift()
         RemoteBox(RemoteModifier.fillMaxSize()) {
             RemoteColumn(
-                RemoteModifier.fillMaxSize().padding(horizontal = (STEP_BUTTON_WIDTH - shift).coerceAtLeast(0f).rdp),
+                RemoteModifier.fillMaxSize().padding(horizontal = (STEP_BUTTON_WIDTH - shift).coerceAtLeast(2f).rdp),
                 verticalArrangement = RemoteArrangement.Center,
             ) {
                 Heading()

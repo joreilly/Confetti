@@ -13,6 +13,8 @@ import dev.johnoreilly.confetti.wear.ui.toColor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEmpty
 
 class PhoneSettingsSync(
@@ -25,6 +27,18 @@ class PhoneSettingsSync(
         // Fails on robolectric
         emit(WearSettings())
     }
+
+    /**
+     * The conference the phone's Confetti app has chosen, or null when it hasn't (or there is no
+     * phone). The phone owns the choice: the watch follows it, and asks the phone to change it.
+     */
+    val phoneConferenceFlow: Flow<String?> =
+        settingsFlow.map { it.conference.takeIf { conference -> conference.isNotBlank() } }
+            .distinctUntilChanged()
+
+    /** Whether the phone is signed in and shares its sign-in with the watch. */
+    val phoneSignedInFlow: Flow<Boolean> =
+        settingsFlow.map { it.idToken != null }.distinctUntilChanged()
 
     val conferenceFlow: Flow<ConferenceSelection> = combine(
         settingsFlow,

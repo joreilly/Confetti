@@ -40,6 +40,7 @@ import dev.johnoreilly.confetti.wear.auth.WearAuthentication
 import dev.johnoreilly.confetti.wear.complication.ComplicationUpdater
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
 import dev.johnoreilly.confetti.wear.networks.WearNetworkingRules
+import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import dev.johnoreilly.confetti.wear.tile.TileSync
@@ -65,6 +66,7 @@ val appModule = module {
     // Confetti's own composables; the sduiDebug build overrides it with Livery's.
     single<WearComponents> { NativeWearComponents }
     singleOf(::PhoneSettingsSync)
+    single { PhoneRequests(androidContext()) }
     single { TileService.getUpdater(androidContext()) }
     singleOf(::ComplicationUpdater)
     singleOf(::TileUpdater)

@@ -26,6 +26,7 @@ import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.wear.AppUiState
 import dev.johnoreilly.confetti.wear.navigation.WearAppComponent.NetworkStatusAppState
+import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import kotlinx.coroutines.flow.SharingStarted
@@ -86,6 +87,7 @@ class DefaultWearAppComponent(
     private val networkRepository: NetworkRepository by inject()
     private val dataRequestRepository: DataRequestRepository by inject()
     private val wearAppHelper: WearDataLayerAppHelper by inject()
+    internal val phoneRequests: PhoneRequests by inject()
 
     override val appState: StateFlow<AppUiState?> = combine(
         phoneSettingsSync.conferenceFlow,
@@ -154,6 +156,24 @@ class DefaultWearAppComponent(
     init {
         coroutineScope.launch {
             authentication.currentUser.map { it?.uid }.distinctUntilChanged().collect(::onUserChanged)
+        }
+        coroutineScope.launch {
+            phoneSettingsSync.phoneConferenceFlow.filterNotNull().collect(::followPhoneConference)
+        }
+    }
+
+    /**
+     * The phone's conference choice wins. When the phone picks one while the app is open (or
+     * while it is still on the first-run conference list), switch to it rather than staying on
+     * the previous conference until the next launch.
+     */
+    private fun followPhoneConference(conference: String) {
+        val stack = stack.value.items.map { it.configuration }
+        // Still starting: the loading screen already waits for the conference.
+        if (stack.last() is Config.Loading) return
+        val shown = stack.filterIsInstance<Config.ConferenceAware>().firstOrNull()?.conference
+        if (shown != conference) {
+            showConference(conference)
         }
     }
 

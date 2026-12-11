@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 121 preview(s) across 4 module(s) · 12 error(s) · 3 warning(s) · 8 info._
+_Auto-generated from `compose-preview/a11y/pr`. 127 preview(s) across 4 module(s) · 12 error(s) · 3 warning(s) · 8 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -587,6 +587,10 @@ _No findings._
 
 _No findings._
 
+### `CountdownPreview`
+
+_No findings._
+
 ### `DayChipPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/DayChipPreview-bed63cff.a11y.png" width="400" />
@@ -650,6 +654,18 @@ _No findings._
 | # | Level | Rule | Element | Message |
 |--:|---|---|---|---|
 | 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "onSurfaceVariant / surface" is identical to that of 1 other item(s). |
+
+### `NowNextLargePreview`
+
+_No findings._
+
+### `NowNextNoConferencePreview`
+
+_No findings._
+
+### `NowNextSmallPreview`
+
+_No findings._
 
 ### `PlaceholderButtonPreview`
 
@@ -774,5 +790,13 @@ _No findings._
 ### `TypographySpecimenPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/TypographySpecimenPreview-68b374ee.a11y.png" width="400" />
+
+_No findings._
+
+### `VenueLargePreview`
+
+_No findings._
+
+### `VenueSmallPreview`
 
 _No findings._

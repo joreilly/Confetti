@@ -150,67 +150,26 @@ jobs:
           name: catalog-kotlinconf-base
           path: ${{ steps.base.outputs.dir }}/kotlinconf
 
-  # Which series' generated catalogs differ from the base's. A pull request that touches the paths
-  # above without changing any template (a refactor, a version bump, a test) gets no review and so
-  # no comment. A series that already has a review comment is reviewed again regardless, so a push
-  # that reverts its template changes updates that comment rather than leaving it stale.
-  changes:
+  # Livery's catalog review, one per series: what changed against the base (designs, contracts,
+  # placements, experiments), whether it breaks installed apps, and each changed design drawn with
+  # its contract's examples, before and after, in one comment per series. The images go to a
+  # `livery-review/pr-<n>-<series>` branch so the comment can show them. A series whose catalog
+  # is unchanged gets no comment (or has an earlier one updated), so a change that touches the
+  # paths above without changing a template stays quiet.
+  review:
     needs: [catalogs, base-catalogs]
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      series: ${{ steps.diff.outputs.series }}
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: catalog-*
-          path: catalogs
-
-      - name: Compare with the base
-        id: diff
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          markers="$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --paginate \
-            --jq '.[].body | select(startswith("<!-- livery-review:")) | split(" -->")[0]')"
-          changed=()
-          for series in confetti droidcon kotlinconf; do
-            if ! diff -rq "catalogs/catalog-$series-base" "catalogs/catalog-$series" > /dev/null 2>&1; then
-              echo "$series: templates changed"
-              changed+=("$series")
-            elif grep -qxF "<!-- livery-review:$series" <<< "$markers"; then
-              echo "$series: unchanged, refreshing its existing comment"
-              changed+=("$series")
-            else
-              echo "$series: unchanged"
-            fi
-          done
-          echo "series=$(printf '%s\n' "${changed[@]}" | jq -Rnc '[inputs | select(length > 0)]')" >> "$GITHUB_OUTPUT"
-
-  # Livery's catalog review, one per changed series: what changed against the base (designs,
-  # contracts, placements, experiments), whether it breaks installed apps, and each changed design
-  # drawn with its contract's examples, before and after, in one comment per series. The images go
-  # to a `livery-review/pr-<n>-<series>` branch so the comment can show them.
-  review:
-    needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.series != '[]'
     strategy:
       fail-fast: false
       matrix:
-        series: ${{ fromJSON(needs.changes.outputs.series) }}
-    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.22.0
+        series: [confetti, droidcon, kotlinconf]
+    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.30.0
     with:
       source: build/livery-review/${{ matrix.series }}
       source-artifact: catalog-${{ matrix.series }}
       base-artifact: catalog-${{ matrix.series }}-base
       name: ${{ matrix.series }}
-      livery-version: 0.22.0
+      livery-version: 0.30.0
       previews: true
       # The repository's older `livery-previews` branch (hand-made PR images) blocks livery-previews/*.
       preview-branch: livery-review

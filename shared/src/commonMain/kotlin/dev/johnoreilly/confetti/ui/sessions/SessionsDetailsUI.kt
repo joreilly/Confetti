@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.johnoreilly.confetti.decompose.SessionDetailsComponent
 import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
+import dev.johnoreilly.confetti.share.rememberShareAction
+import dev.johnoreilly.confetti.share.shareContent
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.ui.bookmarks.Bookmark
 import dev.johnoreilly.confetti.ui.component.ErrorView
@@ -43,6 +46,7 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
     val uiState by component.uiState.subscribeAsState()
     val isBookmarked by component.isBookmarked.collectAsState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val share = rememberShareAction()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -55,6 +59,11 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
                     }
                 },
                 actions = {
+                    (uiState as? SessionDetailsUiState.Success)?.let { state ->
+                        IconButton(onClick = { share(state.sessionDetails.shareContent(state.conference)) }) {
+                            Icon(Icons.Filled.Share, contentDescription = "Share session")
+                        }
+                    }
                     Bookmark(
                         isBookmarked = isBookmarked,
                         onBookmarkChange = { shouldAdd ->

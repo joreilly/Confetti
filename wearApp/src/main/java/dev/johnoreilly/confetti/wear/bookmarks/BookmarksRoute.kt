@@ -17,7 +17,9 @@ fun BookmarksRoute(
         sessionSelected = {
             component.onSessionClicked(it)
         },
-        addBookmark = {},
-        removeBookmark = {}
+        // Removing from this list isn't wired to the account yet (the list is a one-shot
+        // network query and would not update), so don't offer an Unbookmark that does nothing.
+        addBookmark = null,
+        removeBookmark = null,
     )
 }

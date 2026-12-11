@@ -5,9 +5,13 @@ import android.content.Context
 import androidx.compose.remote.creation.compose.action.pendingIntentAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
+import androidx.compose.remote.creation.compose.layout.RemoteBox
 import androidx.compose.remote.creation.compose.layout.RemoteColumn
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.layout.RemoteRow
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.remote.creation.compose.layout.RemoteText
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
 import androidx.compose.remote.creation.compose.modifier.clickable
@@ -99,16 +103,13 @@ class NowNextContent(
     private val sessions = snapshot.bookmarkedFirst(slot)
 
     fun document(params: WearWidgetParams): WearWidgetData = WearWidgetDocument(colors.containerBrush) {
-        RemoteRow(
-            RemoteModifier.fillMaxSize(),
-            horizontalArrangement = RemoteArrangement.SpaceBetween,
-            verticalAlignment = RemoteAlignment.CenterVertically,
-        ) {
-            StepButton("‹", positioned.hasPrevious, colors, "Earlier sessions") {
-                SlotStepReceiver.intent(it, instance, -1)
-            }
+        // The chevrons sit out in the host's padding, overlaid on the text rather than beside it;
+        // the text is inset only by the part of a chevron's tap target still inside the content,
+        // so the two never overlap and taps go to one or the other.
+        val shift = params.stepButtonShift()
+        RemoteBox(RemoteModifier.fillMaxSize()) {
             RemoteColumn(
-                RemoteModifier.weight(1f).fillMaxHeight().padding(horizontal = 4.rdp),
+                RemoteModifier.fillMaxSize().padding(horizontal = (STEP_BUTTON_WIDTH - shift).coerceAtLeast(0f).rdp),
                 verticalArrangement = RemoteArrangement.Center,
             ) {
                 Heading()
@@ -118,8 +119,17 @@ class NowNextContent(
                     LargeBody()
                 }
             }
-            StepButton("›", positioned.hasNext, colors, "Later sessions") {
-                SlotStepReceiver.intent(it, instance, +1)
+            RemoteRow(
+                RemoteModifier.fillMaxSize(),
+                horizontalArrangement = RemoteArrangement.SpaceBetween,
+                verticalAlignment = RemoteAlignment.CenterVertically,
+            ) {
+                StepButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, positioned.hasPrevious, colors, "Earlier sessions", -shift) {
+                    SlotStepReceiver.intent(it, instance, -1)
+                }
+                StepButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, positioned.hasNext, colors, "Later sessions", shift) {
+                    SlotStepReceiver.intent(it, instance, +1)
+                }
             }
         }
     }

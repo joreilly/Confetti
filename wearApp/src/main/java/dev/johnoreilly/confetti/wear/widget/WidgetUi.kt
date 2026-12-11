@@ -13,19 +13,21 @@ import androidx.compose.remote.creation.compose.layout.RemoteText
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
 import androidx.compose.remote.creation.compose.modifier.background
 import androidx.compose.remote.creation.compose.modifier.clickable
-import androidx.compose.remote.creation.compose.modifier.clip
+import androidx.compose.remote.creation.compose.modifier.offset
+import androidx.compose.remote.creation.compose.modifier.size
 import androidx.compose.remote.creation.compose.modifier.fillMaxHeight
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
 import androidx.compose.remote.creation.compose.modifier.contentDescription
 import androidx.compose.remote.creation.compose.modifier.semantics
 import androidx.compose.remote.creation.compose.modifier.width
-import androidx.compose.remote.creation.compose.shapes.RemoteRoundedCornerShape
 import androidx.compose.remote.creation.compose.state.RemoteColor
 import androidx.compose.remote.creation.compose.state.rdp
 import androidx.compose.remote.creation.compose.state.rs
 import androidx.compose.remote.creation.compose.state.rsp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.remote.creation.compose.vector.painterRemoteVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,32 +96,39 @@ fun messageWidget(colors: WidgetColors, message: String, onClick: (Context) -> P
         }
     }
 
-/** A full-height side button: the Now/Next widget's back (‹) and forward (›). */
+/**
+ * A background-free chevron, laid out [width] wide but drawn [edgeShift] further out, into the
+ * padding the host keeps inside the widget, so it hugs the round edge and leaves the text more room.
+ * The offset moves the touch target with it.
+ */
 @RemoteComposable
 @Composable
 fun StepButton(
-    symbol: String,
+    icon: ImageVector,
     enabled: Boolean,
     colors: WidgetColors,
     description: String,
+    edgeShift: Float,
+    width: Float = STEP_BUTTON_WIDTH,
     onClick: (Context) -> PendingIntent,
 ) {
-    val modifier = RemoteModifier.width(22.rdp).fillMaxHeight()
-        .clip(RemoteRoundedCornerShape(11.rdp))
-        .background(RemoteColor(if (enabled) colors.surface else colors.container))
+    val modifier = RemoteModifier.width(width.rdp).fillMaxHeight()
+        .offset(x = edgeShift.rdp)
         .semantics { contentDescription = description.rs }
     RemoteBox(
         if (enabled) modifier.clickable(pendingIntentAction(onClick)) else modifier,
         contentAlignment = RemoteAlignment.Center,
     ) {
-        RemoteText(
-            symbol.rs,
-            color = RemoteColor(if (enabled) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.38f)),
-            fontSize = 20.rsp,
-            fontWeight = FontWeight.Bold,
-        )
+        val tint = if (enabled) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.38f)
+        RemoteBox(RemoteModifier.size(STEP_ICON_SIZE.rdp).background(painterRemoteVector(icon, RemoteColor(tint))))
     }
 }
+
+/** How far out a [StepButton] can go: most of the host's padding, keeping clear of the very edge. */
+fun WearWidgetParams.stepButtonShift(): Float = horizontalPaddingDp * 0.8f
+
+const val STEP_BUTTON_WIDTH = 24f
+private const val STEP_ICON_SIZE = 28f
 
 /** A label over a value, centred in the widget: the countdown and venue widgets' small layout. */
 @RemoteComposable

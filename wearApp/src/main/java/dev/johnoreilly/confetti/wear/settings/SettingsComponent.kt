@@ -46,22 +46,17 @@ class DefaultSettingsComponent(
         combine(
             authentication.currentUser,
             appSettings.developerModeFlow(),
-            wearPreferencesStore.preferences
-        ) { authUser, developerMode, preferences ->
-
-            if (developerMode) {
-                SettingsUiState.Success(
-                    developerMode = true,
-                    authUser = authUser,
-                    wearPreferences = preferences
-                )
-            } else {
-                SettingsUiState.Success(
-                    developerMode = false,
-                    authUser = authUser,
-                    wearPreferences = preferences
-                )
-            }
+            wearPreferencesStore.preferences,
+            phoneSettingsSync.phoneConferenceFlow,
+            phoneSettingsSync.phoneSignedInFlow,
+        ) { authUser, developerMode, preferences, phoneConference, phoneSignedIn ->
+            SettingsUiState.Success(
+                developerMode = developerMode,
+                authUser = authUser,
+                wearPreferences = preferences,
+                conferenceSetOnPhone = phoneConference != null,
+                signedInOnPhone = authUser != null && phoneSignedIn,
+            )
         }
             .stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), SettingsUiState.Loading)
 

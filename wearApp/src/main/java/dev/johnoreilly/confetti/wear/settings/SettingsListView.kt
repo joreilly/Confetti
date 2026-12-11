@@ -112,6 +112,9 @@ fun SettingsListView(
             }
 
             item {
+                // When the phone has chosen the conference the watch follows it, so a choice
+                // made here would be undone: say where to change it instead.
+                val setOnPhone = (uiState as? SettingsUiState.Success)?.conferenceSetOnPhone == true
                 Button(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -121,6 +124,12 @@ fun SettingsListView(
                         ),
                     transformation = SurfaceTransformation(transformationSpec),
                     onClick = conferenceCleared,
+                    enabled = !setOnPhone,
+                    secondaryLabel = if (setOnPhone) {
+                        { Text(stringResource(R.string.settings_change_on_phone)) }
+                    } else {
+                        null
+                    },
                 ) {
                     Text(stringResource(R.string.settings_change_conference))
                 }
@@ -144,6 +153,28 @@ fun SettingsListView(
                             onClick = onSignIn,
                         ) {
                             Text(stringResource(R.string.settings_sign_in))
+                        }
+                    } else if (uiState.signedInOnPhone) {
+                        // Signed in through the phone: signing out here would be undone the next
+                        // time the app starts, so it's done on the phone.
+                        Button(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, transformationSpec)
+                                .minimumVerticalContentPadding(
+                                    ButtonDefaults.minimumVerticalListContentPadding
+                                ),
+                            transformation = SurfaceTransformation(transformationSpec),
+                            icon = authUser.photoUrl?.let { photoUrl ->
+                                { AsyncImage(model = photoUrl, contentDescription = null) }
+                            },
+                            onClick = {},
+                            enabled = false,
+                            secondaryLabel = {
+                                Text(stringResource(R.string.settings_signed_in_on_phone))
+                            },
+                        ) {
+                            Text(authUser.name.ifBlank { stringResource(R.string.settings_empty_name) })
                         }
                     } else {
                         val clickActionLabel = stringResource(R.string.settings_action_sign_out)
@@ -346,3 +377,30 @@ fun SettingsListViewLongPreview() {
     }
 }
 
+
+/** Paired with a phone that chose the conference and shares its sign-in: both are managed there. */
+@WearPreviewDevices
+@Composable
+fun SettingsListViewManagedByPhonePreview() {
+    ConfettiPreviewScaffold {
+        SettingsListView(
+            conferenceCleared = {},
+            onSignIn = { },
+            onSignOut = { },
+            uiState = SettingsUiState.Success(
+                authUser = object : dev.johnoreilly.confetti.auth.User {
+                    override val name = "John Doe"
+                    override val email = "john.doe@example.com"
+                    override val photoUrl = null
+                    override val uid = "123"
+                    override suspend fun token(forceRefresh: Boolean) = null
+                },
+                conferenceSetOnPhone = true,
+                signedInOnPhone = true,
+            ),
+            onRefreshClick = {},
+            onEnableDeveloperMode = {},
+            updatePreferences = {}
+        )
+    }
+}

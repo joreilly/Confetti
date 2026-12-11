@@ -155,6 +155,24 @@ class DefaultWearAppComponent(
         coroutineScope.launch {
             authentication.currentUser.map { it?.uid }.distinctUntilChanged().collect(::onUserChanged)
         }
+        coroutineScope.launch {
+            phoneSettingsSync.phoneConferenceFlow.filterNotNull().collect(::followPhoneConference)
+        }
+    }
+
+    /**
+     * The phone's conference choice wins. When the phone picks one while the app is open (or
+     * while it is still on the first-run conference list), switch to it rather than staying on
+     * the previous conference until the next launch.
+     */
+    private fun followPhoneConference(conference: String) {
+        val stack = stack.value.items.map { it.configuration }
+        // Still starting: the loading screen already waits for the conference.
+        if (stack.last() is Config.Loading) return
+        val shown = stack.filterIsInstance<Config.ConferenceAware>().firstOrNull()?.conference
+        if (shown != conference) {
+            showConference(conference)
+        }
     }
 
     override fun onUserChanged(uid: String?) {

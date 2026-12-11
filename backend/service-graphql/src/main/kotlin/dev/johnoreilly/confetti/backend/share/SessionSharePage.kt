@@ -142,7 +142,7 @@ object SessionSharePage {
     val day = start.date
     val month = day.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
     val weekday = day.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
-    return "$weekday ${day.dayOfMonth} $month, ${start.hhmm()}–${end.hhmm()}"
+    return "$weekday ${day.day} $month, ${start.hhmm()}–${end.hhmm()}"
   }
 
   private fun LocalDateTime.hhmm() = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"

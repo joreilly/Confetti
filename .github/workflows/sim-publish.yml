@@ -4,15 +4,19 @@ name: Publish simulator build
 # in two variants: debug (Confetti's own UI; the project's default variant) and sduiDebug
 # (debug plus Livery's server-driven UI).
 #
-# - Pull requests, from this repository or a fork: nothing is built until a maintainer (maintain or
-#   admin role) approves it, by ticking the checkbox in the bot comment (same-repository PRs) or commenting
+# - Pull requests, from this repository or a fork: nothing is built until a collaborator with write
+#   access (or above) approves it, by ticking the checkbox in the bot comment (same-repository PRs) or commenting
 #   /sim publish (any PR), and a sim-publish reviewer approves the deployment. Each variant gets its
 #   own PR comment with its link. A fork's code is built without secrets or an OIDC token, and only
 #   its APKs reach the publish job. Builds end an hour after the PR closes.
-# - main: every push by a maintainer (merges included) publishes both variants as long-lived branch
+# - main: every push by a collaborator with write access (merges included) publishes both variants as long-lived branch
 #   builds, at links that always open the newest:
 #     https://sim.coo.ee/p/joreilly/confetti/main
 #     https://sim.coo.ee/p/joreilly/confetti/main?variant=sduiDebug
+#
+# This repository belongs to a personal account, whose collaborators hold write (there is no maintain
+# role), so publishers is write here; the project on sim.coo.ee must be registered with
+# "publishers": "write" to match.
 #
 # Needs, besides the project registered on sim.coo.ee (branches: ["main"], allowForks: true):
 # - the sim.coo.ee GitHub App installed on this repository (it checks the approver's permission,
@@ -71,11 +75,13 @@ jobs:
       id-token: write
       pull-requests: write
       issues: write
-    uses: yschimke/android-simulator/.github/workflows/sim-publish.yml@v0.47.0
+    uses: yschimke/android-simulator/.github/workflows/sim-publish.yml@v0.49.0
     with:
       variant: ${{ matrix.variant }}
-      # Most PRs come from forks; they still need a maintainer's /sim publish to build.
+      # Most PRs come from forks; they still need a collaborator's /sim publish to build.
       allow-forks: true
+      # Write, not maintain: a personal account's repository has no maintain role.
+      publishers: write
       # Branch builds (a push, or a dispatch naming a branch and no PR) publish from sim-branch.
       environment: >-
         ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.pr == '' && inputs.branch != '')) && 'sim-branch' || 'sim-publish' }}

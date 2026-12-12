@@ -1,0 +1,170 @@
+package dev.johnoreilly.confetti.backend.share
+
+import com.apollographql.apollo.api.ExecutionContext
+import dev.johnoreilly.confetti.backend.SourceContext
+import dev.johnoreilly.confetti.backend.datastore.ConferenceId
+import dev.johnoreilly.confetti.backend.graphql.Conference
+import dev.johnoreilly.confetti.backend.graphql.DataSource
+import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
+import dev.johnoreilly.confetti.backend.graphql.Session
+import dev.johnoreilly.confetti.backend.graphql.TestDataSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDateTime
+
+/**
+ * The page behind a shared session link, `https://confetti-app.dev/conference/{conference}/session/{session}`.
+ *
+ * The Android and iOS apps claim that URL (App Links / Universal Links), so a Confetti user who taps
+ * it lands on the session in the app. Everyone else, and every social-network crawler, gets this
+ * page: OpenGraph and Twitter Card tags for the link preview, the session itself, and links to the
+ * stores.
+ */
+object SessionSharePage {
+  const val BASE_URL = "https://confetti-app.dev"
+  const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=dev.johnoreilly.confetti"
+  const val APP_STORE_URL = "https://apps.apple.com/us/app/confetti/id1660211390"
+
+  fun sessionUrl(conference: String, sessionId: String): String =
+    "$BASE_URL/conference/${conference.urlSegment()}/session/${sessionId.urlSegment()}"
+
+  data class Model(
+    val url: String,
+    val conferenceName: String,
+    val title: String,
+    val description: String?,
+    val speakers: List<String>,
+    val room: String?,
+    val startsAt: LocalDateTime,
+    val endsAt: LocalDateTime,
+    val imageUrl: String?,
+    val themeColor: String?,
+  )
+
+  /** Loads the session, or returns null when the conference or the session does not exist. */
+  suspend fun load(conference: String, sessionId: String): Model? = withContext(Dispatchers.IO) {
+    if (ConferenceId.entries.none { it.id == conference }) return@withContext null
+    val source: DataSource = when (conference) {
+      ConferenceId.TestConference.id -> TestDataSource()
+      else -> DataStoreDataSource(conference)
+    }
+    val session = runCatching { source.sessions(listOf(sessionId)).firstOrNull { it.id == sessionId } }.getOrNull()
+      ?: return@withContext null
+    model(conference, source.conference(), session, SourceContext(source))
+  }
+
+  internal fun model(conferenceId: String, conference: Conference, session: Session, context: ExecutionContext): Model {
+    val speakers = session.speakers(context)
+    return Model(
+      url = sessionUrl(conferenceId, session.id),
+      conferenceName = conference.name,
+      title = session.title,
+      description = session.shortDescription ?: session.description,
+      speakers = speakers.map { it.name },
+      room = session.rooms(context).joinToString(", ") { it.name }.ifBlank { null },
+      startsAt = session.startsAt,
+      endsAt = session.endsAt,
+      imageUrl = speakers.firstOrNull { it.photoUrl != null }
+        ?.let { "$BASE_URL/images/avatar/${conferenceId.urlSegment()}/${it.id.urlSegment()}" },
+      themeColor = conference.themeColor,
+    )
+  }
+
+  fun render(model: Model): String {
+    val speakers = model.speakers.joinToString(", ")
+    val whenAndWhere = buildList {
+      add(formatTime(model.startsAt, model.endsAt))
+      model.room?.let { add(it) }
+    }.joinToString(" · ")
+    val summary = buildString {
+      if (speakers.isNotEmpty()) append(speakers).append(" · ")
+      append(whenAndWhere)
+      append(" · ").append(model.conferenceName)
+    }
+    val previewDescription = model.description?.let { clip(it, 200) }?.let { "$summary — $it" } ?: summary
+    val pageTitle = "${model.title} · ${model.conferenceName}"
+    val accent = model.themeColor?.takeIf { it.matches(Regex("#?[0-9a-fA-F]{6}")) }?.let { if (it.startsWith("#")) it else "#$it" }
+      ?: "#6750A4"
+
+    return """
+      |<!DOCTYPE html>
+      |<html lang="en">
+      |<head>
+      |<meta charset="utf-8">
+      |<meta name="viewport" content="width=device-width, initial-scale=1">
+      |<title>${pageTitle.html()}</title>
+      |<meta name="description" content="${previewDescription.html()}">
+      |<link rel="canonical" href="${model.url.html()}">
+      |<meta property="og:type" content="website">
+      |<meta property="og:site_name" content="Confetti">
+      |<meta property="og:url" content="${model.url.html()}">
+      |<meta property="og:title" content="${pageTitle.html()}">
+      |<meta property="og:description" content="${previewDescription.html()}">
+      |${model.imageUrl?.let { "<meta property=\"og:image\" content=\"${it.html()}\">" } ?: ""}
+      |<meta name="twitter:card" content="summary">
+      |<meta name="twitter:title" content="${pageTitle.html()}">
+      |<meta name="twitter:description" content="${previewDescription.html()}">
+      |${model.imageUrl?.let { "<meta name=\"twitter:image\" content=\"${it.html()}\">" } ?: ""}
+      |<meta name="apple-itunes-app" content="app-id=1660211390, app-argument=${model.url.html()}">
+      |<meta name="theme-color" content="${accent.html()}">
+      |<style>
+      |body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f5f8;color:#1c1b1f}
+      |main{max-width:640px;margin:0 auto;padding:32px 20px}
+      |.conf{color:${accent};font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.85rem}
+      |h1{font-size:1.75rem;line-height:1.25;margin:.4em 0}
+      |.meta{color:#49454f;margin:.2em 0}
+      |.desc{line-height:1.55;white-space:pre-line;margin:1.5em 0}
+      |.actions a{display:inline-block;margin:0 8px 8px 0;padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:600}
+      |.primary{background:${accent};color:#fff}
+      |.secondary{border:1px solid ${accent};color:${accent}}
+      |footer{color:#79747e;font-size:.85rem;margin-top:2em}
+      |</style>
+      |</head>
+      |<body>
+      |<main>
+      |<div class="conf">${model.conferenceName.html()}</div>
+      |<h1>${model.title.html()}</h1>
+      |${if (speakers.isNotEmpty()) "<p class=\"meta\"><strong>${speakers.html()}</strong></p>" else ""}
+      |<p class="meta">${whenAndWhere.html()}</p>
+      |${model.description?.let { "<p class=\"desc\">${it.html()}</p>" } ?: ""}
+      |<div class="actions">
+      |<a class="primary" href="$PLAY_STORE_URL">Get Confetti on Google Play</a>
+      |<a class="secondary" href="$APP_STORE_URL">Get Confetti on the App Store</a>
+      |</div>
+      |<footer>Have Confetti installed? This link opens the session in the app.</footer>
+      |</main>
+      |</body>
+      |</html>
+      |""".trimMargin()
+  }
+
+  private fun formatTime(start: LocalDateTime, end: LocalDateTime): String {
+    val day = start.date
+    val month = day.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
+    val weekday = day.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
+    return "$weekday ${day.day} $month, ${start.hhmm()}–${end.hhmm()}"
+  }
+
+  private fun LocalDateTime.hhmm() = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+  private fun clip(text: String, max: Int): String {
+    val flat = text.replace(Regex("\\s+"), " ").trim()
+    return if (flat.length <= max) flat else flat.take(max - 1).trimEnd() + "…"
+  }
+
+  private fun String.urlSegment(): String =
+    java.net.URLEncoder.encode(this, Charsets.UTF_8).replace("+", "%20")
+
+  internal fun String.html(): String = buildString(length) {
+    for (c in this@html) {
+      when (c) {
+        '&' -> append("&amp;")
+        '<' -> append("&lt;")
+        '>' -> append("&gt;")
+        '"' -> append("&quot;")
+        '\'' -> append("&#39;")
+        else -> append(c)
+      }
+    }
+  }
+}

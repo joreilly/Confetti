@@ -4,19 +4,20 @@ name: Publish simulator build
 # in two variants: debug (Confetti's own UI; the project's default variant) and sduiDebug
 # (debug plus Livery's server-driven UI).
 #
-# - Pull requests, from this repository or a fork: nothing is built until a collaborator with write
-#   access (or above) approves it, by ticking the checkbox in the bot comment (same-repository PRs) or commenting
-#   /sim publish (any PR), and a sim-publish reviewer approves the deployment. Each variant gets its
-#   own PR comment with its link. A fork's code is built without secrets or an OIDC token, and only
-#   its APKs reach the publish job. Builds end an hour after the PR closes.
-# - main: every push by a collaborator with write access (merges included) publishes both variants as long-lived branch
-#   builds, at links that always open the newest:
+# - Pull requests, from this repository or a fork: nothing is built until a collaborator with
+#   write access (or above) approves it, by ticking the checkbox in the bot comment
+#   (same-repository PRs) or commenting /sim publish (any PR), and a sim-publish reviewer approves
+#   the deployment. Each variant gets its own PR comment with its link. A fork's code is built
+#   without secrets or an OIDC token, and only its APKs reach the publish job. Builds end an hour
+#   after the PR closes.
+# - main: every push by a collaborator with write access (merges included) publishes both variants
+#   as long-lived branch builds, at links that always open the newest:
 #     https://sim.coo.ee/p/joreilly/confetti/main
 #     https://sim.coo.ee/p/joreilly/confetti/main?variant=sduiDebug
 #
-# This repository belongs to a personal account, whose collaborators hold write (there is no maintain
-# role), so publishers is write here; the project on sim.coo.ee must be registered with
-# "publishers": "write" to match.
+# This repository belongs to a personal account, whose collaborators hold write (there is no
+# maintain role), so publishers is write here; the project on sim.coo.ee is registered with
+# "publishers": "write" to match (yschimke/preview-coo-ee#199).
 #
 # Needs, besides the project registered on sim.coo.ee (branches: ["main"], allowForks: true):
 # - the sim.coo.ee GitHub App installed on this repository (it checks the approver's permission,

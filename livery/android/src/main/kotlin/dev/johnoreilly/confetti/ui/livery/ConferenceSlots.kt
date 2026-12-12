@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.ui.livery
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -203,12 +206,17 @@ class LiveryComponents(
         }
     }
 
-    /** The top bar's title, as the conference's title design draws it; Material's where it has none. */
+    /**
+     * The top bar's title, as the conference's title design draws it; Material's where it has none.
+     * Held to the bar's own height: the designs fill their box, and the top app bar measures its
+     * title against the whole screen and grows to fit it, so unbounded the title took the page.
+     */
     @Composable
     override fun TopBarTitle(conference: String, title: String) = ConferenceSlot(
         styling = styling,
         conference = conference,
         data = TitleCard(title),
+        modifier = Modifier.fillMaxWidth().height(TopAppBarDefaults.TopAppBarExpandedHeight),
         identity = title,
     ) { _ -> native.TopBarTitle(conference, title) }
 

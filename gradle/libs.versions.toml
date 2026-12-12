@@ -11,7 +11,7 @@ tapmoc = "0.5.0"
 # 9.1.x is the newest AGP the current Android Studio release supports
 agp = "9.1.1"
 activity-compose = "1.13.0"
-androidx-lifecycle = "2.11.0"
+androidx-lifecycle = "2.11.1"
 androidx-datastore = "1.3.0"
 apollo = "5.2.0"
 apollo-adapters = "0.8.0"
@@ -51,7 +51,7 @@ glance-wear = "1.0.0-alpha22"
 wear-remote-interactions = "1.1.0"
 wear = "1.4.0"
 wear-watchface = "1.3.0"
-wear-compose = "1.7.1"
+wear-compose = "1.7.2"
 # Wear's Remote Material 3, multiplatform: yschimke/remote-m3-catalog's port (vendor/), which runs on
 # the plain JVM, so :livery:wear-designs captures without Android. Its version names the AndroidX
 # change and patch set it was copied from (remote-compose-upstream.json there).
@@ -70,7 +70,7 @@ composeai-preview-annotations = "3.28.2"
 koogAgents = "1.3.0"
 koogPromptExecutorAll = "1.2.0-beta"
 livery = "0.22.0"
-rc-players = "3.12.0"
+rc-players = "3.12.1"
 
 
 androidx-appfunctions = "1.0.0"
@@ -189,7 +189,7 @@ desugar = "com.android.tools:desugar_jdk_libs:2.1.5"
 firebase-admin = { module = "com.google.firebase:firebase-admin", version = "9.12.0" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
-firebase-bom = "com.google.firebase:firebase-bom:35.2.0"
+firebase-bom = "com.google.firebase:firebase-bom:35.3.0"
 firebase-config = { module = "com.google.firebase:firebase-config" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-performance = { module = "com.google.firebase:firebase-perf" }
@@ -254,7 +254,7 @@ plugin-kotlin-serialization = { module = "org.jetbrains.kotlin:kotlin-serializat
 plugin-kotlin-spring = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
 plugin-ksp = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
 plugin-spring-boot = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring" }
-plugin-wire = { module = "com.squareup.wire:wire-gradle-plugin", version = "7.1.2" }
+plugin-wire = { module = "com.squareup.wire:wire-gradle-plugin", version = "7.2.2" }
 plugin-compose-multiplatform = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
 roborazzi-gradle-plugin = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 scrimage-core = { module = "com.sksamuel.scrimage:scrimage-core", version.ref = "scrimage" }

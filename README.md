@@ -159,6 +159,12 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `VenueViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/VenueViewLoadedPreview_Tablet_landscape-1e19528b.png" width="150" /> |
 | `VenueViewWithFloorPlanPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/VenueViewWithFloorPlanPreview_With_floor_plan-78f0fed0.png" width="150" /> |
 
+## tvApp
+
+| Preview | Image |
+|---------|-------|
+| `MainActivity` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/tvApp/activity__MainActivity.png" width="150" /> |
+
 ## wearApp
 
 | Preview | Image |

@@ -8,6 +8,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.runtime.getValue
@@ -48,7 +50,9 @@ import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.livery.ConferenceSlot
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
+import dev.johnoreilly.confetti.ui.livery.designTags
 import dev.johnoreilly.confetti.ui.livery.toSessionCard
+import dev.johnoreilly.confetti.ui.livery.toSessionHeaderCard
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -416,6 +420,79 @@ class LiveryComponentsTest {
         assertEquals(base.titleSmall.fontSize, type.titleSmall.fontSize)
         assertEquals(base.bodyMedium, type.bodyMedium)
         assertEquals(base.labelSmall, type.labelSmall)
+    }
+
+    /**
+     * A card that appears after another like it has drawn (one scrolled in during a fling) draws
+     * its design on its first frame, from the choice the first one made, never Confetti's row
+     * for a frame while it plans.
+     */
+    @Test fun aCardScrolledInDrawsItsDesignOnItsFirstFrame() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY }, native = NativeComponents(),
+            livery = { LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        val next = sessionDetails.copy(id = "the-next-talk", title = "The next talk")
+        var scrolled by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                // As the app's ConferenceTheme does: watch (and warm) the conference's catalog.
+                LaunchedEffect(Unit) { styling.catalog("droidconlondon2025")!!.watchDesigns() }
+                Column {
+                    components.SessionCard(card("droidconlondon2025"))
+                    if (scrolled) components.SessionCard(card("droidconlondon2025", next))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+        val json = next.toSessionCard(live, false).toJson()
+        compose.waitUntil(10_000) {
+            styling.catalog("droidconlondon2025")!!.planNow(SessionContract, next.designTags(), true, json, dark = false, app = null) != null
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        Snapshot.withMutableSnapshot { scrolled = true }
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals("Confetti's row drew first", 0, compose.onAllNodes(hasText(next.title) and !hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodes(hasText(next.title) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
+    }
+
+    /**
+     * A session page opened for the first time draws its header's design on its first frame: the
+     * catalog prepared it, and chose it, while the agenda was open.
+     */
+    @Test fun aSessionPageOpenedForTheFirstTimeDrawsItsHeaderOnItsFirstFrame() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY }, native = NativeComponents(),
+            livery = { LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        val conference = "droidconlondon2025"
+        var opened by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                // What the app's ConferenceTheme does for a conference's screens: watch (and warm) its catalog.
+                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns() }
+                if (opened) {
+                    components.SessionHeader(SessionHeaderModel(conference, sessionDetails, onRoomClick = {}))
+                } else {
+                    components.SessionCard(card(conference))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+        // The agenda's catalog has warmed: it knows the header's design before any page shows one.
+        val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
+        compose.waitUntil(10_000) {
+            styling.catalog(conference)!!.planNow(SessionHeaderContract, sessionDetails.designTags(), true, header, dark = false, app = null) != null
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        Snapshot.withMutableSnapshot { opened = true }
+        compose.mainClock.advanceTimeByFrame()
+        val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
+        assertEquals(listOf("droidcon-session-header"), tags)
     }
 
     private fun card(conference: String, session: SessionDetails = sessionDetails) = SessionCardModel(

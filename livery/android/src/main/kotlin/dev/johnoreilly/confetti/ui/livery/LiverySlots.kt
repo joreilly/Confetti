@@ -27,36 +27,48 @@ import dev.johnoreilly.confetti.livery.PromoContract
 import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.SectionContract
 import dev.johnoreilly.confetti.livery.SessionContract
+import dev.johnoreilly.confetti.livery.SessionHeaderContract
 import dev.johnoreilly.confetti.livery.SlotTracker
+import dev.johnoreilly.confetti.livery.SpeakerContract
+import dev.johnoreilly.confetti.livery.SpeakerHeaderContract
+import dev.johnoreilly.confetti.livery.TitleContract
 import dev.johnoreilly.confetti.ui.LocalDynamicColorInUse
 import ee.schimke.livery.compose.material3.toLiveryTheme
 import ee.schimke.livery.client.ActionRouter
+import ee.schimke.livery.client.BindResult
 import ee.schimke.livery.client.Bindings
 import ee.schimke.livery.client.Clock
+import ee.schimke.livery.client.ContractBinder
 import ee.schimke.livery.client.DecisionContext
 import ee.schimke.livery.client.EventSink
 import ee.schimke.livery.client.Experiments
 import ee.schimke.livery.client.ImageResolver
+import ee.schimke.livery.client.LoadedTemplate
 import ee.schimke.livery.client.LocalBucketing
 import ee.schimke.livery.client.LocalRulesDecider
 import ee.schimke.livery.client.MemoryFrequencyStore
 import ee.schimke.livery.client.PlanResult
+import ee.schimke.livery.client.RenderPlan
 import ee.schimke.livery.client.SlotPlanner
 import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.client.TemplateRepository
 import ee.schimke.livery.compose.LiveryHost
 import ee.schimke.livery.compose.LiveryResources
 import ee.schimke.livery.compose.LiverySlot
+import ee.schimke.livery.protocol.Manifest
 import ee.schimke.livery.protocol.PlayerCapabilities
 import ee.schimke.livery.protocol.Surfaces
 import ee.schimke.livery.protocol.TemplateEvent
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 
 /**
  * What a platform hands the shared UI to draw conference-styled slots. Absent (the default), every
@@ -126,22 +138,114 @@ class LiveryStyling(
         val resources = LiveryResources(repository, imageResolver)
 
         /**
-         * Prepares, off the main thread, the templates the agenda draws for this series (sessions,
-         * breaks and the header) and loads their fonts, so the first card of each draws on its
-         * first frame and no scroll decodes a template. Run on every catalog revision.
+         * Prepares, off the main thread, the templates this series' slots draw (the agenda's
+         * sessions, breaks and headers, and the session and speaker pages' headers) and loads their
+         * fonts, so the first card of each draws on its first frame and no scroll decodes a
+         * template. Also records which template each one chooses, for [planNow]: a session page
+         * opened for the first time draws its header on its first frame, not Confetti's for one.
+         * Run on every catalog revision.
          */
         suspend fun warm() = coroutineScope {
-            for (contract in listOf(SessionContract, BreakContract, ConferenceContract, SectionContract)) {
-                launch {
+            val revision = repository.revision.value
+            val chosen = WarmContracts.map { contract ->
+                async {
                     try {
-                        val template = repository.resolve(query(contract)) ?: return@launch
-                        withContext(Dispatchers.Default) { resources.prepared(template) }
-                        resources.typefaces(template)
+                        // An experiment's design arm is chosen by the first real plan, not here.
+                        val arm = experiments.designFor(contract.ref)
+                        if (arm?.designId != null) return@async null
+                        val template = repository.resolve(query(contract)) ?: return@async null
+                        val choice = ChoiceKey(contract.ref, emptyList(), seriesDefault = true) to
+                            Choice(template, arm?.let { mapOf(it.experiment to it.arm) }.orEmpty())
+                        launch {
+                            try {
+                                withContext(Dispatchers.Default) { resources.prepared(template) }
+                                resources.typefaces(template)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                // Prepared by its first card instead.
+                            }
+                        }
+                        choice
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
-                        // A template that can't be read now is prepared by its first card instead.
+                        // A template that can't be read now is planned and prepared by its first card instead.
+                        null
                     }
+                }
+            }
+            val tags = try {
+                designTags(repository.current())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            val themes = try {
+                mapOf(true to theme(true)(), false to theme(false)())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            val seeds = chosen.awaitAll().filterNotNull().toMap()
+            if (tags != null && themes != null) {
+                updateChoices { current ->
+                    when {
+                        current.revision > revision -> current
+                        current.revision == revision -> Choices(revision, tags, themes, current.chosen + seeds)
+                        else -> Choices(revision, tags, themes, seeds)
+                    }
+                }
+            }
+        }
+
+        /**
+         * What [planNow] plans from, for one catalog revision: which template each kind of slot
+         * chose ([warm]'s, and every plan since), the tags the catalog's designs carry, and its
+         * theme packs. A new revision starts again from [warm].
+         */
+        @Volatile private var choices = Choices(revision = -1, tags = emptyMap(), themes = emptyMap(), chosen = emptyMap())
+        private val choicesLock = Any()
+
+        private fun updateChoices(update: (Choices) -> Choices) = synchronized(choicesLock) { choices = update(choices) }
+
+        /**
+         * The plan [ConferenceSlot] would make, from memory, when a slot like it was planned at this
+         * catalog revision: a card scrolling into the agenda (or a session page's header) is the
+         * same template as the cards before it, so it binds its own data to that template and
+         * draws in the frame it appears, instead of Confetti's row for a frame while it plans. Null
+         * plans the usual way. It never suspends or reads the disk; the usual plan still runs
+         * behind it and replaces it if it chose differently.
+         */
+        fun planNow(
+            contract: ConfettiContract,
+            specific: List<Map<String, String>>,
+            seriesDefault: Boolean,
+            data: JsonObject,
+            dark: Boolean,
+            app: Bindings?,
+        ): PlanResult.Ready? {
+            val current = choices
+            if (current.revision != repository.revision.value) return null
+            val choice = current.chosen[current.key(contract, specific, seriesDefault)] ?: return null
+            val extra = app ?: if (dark in current.themes) current.themes[dark] ?: Bindings.EMPTY else return null
+            val template = choice.template
+            val schema = template.contract ?: return null
+            val bound = ContractBinder.bind(schema, data) as? BindResult.Ok ?: return null
+            return PlanResult.Ready(RenderPlan(template, schema, bound.bindings + extra, experiments = choice.experiments))
+        }
+
+        /** Records the template a slot's plan, made at [revision], chose: what [planNow] gives the next slot like it. */
+        fun planned(contract: ConfettiContract, specific: List<Map<String, String>>, seriesDefault: Boolean, revision: Long, result: PlanResult) {
+            val plan = (result as? PlanResult.Ready)?.plan ?: return
+            if (plan.decision != null || plan.feedItem != null) return
+            updateChoices { current ->
+                if (current.revision != revision) {
+                    current
+                } else {
+                    Choices(revision, current.tags, current.themes, current.chosen + (current.key(contract, specific, seriesDefault) to Choice(plan.template, plan.experiments)))
                 }
             }
         }
@@ -326,6 +430,7 @@ fun ConferenceSlot(
     LaunchedEffect(catalog) { catalog.refreshIfDue() }
     val contract = data.contract
     val json = remember(data) { data.toJson() }
+    val queries = remember(catalog, contract, specific, seriesDefault) { catalog.queries(contract, specific, seriesDefault) }
     val host = rememberHost(styling, catalog, actions)
     val colors = rememberSlotColors()
     // When this conference has no template for the slot, the composable draws, still tracked.
@@ -333,7 +438,11 @@ fun ConferenceSlot(
     // Re-planned when the data or the colours change, and on a refreshed catalog (LiverySlot
     // watches the repository's revision): a mode switch or a new wallpaper recolours live.
     // slotId: a card scrolled away and back draws its last answer at once, not Confetti's row first.
-    LiverySlot(key = Triple(json, colors, specific), host = host, modifier = modifier, slotId = contract.ref, fallback = { reason ->
+    // planNow: a card new to the screen (scrolled in, a page opened) draws the template the slots
+    // like it chose, with its own data, on its first frame; Confetti's row only before any did.
+    LiverySlot(key = Triple(json, colors, specific), host = host, modifier = modifier, slotId = contract.ref, planNow = {
+        catalog.planNow(contract, specific, seriesDefault, json, colors.dark, colors.app)
+    }, fallback = { reason ->
         // Nothing to draw (the header): nothing to see, so no impression either.
         val draw = fallback ?: return@LiverySlot
         // A reason means there's no template here, so Confetti's row is what the user sees: its
@@ -348,8 +457,56 @@ fun ConferenceSlot(
         }
         draw(native)
     }) {
-        catalog.planner.forAppData(catalog.queries(contract, specific, seriesDefault), json, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
+        val revision = catalog.repository.revision.value
+        catalog.planner.forAppData(queries, json, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
+            .also { catalog.planned(contract, specific, seriesDefault, revision, it) }
     }
+}
+
+/** The contracts [LiveryStyling.SeriesCatalog.warm] prepares: every app-data slot a phone screen opens with. */
+private val WarmContracts = listOf(
+    SessionContract, BreakContract, ConferenceContract, SectionContract, TitleContract,
+    SpeakerContract, SessionHeaderContract, SpeakerHeaderContract,
+)
+
+/** A kind of slot: its contract and the tag sets that can choose its template at this revision. */
+private data class ChoiceKey(val contract: String, val specific: List<Map<String, String>>, val seriesDefault: Boolean)
+
+/** What a kind of slot chose: the template, and the experiment arms that chose it (on every event). */
+private class Choice(val template: LoadedTemplate, val experiments: Map<String, String>)
+
+/** One catalog revision's choices, for [LiveryStyling.SeriesCatalog.planNow]. */
+private class Choices(
+    val revision: Long,
+    /** Contract → every tag (name to value) its live designs and templates carry. */
+    val tags: Map<String, Set<Pair<String, String>>>,
+    /** The series' theme pack per mode (dark → pack). */
+    val themes: Map<Boolean, Bindings?>,
+    val chosen: Map<ChoiceKey, Choice>,
+) {
+    /**
+     * The slot's kind. A tag set no template of the contract carries can't choose one (a template
+     * matches a query only with all of its tags), so it is dropped: every talk asks for a design
+     * made for it (`session=<id>`), and a talk the catalog has none for is the same kind of slot
+     * as every other.
+     */
+    fun key(contract: ConfettiContract, specific: List<Map<String, String>>, seriesDefault: Boolean): ChoiceKey {
+        val carried = tags[contract.ref].orEmpty()
+        return ChoiceKey(contract.ref, specific.filter { set -> set.all { (k, v) -> (k to v) in carried } }, seriesDefault)
+    }
+}
+
+/** Contract → every tag its live designs and their templates carry. */
+private fun designTags(manifest: Manifest?): Map<String, Set<Pair<String, String>>> {
+    if (manifest == null) return emptyMap()
+    val live = manifest.designs.filterNot { it.revoked }.associateBy { it.id }
+    val tags = mutableMapOf<String, MutableSet<Pair<String, String>>>()
+    for (design in live.values) tags.getOrPut(design.contract) { mutableSetOf() } += design.tags.toList()
+    for (template in manifest.templates) {
+        if (template.revoked || template.designId !in live) continue
+        tags.getOrPut(template.contract) { mutableSetOf() } += template.tags.toList()
+    }
+    return tags
 }
 
 private fun nativeTracker(

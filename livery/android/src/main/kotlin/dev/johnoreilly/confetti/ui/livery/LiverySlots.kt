@@ -215,9 +215,13 @@ class LiveryStyling(
          * The plan [ConferenceSlot] would make, from memory, when a slot like it was planned at this
          * catalog revision: a card scrolling into the agenda (or a session page's header) is the
          * same template as the cards before it, so it binds its own data to that template and
-         * draws in the frame it appears, instead of Confetti's row for a frame while it plans. Null
-         * plans the usual way. It never suspends or reads the disk; the usual plan still runs
-         * behind it and replaces it if it chose differently.
+         * draws in the frame it appears, instead of Confetti's row for a frame while it plans.
+         *
+         * A slot whose own design hasn't been chosen yet (a keynote's, the first time it shows)
+         * draws the nearest less specific one that has, down to the series' usual design: the
+         * conference's look for the frames its own takes, never Confetti's row, and then its own.
+         * Null plans the usual way. It never suspends or reads the disk; the usual plan still
+         * runs behind it and replaces it if it chose differently.
          */
         fun planNow(
             contract: ConfettiContract,
@@ -229,7 +233,9 @@ class LiveryStyling(
         ): PlanResult.Ready? {
             val current = choices
             if (current.revision != repository.revision.value) return null
-            val choice = current.chosen[current.key(contract, specific, seriesDefault)] ?: return null
+            val kind = current.key(contract, specific, seriesDefault)
+            val choice = kind.specific.indices.plus(kind.specific.size)
+                .firstNotNullOfOrNull { drop -> current.chosen[kind.copy(specific = kind.specific.drop(drop))] } ?: return null
             val extra = app ?: if (dark in current.themes) current.themes[dark] ?: Bindings.EMPTY else return null
             val template = choice.template
             val schema = template.contract ?: return null

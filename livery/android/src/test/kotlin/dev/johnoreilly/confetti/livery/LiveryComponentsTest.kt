@@ -495,6 +495,27 @@ class LiveryComponentsTest {
         assertEquals(listOf("droidcon-session-header"), tags)
     }
 
+    /**
+     * A session with a design of its own (KotlinConf 2026's opening keynote) draws the conference's
+     * usual session design until its own has been chosen, never Confetti's row, and then its own.
+     */
+    @Test fun aCustomisedSessionStandsInWithTheConferencesUsualDesign() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val conference = "kotlinconf2026"
+        val catalog = styling.catalog(conference)!!
+        val keynote = sessionDetails.copy(id = "1148503", title = "Opening keynote")
+        val json = keynote.toSessionCard(live, false).toJson()
+        kotlinx.coroutines.runBlocking {
+            catalog.warm()
+            val stand = catalog.planNow(SessionContract, keynote.designTags(), true, json, dark = false, app = null)
+            assertEquals("kotlinconf-session", stand?.plan?.template?.entry?.designId)
+            val own = catalog.planner.forAppData(catalog.queries(SessionContract, keynote.designTags()), json)
+            catalog.planned(SessionContract, keynote.designTags(), true, catalog.repository.revision.value, own)
+            val now = catalog.planNow(SessionContract, keynote.designTags(), true, json, dark = false, app = null)
+            assertEquals("kotlinconf-session-keynote", now?.plan?.template?.entry?.designId)
+        }
+    }
+
     private fun card(conference: String, session: SessionDetails = sessionDetails) = SessionCardModel(
         conference = conference, session = session, now = live, isBookmarked = false, isLoggedIn = true,
         trackColor = null, tags = emptyList(), sessionSelected = {}, addBookmark = {}, removeBookmark = {}, onNavigateToSignIn = {},

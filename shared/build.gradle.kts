@@ -103,7 +103,7 @@ kotlin {
                 implementation(libs.coil3.compose)
                 implementation(libs.coil3.network.ktor)
                 api(libs.materialkolor)
-                api(libs.compose.window.size)
+                implementation(libs.compose.material3.adaptive)
                 implementation(libs.lifecyle.runtime)
                 implementation(libs.haze)
                 implementation(libs.haze.blur)

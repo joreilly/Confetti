@@ -448,7 +448,7 @@ class LiveryComponentsTest {
         compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
         val json = next.toSessionCard(live, false).toJson()
         compose.waitUntil(10_000) {
-            styling.catalog("droidconlondon2025")!!.planNow(SessionContract, next.designTags(), true, json, dark = false, app = null) != null
+            styling.catalog("droidconlondon2025")!!.let { it.planNow(it.queries(SessionContract, next.designTags()), json, dark = false, app = null) } != null
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
@@ -485,7 +485,7 @@ class LiveryComponentsTest {
         // The agenda's catalog has warmed: it knows the header's design before any page shows one.
         val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
         compose.waitUntil(10_000) {
-            styling.catalog(conference)!!.planNow(SessionHeaderContract, sessionDetails.designTags(), true, header, dark = false, app = null) != null
+            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null) } != null
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
@@ -508,7 +508,7 @@ class LiveryComponentsTest {
         val catalog = styling.catalog(conference)!!
         val keynote = sessionDetails.copy(id = "1148503", title = "Opening keynote")
         fun designFor(session: SessionDetails) = catalog.planNow(
-            SessionContract, session.designTags(), true, session.toSessionCard(live, false).toJson(), dark = false, app = null,
+            catalog.queries(SessionContract, session.designTags()), session.toSessionCard(live, false).toJson(), dark = false, app = null,
         )?.plan?.template?.entry?.designId
         assertEquals(null, designFor(keynote))
         kotlinx.coroutines.runBlocking { components.prepare(conference) }
@@ -518,7 +518,7 @@ class LiveryComponentsTest {
         val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
         assertEquals(
             "kotlinconf-session-header",
-            catalog.planNow(SessionHeaderContract, sessionDetails.designTags(), true, header, dark = false, app = null)?.plan?.template?.entry?.designId,
+            catalog.planNow(catalog.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null)?.plan?.template?.entry?.designId,
         )
     }
 

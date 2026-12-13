@@ -24,6 +24,7 @@ import ee.schimke.livery.client.KtorFetcher
 import ee.schimke.livery.client.StaticSource
 import ee.schimke.livery.client.TemplateRepository
 import ee.schimke.livery.client.TrustPolicy
+import ee.schimke.livery.client.TrustedKey
 import ee.schimke.livery.client.liveryDefaults
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -156,10 +157,8 @@ fun liveryHttpClient(okHttp: OkHttpClient): HttpClient = HttpClient(OkHttp) {
  * - refreshed from `<templatesUrl>/<series>/` when the app gives one. Anything downloaded has a
  *   higher serial than the bundled copy and wins.
  *
- * The branch isn't signed yet, so only debug builds are given a [templatesUrl], and they accept
- * unsigned manifests (https from one repository); release builds draw the bundled catalogs. A
- * release that refreshes needs `TrustPolicy.Signed` with the public key of the CI's signing key
- * (`livery keygen confetti`, the private half as a CI secret, `--key` in the publish step).
+ * What a download must be signed with is [trust]: in release, the Livery templates workflow's key
+ * (see [templatesTrust]); debug builds also take unsigned channels.
  */
 fun confettiLiveryStyling(
     context: Context,
@@ -168,6 +167,8 @@ fun confettiLiveryStyling(
     templatesUrl: String = "",
     clock: Clock = Clock { System.currentTimeMillis() },
     refresh: Boolean = templatesUrl.isNotEmpty(),
+    /** Which downloaded manifests to accept; nothing downloads without a [templatesUrl]. */
+    trust: TrustPolicy = if (templatesUrl.isNotEmpty()) templatesTrust() else TrustPolicy.Signed(emptyList()),
     shaders: Boolean = shadersSupported(),
     /**
      * Other players the app draws these catalogs in beside its own screens (a watch's widgets), so
@@ -192,7 +193,7 @@ fun confettiLiveryStyling(
             source = StaticSource("${templatesUrl.trimEnd('/')}/$series/", id = "confetti-$series"),
             fetcher = fetcher,
             crypto = JavaCrypto,
-            trust = if (templatesUrl.isNotEmpty()) TrustPolicy.AllowUnsigned else TrustPolicy.Signed(emptyList()),
+            trust = trust,
             // Separate stores per catalog: one conference's cache never evicts another's.
             blobs = FileBlobStore(File(app.cacheDir, "livery/$series/blobs")),
             kv = FileKeyValueStore(File(app.filesDir, "livery/$series")),
@@ -223,6 +224,20 @@ fun confettiLiveryStyling(
         capabilities = capabilities,
     )
 }
+
+/**
+ * What this build accepts from the templates channel. Release: only manifests signed by the
+ * Livery templates workflow's key (`livery/android/signing/<key id>.pub`, whose private half is the
+ * repository's LIVERY_SIGNING_KEY secret); with no key in the build, nothing, and release then has
+ * no templates URL either. Debug: anything over https from its channel, signed or not.
+ */
+fun templatesTrust(
+    signed: Boolean = BuildConfig.TEMPLATES_SIGNED,
+    keyId: String = BuildConfig.TEMPLATES_KEY_ID,
+    publicKey: String = BuildConfig.TEMPLATES_PUBLIC_KEY,
+): TrustPolicy = if (!signed) TrustPolicy.AllowUnsigned else TrustPolicy.Signed(
+    listOfNotNull(publicKey.decodeBase64()?.takeIf { it.size > 0 }?.let { TrustedKey(keyId, it) }),
+)
 
 /** A 1×1 transparent PNG. */
 private val ClearPixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=".decodeBase64()!!

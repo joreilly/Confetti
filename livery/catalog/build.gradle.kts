@@ -112,6 +112,29 @@ dependencies {
 
 val channelsDir = layout.buildDirectory.dir("livery-channels")
 
+/** The id the channel's manifests are signed as, and the app's trusted key's file name. */
+val LIVERY_KEY_ID = "confetti"
+
+
+// `livery keygen`: a new signing key pair in build/livery-keys/. Once, by a maintainer: the .key
+// (private) becomes the repository's LIVERY_SIGNING_KEY Actions secret and never leaves it; the
+// .pub is committed as livery/android/signing/confetti.pub, which release builds trust.
+tasks.register<JavaExec>("liveryKeygen") {
+    group = "livery"
+    description = "Generates the catalog signing key pair into build/livery-keys/ (see livery/android/README.md)."
+    classpath = liveryCli
+    mainClass.set("ee.schimke.livery.publisher.MainKt")
+    val name = layout.buildDirectory.file("livery-keys/$LIVERY_KEY_ID").map { it.asFile.absolutePath }
+    doFirst { File(name.get()).parentFile.mkdirs() }
+    argumentProviders.add(CommandLineArgumentProvider { listOf("keygen", name.get()) })
+    outputs.upToDateWhen { false }
+}
+
+val verifyLiveryChannels = tasks.register("verifyLiveryChannels") {
+    group = "livery"
+    description = "Checks every built channel's signature against the key release builds trust (`livery verify`)."
+}
+
 val buildLiveryChannels = tasks.register("buildLiveryChannels") {
     group = "livery"
     description = "Builds every series catalog with `livery build --inspect` into build/livery-channels/<series>/."
@@ -130,13 +153,43 @@ catalogsDir.asFile.listFiles { f -> f.isDirectory }.orEmpty().map { it.name }.so
         // --serial: the commit time when CI passes it, so a rebuild of the same commit is the same
         // catalog; otherwise Livery's default (now). It must only grow per channel.
         val serial = providers.gradleProperty("livery.serial")
+        // -Plivery.signingKey=<file>: sign each manifest (manifest.sig.json) with that private key
+        // (`livery keygen`'s .key, the LIVERY_SIGNING_KEY secret in CI), as key id
+        // -Plivery.keyId (default confetti). Release builds trust only that key's public half
+        // (livery/android/signing/<key id>.pub). Without it the channel is unsigned, which only
+        // debug builds accept.
+        val root = rootProject.layout.projectDirectory
+        val signingKey = providers.gradleProperty("livery.signingKey").map { root.file(it).asFile.absolutePath }
+        val keyId = providers.gradleProperty("livery.keyId").orElse(LIVERY_KEY_ID)
+        // The key file itself, so signing with another key (or none) rebuilds the channel.
+        inputs.files(signingKey.map { listOf(it) }.orElse(emptyList())).withPropertyName("signingKey")
         doFirst { out.get().asFile.deleteRecursively() }
         argumentProviders.add(CommandLineArgumentProvider {
             listOf("build", src.get().asFile.absolutePath, out.get().asFile.absolutePath, "--inspect") +
-                (serial.orNull?.let { listOf("--serial", it) } ?: emptyList())
+                (serial.orNull?.let { listOf("--serial", it) } ?: emptyList()) +
+                (signingKey.orNull?.let { listOf("--key", it, "--key-id", keyId.get()) } ?: emptyList())
         })
     }
     buildLiveryChannels.configure { dependsOn(task) }
+
+    // `livery verify`: the built channel's signature checks out against the public key release
+    // builds trust (livery/android/signing/<key id>.pub, or -Plivery.publicKey), so CI never
+    // publishes a channel installed apps would refuse (a secret that isn't that key's pair).
+    val verify = tasks.register<JavaExec>("verifyLiveryChannel${series.replaceFirstChar { it.uppercase() }}") {
+        group = "livery"
+        classpath = liveryCli
+        mainClass.set("ee.schimke.livery.publisher.MainKt")
+        dependsOn(task)
+        val out = channelsDir.map { it.dir(series) }
+        val root = rootProject.layout.projectDirectory
+        val pub = providers.gradleProperty("livery.publicKey").map { root.file(it).asFile.absolutePath }
+            .orElse(root.file("livery/android/signing/$LIVERY_KEY_ID.pub").asFile.absolutePath)
+        val keyId = providers.gradleProperty("livery.keyId").orElse(LIVERY_KEY_ID)
+        argumentProviders.add(CommandLineArgumentProvider {
+            listOf("verify", out.get().asFile.absolutePath, "--pub", pub.get(), "--key-id", keyId.get())
+        })
+    }
+    verifyLiveryChannels.configure { dependsOn(verify) }
 }
 
 // ShaderExperimentTest reads the KotlinConf channel as the publisher builds it, to check what

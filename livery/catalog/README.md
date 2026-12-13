@@ -263,12 +263,13 @@ except what it reads and emits, and anything that would break the app fails befo
 Most admin requests are data (copy, colours, schedules), which is why the palette lives in theme
 packs and promotions in placements, not in the documents.
 
-## In the phone app: switched on by Remote Config, server templates, baked-in fallback, an A/B test
+## In the apps: switched on by Remote Config, signed server templates, baked-in fallback
 
-Every variant of the phone app (`debug`, `release`, `githubRelease`) links `:livery` and bundles
-the catalogs, but draws Confetti's own UI until Remote Config's `livery_enabled` is `true` (see
-the switch below). Debug builds refresh the catalogs from the server; release builds draw only
-the bundled copies until the channel is signed.
+Every variant of the phone and Wear apps (`debug`, `release`, `githubRelease`) links `:livery`
+and bundles the catalogs, but draws Confetti's own UI until Remote Config's `livery_enabled` is
+`true` (see the switch below). Every build refreshes the catalogs from the server; release builds
+accept only manifests signed with the workflow's key (see
+[`livery/android/README.md`](../android/README.md#signing-the-templates-channel)).
 
 ```bash
 ./gradlew :androidApp:installDebug -Pconfetti.livery.arm=livery     # draw Livery without Remote Config (QA, screenshots)
@@ -284,10 +285,10 @@ agenda. A new directory under `catalogs/` is bundled and published without build
 
 **Where a slot's design comes from, in order:**
 
-1. **The server** (debug builds). `livery-templates` on this repository, one static channel per series
+1. **The server.** `livery-templates` on this repository, one static channel per series
    (`catalogs/<series>/manifest.json`, read from raw.githubusercontent.com). The *Livery templates*
    workflow publishes it on every merge to main that touches the catalogs, and weekly so the
-   manifest doesn't expire. Slots ask for a refresh at most every five minutes; a downloaded
+   manifest doesn't expire, each manifest signed with the `LIVERY_SIGNING_KEY` secret. Slots ask for a refresh at most every five minutes; a downloaded
    catalog has a higher serial than the bundled one, so it wins, and open slots replan on the
    repository's revision.
 2. **Baked in.** The same source trees, built and checked (`--inspect`) into the APK's assets at
@@ -298,7 +299,7 @@ agenda. A new directory under `catalogs/` is bundled and published without build
    every slot has a template in the bundled catalog.
 
 Later the channel can move to `joreilly/confetti-templates` (a repository of its own fits
-`GitHubReleaseSource`'s `releases/latest`), and release builds need a signed manifest (below) before they refresh from it.
+`GitHubReleaseSource`'s `releases/latest`), signed with the same key.
 
 **Different designs and fonts.** droidcon is set in **Space Mono** (terminal-flavoured, green on
 black) and KotlinConf in **Poppins** (round, on the Kotlin gradient), both OFL-1.1; the base

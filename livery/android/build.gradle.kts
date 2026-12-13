@@ -24,15 +24,27 @@ android {
         // Livery templates workflow publishes. Until it has published (404), the app draws the
         // bundled catalogs. -Pconfetti.livery.templates=<url> points at another (a fork's
         // raw.githubusercontent.com/<owner>/Confetti/livery-templates/catalogs, a PR's channel).
-        // The branch's manifests aren't signed yet, so only debug fetches them: release (and the
-        // app's build types that fall back to it) draws the catalogs bundled into the APK.
+        //
+        // Release (and the app's build types that fall back to it) accepts only manifests signed
+        // by the key in signing/<key id>.pub, which the Livery templates workflow signs with (the
+        // LIVERY_SIGNING_KEY secret): without that file it doesn't fetch, and draws the catalogs
+        // bundled into the APK. Debug also accepts unsigned channels (a PR's, a fork's).
         val templates = findProperty("confetti.livery.templates") as String?
+        val defaultTemplates = "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs"
+        val keyId = "confetti"
+        val publicKey = file("signing/$keyId.pub").takeIf { it.isFile }?.readText()?.trim().orEmpty()
         getByName("debug") {
-            val url = templates ?: "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs"
-            buildConfigField("String", "TEMPLATES_URL", "\"$url\"")
+            buildConfigField("String", "TEMPLATES_URL", "\"${templates ?: defaultTemplates}\"")
+            buildConfigField("boolean", "TEMPLATES_SIGNED", "false")
         }
         getByName("release") {
-            buildConfigField("String", "TEMPLATES_URL", "\"${templates ?: ""}\"")
+            val url = templates ?: defaultTemplates.takeIf { publicKey.isNotEmpty() }.orEmpty()
+            buildConfigField("String", "TEMPLATES_URL", "\"$url\"")
+            buildConfigField("boolean", "TEMPLATES_SIGNED", "true")
+        }
+        all {
+            buildConfigField("String", "TEMPLATES_KEY_ID", "\"$keyId\"")
+            buildConfigField("String", "TEMPLATES_PUBLIC_KEY", "\"$publicKey\"")
         }
     }
 

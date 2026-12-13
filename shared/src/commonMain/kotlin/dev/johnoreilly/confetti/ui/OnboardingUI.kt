@@ -244,7 +244,7 @@ fun OnboardingContent(
                     ) {
                         for (step in 0..3) {
                             val isActive = pagerState.currentPage == step
-                            val size by animateDpAsState(targetValue = if (isActive) 48.dp else 48.dp)
+                            val size = animateDpAsState(targetValue = 48.dp)
                             val color = if (isActive) {
                                 MaterialTheme.colorScheme.primary
                             } else {

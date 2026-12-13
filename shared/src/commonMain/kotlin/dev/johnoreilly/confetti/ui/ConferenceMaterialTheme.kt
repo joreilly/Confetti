@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -67,7 +68,16 @@ fun ConferenceMaterialTheme(
     )
 
     MaterialTheme(colorScheme = colorScheme) {
-        content()
+        // MaterialTheme sets the colour scheme but NOT LocalContentColor — only a Surface does
+        // that. Content hosted outside a Surface (or under a Surface whose colour is not a
+        // scheme role, e.g. the Android theme's black background) therefore drew its text and
+        // icons in the local's default Color.Black, even in the dark scheme: dark text on a
+        // dark background on the Choose Conference screen (issue #738). Anchor it to the
+        // scheme's onBackground here, mirroring ConfettiTheme; a Surface still overrides this
+        // with its own content colour, so content inside one is unchanged.
+        CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground) {
+            content()
+        }
     }
 }
 

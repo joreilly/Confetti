@@ -16,6 +16,7 @@ Includes:
 - Compose Multiplatform (CMP) clients (Android, Desktop and Web)
 - Compose for Wear OS client (contributed by https://github.com/yschimke)
 - Android Auto and Automotive OS (contributed by https://github.com/cmota)
+- Android TV client (`tvApp`): a "now and next" display for a hallway (every room) or a single room, set up once with the remote
 - [Apollo GraphQL](https://github.com/apollographql/apollo-kotlin) based Kotlin Multiplatform shared
   code
 - GraphQL backend

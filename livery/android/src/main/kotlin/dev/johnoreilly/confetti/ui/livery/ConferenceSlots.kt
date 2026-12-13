@@ -122,7 +122,7 @@ fun SessionDetails.designTags(): List<Map<String, String>> =
 fun SpeakerDetails.toSpeakerCard() = SpeakerCard(
     name = name,
     tagline = listOfNotNull(tagline, company).filter { it.isNotBlank() }.joinToString(" · "),
-    photoUrl = photoUrlThumbnail ?: photoUrl,
+    photoUrl = avatarUrl(),
     sessions = when (val n = sessions.size) {
         0 -> null
         1 -> "1 session"

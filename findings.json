@@ -1139,17 +1139,9 @@
       "variant": "wearos_large_round"
     },
     {
-      "annotatedBasename": "CountdownPreview-e9fb0a11.a11y.png",
-      "cleanBasename": "CountdownPreview-e9fb0a11.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,416,140",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "annotatedBasename": "",
+      "cleanBasename": "",
+      "findings": [],
       "functionName": "CountdownPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.CountdownPreview",
@@ -1284,17 +1276,9 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "NowNextLargePreview-9ac5145a.a11y.png",
-      "cleanBasename": "NowNextLargePreview-9ac5145a.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,416,304",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "annotatedBasename": "",
+      "cleanBasename": "",
+      "findings": [],
       "functionName": "NowNextLargePreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextLargePreview",
@@ -1303,17 +1287,9 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "NowNextNoConferencePreview-9c556a5a.a11y.png",
-      "cleanBasename": "NowNextNoConferencePreview-9c556a5a.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,416,140",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "annotatedBasename": "",
+      "cleanBasename": "",
+      "findings": [],
       "functionName": "NowNextNoConferencePreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextNoConferencePreview",
@@ -1322,17 +1298,9 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "NowNextSmallPreview-9af68aee.a11y.png",
-      "cleanBasename": "NowNextSmallPreview-9af68aee.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,416,140",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "annotatedBasename": "",
+      "cleanBasename": "",
+      "findings": [],
       "functionName": "NowNextSmallPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NowNextSmallPreview",
@@ -1585,17 +1553,9 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "VenueLargePreview-d34e2321.a11y.png",
-      "cleanBasename": "VenueLargePreview-d34e2321.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,416,304",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "annotatedBasename": "",
+      "cleanBasename": "",
+      "findings": [],
       "functionName": "VenueLargePreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.VenueLargePreview",
@@ -1604,17 +1564,9 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "VenueSmallPreview-f43a82ed.a11y.png",
-      "cleanBasename": "VenueSmallPreview-f43a82ed.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,416,140",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "annotatedBasename": "",
+      "cleanBasename": "",
+      "findings": [],
       "functionName": "VenueSmallPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.VenueSmallPreview",

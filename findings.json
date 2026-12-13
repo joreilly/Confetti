@@ -269,7 +269,7 @@
       "module": "androidApp",
       "previewId": "ScreenshotTest.SessionDetailsPreview",
       "rendersDir": "androidApp",
-      "sourceFile": "src/screenshotTest/kotlin/ScreenshotTest.kt",
+      "sourceFile": "src/test/kotlin/dev/johnoreilly/confetti/BaseScreenshotTest.kt",
       "variant": ""
     },
     {
@@ -1574,5 +1574,6 @@
       "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt",
       "variant": ""
     }
-  ]
+  ],
+  "status": "atf-unavailable"
 }

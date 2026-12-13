@@ -4,6 +4,9 @@ _Auto-generated from `compose-preview/a11y/pr`. 127 preview(s) across 4 module(s
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
+> [!WARNING]
+> ATF data unavailable for this run — the daemon did not return accessibility findings. The renders below are **not** accessibility-checked.
+
 ## android
 
 ### `LiveryDroidconPreview`

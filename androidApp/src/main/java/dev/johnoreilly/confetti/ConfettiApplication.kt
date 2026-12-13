@@ -10,9 +10,11 @@ import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.di.appModule
 import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions
 import dev.johnoreilly.confetti.sdui.sduiModule
 import dev.johnoreilly.confetti.work.SessionNotificationSender
 import dev.johnoreilly.confetti.work.setupDailyRefresh
+import kotlin.time.Duration
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
@@ -57,6 +59,13 @@ class ConfettiApplication : Application() {
 
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             get<SessionNotificationSender>().updateSchedule()
+        }
+
+        // Developer option: slow Livery's background loading, so frames that wait on it are visible.
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            get<AppSettings>().slowLiveryLoadingFlow.collect { slow ->
+                ConfettiLiveryDevOptions.backgroundDelay = if (slow) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
+            }
         }
     }
 }

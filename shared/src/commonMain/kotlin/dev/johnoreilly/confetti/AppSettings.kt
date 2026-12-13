@@ -79,6 +79,14 @@ class AppSettings(val settings: FlowSettings) {
         settings.putBoolean(FORCE_ENABLE_ASSISTANT, value)
     }
 
+    /** Developer option: slow Livery's background loading, so a frame that waits on it is visible. */
+    val slowLiveryLoadingFlow: Flow<Boolean> = settings
+        .getBooleanFlow(SLOW_LIVERY_LOADING, false)
+
+    suspend fun setSlowLiveryLoading(value: Boolean) {
+        settings.putBoolean(SLOW_LIVERY_LOADING, value)
+    }
+
     val onboardingCompletedFlow: Flow<Boolean> = settings
         .getBooleanFlow(ONBOARDING_COMPLETED, false)
 
@@ -111,6 +119,7 @@ class AppSettings(val settings: FlowSettings) {
         const val CONFERENCE_NOT_SET = ""
         const val ONBOARDING_COMPLETED = "onboarding_completed"
         const val FORCE_ENABLE_ASSISTANT = "force_enable_assistant"
+        const val SLOW_LIVERY_LOADING = "slow_livery_loading"
         const val SELECTED_TRACKS_PREFIX = "selected_tracks_"
         private const val SELECTED_TRACKS_SEPARATOR = "\n"
     }

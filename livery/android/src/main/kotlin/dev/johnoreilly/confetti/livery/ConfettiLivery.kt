@@ -183,7 +183,8 @@ fun confettiLiveryStyling(
 ): LiveryStyling {
     val capabilities = LiveryStyling.inApp(shaders)
     val app = context.applicationContext
-    val fetcher = KtorFetcher(httpClient)
+    // Each wrapped for the developer option that slows Livery's I/O (ConfettiLiveryDevOptions); off, they only pass through.
+    val fetcher = DevDelayedFetcher(KtorFetcher(httpClient))
     // A catalog per series this build bundles (catalogs/<series>, built into :livery's assets),
     // the base one included: a series without one draws the base catalog's designs.
     val catalogs = (ConferenceSeries.ALL + ConferenceSeries.BASE)
@@ -195,11 +196,11 @@ fun confettiLiveryStyling(
             crypto = JavaCrypto,
             trust = trust,
             // Separate stores per catalog: one conference's cache never evicts another's.
-            blobs = FileBlobStore(File(app.cacheDir, "livery/$series/blobs")),
+            blobs = DevDelayedBlobStore(FileBlobStore(File(app.cacheDir, "livery/$series/blobs"))),
             kv = FileKeyValueStore(File(app.filesDir, "livery/$series")),
             clock = clock,
             targets = listOf(capabilities) + extraTargets,
-            bundled = AndroidBundled.fromAssets(app, "livery/$series"),
+            bundled = AndroidBundled.fromAssets(app, "livery/$series")?.devDelayed(),
         )
     }
     return LiveryStyling(
@@ -217,7 +218,10 @@ fun confettiLiveryStyling(
                 repository, fetcher, JavaCrypto,
                 directHosts = setOf("sessionize.com", "storage.googleapis.com", "githubusercontent.com"),
                 // The app's own images, and Now & Next's clear stand-in for a session with no photo.
-                app = { key, w, h -> if ("app:$key" == NowNextContract.NO_PHOTO) ClearPixel else appImages(key, w, h) },
+                app = { key, w, h ->
+                    if ("app:$key" == NowNextContract.NO_PHOTO) ClearPixel
+                    else { ConfettiLiveryDevOptions.beforeBackgroundWork(); appImages(key, w, h) }
+                },
             )
         },
         refresh = refresh,

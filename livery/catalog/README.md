@@ -93,13 +93,14 @@ livery/contracts/   Contracts.kt: the contracts, typed (KMP: Android, iOS, JVM, 
         │                     theme, header, session and speaker cards, section headers and promotions with
         │                     (a context parameter). Koin binds NativeComponents; no Livery
         │                     types: shared doesn't depend on Livery
-        └── livery/android/   (Android library, in the app only as sduiDebugImplementation)
+        └── livery/android/   (Android library, in every phone app variant; Wear: sduiDebug only)
                               LiveryComponents: contract-typed slots with the native row as the
                               fallback; Firebase Remote Config arms; the repositories (every
                               series catalog the build generates, bundled into its assets); Livery on the app's
                               OkHttpClient. sduiModule rebinds ConferenceComponents to
-                              SduiComponents (choosing per conference); only sduiDebug's
-                              Application loads it, so no other variant links it
+                              SduiComponents (choosing per conference); the phone app's
+                              Application loads it, and Remote Config's livery_enabled
+                              (off by default) decides whether Livery draws at all
 ```
 
 ```bash
@@ -214,7 +215,8 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 1. **Conference-styled components.** Designs carry a `series` tag (`droidcon`, `kotlinconf`);
    the app maps a conference id to its series (`ConferenceSeries`) and asks for that tag. A
    conference with no series draws the base catalog (`ConferenceSeries.catalogFor`), and any
-   build without the sdui module (every platform but Android's sduiDebug) keeps Confetti's own UI.
+   build without the sdui module (every platform but Android), or with Livery switched off in
+   Remote Config, keeps Confetti's own UI.
 2. **Conference assets.** The header shows the conference's own branding and copy, and a theme
    pack per series (`catalogs/<series>/themes/`) holds the palette as data: change a colour there and every
    template follows, with no new document.
@@ -230,7 +232,7 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 
 | Surface | Status here |
 | --- | --- |
-| Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. Only in the `sduiDebug` build type (see below); every other variant draws Confetti's own UI |
+| Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn only where Remote Config's `livery_enabled` turns it on (see below); otherwise Confetti's own UI |
 | iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
 | Launcher widget | Templates authored (`launcher` target); next: a `LiveryLauncherWidgetProvider` for "next session" |
 | Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in the Wear app's `sduiDebug` build only; Confetti's own widgets (Now & Next, countdown, venue) are in every build |
@@ -261,16 +263,17 @@ except what it reads and emits, and anything that would break the app fails befo
 Most admin requests are data (copy, colours, schedules), which is why the palette lives in theme
 packs and promotions in placements, not in the documents.
 
-## The `sduiDebug` variant: server templates, baked-in fallback, an A/B test
+## In the phone app: switched on by Remote Config, server templates, baked-in fallback, an A/B test
 
-`sduiDebug` is `debug` plus the `:livery` module. Every other variant (`debug`, `release`,
-`githubRelease`) doesn't link it, draws Confetti's own UI and ships no catalog. `:livery` itself
-builds, tests and previews in its own debug and release, so CI covers it without the variant.
+Every variant of the phone app (`debug`, `release`, `githubRelease`) links `:livery` and bundles
+the catalogs, but draws Confetti's own UI until Remote Config's `livery_enabled` is `true` (see
+the switch below). Debug builds refresh the catalogs from the server; release builds draw only
+the bundled copies until the channel is signed.
 
 ```bash
-./gradlew :androidApp:installSduiDebug
-./gradlew :androidApp:installSduiDebug -Pconfetti.livery.arm=native     # pin an arm (QA, screenshots)
-./gradlew :androidApp:installSduiDebug -Pconfetti.livery.templates=https://host/catalogs   # another channel
+./gradlew :androidApp:installDebug -Pconfetti.livery.arm=livery     # draw Livery without Remote Config (QA, screenshots)
+./gradlew :androidApp:installDebug -Pconfetti.livery.arm=native     # pin the native arm
+./gradlew :androidApp:installDebug -Pconfetti.livery.templates=https://host/catalogs   # another channel
 ```
 
 **One catalog per conference, and a base.** `catalogs/confetti`, `catalogs/droidcon` and
@@ -281,21 +284,21 @@ agenda. A new directory under `catalogs/` is bundled and published without build
 
 **Where a slot's design comes from, in order:**
 
-1. **The server.** `livery-templates` on this repository, one static channel per series
+1. **The server** (debug builds). `livery-templates` on this repository, one static channel per series
    (`catalogs/<series>/manifest.json`, read from raw.githubusercontent.com). The *Livery templates*
    workflow publishes it on every merge to main that touches the catalogs, and weekly so the
    manifest doesn't expire. Slots ask for a refresh at most every five minutes; a downloaded
    catalog has a higher serial than the bundled one, so it wins, and open slots replan on the
    repository's revision.
 2. **Baked in.** The same source trees, built and checked (`--inspect`) into the APK's assets at
-   `livery/<series>/` by `:livery`'s `BuildLiveryCatalog` tasks, so only sduiDebug's APK has them. First launch and offline
+   `livery/<series>/` by `:livery`'s `BuildLiveryCatalog` tasks, in every build of the app. First launch and offline
    draw these.
 3. **Confetti's own composable**, while a slot plans, when no catalog has a template for it, or
    when the user is in the native arm (where Livery is never built). So the old composables can be deleted only once
    every slot has a template in the bundled catalog.
 
 Later the channel can move to `joreilly/confetti-templates` (a repository of its own fits
-`GitHubReleaseSource`'s `releases/latest`), and a release build needs a signed manifest (below).
+`GitHubReleaseSource`'s `releases/latest`), and release builds need a signed manifest (below) before they refresh from it.
 
 **Different designs and fonts.** droidcon is set in **Space Mono** (terminal-flavoured, green on
 black) and KotlinConf in **Poppins** (round, on the Kotlin gradient), both OFL-1.1; the base
@@ -314,11 +317,11 @@ as a context parameter (`context(components: ConferenceComponents)`) and call
 `components.SessionCard(…)`, `components.ConferenceHeader(…)`, `components.SpeakerCard(…)` and `components.Promo(…)`. The
 parameter is threaded from `App()` down, with no CompositionLocal: every platform's root calls
 `WithConferenceComponents { App(…) }`, which supplies the implementation Koin binds, and previews
-use `ComponentsPreview { … }`. Shared's Koin module binds `NativeComponents`; sduiDebug's
+use `ComponentsPreview { … }`. Shared's Koin module binds `NativeComponents`; the phone app's
 Application adds `sduiModule`, whose later binding replaces it with `SduiComponents`. The interface has
 no Livery types, so:
 
-- `NativeComponents` is Confetti's own composables, and what every build but sduiDebug uses;
+- `NativeComponents` is Confetti's own composables, and what every other platform uses;
 - `LiveryComponents` draws the conference's designs, falling back to `NativeComponents`;
 - `SduiComponents` picks one per conference from its arm, and builds the Livery side on first
   use, so a session where every conference is in the native arm never constructs a repository,
@@ -343,14 +346,17 @@ base catalog), set to `native` or `livery`. Run the split as a
 Firebase A/B Testing experiment on them, say 50/50 for droidcon and 25/75 for KotlinConf: Firebase
 assigns users, counts exposures and reads the outcome from Analytics. The app reads each arm once
 per process before drawing, so a background fetch never swaps the UI mid-session. A series with
-no value yet (first launch before a fetch, or no Firebase) draws `livery`.
-`-Pconfetti.livery.arm=native|livery` pins it for QA.
+no value yet draws `livery`, once Livery is switched on.
+`-Pconfetti.livery.arm=native|livery` pins it for QA, whatever the switch says.
 
-**The kill switch.** `livery_enabled` in Remote Config, `true` by default. Set it to `false` and
-every conference draws Confetti's own composables, whatever its arm, and Livery isn't built at all:
-no repository, bundled catalog or player. It's read once per process like the arms, so it takes
-effect at the next launch after the app fetches it. While it's off, every event reports
-`exp_sdui=native`, so pause the A/B test until it's back on.
+**The switch.** `livery_enabled` in Remote Config decides whether Livery draws at all. The phone
+app treats no value (first launch before a fetch, no Firebase, an unreadable value) as `false`:
+every conference draws Confetti's own composables, whatever its arm, and Livery isn't built at
+all: no repository, bundled catalog or player. Set it to `true` (for everyone, or a Remote Config
+condition's audience) to turn Livery on; setting it back to `false` is the kill switch. It's read
+once per process like the arms, so it takes effect at the next launch after the app fetches it.
+While it's off, every event reports `exp_sdui=native`, so pause the A/B test until it's back on.
+The Wear app's sduiDebug build still treats no value as `true`.
 
 **Animated headers.** Each header is a slow mesh gradient: radial glows of the theme's colours,
 layered over the card and drifting on `animationTime` (`meshGlows` in `Common.kt`). That needs no

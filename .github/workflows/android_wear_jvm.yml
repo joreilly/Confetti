@@ -73,11 +73,6 @@ jobs:
     - name: Build
       run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug
 
-    # :livery builds on its own like any library; sduiDebug is the one app variant that includes it.
-    # A separate invocation: three apps' dex merges in one build ran the runner's 4 GB heap out.
-    - name: Build sduiDebug
-      run: ./gradlew :livery:android:assembleDebug :androidApp:assembleSduiDebug
-
     # The Wear app's sduiDebug: its Livery slots draw each conference's Wear variants. On its own,
     # for the same reason.
     - name: Build Wear sduiDebug

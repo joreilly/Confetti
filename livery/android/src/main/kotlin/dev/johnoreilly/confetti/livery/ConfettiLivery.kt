@@ -34,7 +34,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What the agenda, session and speaker screens draw with in the sduiDebug build: per conference,
+ * What the agenda, session and speaker screens draw with in the app: per conference,
  * the arm of the sdui experiment Firebase assigned (see [FirebaseSduiArms]). The Livery side,
  * repositories, bundled catalogs, refreshes and all, is built only when the first conference in
  * the livery arm draws, so a user whose conferences are all native never loads it.
@@ -66,24 +66,29 @@ fun confettiComponents(
  * experiment on those parameters: Firebase assigns users, counts exposures and reads the outcome
  * from Analytics, where every slot's events carry `exp_sdui`.
  *
- * `livery_enabled` is the kill switch: set it to `false` and every series draws
+ * `livery_enabled` decides whether Livery draws at all: while it's `false` every series draws
  * [SduiExperiment.NATIVE], so Livery is never built (no repository, no bundled catalog, no
- * player), whatever its arm. Use it when Livery is crashing or misbehaving in the field; the A/B
- * test's events then all report `exp_sdui=native`, so pause the experiment while it's off.
+ * player), whatever its arm. With no value (no fetch has activated yet, an unreadable value, or no
+ * Firebase) it is [enabledByDefault]: off in the phone app, which ships Livery in every build and
+ * turns it on from Remote Config; on in the Wear app's sduiDebug build. Turning it off also works
+ * as the kill switch when Livery misbehaves in the field; the A/B test's events then all report
+ * `exp_sdui=native`, so pause the experiment while it's off.
  *
  * Each value is read once per process and kept, so a background fetch never swaps the UI under
  * the user; the next launch draws what it activated (Remote Config activates a fetch on the next
- * read, and the app fetches at every launch). Until a fetch has activated, and wherever Firebase
- * isn't available (tests), Livery is enabled and a series draws [SduiExperiment.LIVERY].
+ * read, and the app fetches at every launch). While Livery is enabled, a series with no arm draws
+ * [SduiExperiment.LIVERY].
  */
 class FirebaseSduiArms(
     private val forced: String? = null,
     private val config: RemoteValues = FirebaseRemoteValues,
+    /** Whether Livery draws while Remote Config has no `livery_enabled` value. */
+    private val enabledByDefault: Boolean = true,
 ) : SduiArms {
     private val arms = ConcurrentHashMap<String, String>()
 
-    /** Read once: a kill switch that flips mid-session applies from the next launch. */
-    private val enabled: Boolean by lazy { config[KILL_SWITCH]?.toBooleanStrictOrNull() ?: true }
+    /** Read once: a switch that flips mid-session applies from the next launch. */
+    private val enabled: Boolean by lazy { config[KILL_SWITCH]?.toBooleanStrictOrNull() ?: enabledByDefault }
 
     override fun arm(series: String): String? {
         forced?.let { return it }
@@ -101,14 +106,17 @@ class FirebaseSduiArms(
         operator fun get(key: String): String?
     }
 
-    /** Firebase Remote Config, with every key's default, fetched and activated on first use. */
+    /**
+     * Firebase Remote Config, with the arms' and shaders' defaults (not [KILL_SWITCH]'s, which is
+     * the app's [enabledByDefault]), fetched and activated on first use.
+     */
     object FirebaseRemoteValues : RemoteValues {
         private val remoteConfig by lazy {
             runCatching {
                 Firebase.remoteConfig.apply {
                     setDefaultsAsync(
                         (ConferenceSeries.ALL + ConferenceSeries.BASE).associate { key(it) to SduiExperiment.LIVERY } +
-                            (KILL_SWITCH to "true") + (SHADERS_SWITCH to "true"),
+                            (SHADERS_SWITCH to "true"),
                     )
                     fetchAndActivate()
                 }
@@ -120,7 +128,7 @@ class FirebaseSduiArms(
     }
 
     companion object {
-        /** Remote Config's kill switch: `false` turns Livery off everywhere. */
+        /** Remote Config's switch for Livery: `true` draws it, `false` turns it off everywhere. */
         const val KILL_SWITCH = "livery_enabled"
 
         /** Remote Config's switch for AGSL shaders: `false` serves every design's shader-free template. */
@@ -161,9 +169,10 @@ fun liveryHttpClient(okHttp: OkHttpClient): HttpClient = HttpClient(OkHttp) {
  * - refreshed from `<templatesUrl>/<series>/` when the app gives one. Anything downloaded has a
  *   higher serial than the bundled copy and wins.
  *
- * The branch isn't signed yet, so this debug-only build accepts unsigned manifests (https from one
- * repository). A release build needs `TrustPolicy.Signed` with the public key of the CI's signing
- * key (`livery keygen confetti`, the private half as a CI secret, `--key` in the publish step).
+ * The branch isn't signed yet, so only debug builds are given a [templatesUrl], and they accept
+ * unsigned manifests (https from one repository); release builds draw the bundled catalogs. A
+ * release that refreshes needs `TrustPolicy.Signed` with the public key of the CI's signing key
+ * (`livery keygen confetti`, the private half as a CI secret, `--key` in the publish step).
  */
 fun confettiLiveryStyling(
     context: Context,

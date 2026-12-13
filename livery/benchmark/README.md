@@ -37,4 +37,4 @@ a lane can only be fast honestly if it also draws its rows.
 This is a JVM proxy: software raster, a desktop JIT, no `RenderThread`. On a device, measure the
 same fling with Macrobenchmark's `FrameTimingMetric` on a non-debuggable build of each arm.
 
-Livery is only in `sduiDebug` today, so that needs a release-like sdui build type first.
+The app's release build includes Livery; pin the arm with `-Pconfetti.livery.arm=livery|native` to build each.

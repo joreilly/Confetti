@@ -19,7 +19,7 @@ import dev.johnoreilly.confetti.ui.sessions.SessionItemView
 
 /*
  * The sdui experiment around shared's ConferenceComponents: which arm each conference draws with,
- * and the experiment's analytics for what Confetti draws itself. Only the sduiDebug build has it.
+ * and the experiment's analytics for what Confetti draws itself.
  */
 
 /**

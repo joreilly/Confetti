@@ -31,6 +31,22 @@ class FirebaseSduiArmsTest {
         assertEquals(SduiExperiment.LIVERY, arms.arm("droidcon"))
     }
 
+    /** The phone app's default: native everywhere until Remote Config turns Livery on. */
+    @Test fun offByDefaultDrawsNativeUntilRemoteConfigTurnsLiveryOn() {
+        val unset = FirebaseSduiArms(config = { null }, enabledByDefault = false)
+        assertEquals(SduiExperiment.NATIVE, unset.arm("droidcon"))
+        val values = mapOf(FirebaseSduiArms.KILL_SWITCH to "true", "sdui_droidcon" to "native")
+        val on = FirebaseSduiArms(config = { values[it] }, enabledByDefault = false)
+        assertEquals(SduiExperiment.NATIVE, on.arm("droidcon"))
+        assertEquals(SduiExperiment.LIVERY, on.arm("kotlinconf"))
+    }
+
+    /** Off by default, an unreadable switch value keeps Livery off: only an explicit `true` turns it on. */
+    @Test fun offByDefaultOnlyAnExplicitTrueTurnsLiveryOn() {
+        val arms = FirebaseSduiArms(config = { mapOf(FirebaseSduiArms.KILL_SWITCH to "maybe")[it] }, enabledByDefault = false)
+        assertEquals(SduiExperiment.NATIVE, arms.arm("droidcon"))
+    }
+
     @Test fun aForcedArmWins() {
         assertEquals(SduiExperiment.NATIVE, FirebaseSduiArms(forced = SduiExperiment.NATIVE).arm("kotlinconf"))
     }

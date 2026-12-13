@@ -5,7 +5,7 @@ name: Livery templates
 #
 #   https://raw.githubusercontent.com/<owner>/<repo>/livery-templates/catalogs/<series>/manifest.json
 #
-# which the sduiDebug build fetches (and prefers over the copy bundled into the APK). A weekly run
+# which the app's debug builds fetch (and prefer over the copy bundled into the APK). A weekly run
 # republishes, because a catalog's manifest expires (catalog.json `expiresInDays`) and an expired
 # download falls back to the bundled copy.
 

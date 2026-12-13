@@ -10,6 +10,7 @@ import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.di.appModule
 import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.sdui.sduiModule
 import dev.johnoreilly.confetti.work.SessionNotificationSender
 import dev.johnoreilly.confetti.work.setupDailyRefresh
 import kotlinx.coroutines.launch
@@ -18,12 +19,8 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.GlobalContext
-import org.koin.core.module.Module
 
-open class ConfettiApplication : Application() {
-
-    /** Koin modules a build variant adds after the app's own, to override its bindings. */
-    protected open val variantModules: List<Module> get() = emptyList()
+class ConfettiApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
@@ -47,7 +44,9 @@ open class ConfettiApplication : Application() {
                 androidLogger()
                 androidContext(this@ConfettiApplication)
                 modules(appModule)
-                modules(variantModules)
+                // After the app's own: rebinds ConferenceComponents to the sdui experiment's,
+                // which draws Livery only where Remote Config turns it on.
+                modules(sduiModule)
 
                 workManagerFactory()
             }

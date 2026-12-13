@@ -1,7 +1,6 @@
-// Confetti's server-driven UI (Livery: Remote Compose templates per conference). The app depends
-// on this module only in the sduiDebug build type (androidApp: sduiDebugImplementation), so every
-// other variant ships without Livery; the module itself builds, tests and previews in its own
-// debug and release like any library. See livery/README.md.
+// Confetti's server-driven UI (Livery: Remote Compose templates per conference). The phone app
+// depends on it in every variant and draws it only where Remote Config's livery_enabled turns it
+// on; the Wear app only in its sduiDebug build type. See livery/README.md.
 plugins {
     id("com.android.library")
     alias(libs.plugins.compose.compiler)
@@ -18,13 +17,23 @@ android {
         minSdk = AndroidSdk.min
         // -Pconfetti.livery.arm=native|livery pins the sdui arm (QA, screenshots).
         buildConfigField("String", "FORCED_ARM", "\"${findProperty("confetti.livery.arm") ?: ""}\"")
+    }
+
+    buildTypes {
         // Each series is served from <url>/<series>/manifest.json: the livery-templates branch the
         // Livery templates workflow publishes. Until it has published (404), the app draws the
         // bundled catalogs. -Pconfetti.livery.templates=<url> points at another (a fork's
         // raw.githubusercontent.com/<owner>/Confetti/livery-templates/catalogs, a PR's channel).
-        val templates = (findProperty("confetti.livery.templates") as String?)
-            ?: "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs"
-        buildConfigField("String", "TEMPLATES_URL", "\"$templates\"")
+        // The branch's manifests aren't signed yet, so only debug fetches them: release (and the
+        // app's build types that fall back to it) draws the catalogs bundled into the APK.
+        val templates = findProperty("confetti.livery.templates") as String?
+        getByName("debug") {
+            val url = templates ?: "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs"
+            buildConfigField("String", "TEMPLATES_URL", "\"$url\"")
+        }
+        getByName("release") {
+            buildConfigField("String", "TEMPLATES_URL", "\"${templates ?: ""}\"")
+        }
     }
 
     testOptions {

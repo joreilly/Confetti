@@ -102,7 +102,7 @@ tasks.register<JavaExec>("renderLiveryCatalog") {
 
 // Livery's publisher (`livery build`), to build each series into the static layout a channel
 // serves: manifest.json, blobs/, assets/, previews/. The livery-templates workflow pushes the
-// output to that branch; the app's sduiDebug build reads it from raw.githubusercontent.com.
+// output to that branch; the app's debug builds read it from raw.githubusercontent.com.
 val liveryCli: Configuration by configurations.creating
 
 dependencies {

@@ -96,7 +96,12 @@ class LiveryComponentsTest {
                 sduiModule,
             )
         }.koin
-        assertTrue(koin.get<ConferenceComponents>() is SduiComponents)
+        val components = koin.get<ConferenceComponents>()
+        assertTrue(components is SduiComponents)
+        // No Remote Config value (no Firebase here): the app draws its own composables, Livery unbuilt.
+        components as SduiComponents
+        assertEquals(SduiExperiment.NATIVE, components.armFor("droidconlondon2025"))
+        assertFalse(components.liveryStarted)
     }
 
     /** Remote Config's kill switch: the app's real components, with Livery never built. */

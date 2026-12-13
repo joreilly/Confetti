@@ -185,7 +185,8 @@ private fun SessionCardContent(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .placeholder(placeholderState)
+                    .placeholder(placeholderState),
+                contentDescription = if (session != null && session.title.isNotEmpty()) session.title else "Session title"
             )
         },
     ) {
@@ -200,7 +201,8 @@ private fun SessionCardContent(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .placeholder(placeholderState)
+                        .placeholder(placeholderState),
+                    contentDescription = if (session != null && session.speakers.isNotEmpty()) session.speakers.orEmpty().joinToString(", ") { it.sessionSpeakerDetails.name } else "Session speakers"
                 )
             }
             Spacer(modifier = Modifier.size(4.dp))
@@ -216,7 +218,8 @@ private fun SessionCardContent(
                     overflow = TextOverflow.Clip,
                     modifier = Modifier
                         .weight(1f)
-                        .placeholder(placeholderState)
+                        .placeholder(placeholderState),
+                    contentDescription = if (session != null && session.room != null) session.room.name else "Session room"
                 )
 
                 timeDisplay()

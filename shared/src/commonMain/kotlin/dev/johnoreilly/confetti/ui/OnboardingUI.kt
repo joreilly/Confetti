@@ -244,7 +244,7 @@ fun OnboardingContent(
                     ) {
                         for (step in 0..3) {
                             val isActive = pagerState.currentPage == step
-                            val width by animateDpAsState(targetValue = if (isActive) 24.dp else 8.dp)
+                            val size by animateDpAsState(targetValue = if (isActive) 48.dp else 48.dp)
                             val color = if (isActive) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -252,7 +252,7 @@ fun OnboardingContent(
                             }
                             Box(
                                 modifier = Modifier
-                                    .size(width = width, height = 8.dp)
+                                    .size(width = size, height = size)
                                     .clip(CircleShape)
                                     .background(color)
                                     .clickable {
@@ -300,7 +300,7 @@ fun OnboardingWelcomeStep(visible: Boolean) {
         ) {
             Icon(
                 imageVector = Icons.Default.Event,
-                contentDescription = null,
+                contentDescription = "Welcome icon",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(96.dp)
@@ -339,7 +339,7 @@ fun OnboardingFeaturesStep(visible: Boolean) {
         ) {
             Icon(
                 imageVector = Icons.Default.Bookmarks,
-                contentDescription = null,
+                contentDescription = "Features icon",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(96.dp)
@@ -372,7 +372,7 @@ private fun FeatureRow(text: String) {
     ) {
         Icon(
             imageVector = Icons.Default.Star,
-            contentDescription = null,
+            contentDescription = "Star"
             tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(16.dp)
         )
@@ -405,7 +405,7 @@ fun OnboardingNotificationsStep(
         ) {
             Icon(
                 imageVector = Icons.Default.Notifications,
-                contentDescription = null,
+                contentDescription = "Notifications icon",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(96.dp)
@@ -469,7 +469,7 @@ fun OnboardingSignInStep(
         ) {
             Icon(
                 imageVector = Icons.Default.AccountCircle,
-                contentDescription = null,
+                contentDescription = "Sign in icon",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(96.dp)
@@ -499,7 +499,7 @@ fun OnboardingSignInStep(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = null,
+                        contentDescription = "Check icon",
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
@@ -516,7 +516,7 @@ fun OnboardingSignInStep(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Lock,
-                        contentDescription = null,
+                        contentDescription = "Lock icon",
                         modifier = Modifier.padding(end = 8.dp)
                     )
                     Text(text = "Sign In")

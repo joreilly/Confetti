@@ -187,7 +187,7 @@ private fun TransformingLazyColumnScope.titleSection(
                         if (conferenceTheme != null && success != null) {
                             Icon(
                                 imageVector = conferenceTheme.icon,
-                                contentDescription = null,
+                                contentDescription = "Conference",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp),
                             )

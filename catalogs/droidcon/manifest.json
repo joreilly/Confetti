@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797080334314,
-    "generatedAtEpochMs": 1797080334314,
-    "expiresAtEpochMs": 1799672334314,
+    "serial": 1797152999032,
+    "generatedAtEpochMs": 1797152999032,
+    "expiresAtEpochMs": 1799744999032,
     "minClient": 2,
     "contracts": [
         {

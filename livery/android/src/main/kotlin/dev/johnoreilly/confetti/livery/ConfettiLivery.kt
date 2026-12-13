@@ -31,7 +31,6 @@ import okhttp3.OkHttpClient
 import java.io.File
 import java.util.Locale
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * What the agenda, session and speaker screens draw with in the app: per conference,
@@ -61,23 +60,19 @@ fun confettiComponents(
 }
 
 /**
- * The arm per series from Firebase Remote Config: `sdui_<series>` (`sdui_droidcon`,
- * `sdui_kotlinconf`) holds `native` or `livery`. Run the split as a Firebase A/B Testing
- * experiment on those parameters: Firebase assigns users, counts exposures and reads the outcome
- * from Analytics, where every slot's events carry `exp_sdui`.
+ * The arm from Firebase Remote Config's `livery_enabled`, the same for every conference: `true`
+ * draws [SduiExperiment.LIVERY], anything else [SduiExperiment.NATIVE], where Livery is never
+ * built (no repository, no bundled catalog, no player). What a conference looks like under Livery
+ * is the server templates' business: change or remove a series' designs there. To measure it, run
+ * a Firebase A/B Testing experiment on `livery_enabled`; every slot's events carry `exp_sdui`.
  *
- * `livery_enabled` decides whether Livery draws at all: while it's `false` every series draws
- * [SduiExperiment.NATIVE], so Livery is never built (no repository, no bundled catalog, no
- * player), whatever its arm. With no value (no fetch has activated yet, an unreadable value, or no
- * Firebase) it is [enabledByDefault]: off in the phone app, which ships Livery in every build and
- * turns it on from Remote Config; on in the Wear app's sduiDebug build. Turning it off also works
- * as the kill switch when Livery misbehaves in the field; the A/B test's events then all report
- * `exp_sdui=native`, so pause the experiment while it's off.
+ * With no value (no fetch has activated yet, an unreadable value, or no Firebase) it is
+ * [enabledByDefault]: the apps pass `false`, so they ship Livery in every build and draw it only
+ * once Remote Config turns it on. Setting it back to `false` is the kill switch.
  *
- * Each value is read once per process and kept, so a background fetch never swaps the UI under
- * the user; the next launch draws what it activated (Remote Config activates a fetch on the next
- * read, and the app fetches at every launch). While Livery is enabled, a series with no arm draws
- * [SduiExperiment.LIVERY].
+ * Read once per process and kept, so a background fetch never swaps the UI under the user; the
+ * next launch draws what it activated (Remote Config activates a fetch on the next read, and the
+ * app fetches at every launch).
  */
 class FirebaseSduiArms(
     private val forced: String? = null,
@@ -85,39 +80,33 @@ class FirebaseSduiArms(
     /** Whether Livery draws while Remote Config has no `livery_enabled` value. */
     private val enabledByDefault: Boolean = true,
 ) : SduiArms {
-    private val arms = ConcurrentHashMap<String, String>()
-
     /** Read once: a switch that flips mid-session applies from the next launch. */
     private val enabled: Boolean by lazy { config[KILL_SWITCH]?.toBooleanStrictOrNull() ?: enabledByDefault }
 
-    override fun arm(series: String): String? {
-        forced?.let { return it }
-        if (!enabled) return SduiExperiment.NATIVE
-        arms[series]?.let { return it }
-        // Whatever this first lookup draws is kept, the default included: a value that arrives
-        // later in this process (defaults or a fetch finishing) applies from the next launch.
-        val value = config[key(series)]?.takeIf { it in SduiExperiment.ARMS } ?: SduiExperiment.LIVERY
-        return arms.putIfAbsent(series, value) ?: value
-    }
+    /**
+     * Whether Livery draws in this process: the switch, or a forced arm. Also what decides
+     * surfaces that aren't per conference, such as which of a watch's widgets the picker offers.
+     */
+    val liveryEnabled: Boolean get() = forced?.let { it == SduiExperiment.LIVERY } ?: enabled
 
-    /** Where the switch and arms come from: Firebase Remote Config in the app, a map in tests. */
+    override fun arm(series: String): String =
+        if (liveryEnabled) SduiExperiment.LIVERY else SduiExperiment.NATIVE
+
+    /** Where the switches come from: Firebase Remote Config in the app, a map in tests. */
     fun interface RemoteValues {
         /** The value of [key], or null when it has none. */
         operator fun get(key: String): String?
     }
 
     /**
-     * Firebase Remote Config, with the arms' and shaders' defaults (not [KILL_SWITCH]'s, which is
-     * the app's [enabledByDefault]), fetched and activated on first use.
+     * Firebase Remote Config, with the shaders' default (not [KILL_SWITCH]'s, which is the app's
+     * [enabledByDefault]), fetched and activated on first use.
      */
     object FirebaseRemoteValues : RemoteValues {
         private val remoteConfig by lazy {
             runCatching {
                 Firebase.remoteConfig.apply {
-                    setDefaultsAsync(
-                        (ConferenceSeries.ALL + ConferenceSeries.BASE).associate { key(it) to SduiExperiment.LIVERY } +
-                            (SHADERS_SWITCH to "true"),
-                    )
+                    setDefaultsAsync(mapOf(SHADERS_SWITCH to "true"))
                     fetchAndActivate()
                 }
             }.getOrNull()
@@ -133,8 +122,6 @@ class FirebaseSduiArms(
 
         /** Remote Config's switch for AGSL shaders: `false` serves every design's shader-free template. */
         const val SHADERS_SWITCH = "livery_shaders"
-
-        private fun key(series: String) = "${SduiExperiment.ID}_$series"
     }
 }
 

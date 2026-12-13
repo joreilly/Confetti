@@ -44,8 +44,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * A session in a list: [conference]'s design where [components] has one (the sduiDebug build's
- * Livery designs), Confetti's own card otherwise. A placeholder (no session yet) is always
+ * A session in a list: [conference]'s design where [components] has one (Livery's designs,
+ * where Remote Config turns Livery on), Confetti's own card otherwise. A placeholder (no session yet) is always
  * Confetti's, with its shimmer.
  */
 context(components: WearComponents)

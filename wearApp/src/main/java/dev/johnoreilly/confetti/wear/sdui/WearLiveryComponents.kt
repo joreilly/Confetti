@@ -89,7 +89,7 @@ class WearLiveryComponents(
 
 /**
  * Per conference, the implementation its arm of the sdui experiment names, as the phone's
- * SduiComponents: the series' `sdui_<series>` arm, the base catalog's for any other conference.
+ * SduiComponents (Remote Config's `livery_enabled`, the same for every conference).
  */
 class WearSduiComponents(
     private val arms: SduiArms,

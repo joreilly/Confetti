@@ -1,6 +1,6 @@
-// Confetti's server-driven UI (Livery: Remote Compose templates per conference). The phone app
-// depends on it in every variant and draws it only where Remote Config's livery_enabled turns it
-// on; the Wear app only in its sduiDebug build type. See livery/README.md.
+// Confetti's server-driven UI (Livery: Remote Compose templates per conference). The phone and
+// Wear apps depend on it in every variant and draw it only where Remote Config's livery_enabled
+// turns it on. See livery/README.md.
 plugins {
     id("com.android.library")
     alias(libs.plugins.compose.compiler)

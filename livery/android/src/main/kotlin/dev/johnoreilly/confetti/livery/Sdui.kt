@@ -78,9 +78,10 @@ open class TrackedNativeComponents(
 }
 
 /**
- * The user's arm of the [SduiExperiment] per conference series: `native` or `livery`. Decided
- * before anything is drawn (Firebase Remote Config on Android), so a native arm never builds
- * Livery. Null means the series isn't in the experiment: it draws [SduiExperiment.LIVERY].
+ * The user's arm of the [SduiExperiment] for a conference series: `native` or `livery`. Decided
+ * before anything is drawn (on Android, Remote Config's `livery_enabled`, the same for every
+ * series: see [FirebaseSduiArms]), so a native arm never builds Livery. Null draws
+ * [SduiExperiment.LIVERY].
  */
 fun interface SduiArms {
     fun arm(series: String): String?
@@ -101,7 +102,7 @@ class SduiComponents(
     /** Whether the Livery side has been built (tests: the native arm must never build it). */
     val liveryStarted: Boolean get() = liveryLazy.isInitialized()
 
-    /** The conference's arm: its series' (`sdui_droidcon`), or the base catalog's (`sdui_confetti`). */
+    /** The conference's arm, asked for by its series (or the base catalog's). */
     fun armFor(conference: String): String {
         val series = ConferenceSeries.of(conference) ?: ConferenceSeries.BASE
         return arms.arm(series) ?: SduiExperiment.LIVERY

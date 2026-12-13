@@ -14,7 +14,7 @@ import org.koin.compose.koinInject
  *
  * Each slot is handed Confetti's own composable as [native]: an implementation that has nothing
  * for a conference (the default, [NativeWearComponents]) just draws it. The screens don't change
- * with the implementation; the sduiDebug build binds Livery's (see its WearSduiModule).
+ * with the implementation; WearSduiModule binds Livery's.
  *
  * The app's composables take it as a context parameter (`context(components: WearComponents)`)
  * from [WithWearComponents] at the app's root down, as the phone's take `ConferenceComponents`, so

@@ -112,10 +112,10 @@ data class SpeakerCard(
 
 /**
  * The first A/B test: Livery's conference designs against Confetti's own composables, the ones the
- * slots fall back to anyway. Run with Firebase A/B Testing over Remote Config: one parameter per
- * conference series, `sdui_<series>` (`sdui_droidcon`, `sdui_kotlinconf`), set to an arm. The app
- * reads the arm before drawing (`SduiArms`), so the native arm never loads Livery, and every
- * event from either arm carries `exp_sdui` with the same contract action names.
+ * slots fall back to anyway. One switch for every conference, Remote Config's `livery_enabled`
+ * (`true`: livery); run it as a Firebase A/B Testing experiment on that parameter. The app reads
+ * the arm before drawing (`SduiArms`), so the native arm never loads Livery, and every event from
+ * either arm carries `exp_sdui` with the same contract action names.
  */
 object SduiExperiment {
     const val ID = "sdui"

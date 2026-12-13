@@ -93,7 +93,7 @@ livery/contracts/   Contracts.kt: the contracts, typed (KMP: Android, iOS, JVM, 
         │                     theme, header, session and speaker cards, section headers and promotions with
         │                     (a context parameter). Koin binds NativeComponents; no Livery
         │                     types: shared doesn't depend on Livery
-        └── livery/android/   (Android library, in every phone app variant; Wear: sduiDebug only)
+        └── livery/android/   (Android library, in every variant of the phone and Wear apps)
                               LiveryComponents: contract-typed slots with the native row as the
                               fallback; Firebase Remote Config arms; the repositories (every
                               series catalog the build generates, bundled into its assets); Livery on the app's
@@ -161,7 +161,7 @@ the purple outline, the gradient ring and the time pill, with kotlinconf.com's s
 at the corners and its solid dark pills for links. A catalog without one draws Confetti's own. `openSocial` is an app action rather than `open-url`, since a
 speaker's links go to any host, and the app opens only a URL that is one of that speaker's own.
 
-**On a watch.** The Wear app's `sduiDebug` build draws each conference's session cards, section
+**On a watch.** With Livery on, the Wear app draws each conference's session cards, section
 headers and page headers from its catalog too, with Wear designs of its own: a Wear *variant* of
 each design (`<series>-<slot>-wear`, `variant` wear, tagged `device=wear` beside the series), in
 `:livery:wear-designs`. They are written with Wear's own Material 3 components as Remote Compose
@@ -235,7 +235,7 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 | Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn only where Remote Config's `livery_enabled` turns it on (see below); otherwise Confetti's own UI |
 | iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
 | Launcher widget | Templates authored (`launcher` target); next: a `LiveryLauncherWidgetProvider` for "next session" |
-| Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in the Wear app's `sduiDebug` build only; Confetti's own widgets (Now & Next, countdown, venue) are in every build |
+| Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in every build, offered while Livery is on; otherwise the picker offers Confetti's own widgets (Now & Next, countdown, venue) |
 
 ## An admin changing a design from the app
 
@@ -340,23 +340,18 @@ session (`SpecificDesignsTest`).
 | --- | --- |
 | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-keynote-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-lightning-in-app.png) |
 
-**The A/B test: Livery against the composables, in Firebase.** Each series has a Remote Config
-parameter, `sdui_droidcon`, `sdui_kotlinconf` and `sdui_confetti` (every conference on the
-base catalog), set to `native` or `livery`. Run the split as a
-Firebase A/B Testing experiment on them, say 50/50 for droidcon and 25/75 for KotlinConf: Firebase
-assigns users, counts exposures and reads the outcome from Analytics. The app reads each arm once
-per process before drawing, so a background fetch never swaps the UI mid-session. A series with
-no value yet draws `livery`, once Livery is switched on.
-`-Pconfetti.livery.arm=native|livery` pins it for QA, whatever the switch says.
-
-**The switch.** `livery_enabled` in Remote Config decides whether Livery draws at all. The phone
-app treats no value (first launch before a fetch, no Firebase, an unreadable value) as `false`:
-every conference draws Confetti's own composables, whatever its arm, and Livery isn't built at
-all: no repository, bundled catalog or player. Set it to `true` (for everyone, or a Remote Config
-condition's audience) to turn Livery on; setting it back to `false` is the kill switch. It's read
-once per process like the arms, so it takes effect at the next launch after the app fetches it.
-While it's off, every event reports `exp_sdui=native`, so pause the A/B test until it's back on.
-The Wear app's sduiDebug build still treats no value as `true`.
+**The switch: Livery against the composables, in Firebase.** One Remote Config parameter,
+`livery_enabled`, decides for every conference on the phone and the watch. The apps treat no
+value (first launch before a fetch, no Firebase, an unreadable value) as `false`: every
+conference draws Confetti's own composables (and the watch offers its own widgets), and Livery
+isn't built at all: no repository, bundled catalog or player. Set it to `true`, for everyone or a
+Remote Config condition's audience, to turn Livery on; setting it back to `false` is the kill
+switch. There's no per-conference setting: what a conference looks like is the server templates'
+business, so change or remove its designs there. To measure it, run a Firebase A/B Testing
+experiment on `livery_enabled`: Firebase assigns users, counts exposures and reads the outcome
+from Analytics, where every event carries `exp_sdui`. It's read once per process, so a
+background fetch never swaps the UI mid-session; it takes effect at the next launch after the app
+fetches it. `-Pconfetti.livery.arm=native|livery` pins it for QA, whatever Remote Config says.
 
 **Animated headers.** Each header is a slow mesh gradient: radial glows of the theme's colours,
 layered over the card and drifting on `animationTime` (`meshGlows` in `Common.kt`). That needs no

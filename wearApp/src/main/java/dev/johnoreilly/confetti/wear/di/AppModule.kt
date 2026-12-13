@@ -65,11 +65,11 @@ import org.koin.dsl.module
 import kotlin.time.Duration.Companion.seconds
 
 val appModule = module {
-    // Confetti's own composables; the sduiDebug build overrides it with Livery's.
+    // Confetti's own composables; WearSduiModule overrides it with Livery's.
     single<WearComponents> { NativeWearComponents }
     singleOf(::PhoneSettingsSync)
     single { PhoneRequests(androidContext()) }
-    // The widgets and complications: what they draw, and redrawing them. sduiDebug adds its widgets.
+    // The widgets and complications: what they draw, and redrawing them. WearSduiModule adds Livery's.
     single<ConferenceSnapshotSource> { CachedConferenceSnapshotSource(get(), get(), get()) }
     single<SpeakerPhotos> { CoilSpeakerPhotos(get()) }
     single { SurfaceUpdater(androidContext()) }

@@ -68,13 +68,8 @@ fun ConferenceMaterialTheme(
     )
 
     MaterialTheme(colorScheme = colorScheme) {
-        // MaterialTheme sets the colour scheme but NOT LocalContentColor — only a Surface does
-        // that. Content hosted outside a Surface (or under a Surface whose colour is not a
-        // scheme role, e.g. the Android theme's black background) therefore drew its text and
-        // icons in the local's default Color.Black, even in the dark scheme: dark text on a
-        // dark background on the Choose Conference screen (issue #738). Anchor it to the
-        // scheme's onBackground here, mirroring ConfettiTheme; a Surface still overrides this
-        // with its own content colour, so content inside one is unchanged.
+        // MaterialTheme doesn't set LocalContentColor, so default it to onBackground
+        // for readable text outside a Surface (#738).
         CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground) {
             content()
         }

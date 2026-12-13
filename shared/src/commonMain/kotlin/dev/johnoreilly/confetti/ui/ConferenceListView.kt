@@ -223,11 +223,7 @@ fun ConferenceCard(
                     Text(
                         text = conference.name,
                         style = MaterialTheme.typography.titleLarge,
-                        // Explicit onSurface, not the inherited content colour: in the dark
-                        // (Android) scheme this resolves to a bright, near-white tone against
-                        // the card's dark container, and to dark text on the light container
-                        // in the light scheme. Relying on LocalContentColor left the name at
-                        // the mercy of the surrounding surface (issue #738).
+                        // Explicit onSurface so the name stays readable in both schemes (#738).
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )

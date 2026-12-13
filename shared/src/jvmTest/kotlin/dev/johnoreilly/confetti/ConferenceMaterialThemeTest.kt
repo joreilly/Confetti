@@ -19,12 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/**
- * Regression test for issue #738: with the dark (Android) scheme, content outside a Surface
- * drew in LocalContentColor's default Color.Black on a dark background, so conference names
- * on the Choose Conference screen were unreadable. [ConferenceMaterialTheme] must anchor
- * LocalContentColor to the scheme's onBackground, bright in dark and dark in light.
- */
+/** Regression test for #738: content colour follows onBackground (bright in dark, dark in light). */
 class ConferenceMaterialThemeTest {
 
     private fun capturedColors(darkThemeConfig: DarkThemeConfig): Pair<Color, Color> {

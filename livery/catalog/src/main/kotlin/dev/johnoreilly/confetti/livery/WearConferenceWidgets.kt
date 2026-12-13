@@ -32,7 +32,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.state.RemoteColor
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
-import ee.schimke.composeai.rccreation.compose.state.RemoteState
+import ee.schimke.composeai.rccreation.compose.state.RemoteValue
 import ee.schimke.composeai.rccreation.compose.state.RemoteTimeVariables
 import ee.schimke.composeai.rccreation.compose.state.max
 import ee.schimke.composeai.rccreation.compose.state.rdp
@@ -86,7 +86,7 @@ fun NowNextWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     // The chevrons sit out in the host's padding, over it rather than beside the text: the text is
     // inset only by whatever of a chevron's tap target is still inside the content (a squircle's
     // 8 dp padding leaves 10 dp of it; a stadium's 29 or 35 dp leaves none).
-    val padding = RemoteDp.createNamedRemoteDp(RcWearContainer.HORIZONTAL_PADDING, wearDefaults(size).horizontalPaddingDp, RemoteState.Domain.User)
+    val padding = RemoteDp.createNamedRemoteDp(RcWearContainer.HORIZONTAL_PADDING, wearDefaults(size).horizontalPaddingDp, RemoteValue.Domain.User)
     val inset = max(CHEVRON_WIDTH.rdp - padding, 0.rdp)
     WearWidgetFrame(
         style, size,

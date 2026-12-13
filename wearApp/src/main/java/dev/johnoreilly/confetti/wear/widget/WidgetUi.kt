@@ -1,9 +1,10 @@
 package dev.johnoreilly.confetti.wear.widget
 
+import androidx.compose.remote.creation.compose.capture.toRemoteImageVector
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import androidx.compose.remote.creation.compose.action.pendingIntentAction
+import androidx.compose.remote.creation.compose.action.rememberPendingIntentAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
 import androidx.compose.remote.creation.compose.layout.RemoteBox
@@ -28,9 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.remote.creation.compose.vector.painterRemoteVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.remote.creation.compose.text.RemoteFontWeight
+import androidx.compose.remote.creation.compose.text.RemoteTextAlign
+import androidx.compose.remote.creation.compose.text.RemoteTextOverflow
 import androidx.core.net.toUri
 import androidx.glance.wear.WearWidgetBrush
 import androidx.glance.wear.WearWidgetData
@@ -82,16 +83,16 @@ fun Context.openApp(path: String, requestCode: Int): PendingIntent = PendingInte
 fun messageWidget(colors: WidgetColors, message: String, onClick: (Context) -> PendingIntent): WearWidgetData =
     WearWidgetDocument(colors.containerBrush) {
         RemoteBox(
-            RemoteModifier.fillMaxSize().clickable(pendingIntentAction(onClick)),
+            RemoteModifier.fillMaxSize().clickable(rememberPendingIntentAction { onClick(it) }),
             contentAlignment = RemoteAlignment.Center,
         ) {
             RemoteText(
                 message.rs,
                 color = RemoteColor(colors.onSurface),
                 fontSize = 14.rsp,
-                textAlign = TextAlign.Center,
+                textAlign = RemoteTextAlign.Center,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = RemoteTextOverflow.Ellipsis,
             )
         }
     }
@@ -116,11 +117,11 @@ fun StepButton(
         .offset(x = edgeShift.rdp)
         .semantics { contentDescription = description.rs }
     RemoteBox(
-        if (enabled) modifier.clickable(pendingIntentAction(onClick)) else modifier,
+        if (enabled) modifier.clickable(rememberPendingIntentAction { onClick(it) }) else modifier,
         contentAlignment = RemoteAlignment.Center,
     ) {
         val tint = if (enabled) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.38f)
-        RemoteBox(RemoteModifier.size(STEP_ICON_SIZE.rdp).background(painterRemoteVector(icon, RemoteColor(tint))))
+        RemoteBox(RemoteModifier.size(STEP_ICON_SIZE.rdp).background(painterRemoteVector(icon.toRemoteImageVector(), RemoteColor(tint))))
     }
 }
 
@@ -145,18 +146,18 @@ fun LabelledValue(
     valueSize: Int = 18,
 ) {
     RemoteColumn(
-        RemoteModifier.fillMaxSize().clickable(pendingIntentAction(onClick)),
+        RemoteModifier.fillMaxSize().clickable(rememberPendingIntentAction { onClick(it) }),
         verticalArrangement = RemoteArrangement.Center,
         horizontalAlignment = RemoteAlignment.CenterHorizontally,
     ) {
         RemoteText(
             label.rs, color = RemoteColor(colors.primary), fontSize = 12.rsp,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            maxLines = 1, overflow = RemoteTextOverflow.Ellipsis,
         )
         RemoteText(
             value.rs, color = RemoteColor(colors.onSurface), fontSize = valueSize.rsp,
-            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontWeight = RemoteFontWeight.Bold, textAlign = RemoteTextAlign.Center,
+            maxLines = 1, overflow = RemoteTextOverflow.Ellipsis,
         )
     }
 }

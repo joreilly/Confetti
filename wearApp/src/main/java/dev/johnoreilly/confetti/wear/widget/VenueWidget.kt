@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti.wear.widget
 
 import android.content.Context
-import androidx.compose.remote.creation.compose.action.pendingIntentAction
+import androidx.compose.remote.creation.compose.action.rememberPendingIntentAction
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteArrangement
 import androidx.compose.remote.creation.compose.layout.RemoteBox
@@ -20,9 +20,9 @@ import androidx.compose.remote.creation.compose.state.RemoteColor
 import androidx.compose.remote.creation.compose.state.rdp
 import androidx.compose.remote.creation.compose.state.rs
 import androidx.compose.remote.creation.compose.state.rsp
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.remote.creation.compose.text.RemoteFontWeight
+import androidx.compose.remote.creation.compose.text.RemoteTextAlign
+import androidx.compose.remote.creation.compose.text.RemoteTextOverflow
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidget
 import androidx.glance.wear.GlanceWearWidgetService
@@ -62,7 +62,7 @@ abstract class VenueWidget(
             colors: WidgetColors,
             small: Boolean,
         ): WearWidgetData = WearWidgetDocument(colors.containerBrush) {
-            val directions = pendingIntentAction { DirectionsActivity.intent(it, conference) }
+            val directions = rememberPendingIntentAction { DirectionsActivity.intent(it, conference) }
             if (small) {
                 LabelledValue("Directions", venue.name, colors, onClick = { DirectionsActivity.intent(it, conference) }, valueSize = 15)
             } else RemoteColumn(
@@ -72,13 +72,13 @@ abstract class VenueWidget(
             ) {
                 RemoteText(
                     venue.name.rs, color = RemoteColor(colors.onSurface), fontSize = 15.rsp,
-                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontWeight = RemoteFontWeight.Bold, textAlign = RemoteTextAlign.Center,
+                    maxLines = 1, overflow = RemoteTextOverflow.Ellipsis,
                 )
                 venue.address?.takeIf { it.isNotBlank() }?.let { address ->
                     RemoteText(
                         address.rs, color = RemoteColor(colors.onSurfaceVariant), fontSize = 11.rsp,
-                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        textAlign = RemoteTextAlign.Center, maxLines = 2, overflow = RemoteTextOverflow.Ellipsis,
                     )
                 }
                 RemoteBox(
@@ -90,7 +90,7 @@ abstract class VenueWidget(
                 ) {
                     RemoteText(
                         "Directions".rs, color = RemoteColor(colors.container),
-                        fontSize = 13.rsp, fontWeight = FontWeight.Bold,
+                        fontSize = 13.rsp, fontWeight = RemoteFontWeight.Bold,
                     )
                 }
             }

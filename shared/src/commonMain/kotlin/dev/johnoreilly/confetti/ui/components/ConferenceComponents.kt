@@ -31,6 +31,13 @@ import org.koin.compose.koinInject
  * some of these can delegate the rest to [NativeComponents].
  */
 interface ConferenceComponents {
+    /**
+     * Gets [conference]'s components ready to draw before its screens show: what a splash screen
+     * or a list of conferences waits for, so a screen's first frame is complete. Nothing to do by
+     * default; may suspend for as long as reading the device's storage takes.
+     */
+    suspend fun prepare(conference: String) {}
+
     /** The conference's colours around everything shown for [conference]. */
     @Composable
     fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit)

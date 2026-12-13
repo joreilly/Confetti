@@ -111,6 +111,9 @@ class SduiComponents(
     private fun pick(conference: String): ConferenceComponents =
         if (armFor(conference) == SduiExperiment.LIVERY) liveryLazy.value else native
 
+    /** Only the livery arm has anything to prepare; the native arm never builds Livery for it. */
+    override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
+
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) =
         pick(conference).ConferenceTheme(conference, themeColor, content)

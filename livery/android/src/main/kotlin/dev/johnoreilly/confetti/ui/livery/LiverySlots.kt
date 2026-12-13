@@ -138,35 +138,61 @@ class LiveryStyling(
         val resources = LiveryResources(repository, imageResolver)
 
         /**
-         * Prepares, off the main thread, the templates this series' slots draw (the agenda's
-         * sessions, breaks and headers, and the session and speaker pages' headers) and loads their
-         * fonts, so the first card of each draws on its first frame and no scroll decodes a
-         * template. Also records which template each one chooses, for [planNow]: a session page
-         * opened for the first time draws its header on its first frame, not Confetti's for one.
-         * Run on every catalog revision.
+         * Prepares, off the main thread, every template this series' slots can draw (the agenda's
+         * sessions, breaks and headers, the session and speaker pages' headers, and every design
+         * made for one talk, track or format) and loads their fonts, so each card draws complete
+         * on its first frame and no scroll decodes a template. Also records which template each
+         * one chooses, for [planNow]: a card scrolled in, or a page opened for the first time,
+         * draws its own design on its first frame, a keynote's included. Run on every catalog
+         * revision; [awaitWarm] waits for it.
          */
         suspend fun warm() = coroutineScope {
             val revision = repository.revision.value
-            val chosen = WarmContracts.map { contract ->
+            val tags = try {
+                designTags(repository.current())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            val themes = async {
+                try {
+                    mapOf(true to theme(true)(), false to theme(false)())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            // Readies a chosen template: off the main thread, as its first card would.
+            fun ready(template: LoadedTemplate) = launch {
+                try {
+                    withContext(Dispatchers.Default) { resources.prepared(template) }
+                    resources.typefaces(template)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Prepared by its first card instead.
+                }
+            }
+            val perContract = WarmContracts.map { contract ->
                 async {
                     try {
-                        // An experiment's design arm is chosen by the first real plan, not here.
+                        // An experiment's design arm is chosen by the first real plan, not here:
+                        // nothing known for the contract, which planNow leaves to that plan.
                         val arm = experiments.designFor(contract.ref)
-                        if (arm?.designId != null) return@async null
-                        val template = repository.resolve(query(contract)) ?: return@async null
-                        val choice = ChoiceKey(contract.ref, emptyList(), seriesDefault = true) to
-                            Choice(template, arm?.let { mapOf(it.experiment to it.arm) }.orEmpty())
-                        launch {
-                            try {
-                                withContext(Dispatchers.Default) { resources.prepared(template) }
-                                resources.typefaces(template)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                // Prepared by its first card instead.
+                        if (arm?.designId != null) return@async Seeds(null, emptyMap())
+                        val arms = arm?.let { mapOf(it.experiment to it.arm) }.orEmpty()
+                        val plain = repository.resolve(query(contract))?.also { ready(it) }
+                        // Every tag a design of the contract carries is a design made for some
+                        // talk, track or format: chosen and readied now, or known to have none.
+                        val specific = tags?.get(contract.ref).orEmpty()
+                            .filter { (name, _) -> name != ConferenceSeries.TAG }
+                            .associate { (name, value) ->
+                                val tagged = repository.resolve(query(contract, mapOf(name to value)))?.also { ready(it) }
+                                (contract.ref to mapOf(name to value)) to tagged?.let { Choice(it, arms) }
                             }
-                        }
-                        choice
+                        Seeds(plain?.let { ChoiceKey(contract.ref, emptyList(), seriesDefault = true) to Choice(it, arms) }, specific)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -175,30 +201,29 @@ class LiveryStyling(
                     }
                 }
             }
-            val tags = try {
-                designTags(repository.current())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-            val themes = try {
-                mapOf(true to theme(true)(), false to theme(false)())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-            val seeds = chosen.awaitAll().filterNotNull().toMap()
-            if (tags != null && themes != null) {
+            val seeds = perContract.awaitAll()
+            val packs = themes.await()
+            if (tags != null && packs != null) {
+                val plain = seeds.mapNotNull { it?.plain }.toMap()
+                // Only complete when every contract was read: a missing one is "not known", never "has none".
+                val specific = if (seeds.all { it != null }) seeds.flatMap { it!!.specific.entries }.associate { it.toPair() } else null
                 updateChoices { current ->
                     when {
                         current.revision > revision -> current
-                        current.revision == revision -> Choices(revision, tags, themes, current.chosen + seeds)
-                        else -> Choices(revision, tags, themes, seeds)
+                        current.revision == revision -> Choices(revision, tags, packs, current.chosen + plain, specific ?: current.specific)
+                        else -> Choices(revision, tags, packs, plain, specific)
                     }
                 }
             }
+        }
+
+        /**
+         * Waits until the catalog's current revision is warm ([warm]), warming it if no screen has
+         * yet: what a splash screen holds for, so the first screen draws complete.
+         */
+        suspend fun awaitWarm() {
+            if (choices.revision == repository.revision.value && choices.specific != null) return
+            warm()
         }
 
         /**
@@ -234,8 +259,14 @@ class LiveryStyling(
             val current = choices
             if (current.revision != repository.revision.value) return null
             val kind = current.key(contract, specific, seriesDefault)
-            val choice = kind.specific.indices.plus(kind.specific.size)
-                .firstNotNullOfOrNull { drop -> current.chosen[kind.copy(specific = kind.specific.drop(drop))] } ?: return null
+            val choice = current.chosen[kind]
+                // Every design made for a talk, track or format is known once warm: the first of
+                // this slot's that has one, else the series' own, as the usual plan chooses.
+                ?: current.composed(kind)
+                // Not warm yet: the nearest less specific choice, down to the series' own design.
+                ?: kind.specific.indices.drop(1).plus(kind.specific.size)
+                    .firstNotNullOfOrNull { drop -> current.chosen[kind.copy(specific = kind.specific.drop(drop))] }
+                ?: return null
             val extra = app ?: if (dark in current.themes) current.themes[dark] ?: Bindings.EMPTY else return null
             val template = choice.template
             val schema = template.contract ?: return null
@@ -251,7 +282,7 @@ class LiveryStyling(
                 if (current.revision != revision) {
                     current
                 } else {
-                    Choices(revision, current.tags, current.themes, current.chosen + (current.key(contract, specific, seriesDefault) to Choice(plan.template, plan.experiments)))
+                    Choices(revision, current.tags, current.themes, current.chosen + (current.key(contract, specific, seriesDefault) to Choice(plan.template, plan.experiments)), current.specific)
                 }
             }
         }
@@ -478,6 +509,9 @@ private val WarmContracts = listOf(
 /** A kind of slot: its contract and the tag sets that can choose its template at this revision. */
 private data class ChoiceKey(val contract: String, val specific: List<Map<String, String>>, val seriesDefault: Boolean)
 
+/** What [LiveryStyling.SeriesCatalog.warm] read for one contract: its series design, and its tagged ones. */
+private class Seeds(val plain: Pair<ChoiceKey, Choice>?, val specific: Map<Pair<String, Map<String, String>>, Choice?>)
+
 /** What a kind of slot chose: the template, and the experiment arms that chose it (on every event). */
 private class Choice(val template: LoadedTemplate, val experiments: Map<String, String>)
 
@@ -489,7 +523,26 @@ private class Choices(
     /** The series' theme pack per mode (dark → pack). */
     val themes: Map<Boolean, Bindings?>,
     val chosen: Map<ChoiceKey, Choice>,
+    /**
+     * (contract, one tag) → the design made for it, or null for none, for every tag the catalog's
+     * designs carry; null until [LiveryStyling.SeriesCatalog.warm] has read them all.
+     */
+    val specific: Map<Pair<String, Map<String, String>>, Choice?>? = null,
 ) {
+    /**
+     * [kind]'s choice from [specific]: the first of its tag sets with a design, else the series'
+     * own; null when one of them isn't known (not warm yet, or a set of more than one tag).
+     */
+    fun composed(kind: ChoiceKey): Choice? {
+        val known = specific ?: return null
+        for (set in kind.specific) {
+            val key = kind.contract to set
+            if (key !in known) return null
+            known[key]?.let { return it }
+        }
+        return if (kind.seriesDefault) chosen[ChoiceKey(kind.contract, emptyList(), seriesDefault = true)] else null
+    }
+
     /**
      * The slot's kind. A tag set no template of the contract carries can't choose one (a template
      * matches a query only with all of its tags), so it is dropped: every talk asks for a design

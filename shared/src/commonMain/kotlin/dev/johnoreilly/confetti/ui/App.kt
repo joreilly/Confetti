@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -63,6 +64,8 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.plus
 import com.arkivanov.decompose.extensions.compose.stack.animation.scale
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import dev.johnoreilly.confetti.decompose.ConferencesComponent
+import kotlin.coroutines.cancellation.CancellationException
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.agent_assistant
 import confetti.shared.generated.resources.bookmarks
@@ -98,8 +101,33 @@ fun App(component: DefaultAppComponent) {
         when (val child = it.instance) {
             is AppComponent.Child.Initializing -> LoadingView()
             is AppComponent.Child.Onboarding -> OnboardingUI(child.component)
-            is AppComponent.Child.Conferences -> ConferenceListView(child.component)
+            is AppComponent.Child.Conferences -> {
+                PrepareConferences(child.component)
+                ConferenceListView(child.component)
+            }
             is AppComponent.Child.Conference -> ConferenceView(child.component)
+        }
+    }
+}
+
+/**
+ * Prepares the listed conferences' components while the list is open, so the one picked opens
+ * complete (its designs chosen and readied) rather than readying them as its screens first draw.
+ */
+@Composable
+context(components: ConferenceComponents)
+private fun PrepareConferences(component: ConferencesComponent) {
+    val state by component.uiState.subscribeAsState()
+    val conferences = (state as? ConferencesComponent.Success)?.conferenceListByYear?.values?.flatten()?.map { it.id }.orEmpty()
+    LaunchedEffect(conferences) {
+        for (conference in conferences) {
+            try {
+                components.prepare(conference)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Readied as its screens draw instead.
+            }
         }
     }
 }

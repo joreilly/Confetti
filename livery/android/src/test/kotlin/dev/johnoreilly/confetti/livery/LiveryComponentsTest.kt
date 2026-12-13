@@ -496,24 +496,30 @@ class LiveryComponentsTest {
     }
 
     /**
-     * A session with a design of its own (KotlinConf 2026's opening keynote) draws the conference's
-     * usual session design until its own has been chosen, never Confetti's row, and then its own.
+     * Preparing a conference (what the splash screen and the conference list wait for) chooses
+     * and readies every design its screens draw, those made for one talk included: KotlinConf
+     * 2026's opening keynote draws its own design on its first frame, and an ordinary talk the
+     * conference's usual one.
      */
-    @Test fun aCustomisedSessionStandsInWithTheConferencesUsualDesign() {
+    @Test fun preparingAConferenceKnowsEveryDesignBeforeItsScreensDraw() {
         val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
         val conference = "kotlinconf2026"
+        val components = LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY))
         val catalog = styling.catalog(conference)!!
         val keynote = sessionDetails.copy(id = "1148503", title = "Opening keynote")
-        val json = keynote.toSessionCard(live, false).toJson()
-        kotlinx.coroutines.runBlocking {
-            catalog.warm()
-            val stand = catalog.planNow(SessionContract, keynote.designTags(), true, json, dark = false, app = null)
-            assertEquals("kotlinconf-session", stand?.plan?.template?.entry?.designId)
-            val own = catalog.planner.forAppData(catalog.queries(SessionContract, keynote.designTags()), json)
-            catalog.planned(SessionContract, keynote.designTags(), true, catalog.repository.revision.value, own)
-            val now = catalog.planNow(SessionContract, keynote.designTags(), true, json, dark = false, app = null)
-            assertEquals("kotlinconf-session-keynote", now?.plan?.template?.entry?.designId)
-        }
+        fun designFor(session: SessionDetails) = catalog.planNow(
+            SessionContract, session.designTags(), true, session.toSessionCard(live, false).toJson(), dark = false, app = null,
+        )?.plan?.template?.entry?.designId
+        assertEquals(null, designFor(keynote))
+        kotlinx.coroutines.runBlocking { components.prepare(conference) }
+        assertEquals("kotlinconf-session-keynote", designFor(keynote))
+        assertEquals("kotlinconf-session", designFor(sessionDetails))
+        // A session page's header too, before any page has opened.
+        val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
+        assertEquals(
+            "kotlinconf-session-header",
+            catalog.planNow(SessionHeaderContract, sessionDetails.designTags(), true, header, dark = false, app = null)?.plan?.template?.entry?.designId,
+        )
     }
 
     private fun card(conference: String, session: SessionDetails = sessionDetails) = SessionCardModel(

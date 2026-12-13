@@ -220,11 +220,10 @@ fun ConferenceCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // No explicit colour: the enclosing Card already supplies onSurface.
                     Text(
                         text = conference.name,
                         style = MaterialTheme.typography.titleLarge,
-                        // Explicit onSurface so the name stays readable in both schemes (#738).
-                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     if (isSelected) {

@@ -36,8 +36,13 @@ fun ConferenceMaterialTheme(
 ) {
     if (useDynamicColor) {
         // The user's dynamic (wallpaper) colours, from the theme around this one: say so, so
-        // conference-styled slots take them too instead of the conference's palette.
-        CompositionLocalProvider(LocalDynamicColorInUse provides true, content = content)
+        // conference-styled slots take them too instead of the conference's palette. Also anchor
+        // LocalContentColor to that outer scheme's onBackground, as the seeded path below does.
+        CompositionLocalProvider(
+            LocalDynamicColorInUse provides true,
+            LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+            content = content,
+        )
         return
     }
 

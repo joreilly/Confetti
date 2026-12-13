@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti.ui.search
 
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

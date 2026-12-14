@@ -21,6 +21,12 @@ import org.koin.compose.koinInject
  * no screen looks it up and one that draws a slot says so in its signature.
  */
 interface WearComponents {
+    /**
+     * Gets [conference]'s designs ready to draw, so its screens' first frames are already those
+     * designs rather than Confetti's own for a frame while they're chosen. Nothing to do natively.
+     */
+    suspend fun prepare(conference: String) {}
+
     /** One session in a list (sessions, bookmarks, home). */
     @Composable
     fun SessionCard(

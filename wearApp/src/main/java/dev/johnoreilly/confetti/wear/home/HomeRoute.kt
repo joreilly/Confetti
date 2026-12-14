@@ -39,5 +39,6 @@ fun HomeRoute(
             },
             addBookmark = if (component.canBookmark) { { component.addBookmark(it) } } else null,
             removeBookmark = if (component.canBookmark) { { component.removeBookmark(it) } } else null,
+            conference = component.conference,
         )
 }

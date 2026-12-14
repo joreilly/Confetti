@@ -48,7 +48,7 @@ val wearSduiModule = module {
             arms = get<FirebaseSduiArms>(),
             native = NativeWearComponents,
         ) {
-            WearLiveryComponents(get(), native = NativeWearComponents)
+            WearLiveryComponents(get(), native = NativeWearComponents, scope = get())
         }
     }
     single<SurfaceUpdater> {

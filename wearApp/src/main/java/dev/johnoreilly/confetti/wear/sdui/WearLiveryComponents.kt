@@ -17,6 +17,9 @@ import dev.johnoreilly.confetti.ui.livery.toSessionCard
 import dev.johnoreilly.confetti.ui.livery.toSessionHeaderCard
 import dev.johnoreilly.confetti.ui.livery.toSpeakerHeaderCard
 import dev.johnoreilly.confetti.wear.components.WearComponents
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 
 /**
@@ -28,6 +31,8 @@ import kotlinx.datetime.LocalDateTime
 class WearLiveryComponents(
     private val styling: LiveryStyling,
     private val native: WearComponents,
+    /** Where each catalog's re-warming runs: the app's. */
+    private val scope: CoroutineScope,
 ) : WearComponents {
     @Composable
     override fun SessionCard(
@@ -77,6 +82,21 @@ class WearLiveryComponents(
         ) { _ -> native() }
     }
 
+    /** The series whose catalogs are re-warmed on each revision (a refresh, a new catalog). */
+    private val watched = ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * Warms the conference's catalog ([LiveryStyling.SeriesCatalog.awaitWarm]), as the phone's
+     * splash does, and from then on re-warms it on each new revision, as the phone's theme does
+     * ([LiveryStyling.SeriesCatalog.watchDesigns]): a refreshed catalog's cards and pages still
+     * draw their designs on their first frames.
+     */
+    override suspend fun prepare(conference: String) {
+        val catalog = styling.catalog(conference) ?: return
+        if (watched.add(catalog.series)) scope.launch { catalog.watchDesigns() }
+        catalog.awaitWarm()
+    }
+
     /** The slots in the series' dark pack: a watch has no phone `MaterialTheme` to judge it from. */
     @Composable
     private fun Wear(content: @Composable () -> Unit) = CompositionLocalProvider(LocalSlotsDark provides true, content = content)
@@ -117,6 +137,8 @@ class WearSduiComponents(
         modifier: Modifier,
         native: @Composable () -> Unit,
     ) = pick(conference).SessionCard(conference, session, currentTime, isBookmarked, onOpen, onToggleBookmark, modifier, native)
+
+    override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
     @Composable
     override fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit) =

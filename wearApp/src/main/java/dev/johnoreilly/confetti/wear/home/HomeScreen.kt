@@ -84,6 +84,8 @@ fun HomeScreen(
     removeBookmark: ((sessionId: String) -> Unit)?,
     onBookmarksClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The conference, known before its data loads: the placeholder's headers draw in its design. */
+    conference: String? = (uiState as? QueryResult.Success)?.result?.conference,
 ) {
     val dayFormatter = remember { DateTimeFormatter.ofPattern("cccc") }
 
@@ -143,6 +145,7 @@ fun HomeScreen(
                 removeBookmark = removeBookmark,
                 onBookmarksClick = onBookmarksClick,
                 transformationSpec = transformationSpec,
+                conference = conference,
             )
 
             conferenceDaysSection(
@@ -150,6 +153,7 @@ fun HomeScreen(
                 daySelected = daySelected,
                 dayFormatter = dayFormatter,
                 transformationSpec = transformationSpec,
+                conference = conference,
             )
         }
     }
@@ -225,10 +229,11 @@ private fun TransformingLazyColumnScope.bookmarksSection(
     removeBookmark: ((sessionId: String) -> Unit)?,
     onBookmarksClick: () -> Unit,
     transformationSpec: TransformationSpec,
+    conference: String?,
 ) {
     item {
         ListSectionHeader(
-            conference = (uiState as? QueryResult.Success)?.result?.conference,
+            conference = conference,
             modifier = Modifier
                 .fillMaxWidth()
                 .transformedHeight(this, transformationSpec),
@@ -302,10 +307,11 @@ private fun TransformingLazyColumnScope.conferenceDaysSection(
     daySelected: (LocalDate) -> Unit,
     dayFormatter: DateTimeFormatter,
     transformationSpec: TransformationSpec,
+    conference: String?,
 ) {
     item {
         ListSectionHeader(
-            conference = (uiState as? QueryResult.Success)?.result?.conference,
+            conference = conference,
             modifier = Modifier
                 .fillMaxWidth()
                 .transformedHeight(this, transformationSpec),

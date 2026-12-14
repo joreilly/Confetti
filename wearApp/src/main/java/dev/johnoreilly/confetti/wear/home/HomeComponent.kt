@@ -19,6 +19,9 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 interface HomeComponent {
+    /** The conference whose home this is. */
+    val conference: String
+
     val uiState: StateFlow<QueryResult<HomeUiState>>
 
     val bookmarksUiState: StateFlow<QueryResult<BookmarksUiState>>
@@ -36,7 +39,7 @@ interface HomeComponent {
 
 class DefaultHomeComponent(
     componentContext: ComponentContext,
-    private val conference: String,
+    override val conference: String,
     private val user: User?,
     private val onSessionSelected: (String) -> Unit,
     private val onDaySelected: (LocalDate) -> Unit,

@@ -14,15 +14,22 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.foundation.text.BasicText
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.livery.SduiExperiment
+import dev.johnoreilly.confetti.livery.SectionCard
+import dev.johnoreilly.confetti.livery.SectionContract
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.johnOreillySpeaker
 import dev.johnoreilly.confetti.preview.sessionDetails
+import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,9 +51,13 @@ class WearLiveryComponentsTest {
 
     private val now = LocalDateTime.parse("2023-04-13T14:10")
 
-    private fun livery() = WearLiveryComponents(
-        confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), refresh = false),
+    private fun styling() =
+        confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), refresh = false)
+
+    private fun livery(styling: LiveryStyling = styling()) = WearLiveryComponents(
+        styling,
         native = NativeWearComponents,
+        scope = CoroutineScope(SupervisorJob()),
     )
 
     /** A node a Livery template drew: LiveryHost tags each player `livery:<contract>:<design>`. */
@@ -97,6 +108,22 @@ class WearLiveryComponentsTest {
         }
         compose.waitUntil(10_000) { designs().size == 3 }
         assertEquals(listOf("kotlinconf-section-wear", "kotlinconf-session-header-wear", "kotlinconf-speaker-header-wear"), designs())
+    }
+
+    /**
+     * A prepared conference (what opening its home waits for) plans its Wear slots from memory, so
+     * they draw their designs on their first frame, not Confetti's own while they're chosen.
+     */
+    @Test fun aPreparedConferencePlansItsWearSlotsFromMemory() {
+        val styling = styling()
+        val components = livery(styling)
+        val catalog = styling.catalog("kotlinconf2026")!!
+        val queries = catalog.queries(SectionContract, listOf(mapOf("device" to "wear")), seriesDefault = false)
+        fun planNow() = catalog.planNow(queries, SectionCard("10:30").toJson(), dark = true, app = null)
+
+        assertNull(planNow())
+        runBlocking { components.prepare("kotlinconf2026") }
+        assertEquals("kotlinconf-section-wear", planNow()?.plan?.template?.entry?.designId)
     }
 
     /** A conference in the native arm draws Confetti's own, and never builds Livery. */

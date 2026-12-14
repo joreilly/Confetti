@@ -71,7 +71,12 @@ jobs:
         if-no-files-found: ignore
 
     - name: Build
-      run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug :tvApp:assembleDebug
+      run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug
+
+    # A separate invocation: three apps' dex merges and packaging in one build (the phone and
+    # Wear apps now carry Livery) ran the runner's 4 GB heap out.
+    - name: Build TV
+      run: ./gradlew :tvApp:assembleDebug
 
   # Launch the app on an emulator and run the Maestro flow shared with the iOS app
   maestro:

@@ -129,6 +129,56 @@ class LiveryComponentsTest {
         assertFalse(components.liveryStarted)
     }
 
+    /**
+     * Remote Config changing `livery_enabled` after launch (a fetch activating mid-session) never
+     * swaps the running app's UI: the app keeps drawing what it launched with, more cards and a
+     * new screen included, and draws the new value from its next launch. Both ways: turned on,
+     * and the kill switch turned off.
+     */
+    @Test fun aConfigChangeAfterLaunchAppliesFromTheNextLaunch() {
+        val values = mutableMapOf(FirebaseSduiArms.KILL_SWITCH to "false")
+        // One launch: the app's components, built once per process with Firebase's arms.
+        fun launch() = confettiComponents(
+            ApplicationProvider.getApplicationContext(), OkHttpClient(), analytics,
+            arms = FirebaseSduiArms(config = { values[it] }, enabledByDefault = false),
+        )
+        var components by mutableStateOf(launch())
+        var conferences by mutableStateOf(listOf("kotlinconf2026"))
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column { for (conference in conferences) components.SessionCard(card(conference)) }
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(1, nativeRows())
+
+        // Turned on after launch: this session stays native, even for cards and conferences new to it.
+        values[FirebaseSduiArms.KILL_SWITCH] = "true"
+        conferences = listOf("kotlinconf2026", "droidconlondon2025", "fosdem2025")
+        compose.waitForIdle()
+        assertEquals(3, nativeRows())
+        assertEquals(0, compose.onAllNodes(liverySlot).fetchSemanticsNodes().size)
+        assertFalse(components.liveryStarted)
+
+        // The next launch draws Livery.
+        components = launch()
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+        assertEquals(0, nativeRows())
+
+        // The kill switch after launch: this session keeps Livery…
+        values[FirebaseSduiArms.KILL_SWITCH] = "false"
+        conferences = listOf("droidconlondon2025", "fosdem2025")
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
+        assertEquals(0, nativeRows())
+
+        // …and the next launch is native, with Livery never built.
+        components = launch()
+        compose.waitForIdle()
+        assertEquals(2, nativeRows())
+        assertEquals(0, compose.onAllNodes(liverySlot).fetchSemanticsNodes().size)
+        assertFalse(components.liveryStarted)
+    }
+
     @Test fun nativeArmNeverBuildsLivery() {
         val components = SduiComponents(
             arms = { SduiExperiment.NATIVE },

@@ -2,7 +2,7 @@ package dev.johnoreilly.confetti.ui.bookmarks
 
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

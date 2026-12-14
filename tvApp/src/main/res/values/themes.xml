@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ConfettiTv" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/tv_background</item>
+    </style>
+    <color name="tv_background">#FF101411</color>
+    <color name="tv_banner_background">#FF1B5E20</color>
+</resources>

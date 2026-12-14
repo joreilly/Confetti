@@ -44,7 +44,7 @@ jobs:
         cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
     - name: Wear Unit Tests
-      run: ./gradlew :androidApp:testDebugUnitTest :wearApp:testDebugUnitTest :livery:android:testDebugUnitTest
+      run: ./gradlew :androidApp:testDebugUnitTest :wearApp:testDebugUnitTest :tvApp:testDebugUnitTest :livery:android:testDebugUnitTest
 
     # Diagnostics for the intermittent "Gradle Test Executor 1 finished with non-zero exit value 1"
     # crash, which happens before any test reports a result and so leaves nothing in the log.
@@ -71,7 +71,7 @@ jobs:
         if-no-files-found: ignore
 
     - name: Build
-      run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug
+      run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug :tvApp:assembleDebug
 
   # Launch the app on an emulator and run the Maestro flow shared with the iOS app
   maestro:

@@ -1,33 +1,22 @@
 package dev.johnoreilly.confetti.utils
 
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.toSize
+import androidx.window.core.layout.WindowSizeClass
 
+/** Width of at least 840dp: the expanded width class and above (large, extra-large). */
 val WindowSizeClass.isExpanded: Boolean
-    get() = widthSizeClass == WindowWidthSizeClass.Expanded
+    get() = isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
 
-
+/** Width under 600dp: the compact width class. */
 val WindowSizeClass.isCompact: Boolean
-    get() = widthSizeClass == WindowWidthSizeClass.Compact
-
+    get() = !isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
 /**
- * Replacement for material3-window-size-class-multiplatform's own
- * `calculateWindowSizeClass()`. Its desktop actual reaches for
- * `androidx.compose.ui.window.LocalWindow`, which Compose Multiplatform 1.12 removed, so calling it
- * throws NoClassDefFoundError at first composition on desktop. Deriving the size from
- * LocalWindowInfo instead uses only common Compose UI API, so one implementation serves every
- * target.
+ * The current window's size class, from the official Compose Multiplatform adaptive library
+ * (`org.jetbrains.compose.material3.adaptive`). This replaces the deprecated
+ * material3-window-size-class-multiplatform library (#1690), whose desktop implementation used
+ * Compose internals that 1.12 removed.
  */
-@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun currentWindowSizeClass(): WindowSizeClass =
-    WindowSizeClass.calculateFromSize(
-        size = LocalWindowInfo.current.containerSize.toSize(),
-        density = LocalDensity.current,
-    )
+fun currentWindowSizeClass(): WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass

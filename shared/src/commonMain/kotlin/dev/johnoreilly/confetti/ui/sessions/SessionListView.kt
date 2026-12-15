@@ -5,6 +5,7 @@ package dev.johnoreilly.confetti.ui.sessions
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -155,7 +156,11 @@ fun SessionListView(
                             // it has none.
                             if (hasHeader) {
                                 item(key = "conference-header") {
-                                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                    // Never empty: while its design loads it draws nothing, and a
+                                    // lazy list skips a first item with no height, so the agenda
+                                    // would keep the next one at the top and open scrolled past
+                                    // the header once it draws.
+                                    Box(modifier = Modifier.heightIn(min = 1.dp).padding(horizontal = 16.dp)) {
                                         components.ConferenceHeader(uiState)
                                     }
                                 }

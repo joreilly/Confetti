@@ -46,10 +46,12 @@ val wearSduiModule = module {
         )
     }
     single<WearComponents> {
+        val tracking = SduiTracking(get())
         WearSduiComponents(
             arms = get<FirebaseSduiArms>(),
-            native = NativeWearComponents,
-            fellBack = TrackedNativeWearComponents(SduiTracking(get()), SduiExperiment.LIVERY, fellBack = true),
+            // The native arm's cards report as the phone's do, so the experiment compares both arms.
+            native = TrackedNativeWearComponents(tracking, SduiExperiment.NATIVE),
+            fellBack = TrackedNativeWearComponents(tracking, SduiExperiment.LIVERY, fellBack = true),
         ) {
             WearLiveryComponents(get(), native = NativeWearComponents, scope = get())
         }

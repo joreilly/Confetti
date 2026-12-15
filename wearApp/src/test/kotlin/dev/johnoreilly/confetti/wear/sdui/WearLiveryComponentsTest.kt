@@ -131,17 +131,39 @@ class WearLiveryComponentsTest {
         assertEquals("kotlinconf-section-wear", planNow()?.plan?.template?.entry?.designId)
     }
 
-    /** A conference in the native arm draws Confetti's own, and never builds Livery. */
+    /**
+     * A conference in the native arm draws Confetti's own, never builds Livery, and reports its
+     * cards as the experiment's events under the native arm, as the phone's do.
+     */
     @Test fun theNativeArmNeverBuildsLivery() {
-        val components = WearSduiComponents(arms = { SduiExperiment.NATIVE }, native = NativeWearComponents) {
+        val logged = mutableListOf<AnalyticsEvent>()
+        val analytics = object : AnalyticsLogger {
+            override fun logEvent(event: AnalyticsEvent) { synchronized(logged) { logged += event } }
+        }
+        val components = WearSduiComponents(
+            arms = { SduiExperiment.NATIVE },
+            native = TrackedNativeWearComponents(SduiTracking(analytics), SduiExperiment.NATIVE),
+        ) {
             error("the native arm must not build Livery")
         }
         compose.setContent {
-            components.SessionCard("droidconlondon2025", sessionDetails, now, false, {}, {}, Modifier.fillMaxWidth()) { BasicText("native") }
+            components.SessionCard("droidconlondon2025", sessionDetails, now, false, {}, {}, Modifier.fillMaxWidth()) { tracker ->
+                BasicText("native", Modifier.clickable { tracker.action(SessionContract.open) })
+            }
         }
         compose.waitForIdle()
         assertEquals(1, compose.onAllNodes(hasText("native")).fetchSemanticsNodes().size)
+        compose.onNode(hasText("native")).performClick()
+        compose.waitForIdle()
         assertFalse(components.liveryStarted)
+
+        val events = synchronized(logged) { logged.toList() }
+        assertEquals(listOf("livery_impression", "livery_action"), events.map { it.id })
+        for (event in events) {
+            assertEquals(SduiExperiment.NATIVE_DESIGN, event.properties["design_id"])
+            assertEquals(SduiExperiment.NATIVE, event.properties["exp_${SduiExperiment.ID}"])
+            assertFalse(SduiTracking.FELL_BACK in event.properties)
+        }
     }
 
     /**

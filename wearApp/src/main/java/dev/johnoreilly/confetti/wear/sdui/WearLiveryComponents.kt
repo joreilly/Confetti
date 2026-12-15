@@ -63,7 +63,9 @@ class WearLiveryComponents(
                 SessionContract.open to { _ -> onOpen() },
                 SessionContract.bookmark to { _ -> onToggleBookmark?.invoke() },
             ),
-        ) { _ -> native(SlotTracker.None) }
+            // Where the series has no Wear design: Confetti's card, its taps reported through the
+            // slot's tracker (design_id=native, exp_sdui=livery), as the phone's rows are.
+        ) { tracker -> native(tracker) }
     }
 
     @Composable
@@ -182,8 +184,8 @@ class WearSduiComponents(
 /**
  * Confetti's own composables, each session card reporting its impression and taps as the
  * experiment's events (`livery_impression`, `livery_action`, `design_id=native`, `exp_sdui=<arm>`),
- * as the phone's [dev.johnoreilly.confetti.livery.TrackedNativeComponents] do. On the watch, only
- * for a launch that fell back ([fellBack]); breaks are never counted.
+ * as the phone's [dev.johnoreilly.confetti.livery.TrackedNativeComponents] do: the native arm's,
+ * and a launch that fell back ([fellBack]). Breaks are never counted.
  */
 class TrackedNativeWearComponents(
     private val tracking: SduiTracking,

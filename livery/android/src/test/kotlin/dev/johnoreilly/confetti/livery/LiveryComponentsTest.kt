@@ -209,10 +209,16 @@ class LiveryComponentsTest {
     /**
      * A conference the splash screen stopped waiting for draws Confetti's own rows until the next
      * launch, the ones already on screen included: one look, not one that changes as designs load.
-     * Other conferences keep their designs.
+     * Other conferences keep their designs. Its rows report under the livery arm, flagged
+     * `fell_back`, so the experiment still counts the user in the arm they were assigned.
      */
     @Test fun aConferenceNotPreparedInTimeDrawsNativeForTheLaunch() {
-        val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY },
+            native = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.NATIVE),
+            livery = ::livery,
+            fellBack = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY, fellBack = true),
+        )
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 Column {
@@ -228,6 +234,21 @@ class LiveryComponentsTest {
         val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
         assertEquals(listOf("kotlinconf-session"), tags.map { it.substringAfterLast(':') })
         assertFalse(components.hasConferenceHeader("droidconlondon2025"))
+
+        compose.onNode(hasText(sessionDetails.title) and !hasAnyAncestor(liverySlot)).performClick()
+        compose.waitForIdle()
+        val events = synchronized(logged) { logged.filter { it.properties["design_id"] == SduiExperiment.NATIVE_DESIGN } }
+        val impression = events.single { it.id == "livery_impression" }
+        val tap = events.single { it.id == "livery_action" }
+        for (event in listOf(impression, tap)) {
+            assertEquals("droidconlondon2025", event.properties["conference"])
+            assertEquals(SduiExperiment.LIVERY, event.properties["exp_${SduiExperiment.ID}"])
+            assertEquals("true", event.properties[SduiTracking.FELL_BACK])
+        }
+        // The designs the user saw before it fell back carry no flag.
+        val designs = synchronized(logged) { logged.filter { it.properties["design_id"] != SduiExperiment.NATIVE_DESIGN } }
+        assertTrue(designs.isNotEmpty())
+        assertTrue(designs.none { SduiTracking.FELL_BACK in it.properties })
     }
 
     /** With no catalog yet, the livery arm builds Livery and draws Confetti's own rows. */

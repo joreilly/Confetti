@@ -48,14 +48,19 @@ open class TrackedNativeComponents(
     private val tracking: SduiTracking? = null,
     /** The arm this instance draws for: native itself, or livery's fallback where it has no design. */
     private val arm: String = SduiExperiment.NATIVE,
+    /**
+     * Whether it draws for a livery conference whose designs weren't ready when the splash screen
+     * stopped waiting ([SduiComponents.notPreparedInTime]): its events carry [SduiTracking.FELL_BACK].
+     */
+    private val fellBack: Boolean = false,
 ) : NativeComponents() {
     @Composable
     override fun SessionCard(card: SessionCardModel) {
         val session = card.session
         if (tracking == null || session.isBreak() || session.isService()) return SessionCard(card, SlotTracker.None)
-        val tracker = tracking.tracker(card.conference, SessionContract, arm)
+        val tracker = tracking.tracker(card.conference, SessionContract, arm, fellBack)
         // Once per session shown: a lazy list reuses a row for another session.
-        LaunchedEffect(card.conference, session.id) { tracking.impression(card.conference, SessionContract, arm) }
+        LaunchedEffect(card.conference, session.id) { tracking.impression(card.conference, SessionContract, arm, fellBack) }
         SessionCard(card, tracker)
     }
 
@@ -97,6 +102,12 @@ class SduiComponents(
     private val arms: SduiArms,
     private val native: ConferenceComponents,
     livery: () -> ConferenceComponents,
+    /**
+     * What a livery conference draws with once [notPreparedInTime]: Confetti's own components,
+     * reporting under the livery arm with [SduiTracking.FELL_BACK], so the experiment still counts
+     * the user in the arm they were assigned.
+     */
+    private val fellBack: ConferenceComponents = native,
 ) : ConferenceComponents {
     private val liveryLazy = lazy(livery)
 
@@ -116,8 +127,11 @@ class SduiComponents(
      */
     private val notPrepared = mutableStateSetOf<String>()
 
-    private fun pick(conference: String): ConferenceComponents =
-        if (armFor(conference) == SduiExperiment.LIVERY && conference !in notPrepared) liveryLazy.value else native
+    private fun pick(conference: String): ConferenceComponents = when {
+        armFor(conference) != SduiExperiment.LIVERY -> native
+        conference in notPrepared -> fellBack
+        else -> liveryLazy.value
+    }
 
     /** Only the livery arm has anything to prepare; the native arm never builds Livery for it. */
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
@@ -168,15 +182,17 @@ class SduiComponents(
  * Analytics in release, logcat in debug.
  */
 class SduiTracking(private val analytics: AnalyticsLogger) {
-    fun impression(conference: String, contract: ConfettiContract, arm: String) =
-        log("livery_impression", conference, contract, arm, emptyMap())
+    fun impression(conference: String, contract: ConfettiContract, arm: String, fellBack: Boolean = false) =
+        log("livery_impression", conference, contract, arm, fellBackParams(fellBack))
 
-    fun tracker(conference: String, contract: ConfettiContract, arm: String) = SlotTracker { action, args ->
+    fun tracker(conference: String, contract: ConfettiContract, arm: String, fellBack: Boolean = false) = SlotTracker { action, args ->
         require(contract.actions[action.name] === action) { "${action.name} is not an action of ${contract.ref}" }
         // Only an argument the contract declares reaches analytics, as with a template (PROTOCOL §7).
         log("livery_action", conference, contract, arm, mapOf("action" to action.name) +
-            args.filterKeys { it == action.arg }.mapKeys { "arg_${it.key}" })
+            args.filterKeys { it == action.arg }.mapKeys { "arg_${it.key}" } + fellBackParams(fellBack))
     }
+
+    private fun fellBackParams(fellBack: Boolean) = if (fellBack) mapOf(FELL_BACK to "true") else emptyMap()
 
     private fun log(name: String, conference: String, contract: ConfettiContract, arm: String, extra: Map<String, String>) {
         analytics.logEvent(SduiEvent(name, buildMap {
@@ -186,6 +202,15 @@ class SduiTracking(private val analytics: AnalyticsLogger) {
             put("exp_${SduiExperiment.ID}", arm)
             putAll(extra)
         }))
+    }
+
+    companion object {
+        /**
+         * `true` on a livery-arm event Confetti's own components drew because the conference's
+         * designs weren't ready when the splash screen stopped waiting; absent otherwise. Filter on
+         * it to tell the arm's designs from its launches that fell back.
+         */
+        const val FELL_BACK = "fell_back"
     }
 }
 

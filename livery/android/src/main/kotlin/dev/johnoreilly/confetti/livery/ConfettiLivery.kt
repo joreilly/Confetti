@@ -57,6 +57,7 @@ fun confettiComponents(
                 native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
             )
         },
+        fellBack = TrackedNativeComponents(tracking, SduiExperiment.LIVERY, fellBack = true),
     )
 }
 

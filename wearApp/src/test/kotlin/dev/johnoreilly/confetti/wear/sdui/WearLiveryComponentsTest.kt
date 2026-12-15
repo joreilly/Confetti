@@ -1,6 +1,11 @@
 package dev.johnoreilly.confetti.wear.sdui
 
 import android.app.Application
+import dev.johnoreilly.confetti.livery.SessionContract
+import dev.johnoreilly.confetti.livery.SduiTracking
+import dev.johnoreilly.confetti.analytics.AnalyticsLogger
+import dev.johnoreilly.confetti.analytics.AnalyticsEvent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
@@ -137,5 +142,47 @@ class WearLiveryComponentsTest {
         compose.waitForIdle()
         assertEquals(1, compose.onAllNodes(hasText("native")).fetchSemanticsNodes().size)
         assertFalse(components.liveryStarted)
+    }
+
+    /**
+     * A conference whose designs weren't ready when the app stopped waiting draws Confetti's own
+     * card until the next start, one already drawn in its design included, while other conferences
+     * keep theirs. Its card reports under the livery arm, flagged `fell_back`.
+     */
+    @Test fun aConferenceNotPreparedInTimeDrawsNativeFlaggedFellBack() {
+        val logged = mutableListOf<AnalyticsEvent>()
+        val analytics = object : AnalyticsLogger {
+            override fun logEvent(event: AnalyticsEvent) { synchronized(logged) { logged += event } }
+        }
+        val components = WearSduiComponents(
+            arms = { SduiExperiment.LIVERY },
+            native = NativeWearComponents,
+            fellBack = TrackedNativeWearComponents(SduiTracking(analytics), SduiExperiment.LIVERY, fellBack = true),
+        ) { livery() }
+        compose.setContent {
+            Column {
+                for (conference in listOf("droidconlondon2025", "kotlinconf2026")) {
+                    components.SessionCard(conference, sessionDetails, now, false, {}, {}, Modifier.fillMaxWidth()) { tracker ->
+                        BasicText("native", Modifier.clickable { tracker.action(SessionContract.open) })
+                    }
+                }
+            }
+        }
+        compose.waitUntil(10_000) { designs().size == 2 }
+        components.notPreparedInTime("droidconlondon2025")
+        compose.waitForIdle()
+        assertEquals(listOf("kotlinconf-session-wear"), designs())
+        compose.onNode(hasText("native")).performClick()
+        compose.waitForIdle()
+
+        val events = synchronized(logged) { logged.toList() }
+        assertEquals(listOf("livery_impression", "livery_action"), events.map { it.id })
+        for (event in events) {
+            assertEquals("droidconlondon2025", event.properties["conference"])
+            assertEquals(SduiExperiment.NATIVE_DESIGN, event.properties["design_id"])
+            assertEquals(SduiExperiment.LIVERY, event.properties["exp_${SduiExperiment.ID}"])
+            assertEquals("true", event.properties[SduiTracking.FELL_BACK])
+        }
+        assertEquals("open", events.last().properties["action"])
     }
 }

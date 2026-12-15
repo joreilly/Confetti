@@ -4,6 +4,8 @@ import android.content.Context
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.livery.BuildConfig
 import dev.johnoreilly.confetti.livery.FirebaseSduiArms
+import dev.johnoreilly.confetti.livery.SduiExperiment
+import dev.johnoreilly.confetti.livery.SduiTracking
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
@@ -47,6 +49,7 @@ val wearSduiModule = module {
         WearSduiComponents(
             arms = get<FirebaseSduiArms>(),
             native = NativeWearComponents,
+            fellBack = TrackedNativeWearComponents(SduiTracking(get()), SduiExperiment.LIVERY, fellBack = true),
         ) {
             WearLiveryComponents(get(), native = NativeWearComponents, scope = get())
         }

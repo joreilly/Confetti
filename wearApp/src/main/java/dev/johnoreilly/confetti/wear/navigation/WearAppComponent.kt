@@ -211,7 +211,9 @@ class DefaultWearAppComponent(
         opening = coroutineScope.launch {
             // The warm outlives the wait: what it readies after PREPARE_MS still spares later frames.
             val prepared = coroutineScope.async { runCatching { components.prepare(conference) } }
-            withTimeoutOrNull(PREPARE_MS) { prepared.await() }
+            // Not ready in time: one look until the app next starts (Confetti's own), rather than
+            // the home's headers and cards changing as the designs arrive.
+            if (withTimeoutOrNull(PREPARE_MS) { prepared.await() } == null) components.notPreparedInTime(conference)
             navigation.replaceAll(Config.Home(uid = user?.uid, conference = conference))
         }
     }

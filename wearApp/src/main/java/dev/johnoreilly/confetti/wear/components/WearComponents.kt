@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
+import dev.johnoreilly.confetti.livery.SlotTracker
 import kotlinx.datetime.LocalDateTime
 import org.koin.compose.koinInject
 
@@ -27,7 +28,19 @@ interface WearComponents {
      */
     suspend fun prepare(conference: String) {}
 
-    /** One session in a list (sessions, bookmarks, home). */
+    /**
+     * [prepare] didn't finish in the time the app waits for it before showing [conference]'s home:
+     * draw it as if there were nothing to prepare (Confetti's own composables) until the app is next
+     * started, rather than switching looks on screen as its designs finish loading. Nothing to do
+     * natively.
+     */
+    fun notPreparedInTime(conference: String) {}
+
+    /**
+     * One session in a list (sessions, bookmarks, home). [native] is Confetti's own card, reporting
+     * its taps through the [SlotTracker] it's given, as the phone's rows do: [SlotTracker.None] where
+     * nothing is measured.
+     */
     @Composable
     fun SessionCard(
         conference: String,
@@ -38,7 +51,7 @@ interface WearComponents {
         /** Adds or removes the bookmark; null where the list has none. */
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
-        native: @Composable () -> Unit,
+        native: @Composable (SlotTracker) -> Unit,
     )
 
     /** A list's section header: a time, "Bookmarked sessions", "Conference days". */
@@ -65,8 +78,8 @@ object NativeWearComponents : WearComponents {
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
-        native: @Composable () -> Unit,
-    ) = native()
+        native: @Composable (SlotTracker) -> Unit,
+    ) = native(SlotTracker.None)
 
     @Composable
     override fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit) = native()

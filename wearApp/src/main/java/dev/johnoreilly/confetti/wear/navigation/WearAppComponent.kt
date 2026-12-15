@@ -32,6 +32,7 @@ import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -196,13 +197,18 @@ class DefaultWearAppComponent(
         navigation.replaceAll(Config.Conferences)
     }
 
+    /** The pending [showConference], waiting for its conference's components. */
+    private var opening: Job? = null
+
     /**
      * Opens [conference]'s home once its components are prepared (Livery's designs chosen and
      * readied, for at most [PREPARE_MS]), so the home's first frame is already in its designs: the
      * splash screen or the conference list stays up meanwhile, as the phone's splash does.
      */
     override fun showConference(conference: String) {
-        coroutineScope.launch {
+        // The latest choice wins: a tap and the phone's switch never both navigate.
+        opening?.cancel()
+        opening = coroutineScope.launch {
             // The warm outlives the wait: what it readies after PREPARE_MS still spares later frames.
             val prepared = coroutineScope.async { runCatching { components.prepare(conference) } }
             withTimeoutOrNull(PREPARE_MS) { prepared.await() }

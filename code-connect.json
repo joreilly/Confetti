@@ -1,0 +1,983 @@
+{
+  "system": "confetti-wear",
+  "title": "Confetti Wear",
+  "label": "Compose",
+  "source": {
+    "repo": "joreilly/Confetti",
+    "ref": "main",
+    "module": ":wearApp"
+  },
+  "generatedAt": "2026-12-15T01:05:20.211Z",
+  "mappings": [
+    {
+      "componentId": "Typography",
+      "figmaLayerName": "Typography",
+      "componentName": "TypographySpecimenPreview",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ComponentCatalog.kt",
+      "label": "Compose",
+      "confidence": "preview-fallback",
+      "previewName": "TypographySpecimenPreview",
+      "figmaSvg": "figma/typography.svg"
+    },
+    {
+      "componentId": "ColorScheme",
+      "figmaLayerName": "ColorScheme",
+      "componentName": "ColorSchemeSpecimenPreview",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ComponentCatalog.kt",
+      "label": "Compose",
+      "confidence": "preview-fallback",
+      "previewName": "ColorSchemeSpecimenPreview",
+      "figmaSvg": "figma/colorscheme.svg"
+    },
+    {
+      "componentId": "Theme/Confetti",
+      "figmaLayerName": "Theme/Confetti",
+      "componentName": "ThemeFoundationConfettiPreview",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ThemeFoundationPreviews.kt",
+      "label": "Compose",
+      "confidence": "preview-fallback",
+      "previewName": "ThemeFoundationConfettiPreview",
+      "figmaSvg": "figma/theme-confetti.svg"
+    },
+    {
+      "componentId": "Theme/KotlinConf",
+      "figmaLayerName": "Theme/KotlinConf",
+      "componentName": "ThemeFoundationKotlinConfPreview",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ThemeFoundationPreviews.kt",
+      "label": "Compose",
+      "confidence": "preview-fallback",
+      "previewName": "ThemeFoundationKotlinConfPreview",
+      "figmaSvg": "figma/theme-kotlinconf.svg"
+    },
+    {
+      "componentId": "Theme/AndroidMakers",
+      "figmaLayerName": "Theme/AndroidMakers",
+      "componentName": "ThemeFoundationAndroidMakersPreview",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ThemeFoundationPreviews.kt",
+      "label": "Compose",
+      "confidence": "preview-fallback",
+      "previewName": "ThemeFoundationAndroidMakersPreview",
+      "figmaSvg": "figma/theme-androidmakers.svg"
+    },
+    {
+      "componentId": "Theme/Droidcon",
+      "figmaLayerName": "Theme/Droidcon",
+      "componentName": "ThemeFoundationDroidconPreview",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ThemeFoundationPreviews.kt",
+      "label": "Compose",
+      "confidence": "preview-fallback",
+      "previewName": "ThemeFoundationDroidconPreview",
+      "figmaSvg": "figma/theme-droidcon.svg"
+    },
+    {
+      "componentId": "Theme/DevFest",
+      "figmaLayerName": "Theme/DevFest",
+      "componentName": "ThemeFoundationDevFestPreview",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ThemeFoundationPreviews.kt",
+      "label": "Compose",
+      "confidence": "preview-fallback",
+      "previewName": "ThemeFoundationDevFestPreview",
+      "figmaSvg": "figma/theme-devfest.svg"
+    },
+    {
+      "componentId": "SessionCard",
+      "figmaLayerName": "SessionCard",
+      "componentName": "ConfettiThemeFixed",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ConfettiThemeFixed.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SessionCardPopulatedPreview",
+      "codeSnippet": "ConfettiThemeFixed(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.ui.ConfettiThemeFixed"
+      ],
+      "parameters": [
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "() -> Unit",
+          "typeFqn": "kotlin.Function0",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/sessioncard.svg"
+    },
+    {
+      "componentId": "SessionSpeakerChip",
+      "figmaLayerName": "SessionSpeakerChip",
+      "componentName": "ConfettiThemeFixed",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ConfettiThemeFixed.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SessionSpeakerChipPreview",
+      "codeSnippet": "ConfettiThemeFixed(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.ui.ConfettiThemeFixed"
+      ],
+      "parameters": [
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "() -> Unit",
+          "typeFqn": "kotlin.Function0",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/sessionspeakerchip.svg"
+    },
+    {
+      "componentId": "SectionHeader",
+      "figmaLayerName": "SectionHeader",
+      "componentName": "ConfettiThemeFixed",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ConfettiThemeFixed.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SectionHeaderPreview",
+      "codeSnippet": "ConfettiThemeFixed(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.ui.ConfettiThemeFixed"
+      ],
+      "parameters": [
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "() -> Unit",
+          "typeFqn": "kotlin.Function0",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/sectionheader.svg"
+    },
+    {
+      "componentId": "ScreenHeader",
+      "figmaLayerName": "ScreenHeader",
+      "componentName": "ConfettiThemeFixed",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ConfettiThemeFixed.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "ScreenHeaderPreview",
+      "codeSnippet": "ConfettiThemeFixed(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.ui.ConfettiThemeFixed"
+      ],
+      "parameters": [
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "() -> Unit",
+          "typeFqn": "kotlin.Function0",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/screenheader.svg"
+    },
+    {
+      "componentId": "PlaceholderButton",
+      "figmaLayerName": "PlaceholderButton",
+      "componentName": "ConfettiThemeFixed",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ConfettiThemeFixed.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "PlaceholderButtonPreview",
+      "codeSnippet": "ConfettiThemeFixed(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.ui.ConfettiThemeFixed"
+      ],
+      "parameters": [
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "() -> Unit",
+          "typeFqn": "kotlin.Function0",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/placeholderbutton.svg"
+    },
+    {
+      "componentId": "SocialIcon",
+      "figmaLayerName": "SocialIcon",
+      "componentName": "ConfettiThemeFixed",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ConfettiThemeFixed.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SocialIconPreview",
+      "codeSnippet": "ConfettiThemeFixed(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.ui.ConfettiThemeFixed"
+      ],
+      "parameters": [
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "() -> Unit",
+          "typeFqn": "kotlin.Function0",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/socialicon.svg"
+    },
+    {
+      "componentId": "DayChip",
+      "figmaLayerName": "DayChip",
+      "componentName": "ConfettiThemeFixed",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/ui/ConfettiThemeFixed.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "DayChipPreview",
+      "codeSnippet": "ConfettiThemeFixed(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.ui.ConfettiThemeFixed"
+      ],
+      "parameters": [
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "() -> Unit",
+          "typeFqn": "kotlin.Function0",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/daychip.svg"
+    },
+    {
+      "componentId": "Home",
+      "figmaLayerName": "Home",
+      "componentName": "ConfettiPreviewScaffold",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/preview/ConfettiPreviewScaffold.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "HomeListViewPreview",
+      "codeSnippet": "ConfettiPreviewScaffold(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold"
+      ],
+      "parameters": [
+        {
+          "name": "seedColor",
+          "type": "Color?",
+          "typeFqn": "androidx.compose.ui.graphics.Color",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": true,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "components",
+          "type": "WearComponents",
+          "typeFqn": "dev.johnoreilly.confetti.wear.components.WearComponents",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "(WearComponents) -> Unit",
+          "typeFqn": "kotlin.Function1",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/home.svg"
+    },
+    {
+      "componentId": "Sessions",
+      "figmaLayerName": "Sessions",
+      "componentName": "ConfettiPreviewScaffold",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/preview/ConfettiPreviewScaffold.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SessionListViewPreview",
+      "codeSnippet": "ConfettiPreviewScaffold(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold"
+      ],
+      "parameters": [
+        {
+          "name": "seedColor",
+          "type": "Color?",
+          "typeFqn": "androidx.compose.ui.graphics.Color",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": true,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "components",
+          "type": "WearComponents",
+          "typeFqn": "dev.johnoreilly.confetti.wear.components.WearComponents",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "(WearComponents) -> Unit",
+          "typeFqn": "kotlin.Function1",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/sessions.svg"
+    },
+    {
+      "componentId": "SessionDetails",
+      "figmaLayerName": "SessionDetails",
+      "componentName": "TestScaffold",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/debug/java/dev/johnoreilly/confetti/wear/TestScaffold.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SessionDetailsScreen",
+      "codeSnippet": "TestScaffold(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.TestScaffold"
+      ],
+      "parameters": [
+        {
+          "name": "fakeImageLoader",
+          "type": "FakeImageLoaderEngine?",
+          "typeFqn": "coil.test.FakeImageLoaderEngine",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": true,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "components",
+          "type": "WearComponents",
+          "typeFqn": "dev.johnoreilly.confetti.wear.components.WearComponents",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "(WearComponents) -> Unit",
+          "typeFqn": "kotlin.Function1",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/sessiondetails.svg"
+    },
+    {
+      "componentId": "SpeakerDetails",
+      "figmaLayerName": "SpeakerDetails",
+      "componentName": "TestScaffold",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/debug/java/dev/johnoreilly/confetti/wear/TestScaffold.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SpeakerDetailsScreen",
+      "codeSnippet": "TestScaffold(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.TestScaffold"
+      ],
+      "parameters": [
+        {
+          "name": "fakeImageLoader",
+          "type": "FakeImageLoaderEngine?",
+          "typeFqn": "coil.test.FakeImageLoaderEngine",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": true,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "components",
+          "type": "WearComponents",
+          "typeFqn": "dev.johnoreilly.confetti.wear.components.WearComponents",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "(WearComponents) -> Unit",
+          "typeFqn": "kotlin.Function1",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/speakerdetails.svg"
+    },
+    {
+      "componentId": "Bookmarks",
+      "figmaLayerName": "Bookmarks",
+      "componentName": "ConfettiPreviewScaffold",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/preview/ConfettiPreviewScaffold.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "BookmarksPreview",
+      "codeSnippet": "ConfettiPreviewScaffold(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold"
+      ],
+      "parameters": [
+        {
+          "name": "seedColor",
+          "type": "Color?",
+          "typeFqn": "androidx.compose.ui.graphics.Color",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": true,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "components",
+          "type": "WearComponents",
+          "typeFqn": "dev.johnoreilly.confetti.wear.components.WearComponents",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "(WearComponents) -> Unit",
+          "typeFqn": "kotlin.Function1",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/bookmarks.svg"
+    },
+    {
+      "componentId": "Conferences",
+      "figmaLayerName": "Conferences",
+      "componentName": "ConfettiPreviewScaffold",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/preview/ConfettiPreviewScaffold.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "ConferencesViewPreview",
+      "codeSnippet": "ConfettiPreviewScaffold(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold"
+      ],
+      "parameters": [
+        {
+          "name": "seedColor",
+          "type": "Color?",
+          "typeFqn": "androidx.compose.ui.graphics.Color",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": true,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "components",
+          "type": "WearComponents",
+          "typeFqn": "dev.johnoreilly.confetti.wear.components.WearComponents",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "(WearComponents) -> Unit",
+          "typeFqn": "kotlin.Function1",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/conferences.svg"
+    },
+    {
+      "componentId": "Settings",
+      "figmaLayerName": "Settings",
+      "componentName": "ConfettiPreviewScaffold",
+      "source": "https://github.com/joreilly/Confetti/blob/main/wearApp/src/main/java/dev/johnoreilly/confetti/wear/preview/ConfettiPreviewScaffold.kt",
+      "label": "Compose",
+      "confidence": "HIGH",
+      "previewName": "SettingsListViewPreview",
+      "codeSnippet": "ConfettiPreviewScaffold(\n    content = { },\n)",
+      "imports": [
+        "import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold"
+      ],
+      "parameters": [
+        {
+          "name": "seedColor",
+          "type": "Color?",
+          "typeFqn": "androidx.compose.ui.graphics.Color",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": true,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "colors",
+          "type": "ColorScheme",
+          "typeFqn": "androidx.wear.compose.material3.ColorScheme",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "typography",
+          "type": "Typography",
+          "typeFqn": "androidx.wear.compose.material3.Typography",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "components",
+          "type": "WearComponents",
+          "typeFqn": "dev.johnoreilly.confetti.wear.components.WearComponents",
+          "hasDefault": true,
+          "composableSlot": false,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": null
+        },
+        {
+          "name": "content",
+          "type": "(WearComponents) -> Unit",
+          "typeFqn": "kotlin.Function1",
+          "hasDefault": false,
+          "composableSlot": true,
+          "composableSlotReceiver": null,
+          "nullable": false,
+          "noArgConstructible": false,
+          "noArgFactory": null,
+          "scopeDslReceiver": null,
+          "lambdaReturnTypeFqn": "kotlin.Unit"
+        }
+      ],
+      "figmaSvg": "figma/settings.svg"
+    }
+  ]
+}

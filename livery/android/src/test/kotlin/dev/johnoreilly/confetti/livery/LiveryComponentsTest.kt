@@ -206,6 +206,30 @@ class LiveryComponentsTest {
         assertEquals(SduiExperiment.NATIVE_DESIGN, tap.properties["design_id"])
     }
 
+    /**
+     * A conference the splash screen stopped waiting for draws Confetti's own rows until the next
+     * launch, the ones already on screen included: one look, not one that changes as designs load.
+     * Other conferences keep their designs.
+     */
+    @Test fun aConferenceNotPreparedInTimeDrawsNativeForTheLaunch() {
+        val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column {
+                    components.SessionCard(card("droidconlondon2025"))
+                    components.SessionCard(card("kotlinconf2026"))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
+        components.notPreparedInTime("droidconlondon2025")
+        compose.waitForIdle()
+        assertEquals(1, nativeRows())
+        val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        assertEquals(listOf("kotlinconf-session"), tags.map { it.substringAfterLast(':') })
+        assertFalse(components.hasConferenceHeader("droidconlondon2025"))
+    }
+
     /** With no catalog yet, the livery arm builds Livery and draws Confetti's own rows. */
     /** Each conference draws its series' catalog, and one without a series (here Fosdem) the base. */
     @Test fun liveryArmDrawsEachConferencesCatalog() {

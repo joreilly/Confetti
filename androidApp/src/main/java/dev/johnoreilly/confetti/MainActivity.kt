@@ -65,7 +65,8 @@ class MainActivity : ComponentActivity() {
 
         // The splash screen stays until the first screen can draw complete: past initializing, and
         // for a conference, its components prepared (Livery's designs chosen and readied), for at
-        // most SPLASH_PREPARE_MS so a slow disk never holds the app back.
+        // most SPLASH_PREPARE_MS so a slow disk never holds the app back. Past that, the conference
+        // draws Confetti's own components until the next launch.
         val components: ConferenceComponents by inject()
         var prepared = false
         var preparing: Job? = null
@@ -75,9 +76,13 @@ class MainActivity : ComponentActivity() {
             if (preparing == null) {
                 preparing = lifecycleScope.launch {
                     if (child is AppComponent.Child.Conference) {
-                        withTimeoutOrNull(SPLASH_PREPARE_MS) {
-                            runCatching { components.prepare(child.component.conference) }
+                        val conference = child.component.conference
+                        val ready = withTimeoutOrNull(SPLASH_PREPARE_MS) {
+                            runCatching { components.prepare(conference) }
                         }
+                        // Not ready in time: one look for the whole launch (Confetti's own) rather
+                        // than the agenda changing font and then cards as the designs arrive.
+                        if (ready == null) components.notPreparedInTime(conference)
                     }
                     prepared = true
                 }

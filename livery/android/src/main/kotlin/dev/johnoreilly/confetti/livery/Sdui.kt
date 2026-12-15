@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.livery
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -108,11 +109,22 @@ class SduiComponents(
         return arms.arm(series) ?: SduiExperiment.LIVERY
     }
 
+    /**
+     * Conferences whose designs weren't ready when the splash screen stopped waiting: Confetti's
+     * own components draw them until the next launch, when their designs are cached. Snapshot
+     * state, so what has already composed behind the splash screen redraws before it lifts.
+     */
+    private val notPrepared = mutableStateSetOf<String>()
+
     private fun pick(conference: String): ConferenceComponents =
-        if (armFor(conference) == SduiExperiment.LIVERY) liveryLazy.value else native
+        if (armFor(conference) == SduiExperiment.LIVERY && conference !in notPrepared) liveryLazy.value else native
 
     /** Only the livery arm has anything to prepare; the native arm never builds Livery for it. */
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
+
+    override fun notPreparedInTime(conference: String) {
+        notPrepared += conference
+    }
 
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) =

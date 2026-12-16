@@ -273,17 +273,19 @@ fun DroidconTitle() {
 context(_: ContractScope<SpeakerHeaderContract>)
 fun DroidconSpeakerHeader() {
     val c = colors()
+    // From the top, and the card only as tall as what's on it: centred in a document as tall as
+    // the longest speaker, a short one left an empty band above the photo.
     RemoteRow(
         modifier = RemoteModifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(6.rdp))
             .background(c.primary)
             .padding(start = 4.rdp)
             .background(c.surface),
     ) {
         RemoteColumn(
-            modifier = RemoteModifier.fillMaxSize().padding(16.rdp),
-            verticalArrangement = RemoteArrangement.spacedBy(6.rdp, RemoteAlignment.CenterVertically),
+            modifier = RemoteModifier.fillMaxWidth().padding(16.rdp),
+            verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
         ) {
             RemoteBox(
                 modifier = RemoteModifier

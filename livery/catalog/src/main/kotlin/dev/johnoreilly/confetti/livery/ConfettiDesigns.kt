@@ -232,16 +232,16 @@ fun ConfettiTitle() {
 /**
  * The top of a speaker's page, as Confetti draws it: the photo in a circle, the name and tagline
  * centred under it, then their links, three to a row. The document is as tall as its longest
- * name, tagline and six links, so shorter ones sit centred in it.
+ * name, tagline and six links: a shorter one starts at the top, not centred under an empty band.
  */
 @Composable
 context(_: ContractScope<SpeakerHeaderContract>)
 fun ConfettiSpeakerHeader() {
     val c = colors()
     RemoteColumn(
-        modifier = RemoteModifier.fillMaxSize().padding(vertical = 8.rdp),
+        modifier = RemoteModifier.fillMaxWidth().padding(vertical = 8.rdp),
         horizontalAlignment = RemoteAlignment.CenterHorizontally,
-        verticalArrangement = RemoteArrangement.spacedBy(6.rdp, RemoteAlignment.CenterVertically),
+        verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
     ) {
         RemoteImage(
             bitmap = image { photo },

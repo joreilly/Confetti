@@ -78,7 +78,7 @@ private val CLEAR_PNG = android.util.Base64.decode(
  * snapshot of the watch's cache, bound to the series' design for the contract (Confetti's base
  * design, or droidcon's or KotlinConf's override), in its dark pack.
  *
- * The sduiDebug build offers these in place of the app's (its manifest removes those services).
+ * Offered in place of the app's while Livery is on ([LiveryWidgetComponents]).
  * What a tap does is the app's, as in its own widgets: each contract action maps to the same
  * intent, keyed by what this instance last drew.
  */

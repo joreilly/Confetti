@@ -4,6 +4,8 @@ import android.content.Context
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.livery.BuildConfig
 import dev.johnoreilly.confetti.livery.FirebaseSduiArms
+import dev.johnoreilly.confetti.livery.SduiExperiment
+import dev.johnoreilly.confetti.livery.SduiTracking
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
@@ -25,13 +27,14 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 /**
- * The Wear sdui build's Koin module, added after the app's own: it overrides the app's
- * `WearComponents` (Confetti's own composables) with the sdui experiment's, per conference series
- * as on the phone (Firebase's `sdui_<series>` arm), and the app's `SurfaceUpdater` with one that also
- * redraws the next-session widgets. Livery is built on first use, by whichever needs it first: the
- * slots or a widget.
+ * The Wear app's sdui Koin module, added after the app's own: it overrides the app's
+ * `WearComponents` (Confetti's own composables) with the sdui experiment's, as on the phone.
+ * Livery draws only once Remote Config's `livery_enabled` is `true`; then the app's `SurfaceUpdater` is replaced with one that redraws
+ * Livery's widgets, which [LiveryWidgetComponents] offers in place of the app's own. Livery is
+ * built on first use, by whichever needs it first: the slots or a widget.
  */
 val wearSduiModule = module {
+    single { FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = false) }
     single<LiveryStyling> {
         confettiLiveryStyling(
             androidContext(), liveryHttpClient(get<OkHttpClient>()), get<AnalyticsLogger>(),
@@ -43,14 +46,19 @@ val wearSduiModule = module {
         )
     }
     single<WearComponents> {
+        val tracking = SduiTracking(get())
         WearSduiComponents(
-            arms = FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }),
-            native = NativeWearComponents,
+            arms = get<FirebaseSduiArms>(),
+            // The native arm's cards report as the phone's do, so the experiment compares both arms.
+            native = TrackedNativeWearComponents(tracking, SduiExperiment.NATIVE),
+            fellBack = TrackedNativeWearComponents(tracking, SduiExperiment.LIVERY, fellBack = true),
         ) {
-            WearLiveryComponents(get(), native = NativeWearComponents)
+            WearLiveryComponents(get(), native = NativeWearComponents, scope = get())
         }
     }
-    single<SurfaceUpdater> { WithLiveryWidgetsUpdater(androidContext()) }
+    single<SurfaceUpdater> {
+        if (get<FirebaseSduiArms>().liveryEnabled) WithLiveryWidgetsUpdater(androidContext()) else SurfaceUpdater(androidContext())
+    }
     single<NextSessionSource> { BookmarkedNextSession(get(), get(), get()) }
 }
 
@@ -61,7 +69,7 @@ private fun wearWidget(container: String) = PlayerCapabilities(
 )
 
 /**
- * The app's complications, and this build's widgets: the next-session widgets and the conference
+ * The app's complications, and Livery's widgets: the next-session widgets and the conference
  * widgets the series' catalogs draw (ConferenceLiveryWidget), in place of the app's own.
  */
 private class WithLiveryWidgetsUpdater(context: Context) : SurfaceUpdater(context) {

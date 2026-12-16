@@ -67,8 +67,12 @@ enum class WearStyle(
     /** Confetti's base catalog: Wear Material 3 in the conference's colours, with confetti. */
     Confetti(title = "Confetti", sectionPrefix = "", sectionSuffix = "", timePrefix = ""),
 
-    /** droidcon: the site's bracketed labels, green rule and dot matrix. */
-    Droidcon(title = "droidcon", sectionPrefix = "( ", sectionSuffix = " )", timePrefix = "> "),
+    /**
+     * droidcon: the site's green rule and dot matrix. Its section labels go without the site's
+     * brackets on the watch: in Space Mono they cost four characters a round screen hasn't got
+     * ("( Bookmarked Session…"), and the green rule already marks them.
+     */
+    Droidcon(title = "droidcon", sectionPrefix = "", sectionSuffix = "", timePrefix = "> "),
 
     /** KotlinConf: the brand gradient, as glows and the cards' outline. */
     KotlinConf(title = "KotlinConf", sectionPrefix = "", sectionSuffix = "", timePrefix = ""),
@@ -163,7 +167,10 @@ fun WearSection(v: WearValues, brand: WearBrand) = WearBrandTheme(v, brand) {
                 sectionMarks(brand.style, colors)
                 drawContent()
             }
-            .padding(horizontal = 28.rdp),
+            // Clear of the series marks at the start (droidcon's rule ends at 14dp), and narrow
+            // enough for a round screen's list, where a header near the top or bottom
+            // is narrower than the watch: wider padding cut "Bookmarked Sessions" short.
+            .padding(horizontal = 16.rdp),
         contentAlignment = RemoteAlignment.Center,
     ) {
         RemoteText(

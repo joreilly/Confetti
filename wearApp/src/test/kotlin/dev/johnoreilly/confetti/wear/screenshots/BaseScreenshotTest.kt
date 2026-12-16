@@ -109,7 +109,10 @@ abstract class BaseScreenshotTest {
         get() = applicationContext.resources
 
     fun loadTestBitmap(path: Path): BitmapDrawable = FileSystem.RESOURCES.read(path) {
-        BitmapDrawable(resources, BitmapFactory.decodeStream(this.inputStream()))
+        val bitmap = requireNotNull(BitmapFactory.decodeStream(this.inputStream())) {
+            "$path didn't decode: it's stored in Git LFS, so run `git lfs pull` if it's a pointer file."
+        }
+        BitmapDrawable(resources, bitmap)
     }
 
     fun enableA11yTest() {

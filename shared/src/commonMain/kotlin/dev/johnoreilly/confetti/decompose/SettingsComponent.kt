@@ -22,7 +22,8 @@ import org.koin.core.component.inject
 
 data class DeveloperSettings(
     val token: String?,
-    val forceEnableAssistant: Boolean
+    val forceEnableAssistant: Boolean,
+    val slowLiveryLoading: Boolean = false,
 )
 
 /**
@@ -73,6 +74,7 @@ interface SettingsComponent {
     fun updateUseExperimentalFeatures(value: Boolean)
     fun updateNotificationsEnabled(value: Boolean)
     fun updateForceEnableAssistant(value: Boolean)
+    fun updateSlowLiveryLoading(value: Boolean)
     fun updateDeveloperMode(enabled: Boolean)
     fun enableDeveloperMode()
     fun sendNotifications()
@@ -97,9 +99,10 @@ class DefaultSettingsComponent(
         } else {
             combine(
                 authentication.currentUser.map { user -> user?.token(false) },
-                appSettings.forceEnableAssistantFlow
-            ) { token, forceEnable ->
-                DeveloperSettings(token = token, forceEnableAssistant = forceEnable)
+                appSettings.forceEnableAssistantFlow,
+                appSettings.slowLiveryLoadingFlow,
+            ) { token, forceEnable, slowLivery ->
+                DeveloperSettings(token = token, forceEnableAssistant = forceEnable, slowLiveryLoading = slowLivery)
             }
         }
     }.stateIn(
@@ -158,12 +161,19 @@ class DefaultSettingsComponent(
         }
     }
 
+    override fun updateSlowLiveryLoading(value: Boolean) {
+        coroutineScope.launch {
+            appSettings.setSlowLiveryLoading(value)
+        }
+    }
+
     override fun updateDeveloperMode(enabled: Boolean) {
         coroutineScope.launch {
             appSettings.setDeveloperMode(enabled)
             if (!enabled) {
                 appSettings.setExperimentalFeaturesEnabled(false)
                 appSettings.setForceEnableAssistant(false)
+                appSettings.setSlowLiveryLoading(false)
             }
         }
     }

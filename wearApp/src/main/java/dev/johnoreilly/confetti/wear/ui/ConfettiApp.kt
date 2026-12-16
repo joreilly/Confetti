@@ -34,7 +34,7 @@ fun ConfettiApp(
         seedColor = conferenceTheme?.seedColor ?: appState?.seedColor,
         typography = conferenceTheme?.typography ?: ExpressiveTypography,
     ) {
-        // The conference's restyled cards and headers, where the build has any (sduiDebug).
+        // The conference's restyled cards and headers, where Livery is on.
         WithWearComponents {
             AppScaffold(timeText = { TimeText() }) {
                 SwipeToDismissBox(

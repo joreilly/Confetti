@@ -15,7 +15,7 @@
       where it hosts widgets (Wear OS 6 and later), so the widget services never start on an older
       one, and SurfaceUpdater skips widget updates below API 30.
     -->
-    <uses-sdk tools:overrideLibrary="androidx.glance.wear, androidx.glance.wear.core, androidx.compose.remote.creation.compose, androidx.compose.remote.creation.core, ai.koog.koog.agents,ai.koog.agents.core,ai.koog.agents.features.event.handler,ai.koog.agents.features.memory,ai.koog.agents.features.opentelemetry,ai.koog.agents.features.snapshot,ai.koog.agents.features.tokenizer,ai.koog.agents.features.trace,ai.koog.agents.mcp.metadata,ai.koog.agents.tools,ai.koog.agents.utils,ai.koog.embeddings.base,ai.koog.embeddings.llm,ai.koog.http.client.core,ai.koog.http.client.ktor,ai.koog.prompt.cache.files,ai.koog.prompt.cache.model,ai.koog.prompt.executor.anthropic.client,ai.koog.prompt.executor.bedrock.client,ai.koog.prompt.executor.cached,ai.koog.prompt.executor.clients,ai.koog.prompt.executor.deepseek.client,ai.koog.prompt.executor.google.client,ai.koog.prompt.executor.llms.all,ai.koog.prompt.executor.mistralai.client,ai.koog.prompt.executor.model,ai.koog.prompt.executor.ollama.client,ai.koog.prompt.executor.openai.client,ai.koog.prompt.executor.openai.client.base,ai.koog.prompt.executor.openrouter.client,ai.koog.prompt.llm,ai.koog.prompt.markdown,ai.koog.prompt.model,ai.koog.prompt.processor,ai.koog.prompt.structure,ai.koog.prompt.tokenizer,ai.koog.prompt.xml,ai.koog.rag.base,ai.koog.rag.vector,ai.koog.serialization.core,ai.koog.utils" />
+    <uses-sdk tools:overrideLibrary="androidx.glance.wear, androidx.glance.wear.core, ee.schimke.livery.widgets.wear, androidx.compose.remote.creation.compose, androidx.compose.remote.creation.core, ai.koog.koog.agents,ai.koog.agents.core,ai.koog.agents.features.event.handler,ai.koog.agents.features.memory,ai.koog.agents.features.opentelemetry,ai.koog.agents.features.snapshot,ai.koog.agents.features.tokenizer,ai.koog.agents.features.trace,ai.koog.agents.mcp.metadata,ai.koog.agents.tools,ai.koog.agents.utils,ai.koog.embeddings.base,ai.koog.embeddings.llm,ai.koog.http.client.core,ai.koog.http.client.ktor,ai.koog.prompt.cache.files,ai.koog.prompt.cache.model,ai.koog.prompt.executor.anthropic.client,ai.koog.prompt.executor.bedrock.client,ai.koog.prompt.executor.cached,ai.koog.prompt.executor.clients,ai.koog.prompt.executor.deepseek.client,ai.koog.prompt.executor.google.client,ai.koog.prompt.executor.llms.all,ai.koog.prompt.executor.mistralai.client,ai.koog.prompt.executor.model,ai.koog.prompt.executor.ollama.client,ai.koog.prompt.executor.openai.client,ai.koog.prompt.executor.openai.client.base,ai.koog.prompt.executor.openrouter.client,ai.koog.prompt.llm,ai.koog.prompt.markdown,ai.koog.prompt.model,ai.koog.prompt.processor,ai.koog.prompt.structure,ai.koog.prompt.tokenizer,ai.koog.prompt.xml,ai.koog.rag.base,ai.koog.rag.vector,ai.koog.serialization.core,ai.koog.utils" />
 
     <application
             android:name=".wear.ConfettiApplication"
@@ -220,6 +220,118 @@
             <meta-data
                     android:name="androidx.glance.wear.widget.provider"
                     android:resource="@xml/widget_venue_large" />
+        </service>
+
+        <!--
+          Livery's widgets: the next-session widget, and the conference widgets drawn from the
+          series' Livery catalog (ConferenceLiveryWidgets.kt) in place of the app's own above, with
+          the same names and containers. Disabled here: at launch, LiveryWidgetComponents enables
+          them and disables the app's own when Remote Config's livery_enabled is true, and the
+          reverse when it isn't, so the picker offers each widget once.
+        -->
+        <service
+            android:name=".wear.sdui.widget.NextSessionSmallWidgetService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/next_session_widget_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/next_session_widget_small" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.NextSessionLargeWidgetService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/next_session_widget_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/next_session_widget_large" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryNowNextSmallWidgetService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_now_next_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_now_next_small" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryNowNextLargeWidgetService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_now_next_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_now_next_large" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryCountdownWidgetService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_countdown_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_countdown" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryVenueSmallWidgetService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_venue_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_venue_small" />
+        </service>
+
+        <service
+            android:name=".wear.sdui.widget.LiveryVenueLargeWidgetService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_round"
+            android:label="@string/widget_venue_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.glance.wear.widget.provider"
+                android:resource="@xml/widget_venue_large" />
         </service>
 
         <!-- The Now/Next widget's ‹ and › taps. -->

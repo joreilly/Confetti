@@ -151,6 +151,14 @@ class LiveryComponents(
         LiveryConferenceTheme(catalog, native, conference, themeColor, content)
     }
 
+    /**
+     * Warms the conference's catalog ([LiveryStyling.SeriesCatalog.awaitWarm]): every design its
+     * screens draw chosen and prepared, so their first frames are the conference's designs.
+     */
+    override suspend fun prepare(conference: String) {
+        styling.catalog(conference)?.awaitWarm()
+    }
+
     /** Only once the conference's catalog has a header design: the agenda adds no empty item. */
     override fun hasConferenceHeader(conference: String) =
         styling.catalog(conference)?.hasDesign(ConferenceContract) == true

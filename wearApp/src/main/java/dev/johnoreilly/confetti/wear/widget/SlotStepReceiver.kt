@@ -35,7 +35,7 @@ class SlotStepReceiver : BroadcastReceiver(), KoinComponent {
         val pending: PendingResult? = goAsync()
         scope.launch {
             try {
-                // The app's updater: in the sduiDebug build, its Livery Now/Next widgets step too.
+                // The app's updater: with Livery on, its Now/Next widgets step too.
                 runCatching { get<SurfaceUpdater>() }.getOrNull()?.updateNowNext(context)
                     ?: NowNextWidget.updateAll(context)
             } catch (e: Exception) {

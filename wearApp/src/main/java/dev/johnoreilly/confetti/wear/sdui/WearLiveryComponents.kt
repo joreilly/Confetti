@@ -1,6 +1,12 @@
 package dev.johnoreilly.confetti.wear.sdui
 
 import androidx.compose.runtime.Composable
+import dev.johnoreilly.confetti.wear.components.NativeWearComponents
+import dev.johnoreilly.confetti.livery.SlotTracker
+import dev.johnoreilly.confetti.livery.SduiTracking
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import dev.johnoreilly.confetti.fragment.SessionDetails
@@ -17,6 +23,9 @@ import dev.johnoreilly.confetti.ui.livery.toSessionCard
 import dev.johnoreilly.confetti.ui.livery.toSessionHeaderCard
 import dev.johnoreilly.confetti.ui.livery.toSpeakerHeaderCard
 import dev.johnoreilly.confetti.wear.components.WearComponents
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 
 /**
@@ -28,6 +37,8 @@ import kotlinx.datetime.LocalDateTime
 class WearLiveryComponents(
     private val styling: LiveryStyling,
     private val native: WearComponents,
+    /** Where each catalog's re-warming runs: the app's. */
+    private val scope: CoroutineScope,
 ) : WearComponents {
     @Composable
     override fun SessionCard(
@@ -38,7 +49,7 @@ class WearLiveryComponents(
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
-        native: @Composable () -> Unit,
+        native: @Composable (SlotTracker) -> Unit,
     ) = Wear {
         ConferenceSlot(
             styling = styling,
@@ -52,7 +63,9 @@ class WearLiveryComponents(
                 SessionContract.open to { _ -> onOpen() },
                 SessionContract.bookmark to { _ -> onToggleBookmark?.invoke() },
             ),
-        ) { _ -> native() }
+            // Where the series has no Wear design: Confetti's card, its taps reported through the
+            // slot's tracker (design_id=native, exp_sdui=livery), as the phone's rows are.
+        ) { tracker -> native(tracker) }
     }
 
     @Composable
@@ -77,6 +90,21 @@ class WearLiveryComponents(
         ) { _ -> native() }
     }
 
+    /** The series whose catalogs are re-warmed on each revision (a refresh, a new catalog). */
+    private val watched = ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * Warms the conference's catalog ([LiveryStyling.SeriesCatalog.awaitWarm]), as the phone's
+     * splash does, and from then on re-warms it on each new revision, as the phone's theme does
+     * ([LiveryStyling.SeriesCatalog.watchDesigns]): a refreshed catalog's cards and pages still
+     * draw their designs on their first frames.
+     */
+    override suspend fun prepare(conference: String) {
+        val catalog = styling.catalog(conference) ?: return
+        if (watched.add(catalog.series)) scope.launch { catalog.watchDesigns() }
+        catalog.awaitWarm()
+    }
+
     /** The slots in the series' dark pack: a watch has no phone `MaterialTheme` to judge it from. */
     @Composable
     private fun Wear(content: @Composable () -> Unit) = CompositionLocalProvider(LocalSlotsDark provides true, content = content)
@@ -89,11 +117,16 @@ class WearLiveryComponents(
 
 /**
  * Per conference, the implementation its arm of the sdui experiment names, as the phone's
- * SduiComponents: the series' `sdui_<series>` arm, the base catalog's for any other conference.
+ * SduiComponents (Remote Config's `livery_enabled`, the same for every conference).
  */
 class WearSduiComponents(
     private val arms: SduiArms,
     private val native: WearComponents,
+    /**
+     * What a livery conference draws with once [notPreparedInTime]: Confetti's own composables,
+     * reporting under the livery arm with [SduiTracking.FELL_BACK], as the phone's do.
+     */
+    private val fellBack: WearComponents = native,
     livery: () -> WearComponents,
 ) : WearComponents {
     private val liveryLazy = lazy(livery)
@@ -101,9 +134,24 @@ class WearSduiComponents(
     /** Whether the Livery side has been built (tests: the native arm must never build it). */
     val liveryStarted: Boolean get() = liveryLazy.isInitialized()
 
+    /**
+     * Conferences whose designs weren't ready when the app stopped waiting to show their home:
+     * Confetti's own composables draw them until the app is next started. Snapshot state, so
+     * anything already composed redraws.
+     */
+    private val notPrepared = mutableStateSetOf<String>()
+
     private fun pick(conference: String): WearComponents {
         val series = ConferenceSeries.of(conference) ?: ConferenceSeries.BASE
-        return if ((arms.arm(series) ?: SduiExperiment.LIVERY) == SduiExperiment.LIVERY) liveryLazy.value else native
+        return when {
+            (arms.arm(series) ?: SduiExperiment.LIVERY) != SduiExperiment.LIVERY -> native
+            conference in notPrepared -> fellBack
+            else -> liveryLazy.value
+        }
+    }
+
+    override fun notPreparedInTime(conference: String) {
+        notPrepared += conference
     }
 
     @Composable
@@ -115,8 +163,10 @@ class WearSduiComponents(
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
-        native: @Composable () -> Unit,
+        native: @Composable (SlotTracker) -> Unit,
     ) = pick(conference).SessionCard(conference, session, currentTime, isBookmarked, onOpen, onToggleBookmark, modifier, native)
+
+    override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
     @Composable
     override fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit) =
@@ -129,4 +179,33 @@ class WearSduiComponents(
     @Composable
     override fun SpeakerHeader(conference: String, speaker: SpeakerDetails, modifier: Modifier, native: @Composable () -> Unit) =
         pick(conference).SpeakerHeader(conference, speaker, modifier, native)
+}
+
+/**
+ * Confetti's own composables, each session card reporting its impression and taps as the
+ * experiment's events (`livery_impression`, `livery_action`, `design_id=native`, `exp_sdui=<arm>`),
+ * as the phone's [dev.johnoreilly.confetti.livery.TrackedNativeComponents] do: the native arm's,
+ * and a launch that fell back ([fellBack]). Breaks are never counted.
+ */
+class TrackedNativeWearComponents(
+    private val tracking: SduiTracking,
+    private val arm: String,
+    private val fellBack: Boolean = false,
+) : WearComponents by NativeWearComponents {
+    @Composable
+    override fun SessionCard(
+        conference: String,
+        session: SessionDetails,
+        currentTime: LocalDateTime?,
+        isBookmarked: Boolean,
+        onOpen: () -> Unit,
+        onToggleBookmark: (() -> Unit)?,
+        modifier: Modifier,
+        native: @Composable (SlotTracker) -> Unit,
+    ) {
+        val tracker = remember(conference) { tracking.tracker(conference, SessionContract, arm, fellBack) }
+        // Once per session shown: a lazy list reuses a row for another session.
+        LaunchedEffect(conference, session.id) { tracking.impression(conference, SessionContract, arm, fellBack) }
+        native(tracker)
+    }
 }

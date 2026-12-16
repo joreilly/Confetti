@@ -26,8 +26,8 @@ import kotlin.time.Clock
 
 /**
  * Redraws what Confetti puts outside the app (the widgets and complications) after what they show
- * changes: a bookmark, the selected conference, a schedule refresh. The sduiDebug build adds its
- * Livery widgets.
+ * changes: a bookmark, the selected conference, a schedule refresh. WearSduiModule's adds
+ * Livery's widgets when Livery is on.
  */
 open class SurfaceUpdater(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -48,7 +48,7 @@ open class SurfaceUpdater(private val context: Context) {
         NowNextWidget.updateAll(context)
     }
 
-    /** A build variant's own widgets (sduiDebug: its Livery widgets). */
+    /** Other widgets to redraw (Livery's, when it's on). */
     protected open suspend fun updateVariantWidgets(context: Context) {}
 
     companion object {

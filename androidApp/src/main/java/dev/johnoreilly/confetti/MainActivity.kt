@@ -23,7 +23,10 @@ import dev.johnoreilly.confetti.decompose.DefaultAppComponent
 import dev.johnoreilly.confetti.decompose.ThemeBrand
 import dev.johnoreilly.confetti.decompose.UserEditableSettings
 import dev.johnoreilly.confetti.ui.App
+import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
@@ -60,8 +63,31 @@ class MainActivity : ComponentActivity() {
                 appComponent
             } ?: return
 
+        // The splash screen stays until the first screen can draw complete: past initializing, and
+        // for a conference, its components prepared (Livery's designs chosen and readied), for at
+        // most SPLASH_PREPARE_MS so a slow disk never holds the app back. Past that, the conference
+        // draws Confetti's own components until the next launch.
+        val components: ConferenceComponents by inject()
+        var prepared = false
+        var preparing: Job? = null
         splashScreen.setKeepOnScreenCondition {
-            appComponent.stack.value.active.instance is AppComponent.Child.Initializing
+            val child = appComponent.stack.value.active.instance
+            if (child is AppComponent.Child.Initializing) return@setKeepOnScreenCondition true
+            if (preparing == null) {
+                preparing = lifecycleScope.launch {
+                    if (child is AppComponent.Child.Conference) {
+                        val conference = child.component.conference
+                        val ready = withTimeoutOrNull(SPLASH_PREPARE_MS) {
+                            runCatching { components.prepare(conference) }
+                        }
+                        // Not ready in time: one look for the whole launch (Confetti's own) rather
+                        // than the agenda changing font and then cards as the designs arrive.
+                        if (ready == null) components.notPreparedInTime(conference)
+                    }
+                    prepared = true
+                }
+            }
+            !prepared
         }
 
         setContent {
@@ -70,6 +96,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/** The longest the splash screen waits for a conference's components to be ready. */
+private const val SPLASH_PREPARE_MS = 1_000L
 
 @Composable
 private fun shouldUseDarkTheme(

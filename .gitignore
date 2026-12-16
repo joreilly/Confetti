@@ -46,3 +46,6 @@ livery/catalog/catalogs/*/catalog.json
 livery/catalog/catalogs/*/contracts/
 livery/catalog/catalogs/*/designs/
 livery/catalog/renders/
+
+# Livery catalog signing keys: the private half is a CI secret only (livery/android/README.md).
+*.key

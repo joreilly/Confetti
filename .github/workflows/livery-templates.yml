@@ -5,7 +5,10 @@ name: Livery templates
 #
 #   https://raw.githubusercontent.com/<owner>/<repo>/livery-templates/catalogs/<series>/manifest.json
 #
-# which the sduiDebug build fetches (and prefers over the copy bundled into the APK). A weekly run
+# which the apps fetch (and prefer over the copy bundled into the APK). On main each manifest is
+# signed with the LIVERY_SIGNING_KEY secret (manifest.sig.json) and checked against the public key
+# release builds trust, livery/android/signing/confetti.pub; release builds refuse anything else,
+# debug builds also take unsigned channels. A weekly run
 # republishes, because a catalog's manifest expires (catalog.json `expiresInDays`) and an expired
 # download falls back to the bundled copy.
 
@@ -61,14 +64,30 @@ jobs:
         run: ./gradlew :livery:contracts:jvmTest :livery:catalog:test
 
       # The :livery module with the bundled catalogs: each conference's designs (the base where
-      # it has none), per-conference arms, and the native arm never building Livery.
+      # it has none), the livery_enabled switch, and the native arm never building Livery.
       - name: Livery slots
         run: ./gradlew :livery:android:testDebugUnitTest
 
       # `livery build --inspect` per series. The serial is the build time (Livery's default), so it
       # only grows, and the weekly republish's fresh expiry is a newer catalog to installed apps.
+      # Off pull requests, signed with LIVERY_SIGNING_KEY (`./gradlew :livery:catalog:liveryKeygen`'s
+      # .key) and verified against the committed public key, so a channel release builds would
+      # refuse is never published. Without the secret the channel is unsigned: debug builds only.
       - name: Build channels
-        run: ./gradlew :livery:catalog:buildLiveryChannels
+        env:
+          LIVERY_SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.LIVERY_SIGNING_KEY || '' }}
+        run: |
+          if [ -n "$LIVERY_SIGNING_KEY" ]; then
+            key="$RUNNER_TEMP/livery-signing.key"
+            (umask 077 && printf '%s' "$LIVERY_SIGNING_KEY" > "$key")
+            ./gradlew :livery:catalog:buildLiveryChannels :livery:catalog:verifyLiveryChannels -Plivery.signingKey="$key"
+            rm -f "$key"
+          else
+            if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+              echo "::warning::LIVERY_SIGNING_KEY isn't set: the channels are unsigned, so release builds won't take them."
+            fi
+            ./gradlew :livery:catalog:buildLiveryChannels
+          fi
 
       # Every design's previews, published beside the channels for the README and reviewers.
       - name: Render previews

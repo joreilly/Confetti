@@ -2,7 +2,7 @@ package dev.johnoreilly.confetti.livery
 
 import ee.schimke.composeai.rcwidget.creation.RcBreakpointAxis
 import ee.schimke.composeai.rcwidget.RcWearContainer
-import ee.schimke.composeai.rccreation.compose.state.RemoteState
+import ee.schimke.composeai.rccreation.compose.state.RemoteValue
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
@@ -189,7 +189,7 @@ fun WearWidgetFrame(
     val defaults = wearDefaults(size)
     // The watch's own corner radius (the same named value the container reads), so the illustration
     // is cut to the host's shape: a squircle's 26 dp, a stadium's 999.
-    val corner = RemoteDp.createNamedRemoteDp(RcWearContainer.CORNER_RADIUS, defaults.cornerRadiusDp, RemoteState.Domain.User)
+    val corner = RemoteDp.createNamedRemoteDp(RcWearContainer.CORNER_RADIUS, defaults.cornerRadiusDp, RemoteValue.Domain.User)
     val base = RemoteColor(style.background.base)
     val frame = RemoteModifier
         .fillMaxSize()

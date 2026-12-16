@@ -8,6 +8,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.runtime.getValue
@@ -48,7 +50,9 @@ import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.livery.ConferenceSlot
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
+import dev.johnoreilly.confetti.ui.livery.designTags
 import dev.johnoreilly.confetti.ui.livery.toSessionCard
+import dev.johnoreilly.confetti.ui.livery.toSessionHeaderCard
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -96,7 +100,12 @@ class LiveryComponentsTest {
                 sduiModule,
             )
         }.koin
-        assertTrue(koin.get<ConferenceComponents>() is SduiComponents)
+        val components = koin.get<ConferenceComponents>()
+        assertTrue(components is SduiComponents)
+        // No Remote Config value (no Firebase here): the app draws its own composables, Livery unbuilt.
+        components as SduiComponents
+        assertEquals(SduiExperiment.NATIVE, components.armFor("droidconlondon2025"))
+        assertFalse(components.liveryStarted)
     }
 
     /** Remote Config's kill switch: the app's real components, with Livery never built. */
@@ -116,6 +125,56 @@ class LiveryComponentsTest {
         }
         compose.waitForIdle()
         assertEquals(3, nativeRows())
+        assertEquals(0, compose.onAllNodes(liverySlot).fetchSemanticsNodes().size)
+        assertFalse(components.liveryStarted)
+    }
+
+    /**
+     * Remote Config changing `livery_enabled` after launch (a fetch activating mid-session) never
+     * swaps the running app's UI: the app keeps drawing what it launched with, more cards and a
+     * new screen included, and draws the new value from its next launch. Both ways: turned on,
+     * and the kill switch turned off.
+     */
+    @Test fun aConfigChangeAfterLaunchAppliesFromTheNextLaunch() {
+        val values = mutableMapOf(FirebaseSduiArms.KILL_SWITCH to "false")
+        // One launch: the app's components, built once per process with Firebase's arms.
+        fun launch() = confettiComponents(
+            ApplicationProvider.getApplicationContext(), OkHttpClient(), analytics,
+            arms = FirebaseSduiArms(config = { values[it] }, enabledByDefault = false),
+        )
+        var components by mutableStateOf(launch())
+        var conferences by mutableStateOf(listOf("kotlinconf2026"))
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column { for (conference in conferences) components.SessionCard(card(conference)) }
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(1, nativeRows())
+
+        // Turned on after launch: this session stays native, even for cards and conferences new to it.
+        values[FirebaseSduiArms.KILL_SWITCH] = "true"
+        conferences = listOf("kotlinconf2026", "droidconlondon2025", "fosdem2025")
+        compose.waitForIdle()
+        assertEquals(3, nativeRows())
+        assertEquals(0, compose.onAllNodes(liverySlot).fetchSemanticsNodes().size)
+        assertFalse(components.liveryStarted)
+
+        // The next launch draws Livery.
+        components = launch()
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+        assertEquals(0, nativeRows())
+
+        // The kill switch after launch: this session keeps Livery…
+        values[FirebaseSduiArms.KILL_SWITCH] = "false"
+        conferences = listOf("droidconlondon2025", "fosdem2025")
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
+        assertEquals(0, nativeRows())
+
+        // …and the next launch is native, with Livery never built.
+        components = launch()
+        compose.waitForIdle()
+        assertEquals(2, nativeRows())
         assertEquals(0, compose.onAllNodes(liverySlot).fetchSemanticsNodes().size)
         assertFalse(components.liveryStarted)
     }
@@ -145,6 +204,51 @@ class LiveryComponentsTest {
         assertEquals("open", tap.properties["action"])
         assertEquals(SduiExperiment.NATIVE, tap.properties["exp_${SduiExperiment.ID}"])
         assertEquals(SduiExperiment.NATIVE_DESIGN, tap.properties["design_id"])
+    }
+
+    /**
+     * A conference the splash screen stopped waiting for draws Confetti's own rows until the next
+     * launch, the ones already on screen included: one look, not one that changes as designs load.
+     * Other conferences keep their designs. Its rows report under the livery arm, flagged
+     * `fell_back`, so the experiment still counts the user in the arm they were assigned.
+     */
+    @Test fun aConferenceNotPreparedInTimeDrawsNativeForTheLaunch() {
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY },
+            native = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.NATIVE),
+            livery = ::livery,
+            fellBack = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY, fellBack = true),
+        )
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column {
+                    components.SessionCard(card("droidconlondon2025"))
+                    components.SessionCard(card("kotlinconf2026"))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
+        components.notPreparedInTime("droidconlondon2025")
+        compose.waitForIdle()
+        assertEquals(1, nativeRows())
+        val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        assertEquals(listOf("kotlinconf-session"), tags.map { it.substringAfterLast(':') })
+        assertFalse(components.hasConferenceHeader("droidconlondon2025"))
+
+        compose.onNode(hasText(sessionDetails.title) and !hasAnyAncestor(liverySlot)).performClick()
+        compose.waitForIdle()
+        val events = synchronized(logged) { logged.filter { it.properties["design_id"] == SduiExperiment.NATIVE_DESIGN } }
+        val impression = events.single { it.id == "livery_impression" }
+        val tap = events.single { it.id == "livery_action" }
+        for (event in listOf(impression, tap)) {
+            assertEquals("droidconlondon2025", event.properties["conference"])
+            assertEquals(SduiExperiment.LIVERY, event.properties["exp_${SduiExperiment.ID}"])
+            assertEquals("true", event.properties[SduiTracking.FELL_BACK])
+        }
+        // The designs the user saw before it fell back carry no flag.
+        val designs = synchronized(logged) { logged.filter { it.properties["design_id"] != SduiExperiment.NATIVE_DESIGN } }
+        assertTrue(designs.isNotEmpty())
+        assertTrue(designs.none { SduiTracking.FELL_BACK in it.properties })
     }
 
     /** With no catalog yet, the livery arm builds Livery and draws Confetti's own rows. */
@@ -411,6 +515,106 @@ class LiveryComponentsTest {
         assertEquals(base.titleSmall.fontSize, type.titleSmall.fontSize)
         assertEquals(base.bodyMedium, type.bodyMedium)
         assertEquals(base.labelSmall, type.labelSmall)
+    }
+
+    /**
+     * A card that appears after another like it has drawn (one scrolled in during a fling) draws
+     * its design on its first frame, from the choice the first one made, never Confetti's row
+     * for a frame while it plans.
+     */
+    @Test fun aCardScrolledInDrawsItsDesignOnItsFirstFrame() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY }, native = NativeComponents(),
+            livery = { LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        val next = sessionDetails.copy(id = "the-next-talk", title = "The next talk")
+        var scrolled by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                // As the app's ConferenceTheme does: watch (and warm) the conference's catalog.
+                LaunchedEffect(Unit) { styling.catalog("droidconlondon2025")!!.watchDesigns() }
+                Column {
+                    components.SessionCard(card("droidconlondon2025"))
+                    if (scrolled) components.SessionCard(card("droidconlondon2025", next))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+        val json = next.toSessionCard(live, false).toJson()
+        compose.waitUntil(10_000) {
+            styling.catalog("droidconlondon2025")!!.let { it.planNow(it.queries(SessionContract, next.designTags()), json, dark = false, app = null) } != null
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        Snapshot.withMutableSnapshot { scrolled = true }
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals("Confetti's row drew first", 0, compose.onAllNodes(hasText(next.title) and !hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodes(hasText(next.title) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
+    }
+
+    /**
+     * A session page opened for the first time draws its header's design on its first frame: the
+     * catalog prepared it, and chose it, while the agenda was open.
+     */
+    @Test fun aSessionPageOpenedForTheFirstTimeDrawsItsHeaderOnItsFirstFrame() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY }, native = NativeComponents(),
+            livery = { LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        val conference = "droidconlondon2025"
+        var opened by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                // What the app's ConferenceTheme does for a conference's screens: watch (and warm) its catalog.
+                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns() }
+                if (opened) {
+                    components.SessionHeader(SessionHeaderModel(conference, sessionDetails, onRoomClick = {}))
+                } else {
+                    components.SessionCard(card(conference))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+        // The agenda's catalog has warmed: it knows the header's design before any page shows one.
+        val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
+        compose.waitUntil(10_000) {
+            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null) } != null
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        Snapshot.withMutableSnapshot { opened = true }
+        compose.mainClock.advanceTimeByFrame()
+        val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
+        assertEquals(listOf("droidcon-session-header"), tags)
+    }
+
+    /**
+     * Preparing a conference (what the splash screen and the conference list wait for) chooses
+     * and readies every design its screens draw, those made for one talk included: KotlinConf
+     * 2026's opening keynote draws its own design on its first frame, and an ordinary talk the
+     * conference's usual one.
+     */
+    @Test fun preparingAConferenceKnowsEveryDesignBeforeItsScreensDraw() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val conference = "kotlinconf2026"
+        val components = LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY))
+        val catalog = styling.catalog(conference)!!
+        val keynote = sessionDetails.copy(id = "1148503", title = "Opening keynote")
+        fun designFor(session: SessionDetails) = catalog.planNow(
+            catalog.queries(SessionContract, session.designTags()), session.toSessionCard(live, false).toJson(), dark = false, app = null,
+        )?.plan?.template?.entry?.designId
+        assertEquals(null, designFor(keynote))
+        kotlinx.coroutines.runBlocking { components.prepare(conference) }
+        assertEquals("kotlinconf-session-keynote", designFor(keynote))
+        assertEquals("kotlinconf-session", designFor(sessionDetails))
+        // A session page's header too, before any page has opened.
+        val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
+        assertEquals(
+            "kotlinconf-session-header",
+            catalog.planNow(catalog.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null)?.plan?.template?.entry?.designId,
+        )
     }
 
     private fun card(conference: String, session: SessionDetails = sessionDetails) = SessionCardModel(

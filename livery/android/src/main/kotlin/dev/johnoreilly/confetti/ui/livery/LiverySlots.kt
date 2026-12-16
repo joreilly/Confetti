@@ -27,7 +27,11 @@ import dev.johnoreilly.confetti.livery.PromoContract
 import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.SectionContract
 import dev.johnoreilly.confetti.livery.SessionContract
+import dev.johnoreilly.confetti.livery.SessionHeaderContract
 import dev.johnoreilly.confetti.livery.SlotTracker
+import dev.johnoreilly.confetti.livery.SpeakerContract
+import dev.johnoreilly.confetti.livery.SpeakerHeaderContract
+import dev.johnoreilly.confetti.livery.TitleContract
 import dev.johnoreilly.confetti.ui.LocalDynamicColorInUse
 import ee.schimke.livery.compose.material3.toLiveryTheme
 import ee.schimke.livery.client.ActionRouter
@@ -51,12 +55,11 @@ import ee.schimke.livery.protocol.PlayerCapabilities
 import ee.schimke.livery.protocol.Surfaces
 import ee.schimke.livery.protocol.TemplateEvent
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 
 /**
  * What a platform hands the shared UI to draw conference-styled slots. Absent (the default), every
@@ -126,24 +129,70 @@ class LiveryStyling(
         val resources = LiveryResources(repository, imageResolver)
 
         /**
-         * Prepares, off the main thread, the templates the agenda draws for this series (sessions,
-         * breaks and the header) and loads their fonts, so the first card of each draws on its
-         * first frame and no scroll decodes a template. Run on every catalog revision.
+         * Gets every template this series' slots can draw ready before its screens show, with
+         * Livery's [LiveryResources.warmCatalog]: for each of [WarmContracts] (the agenda's
+         * sessions, breaks and headers, the session and speaker pages' headers), the series'
+         * design and every design made for one talk, track or format
+         * ([SlotPlanner.prepareTagged]), each prepared with its fonts. A card scrolled in, or a page
+         * opened for the first time, then plans from memory ([planNow]) and draws its own design
+         * on its first frame, a keynote's included. Also reads the theme packs [planNow] binds.
+         * Run on every catalog revision; [awaitWarm] waits for it.
          */
-        suspend fun warm() = coroutineScope {
-            for (contract in listOf(SessionContract, BreakContract, ConferenceContract, SectionContract)) {
-                launch {
-                    try {
-                        val template = repository.resolve(query(contract)) ?: return@launch
-                        withContext(Dispatchers.Default) { resources.prepared(template) }
-                        resources.typefaces(template)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        // A template that can't be read now is prepared by its first card instead.
-                    }
+        suspend fun warm(): Unit = coroutineScope {
+            val revision = repository.revision.value
+            val themes = async {
+                try {
+                    mapOf(true to theme(true)(), false to theme(false)())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
                 }
             }
+            val warmed = try {
+                resources.warmCatalog(planner, WarmContracts.map { query(it) })
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A template that can't be read now is planned and prepared by its first card instead.
+                false
+            }
+            themes.await()?.let { packs -> if (revision >= warmThemes.revision) warmThemes = WarmThemes(revision, packs) }
+            if (warmed && revision > warmedRevision) warmedRevision = revision
+        }
+
+        /**
+         * Waits until the catalog's current revision is warm ([warm]), warming it if no screen has
+         * yet: what a splash screen holds for, so the first screen draws complete.
+         */
+        suspend fun awaitWarm() {
+            if (warmedRevision == repository.revision.value) return
+            warm()
+        }
+
+        /** The latest catalog revision [warm] prepared every design of. */
+        @Volatile private var warmedRevision = -1L
+
+        /** The series' theme pack per mode (dark → pack), as [warm] read it for one catalog revision. */
+        @Volatile private var warmThemes = WarmThemes(revision = -1, packs = emptyMap())
+
+        /**
+         * The plan [ConferenceSlot] would make, from memory ([SlotPlanner.forAppDataNow]): a card
+         * scrolling into the agenda (or a session page's header) is the same kind of slot as the
+         * cards before it, or one [warm] prepared, so it binds its own data to that template and
+         * draws in the frame it appears, instead of Confetti's row for a frame while it plans.
+         *
+         * A slot whose own design isn't known yet draws the nearest less specific one that is,
+         * down to the series' usual design (`lessSpecific`): the conference's look for the frames
+         * its own takes, never Confetti's row. Null plans the usual way. It never suspends or
+         * reads the disk; the usual plan still runs behind it and replaces it if it chose differently.
+         */
+        fun planNow(queries: List<TemplateQuery>, data: JsonObject, dark: Boolean, app: Bindings?): PlanResult.Ready? {
+            val extra = app ?: warmThemes.takeIf { it.revision == repository.revision.value }?.packs
+                ?.let { packs -> if (dark in packs) packs[dark] ?: Bindings.EMPTY else null }
+                ?: return null
+            return planner.forAppDataNow(queries, data, extra, lessSpecific = true)
         }
 
         private val refreshLock = Mutex()
@@ -326,6 +375,7 @@ fun ConferenceSlot(
     LaunchedEffect(catalog) { catalog.refreshIfDue() }
     val contract = data.contract
     val json = remember(data) { data.toJson() }
+    val queries = remember(catalog, contract, specific, seriesDefault) { catalog.queries(contract, specific, seriesDefault) }
     val host = rememberHost(styling, catalog, actions)
     val colors = rememberSlotColors()
     // When this conference has no template for the slot, the composable draws, still tracked.
@@ -333,7 +383,11 @@ fun ConferenceSlot(
     // Re-planned when the data or the colours change, and on a refreshed catalog (LiverySlot
     // watches the repository's revision): a mode switch or a new wallpaper recolours live.
     // slotId: a card scrolled away and back draws its last answer at once, not Confetti's row first.
-    LiverySlot(key = Triple(json, colors, specific), host = host, modifier = modifier, slotId = contract.ref, fallback = { reason ->
+    // planNow: a card new to the screen (scrolled in, a page opened) draws the template the slots
+    // like it chose, with its own data, on its first frame; Confetti's row only before any did.
+    LiverySlot(key = Triple(json, colors, specific), host = host, modifier = modifier, slotId = contract.ref, planNow = {
+        catalog.planNow(queries, json, colors.dark, colors.app)
+    }, fallback = { reason ->
         // Nothing to draw (the header): nothing to see, so no impression either.
         val draw = fallback ?: return@LiverySlot
         // A reason means there's no template here, so Confetti's row is what the user sees: its
@@ -348,9 +402,17 @@ fun ConferenceSlot(
         }
         draw(native)
     }) {
-        catalog.planner.forAppData(catalog.queries(contract, specific, seriesDefault), json, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
+        catalog.planner.forAppData(queries, json, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
     }
 }
+
+/** The contracts [LiveryStyling.SeriesCatalog.warm] prepares: every app-data slot a phone screen opens with. */
+private val WarmContracts = listOf(
+    SessionContract, BreakContract, ConferenceContract, SectionContract, TitleContract,
+    SpeakerContract, SessionHeaderContract, SpeakerHeaderContract,
+)
+
+/** The series' theme packs [LiveryStyling.SeriesCatalog.warm] read for one catalog revision. */
 
 private fun nativeTracker(
     styling: LiveryStyling,
@@ -459,3 +521,6 @@ private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCa
         )
     }
 }
+
+/** The series' theme pack per mode (dark → pack), read at one catalog [revision]. */
+private class WarmThemes(val revision: Long, val packs: Map<Boolean, Bindings?>)

@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "b3bb228c2ecd326265a625853050025ec3a47e5d",
+    "generatedFrom": "34a475fe2cf2a30bd168cff6fd725f3f0a3ed6d5",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -4808,6 +4808,13 @@
             "path": "renders/tvApp/activity__MainActivity.png",
             "versions": [
                 {
+                    "blob": "5cb09f7fc75dd075a92030a2215620c92f31fe6d",
+                    "commit": "34a475fe2cf2a30bd168cff6fd725f3f0a3ed6d5",
+                    "date": "2026-12-16T20:44:38Z",
+                    "sourceSha": "50f4c966",
+                    "commits": 1
+                },
+                {
                     "blob": "9077b572e1383ed5ccb91c1eb0c76f94a6bb1eb4",
                     "commit": "b3bb228c2ecd326265a625853050025ec3a47e5d",
                     "date": "2026-12-16T19:47:37Z",
@@ -4822,9 +4829,9 @@
                     "commits": 1
                 }
             ],
-            "observations": 2,
+            "observations": 3,
             "unstable": false,
-            "flapCount": 0
+            "flapCount": 1
         },
         "wearApp/activity__DirectionsActivity": {
             "path": "renders/wearApp/activity__DirectionsActivity.png",

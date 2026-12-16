@@ -50,7 +50,7 @@ fun SpeakerGridView(
     navigateToSpeaker: (id: String) -> Unit
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(150.dp),
+        columns = GridCells.Adaptive(components.speakerGridMinCellWidth(conference)),
         contentPadding = PaddingValues(
             start = 12.dp,
             top = 12.dp,

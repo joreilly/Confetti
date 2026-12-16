@@ -51,6 +51,8 @@ val ConfettiDesigns: List<DesignDef> = designs(
     // 210dp, and a two-line headline and three-line body the promo's CTA none at 200dp.
     headerHeightDp = 250,
     promoHeightDp = 240,
+    // A two-line name and tagline at the grid's narrowest column.
+    speakerHeightDp = 130,
 )
 
 @Composable
@@ -149,7 +151,7 @@ fun ConfettiSpeaker() {
             alpha = 1f.rf,
         )
         RemoteColumn(RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
-            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.SemiBold)
+            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.SemiBold, maxLines = 2)
             Label(text { tagline }, c.muted, size = 13, weight = FontWeight.Normal, maxLines = 2)
             Label(text { sessions }, c.primary, size = 12, weight = FontWeight.Medium)
         }

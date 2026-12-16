@@ -44,9 +44,9 @@ val DroidconDesigns: List<DesignDef> = designs(
     topBarTitle = { DroidconTitle() },
     // Space Mono is wide: the tagline wraps, and the tickets button needs the extra rows.
     headerHeightDp = 250,
-    // At the contracts' limits: a two-line tagline pushes the speaker's sessions out at 110dp,
+    // At the contracts' limits: a two-line name and tagline push the speaker's sessions out at 130dp,
     // and a three-line body the promo's CTA at 200dp.
-    speakerHeightDp = 130,
+    speakerHeightDp = 160,
     promoHeightDp = 250,
     sessionWidget = { DroidconSessionWidget() },
     sessionWear = { SessionWearWidget(DroidconWearWidget, it) },
@@ -163,7 +163,7 @@ fun DroidconSpeaker() {
         }
         RemoteColumn(RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
             Label("SPEAKER".rs, c.primary, size = 11)
-            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.Bold)
+            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 2)
             Label(text { tagline }, c.muted, size = 13, weight = FontWeight.Normal, maxLines = 2)
             Label(text { sessions }, c.secondary, size = 12, weight = FontWeight.Medium)
         }

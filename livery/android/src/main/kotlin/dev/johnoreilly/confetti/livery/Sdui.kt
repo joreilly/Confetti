@@ -155,6 +155,8 @@ class SduiComponents(
     @Composable
     override fun SpeakerCard(card: SpeakerCardModel) = pick(card.conference).SpeakerCard(card)
 
+    override fun speakerGridMinCellWidth(conference: String) = pick(conference).speakerGridMinCellWidth(conference)
+
     @Composable
     override fun SectionHeader(conference: String, text: String, icon: ImageVector) =
         pick(conference).SectionHeader(conference, text, icon)

@@ -22,6 +22,7 @@ val sduiModule = module {
             analytics = get(),
             templatesUrl = BuildConfig.TEMPLATES_URL,
             arms = FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = false),
+            pullRequestTemplatesUrl = BuildConfig.PULL_REQUEST_TEMPLATES_URL,
         )
     }
 }

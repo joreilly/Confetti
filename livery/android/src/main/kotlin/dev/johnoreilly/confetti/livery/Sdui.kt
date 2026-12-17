@@ -140,6 +140,11 @@ class SduiComponents(
         notPrepared += conference
     }
 
+    /** Livery's, built for it if Livery draws (the base catalog's arm); null while every conference is native. */
+    override suspend fun refreshDesigns(): String? =
+        if ((arms.arm(ConferenceSeries.BASE) ?: SduiExperiment.LIVERY) == SduiExperiment.LIVERY) liveryLazy.value.refreshDesigns()
+        else null
+
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) =
         pick(conference).ConferenceTheme(conference, themeColor, content)

@@ -155,4 +155,16 @@ class SessionNotificationTest {
         assertEquals("droidconberlin2026", info?.conferenceId)
         assertNull(info?.sessionId)
     }
+
+    @Test
+    fun testLiveryPreviewLink() {
+        assertEquals(2141, android.net.Uri.parse("https://confetti-app.dev/livery/pr/2141").liveryPreviewPullRequestOrNull())
+        assertEquals(7, android.net.Uri.parse("https://confetti-app.dev/livery/pr/7/").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/livery/pr/abc").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/livery/pr/0").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://example.com/livery/pr/12").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/conference/droidconberlin2026").liveryPreviewPullRequestOrNull())
+        // Not a conference link either: the app opens where it was.
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/livery/pr/2141").extractDeepLinkInfoOrNull())
+    }
 }

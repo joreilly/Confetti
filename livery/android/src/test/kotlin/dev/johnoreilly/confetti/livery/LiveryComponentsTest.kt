@@ -281,6 +281,39 @@ class LiveryComponentsTest {
     }
 
     /**
+     * The developer setting's override switches what an open screen draws, both ways, without a
+     * restart: Remote Config says native, the override draws Livery, clearing it draws native again.
+     */
+    @Test fun theDeveloperOverrideSwitchesAnOpenScreen() {
+        val components = SduiComponents(arms = DevOptionArms { SduiExperiment.NATIVE }, native = NativeComponents(), livery = ::livery)
+        try {
+            compose.setContent {
+                MaterialTheme(colorScheme = lightColorScheme()) { components.SessionCard(card("kotlinconf2026")) }
+            }
+            compose.waitForIdle()
+            assertEquals(1, nativeRows())
+            assertFalse(components.liveryStarted)
+
+            Snapshot.withMutableSnapshot { ConfettiLiveryDevOptions.armOverride = true }
+            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+            assertEquals(0, nativeRows())
+
+            Snapshot.withMutableSnapshot { ConfettiLiveryDevOptions.armOverride = null }
+            compose.waitUntil(10_000) { nativeRows() == 1 }
+        } finally {
+            ConfettiLiveryDevOptions.armOverride = null
+        }
+    }
+
+    /** Force refresh reports a line per catalog; with no templates URL there's nothing to fetch. */
+    @Test fun forceRefreshReportsEachCatalog() {
+        val result = kotlinx.coroutines.runBlocking { livery().refreshDesigns() }
+        val lines = result.lines()
+        assertTrue(lines.any { it == "kotlinconf: no server to refresh from" })
+        assertTrue(lines.any { it == "confetti: no server to refresh from" })
+    }
+
+    /**
      * A design's speaker names are each their own tap target: tapping the second of two speakers
      * opens that speaker (`openSpeaker` with its `id`), not the session and not the first speaker.
      */

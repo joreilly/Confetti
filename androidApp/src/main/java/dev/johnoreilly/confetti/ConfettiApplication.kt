@@ -15,6 +15,8 @@ import dev.johnoreilly.confetti.sdui.sduiModule
 import dev.johnoreilly.confetti.work.SessionNotificationSender
 import dev.johnoreilly.confetti.work.setupDailyRefresh
 import kotlin.time.Duration
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
@@ -65,6 +67,25 @@ class ConfettiApplication : Application() {
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             get<AppSettings>().slowLiveryLoadingFlow.collect { slow ->
                 ConfettiLiveryDevOptions.backgroundDelay = if (slow) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
+            }
+        }
+
+        // Developer setting: draw Livery, or Confetti's own components, whatever Remote Config says.
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            get<AppSettings>().liveryEnabledOverrideFlow.collect { ConfettiLiveryDevOptions.armOverride = it }
+        }
+
+        // A pull request's Livery catalogs (the developer setting, or a confetti-app.dev/livery/pr/<n>
+        // link), until its hour is up: then it is cleared, and the published catalogs draw again.
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            val settings = get<AppSettings>()
+            settings.liveryPreviewFlow.collectLatest { preview ->
+                val remaining = preview?.let { it.untilEpochMs - System.currentTimeMillis() } ?: 0L
+                ConfettiLiveryDevOptions.previewPullRequest = preview?.pullRequest?.takeIf { remaining > 0 }
+                if (preview != null) {
+                    delay(remaining.coerceAtLeast(0L))
+                    settings.setLiveryPreview(null)
+                }
             }
         }
     }

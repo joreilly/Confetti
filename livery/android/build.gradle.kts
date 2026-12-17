@@ -17,6 +17,13 @@ android {
         minSdk = AndroidSdk.min
         // -Pconfetti.livery.arm=native|livery pins the sdui arm (QA, screenshots).
         buildConfigField("String", "FORCED_ARM", "\"${findProperty("confetti.livery.arm") ?: ""}\"")
+        // Where a pull request's catalogs are (the Livery templates workflow's review job publishes
+        // them, unsigned, for same-repo pull requests): what the developer setting and the
+        // https://confetti-app.dev/livery/pr/<n> link preview for an hour. {pr} and {series} are
+        // filled in; -Pconfetti.livery.prTemplates= (empty) turns previews off.
+        val prTemplates = findProperty("confetti.livery.prTemplates") as String?
+            ?: "https://raw.githubusercontent.com/joreilly/Confetti/refs/heads/livery-review/pr-{pr}-{series}/channel/"
+        buildConfigField("String", "PULL_REQUEST_TEMPLATES_URL", "\"$prTemplates\"")
     }
 
     buildTypes {

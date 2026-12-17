@@ -44,6 +44,9 @@ import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
 import dev.johnoreilly.confetti.ui.sessions.detailsTimeString
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.livery.SlotTracker
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.datetime.LocalDateTime
 import sessionTimeFormat
 
@@ -159,6 +162,14 @@ class LiveryComponents(
      */
     override suspend fun prepare(conference: String) {
         styling.catalog(conference)?.awaitWarm()
+    }
+
+    /** Every series' catalog refreshed now, one line each: `<series>: <what happened>`. */
+    override suspend fun refreshDesigns(): String = coroutineScope {
+        styling.catalogs.values
+            .map { catalog -> async { "${catalog.series}: ${catalog.refreshNow()}" } }
+            .awaitAll()
+            .joinToString("\n")
     }
 
     /** Only once the conference's catalog has a header design: the agenda adds no empty item. */

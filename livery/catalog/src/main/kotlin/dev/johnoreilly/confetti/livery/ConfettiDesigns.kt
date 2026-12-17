@@ -295,7 +295,8 @@ fun ConfettiSessionHeader() {
         modifier = RemoteModifier.fillMaxWidth(),
         verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
     ) {
-        Label(text { title }, c.primary, size = 26, weight = FontWeight.Bold, maxLines = 3, modifier = RemoteModifier.padding(bottom = 12.rdp))
+        // The session page is where its title is read: all of it, however many lines.
+        Label(text { title }, c.primary, size = 26, weight = FontWeight.Bold, maxLines = Int.MAX_VALUE, modifier = RemoteModifier.padding(bottom = 12.rdp))
         RemoteRow(
             modifier = RemoteModifier.fillMaxWidth().padding(vertical = 8.rdp),
             verticalAlignment = RemoteAlignment.CenterVertically,

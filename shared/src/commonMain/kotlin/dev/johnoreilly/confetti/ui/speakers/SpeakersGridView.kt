@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.johnoreilly.confetti.ui.component.ShrinkToFit
 import coil3.compose.SubcomposeAsyncImage
 import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -110,7 +111,10 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 text = speaker.name,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                // Two lines, shrunk to fit whole words; a surname too long even at the smallest
+                // size (a large font scale in a narrow cell) wraps onto a third rather than being cut.
+                maxLines = 3,
+                autoSize = ShrinkToFit(min = 12.sp, max = MaterialTheme.typography.titleMedium.fontSize, lines = 2),
                 overflow = TextOverflow.Ellipsis
             )
             speaker.tagline?.let { company ->

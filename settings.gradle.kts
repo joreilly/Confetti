@@ -31,6 +31,14 @@ pluginManagement {
     }
 }
 
+// AGP 9.1.1 bundles R8 9.1.31, which can't parse Kotlin 2.5 metadata, and AGP itself is held at 9.1.x
+// because IntelliJ can't sync anything newer. Override just R8. Remove this once AGP bundles an R8
+// that supports our Kotlin version, otherwise it will hold R8 back.
+buildscript {
+    repositories { google() }
+    dependencies { classpath("com.android.tools:r8:9.5.39") }
+}
+
 rootProject.name = "Confetti"
 
 // BuildFetch remote Gradle build cache. Complements the local build cache (org.gradle.caching=true

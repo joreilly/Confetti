@@ -3,6 +3,7 @@ package dev.johnoreilly.confetti.ui.components
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -63,6 +64,12 @@ interface ConferenceComponents {
     /** One speaker in the speakers grid. */
     @Composable
     fun SpeakerCard(card: SpeakerCardModel)
+
+    /**
+     * The narrowest column of the speakers grid that [conference]'s [SpeakerCard] fits: Confetti's
+     * own card is a small centred tile, a design may be a full-width row that needs more.
+     */
+    fun speakerGridMinCellWidth(conference: String): Dp = 150.dp
 
     /** A list's section header: a time in the agenda and bookmarks, a result type in search. */
     @Composable

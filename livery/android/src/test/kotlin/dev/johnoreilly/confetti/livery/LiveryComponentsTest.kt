@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.livery
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -384,6 +386,39 @@ class LiveryComponentsTest {
      * A speaker page's header draws its conference's design (the base catalog's where it has no
      * catalog), and a link tapped in it opens that link.
      */
+
+    /**
+     * A speaker page's header is as tall as what's on it, not its document's capture height (sized
+     * for the longest name, tagline and six links): a speaker with little to show leaves no empty
+     * band between the header and their bio.
+     */
+    @Test fun aSpeakerHeaderIsAsTallAsItsContent() {
+        val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
+        val short = johnOreillySpeaker.copy(tagline = null, socials = emptyList())
+        val long = johnOreillySpeaker.copy(
+            name = "A speaker name that runs to sixty characters, just to check!",
+            tagline = "A job title and a company name that wraps over two lines and keeps on going on.",
+            socials = (1..6).map { johnOreillySpeaker.socials[0].copy(name = "Twelve ch #$it", url = "https://example.com/$it") },
+        )
+        val conferences = listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    conferences.forEach { conference ->
+                        listOf(short, long).forEach { components.SpeakerHeader(SpeakerHeaderModel(conference, it, onPhotoClick = {}, onSocialLinkClicked = {})) }
+                    }
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 * conferences.size }
+        compose.waitForIdle()
+        val heights = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') to it.size.height }
+        heights.chunked(2).forEach { (shortOne, longOne) ->
+            assertEquals(shortOne.first, longOne.first)
+            assertTrue("${shortOne.first}: ${shortOne.second}px short, ${longOne.second}px long", shortOne.second < longOne.second * 3 / 4)
+        }
+    }
+
     @Test fun speakerHeadersDrawEachConferencesDesign() {
         val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
         val opened = mutableListOf<String>()

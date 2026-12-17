@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.livery
 
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
+import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
@@ -54,7 +55,8 @@ val KotlinConfDesigns: List<DesignDef> = designs(
     // title, tagline or body needs the room for the row below it (location, tag, sessions, CTA).
     headerHeightDp = 290,
     sessionHeightDp = 170,
-    speakerHeightDp = 260,
+    // A two-line name and tagline at the grid's narrowest column.
+    speakerHeightDp = 290,
     promoHeightDp = 275,
     sessionWidget = { KotlinConfSessionWidget() },
     sessionWear = { SessionWearWidget(KotlinConfWearWidget, it) },
@@ -277,8 +279,8 @@ fun KotlinConfSpeaker() {
                 alpha = 1f.rf,
             )
         }
-        Label(input(C.name), c.onSurface, size = 20, weight = FontWeight.Bold)
-        Label(input(C.tagline), c.muted, size = 14, weight = FontWeight.Normal, maxLines = 2)
+        Label(input(C.name), c.onSurface, size = 20, weight = FontWeight.Bold, maxLines = 2, align = RemoteTextAlign.Center)
+        Label(input(C.tagline), c.muted, size = 14, weight = FontWeight.Normal, maxLines = 2, align = RemoteTextAlign.Center)
         Chip(input(C.sessions), c.primary, c.onPrimary)
     }
 }
@@ -388,9 +390,11 @@ fun KotlinConfTitle() {
 context(_: ContractScope<SpeakerHeaderContract>)
 fun KotlinConfSpeakerHeader() {
     val c = colors()
+    // From the top, and the card only as tall as what's on it: centred in a document as tall as
+    // the longest speaker, a short one left an empty band above the photo.
     RemoteColumn(
         modifier = RemoteModifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(24.rdp))
             .background(c.surface)
             .meshGlows(listOf(
@@ -399,7 +403,7 @@ fun KotlinConfSpeakerHeader() {
             ))
             .padding(18.rdp),
         horizontalAlignment = RemoteAlignment.CenterHorizontally,
-        verticalArrangement = RemoteArrangement.spacedBy(6.rdp, RemoteAlignment.CenterVertically),
+        verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
     ) {
         RemoteBox(
             modifier = RemoteModifier

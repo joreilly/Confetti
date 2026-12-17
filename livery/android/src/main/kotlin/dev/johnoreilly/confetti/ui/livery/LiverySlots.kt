@@ -55,6 +55,7 @@ import ee.schimke.livery.protocol.PlayerCapabilities
 import ee.schimke.livery.protocol.Surfaces
 import ee.schimke.livery.protocol.TemplateEvent
 import kotlin.coroutines.cancellation.CancellationException
+import ee.schimke.livery.client.RefreshResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
@@ -211,7 +212,7 @@ class LiveryStyling(
                 lastRefreshEpochMs = now
             }
             try {
-                repository.refresh()
+                noteServed(repository.refresh())
             } catch (e: CancellationException) {
                 // The slot that started it left composition mid-download (scrolled away): nothing
                 // was refreshed, so let the next slot try now rather than in refreshEveryMs.
@@ -220,6 +221,39 @@ class LiveryStyling(
             } catch (_: Exception) {
                 // Offline or a bad catalog: the bundled or cached one keeps drawing until next time.
             }
+        }
+
+        /**
+         * Asks the server for a newer catalog now, whenever it last asked (the developer setting's
+         * force refresh). What it says, in a few words: [RefreshResult]'s.
+         */
+        suspend fun refreshNow(): String {
+            if (!refresh) return "no server to refresh from"
+            refreshLock.withLock { lastRefreshEpochMs = clock.nowEpochMs() }
+            return try {
+                when (val result = repository.refresh(force = true).also(::noteServed)) {
+                    is RefreshResult.Updated -> "updated (serial ${result.serial})"
+                    RefreshResult.Unchanged -> "up to date (serial ${repository.current()?.serial ?: 0})"
+                    is RefreshResult.Skipped -> "skipped: ${result.reason}"
+                    is RefreshResult.Failed -> "failed: ${result.reason}"
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                "failed: ${e.message ?: e::class.simpleName}"
+            }
+        }
+
+        /**
+         * Whether the server has served this catalog: its last refresh found a manifest there (new,
+         * unchanged or recently fetched) rather than failing (a 404: nothing published there).
+         * Snapshot state. A pull request's preview draws only the series its review published.
+         */
+        var served by mutableStateOf(false)
+            private set
+
+        private fun noteServed(result: RefreshResult) {
+            served = result !is RefreshResult.Failed
         }
 
         /** The contracts this catalog has a live design for; null until [watchDesigns] reads it. */

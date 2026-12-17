@@ -46,6 +46,12 @@ interface ConferenceComponents {
      */
     fun notPreparedInTime(conference: String) {}
 
+    /**
+     * Developer option: fetches every conference's designs now, whenever they were last fetched,
+     * and says what came of it, a line per catalog. Null where there is nothing to fetch.
+     */
+    suspend fun refreshDesigns(): String? = null
+
     /** The conference's colours around everything shown for [conference]. */
     @Composable
     fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit)

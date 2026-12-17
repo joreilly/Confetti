@@ -108,6 +108,7 @@ fun SettingsUI(
 ) {
     val userEditableSettings by component.userEditableSettings.collectAsStateWithLifecycle()
     val developerSettings by component.developerSettings.collectAsStateWithLifecycle()
+    val liveryRefreshStatus by component.liveryRefreshStatus.collectAsStateWithLifecycle()
 
     SettingsUI(
         userEditableSettings = userEditableSettings,
@@ -123,6 +124,13 @@ fun SettingsUI(
         onNotificationsEnabled = component::updateNotificationsEnabled,
         onChangeForceEnableAssistant = component::updateForceEnableAssistant,
         onChangeSlowLiveryLoading = component::updateSlowLiveryLoading,
+        liveryRefreshStatus = liveryRefreshStatus,
+        liveryActions = LiveryDeveloperActions(
+            onChangeEnabledOverride = component::updateLiveryEnabledOverride,
+            onRefresh = component::refreshLiveryDesigns,
+            onStartPreview = component::startLiveryPreview,
+            onEndPreview = component::endLiveryPreview,
+        ),
         popBack = popBack
     )
 }
@@ -141,6 +149,8 @@ fun SettingsUI(
     onNotificationsEnabled: (value: Boolean) -> Unit,
     onChangeForceEnableAssistant: (value: Boolean) -> Unit,
     onChangeSlowLiveryLoading: (value: Boolean) -> Unit = {},
+    liveryRefreshStatus: String? = null,
+    liveryActions: LiveryDeveloperActions = LiveryDeveloperActions(),
     popBack: () -> Unit,
     onChangeColorStyle: (colorStyle: ColorStyle) -> Unit = {},
 ) {
@@ -405,6 +415,18 @@ fun SettingsUI(
                                             description = "Delay server-driven designs' background loading, to see what waits for it",
                                             value = developerSettings.slowLiveryLoading,
                                             onValueChange = onChangeSlowLiveryLoading
+                                        )
+
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                        )
+
+                                        LiveryDeveloperSettings(
+                                            enabledOverride = developerSettings.liveryEnabledOverride,
+                                            preview = developerSettings.liveryPreview,
+                                            refreshStatus = liveryRefreshStatus,
+                                            actions = liveryActions,
                                         )
                                     }
 

@@ -188,7 +188,8 @@ jobs:
       fail-fast: false
       matrix:
         series: [confetti, droidcon, kotlinconf]
-    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.30.0
+    # TODO: back to a Livery release tag once yschimke/livery#253 (channel, try link, merged) is released.
+    uses: yschimke/livery/.github/workflows/catalog-review.yml@faa6b0d6038363f9d444a1df36cb188261616232
     with:
       source: build/livery-review/${{ matrix.series }}
       source-artifact: catalog-${{ matrix.series }}
@@ -198,8 +199,26 @@ jobs:
       previews: true
       # The repository's older `livery-previews` branch (hand-made PR images) blocks livery-previews/*.
       preview-branch: livery-review
+      # When the pull request changes a series' catalog, it is built and published unsigned to
+      # livery-review/pr-<n>-<series>/channel/, where the app's developer setting and the try link
+      # (below) draw it from for an hour (PULL_REQUEST_TEMPLATES_URL in livery/android/build.gradle.kts).
+      channel: true
     permissions:
       contents: write
+      pull-requests: write
+
+  # One comment with a link that opens the pull request's changed catalogs in the app, only while
+  # its latest push changes one (deleted otherwise). After every review, even one that failed.
+  try-link:
+    needs: review
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@faa6b0d6038363f9d444a1df36cb188261616232
+    with:
+      names: confetti droidcon kotlinconf
+      preview-branch: livery-review
+      link: https://confetti-app.dev/livery/pr/{pr}
+    permissions:
+      contents: read
       pull-requests: write
 
   publish:

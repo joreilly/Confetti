@@ -4,6 +4,9 @@ import ee.schimke.livery.client.BlobStore
 import ee.schimke.livery.client.FetchResult
 import ee.schimke.livery.client.RedirectingFetcher
 import ee.schimke.livery.client.TemplateRepository
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -25,6 +28,20 @@ object ConfettiLiveryDevOptions {
 
     @Volatile
     var backgroundDelay: Duration = Duration.ZERO
+
+    /**
+     * The developer setting over Remote Config's `livery_enabled`: `true` draws Livery for every
+     * conference, `false` Confetti's own components, null what Remote Config says. Snapshot state,
+     * so open screens switch at once (see [DevOptionArms]).
+     */
+    var armOverride: Boolean? by mutableStateOf(null)
+
+    /**
+     * A pull request whose catalogs Livery draws instead of the published ones (see
+     * [PreviewSwitchingComponents]); null for the published ones. The app sets it for an hour at a
+     * time and clears it when the hour is up. A preview also draws Livery whatever the arm.
+     */
+    var previewPullRequest: Int? by mutableStateOf(null)
 
     internal suspend fun beforeBackgroundWork() {
         val wait = backgroundDelay
@@ -59,5 +76,18 @@ internal fun TemplateRepository.Bundled.devDelayed(): TemplateRepository.Bundled
     return TemplateRepository.Bundled({ bundled.manifest }) { sha256 ->
         ConfettiLiveryDevOptions.beforeBackgroundWork()
         bundled.read(sha256)
+    }
+}
+
+/**
+ * [inner], under the developer settings: Livery while a pull request is previewed or the override
+ * is on, Confetti's own while it is off, otherwise [inner] (Remote Config).
+ */
+class DevOptionArms(private val inner: SduiArms) : SduiArms {
+    override fun arm(series: String): String? = when {
+        ConfettiLiveryDevOptions.previewPullRequest != null -> SduiExperiment.LIVERY
+        ConfettiLiveryDevOptions.armOverride == true -> SduiExperiment.LIVERY
+        ConfettiLiveryDevOptions.armOverride == false -> SduiExperiment.NATIVE
+        else -> inner.arm(series)
     }
 }

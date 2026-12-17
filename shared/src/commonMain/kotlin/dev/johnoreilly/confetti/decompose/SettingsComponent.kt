@@ -5,6 +5,11 @@ package dev.johnoreilly.confetti.decompose
 import com.arkivanov.decompose.ComponentContext
 import com.russhwolf.settings.ExperimentalSettingsApi
 import dev.johnoreilly.confetti.AppSettings
+import dev.johnoreilly.confetti.LiveryPreview
+import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Clock
 import dev.johnoreilly.confetti.appconfig.ApplicationInfo
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.work.NotificationSender
@@ -24,6 +29,10 @@ data class DeveloperSettings(
     val token: String?,
     val forceEnableAssistant: Boolean,
     val slowLiveryLoading: Boolean = false,
+    /** Livery on or off whatever Remote Config says; null follows Remote Config's `livery_enabled`. */
+    val liveryEnabledOverride: Boolean? = null,
+    /** A pull request's templates in place of the published ones, while active. */
+    val liveryPreview: LiveryPreview? = null,
 )
 
 /**
@@ -75,6 +84,14 @@ interface SettingsComponent {
     fun updateNotificationsEnabled(value: Boolean)
     fun updateForceEnableAssistant(value: Boolean)
     fun updateSlowLiveryLoading(value: Boolean)
+    fun updateLiveryEnabledOverride(value: Boolean?)
+    /** Fetches every conference's designs now; [liveryRefreshStatus] says what came of it. */
+    fun refreshLiveryDesigns()
+    /** What the last [refreshLiveryDesigns] did: null before one, "Refreshing…" while it runs. */
+    val liveryRefreshStatus: StateFlow<String?>
+    /** Draws [pullRequest]'s templates for [LiveryPreview.DURATION_MS]. */
+    fun startLiveryPreview(pullRequest: Int)
+    fun endLiveryPreview()
     fun updateDeveloperMode(enabled: Boolean)
     fun enableDeveloperMode()
     fun sendNotifications()
@@ -101,8 +118,16 @@ class DefaultSettingsComponent(
                 authentication.currentUser.map { user -> user?.token(false) },
                 appSettings.forceEnableAssistantFlow,
                 appSettings.slowLiveryLoadingFlow,
-            ) { token, forceEnable, slowLivery ->
-                DeveloperSettings(token = token, forceEnableAssistant = forceEnable, slowLiveryLoading = slowLivery)
+                appSettings.liveryEnabledOverrideFlow,
+                appSettings.liveryPreviewFlow,
+            ) { token, forceEnable, slowLivery, liveryOverride, preview ->
+                DeveloperSettings(
+                    token = token,
+                    forceEnableAssistant = forceEnable,
+                    slowLiveryLoading = slowLivery,
+                    liveryEnabledOverride = liveryOverride,
+                    liveryPreview = preview?.takeIf { it.isActive(Clock.System.now().toEpochMilliseconds()) },
+                )
             }
         }
     }.stateIn(
@@ -167,6 +192,37 @@ class DefaultSettingsComponent(
         }
     }
 
+    override fun updateLiveryEnabledOverride(value: Boolean?) {
+        coroutineScope.launch {
+            appSettings.setLiveryEnabledOverride(value)
+        }
+    }
+
+    private val components: ConferenceComponents by inject()
+
+    private val _liveryRefreshStatus = MutableStateFlow<String?>(null)
+    override val liveryRefreshStatus: StateFlow<String?> = _liveryRefreshStatus.asStateFlow()
+
+    override fun refreshLiveryDesigns() {
+        coroutineScope.launch {
+            _liveryRefreshStatus.value = "Refreshing…"
+            _liveryRefreshStatus.value = runCatching { components.refreshDesigns() ?: "Livery isn't drawing: nothing to refresh" }
+                .getOrElse { "Failed: ${it.message}" }
+        }
+    }
+
+    override fun startLiveryPreview(pullRequest: Int) {
+        coroutineScope.launch {
+            appSettings.setLiveryPreview(LiveryPreview(pullRequest, Clock.System.now().toEpochMilliseconds() + LiveryPreview.DURATION_MS))
+        }
+    }
+
+    override fun endLiveryPreview() {
+        coroutineScope.launch {
+            appSettings.setLiveryPreview(null)
+        }
+    }
+
     override fun updateDeveloperMode(enabled: Boolean) {
         coroutineScope.launch {
             appSettings.setDeveloperMode(enabled)
@@ -174,6 +230,8 @@ class DefaultSettingsComponent(
                 appSettings.setExperimentalFeaturesEnabled(false)
                 appSettings.setForceEnableAssistant(false)
                 appSettings.setSlowLiveryLoading(false)
+                appSettings.setLiveryEnabledOverride(null)
+                appSettings.setLiveryPreview(null)
             }
         }
     }

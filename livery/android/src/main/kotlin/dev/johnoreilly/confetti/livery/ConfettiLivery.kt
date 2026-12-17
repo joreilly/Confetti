@@ -46,16 +46,37 @@ fun confettiComponents(
     /** Where each series' catalog is served (`<url>/<series>/manifest.json`); empty: bundled only. */
     templatesUrl: String = "",
     arms: SduiArms = FirebaseSduiArms(),
+    /**
+     * Where a pull request's catalog for a series is served, with `{pr}` and `{series}` (see
+     * [pullRequestCatalogUrl]); empty: no pull request previews.
+     */
+    pullRequestTemplatesUrl: String = "",
 ): SduiComponents {
     val tracking = SduiTracking(analytics)
     return SduiComponents(
-        arms = arms,
+        arms = DevOptionArms(arms),
         native = TrackedNativeComponents(tracking, SduiExperiment.NATIVE),
         livery = {
-            LiveryComponents(
-                styling = confettiLiveryStyling(context, liveryHttpClient(okHttp), analytics, templatesUrl),
+            val httpClient = liveryHttpClient(okHttp)
+            val published = LiveryComponents(
+                styling = confettiLiveryStyling(context, httpClient, analytics, templatesUrl),
                 native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
             )
+            if (pullRequestTemplatesUrl.isEmpty()) published
+            else PreviewSwitchingComponents(published, forPullRequest = { pr ->
+                LiveryComponents(
+                    styling = confettiLiveryStyling(
+                        context, httpClient, analytics,
+                        sourceUrl = { series -> pullRequestCatalogUrl(pullRequestTemplatesUrl, pr, series) },
+                        refresh = true,
+                        // A pull request's catalogs are built by the review workflow, unsigned.
+                        trust = TrustPolicy.AllowUnsigned,
+                        // Throwaway: in the cache, apart from the published catalogs' stores.
+                        storeDir = { series -> File(context.applicationContext.cacheDir, "livery-pr/$pr/$series") },
+                    ),
+                    native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
+                )
+            })
         },
         fellBack = TrackedNativeComponents(tracking, SduiExperiment.LIVERY, fellBack = true),
     )
@@ -166,6 +187,8 @@ fun confettiLiveryStyling(
     httpClient: HttpClient,
     analytics: AnalyticsLogger = AnalyticsLogger.None,
     templatesUrl: String = "",
+    /** Where each series' catalog is served: by default `<templatesUrl>/<series>/`. */
+    sourceUrl: (series: String) -> String = { "${templatesUrl.trimEnd('/')}/$it/" },
     clock: Clock = Clock { System.currentTimeMillis() },
     refresh: Boolean = templatesUrl.isNotEmpty(),
     /** Which downloaded manifests to accept; nothing downloads without a [templatesUrl]. */
@@ -181,6 +204,8 @@ fun confettiLiveryStyling(
      * draws them (a watch's speaker photos, small enough for a widget). Null for a key it hasn't.
      */
     appImages: suspend (key: String, widthPx: Int, heightPx: Int) -> ByteString? = { _, _, _ -> null },
+    /** Where a series' downloaded catalog is kept (its manifest, and `blobs/`); null: the app's own stores. */
+    storeDir: ((series: String) -> File)? = null,
 ): LiveryStyling {
     val capabilities = LiveryStyling.inApp(shaders)
     val app = context.applicationContext
@@ -192,13 +217,13 @@ fun confettiLiveryStyling(
         .filter { AndroidBundled.fromAssets(app, "livery/$it") != null }
         .associateWith { series ->
         TemplateRepository(
-            source = StaticSource("${templatesUrl.trimEnd('/')}/$series/", id = "confetti-$series"),
+            source = StaticSource(sourceUrl(series), id = "confetti-$series"),
             fetcher = fetcher,
             crypto = JavaCrypto,
             trust = trust,
             // Separate stores per catalog: one conference's cache never evicts another's.
-            blobs = DevDelayedBlobStore(FileBlobStore(File(app.cacheDir, "livery/$series/blobs"))),
-            kv = FileKeyValueStore(File(app.filesDir, "livery/$series")),
+            blobs = DevDelayedBlobStore(FileBlobStore(storeDir?.let { File(it(series), "blobs") } ?: File(app.cacheDir, "livery/$series/blobs"))),
+            kv = FileKeyValueStore(storeDir?.let { it(series) } ?: File(app.filesDir, "livery/$series")),
             clock = clock,
             targets = listOf(capabilities) + extraTargets,
             bundled = AndroidBundled.fromAssets(app, "livery/$series")?.devDelayed(),

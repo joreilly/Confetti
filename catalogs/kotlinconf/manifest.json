@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797456674746,
-    "generatedAtEpochMs": 1797456674746,
-    "expiresAtEpochMs": 1800048674746,
+    "serial": 1797490344424,
+    "generatedAtEpochMs": 1797490344424,
+    "expiresAtEpochMs": 1800082344424,
     "minClient": 8,
     "contracts": [
         {
@@ -1826,7 +1826,7 @@
             }
         },
         {
-            "sha256": "4e973acf7ac511d556cb5a01270d12db508fc39198b58d21cf1659361f7d69ab",
+            "sha256": "d6159151a7c0f23f3101bda11216299aa6df3f1b79a90640ab525d4b01762a76",
             "bytes": 2248,
             "designId": "kotlinconf-speaker",
             "contract": "confetti/speaker@1",
@@ -1867,8 +1867,8 @@
             ]
         },
         {
-            "sha256": "49848bebc5f2043ddaf5b5745b5e2205b6ee17a48a912791161e028ec6530996",
-            "bytes": 5387,
+            "sha256": "fb7f1ebbe335ff16ca23d2db6b8aaa4a7840bd2b21ee9b437d4dfa04aed0b3fa",
+            "bytes": 5378,
             "designId": "kotlinconf-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {

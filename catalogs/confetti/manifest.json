@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797456674399,
-    "generatedAtEpochMs": 1797456674399,
-    "expiresAtEpochMs": 1800048674399,
+    "serial": 1797490344473,
+    "generatedAtEpochMs": 1797490344473,
+    "expiresAtEpochMs": 1800082344473,
     "contracts": [
         {
             "id": "confetti/break",
@@ -1494,7 +1494,7 @@
             }
         },
         {
-            "sha256": "36b78444d4bd9c3355238bc3d1c830e1421717426c618796df8080d26ae52dbf",
+            "sha256": "5fa98da626babebeae8a638a56d8dbf36e06f235cfb481b3032885a885ad9b72",
             "bytes": 1622,
             "designId": "confetti-speaker",
             "contract": "confetti/speaker@1",
@@ -1526,8 +1526,8 @@
             ]
         },
         {
-            "sha256": "c465f690ac18f0cec811cc0d27c7188084d60050233912edb36c33ff7bf140a1",
-            "bytes": 4118,
+            "sha256": "f6e13f19f4eae6d38ee352c650bff4f345182970cfc9872cbf37b16844af4fcb",
+            "bytes": 4109,
             "designId": "confetti-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {

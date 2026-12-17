@@ -159,6 +159,14 @@ val sampleSpeakers: List<SpeakerDetails> = listOf(
     martinBonninSpeaker,
 )
 
+/** Real-world names that don't fit a narrow grid cell at full size: long surnames, one word each. */
+val longNameSpeakers: List<SpeakerDetails> = listOf(
+    johnOreillySpeaker.copy(id = "long-1", name = "Jean-Christophe Delacroix", tagline = "Staff Android Engineer at a company with a long name"),
+    johnOreillySpeaker.copy(id = "long-2", name = "Bartholomew Featherstonehaugh", tagline = "Developer Advocate"),
+    johnOreillySpeaker.copy(id = "long-3", name = "Ana Lu", tagline = null),
+    johnOreillySpeaker.copy(id = "long-4", name = "Gabriela Domínguez-Fernández", tagline = "GDE"),
+)
+
 val sessionsSuccessState: SessionsUiState.Success = SessionsUiState.Success(
     now = LocalDateTime.parse("2023-04-13T14:10"),
     conference = "kotlinconf2023",

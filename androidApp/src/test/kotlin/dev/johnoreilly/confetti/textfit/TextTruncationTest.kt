@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import dev.johnoreilly.confetti.preview.johnOreillySpeaker
+import dev.johnoreilly.confetti.preview.longNameSpeakers
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.sessions.SessionItemView
@@ -86,12 +86,7 @@ class TextTruncationTest {
         assertEquals(listOf("Bartholomew Featherstonehaugh"), found.map { it.text })
     }
 
-    private val speakers = listOf(
-        johnOreillySpeaker.copy(id = "1", name = "Jean-Christophe Delacroix", tagline = "Staff Android Engineer at a company with a long name"),
-        johnOreillySpeaker.copy(id = "2", name = "Bartholomew Featherstonehaugh", tagline = "Developer Advocate"),
-        johnOreillySpeaker.copy(id = "3", name = "Ana Lu", tagline = null),
-        johnOreillySpeaker.copy(id = "4", name = "Gabriela Domínguez-Fernández", tagline = "GDE"),
-    )
+    private val speakers = longNameSpeakers
 
     /** A speaker's name shows in full; the tagline under it gets one line, then "…". */
     @Test fun speakerGridShowsWholeNames() = checkAcrossSizes(

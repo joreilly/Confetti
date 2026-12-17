@@ -26,13 +26,18 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.johnoreilly.confetti.ui.component.ShrinkToFit
 import coil3.compose.SubcomposeAsyncImage
 import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
+import dev.johnoreilly.confetti.preview.longNameSpeakers
 import dev.johnoreilly.confetti.preview.sampleSpeakers
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import dev.johnoreilly.confetti.ui.icons.Person
@@ -109,7 +114,8 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = speaker.name,
-                style = MaterialTheme.typography.titleMedium,
+                // Line height relative to the font size, so it shrinks with ShrinkToFit (16sp/24sp).
+                style = MaterialTheme.typography.titleMedium.copy(lineHeight = 1.5.em),
                 textAlign = TextAlign.Center,
                 // Two lines, shrunk to fit whole words; a surname too long even at the smallest
                 // size (a large font scale in a narrow cell) wraps onto a third rather than being cut.
@@ -141,6 +147,29 @@ internal fun SpeakerGridViewLoadedPreview() {
             speakers = sampleSpeakers,
             navigateToSpeaker = {},
         )
+    }
+}
+
+/** Long names shrink to fit two lines of whole words. */
+@MobilePreviews
+@Composable
+internal fun SpeakerGridViewLongNamesPreview() {
+    ComponentsPreview {
+        SpeakerGridView(
+            conference = "kotlinconf2023",
+            speakers = longNameSpeakers,
+            navigateToSpeaker = {},
+        )
+    }
+}
+
+/** At a large font even the smallest size can't fit some surnames: they wrap onto a third line. */
+@Preview(name = "Phone (small), font x1.3", widthDp = 360, heightDp = 640, showBackground = true)
+@Composable
+internal fun SpeakerGridViewLongNamesLargeFontPreview() {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
+        SpeakerGridViewLongNamesPreview()
     }
 }
 

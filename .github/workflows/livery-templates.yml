@@ -188,8 +188,8 @@ jobs:
       fail-fast: false
       matrix:
         series: [confetti, droidcon, kotlinconf]
-    # TODO: back to a Livery release tag once yschimke/livery#253 (channel, try link) is released.
-    uses: yschimke/livery/.github/workflows/catalog-review.yml@5198de2f3af97559ab68c5fdcf1e9737e7debc82
+    # TODO: back to a Livery release tag once yschimke/livery#253 (channel, try link, merged) is released.
+    uses: yschimke/livery/.github/workflows/catalog-review.yml@faa6b0d6038363f9d444a1df36cb188261616232
     with:
       source: build/livery-review/${{ matrix.series }}
       source-artifact: catalog-${{ matrix.series }}
@@ -212,7 +212,7 @@ jobs:
   try-link:
     needs: review
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@5198de2f3af97559ab68c5fdcf1e9737e7debc82
+    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@faa6b0d6038363f9d444a1df36cb188261616232
     with:
       names: confetti droidcon kotlinconf
       preview-branch: livery-review

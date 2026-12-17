@@ -415,7 +415,7 @@ object SessionHeaderContract : ConfettiContract("confetti/session-header", 1, 0,
     override val examples get() = mapOf(
         "default" to mapOf(title to "Building adaptive apps with Compose", time to "Oct 29 10:30 - 11:10", room to "Hall 1", roomLink to true),
         "kotlinconf" to mapOf(title to "What's new in Kotlin 2.4", time to "May 21 09:00 - 09:45", room to "Auditorium"),
-        "long" to mapOf(title to "A very long session title that keeps going to check the header shows all of it, on as many lines as it needs, at 120",
+        "long" to mapOf(title to "A very long session title that keeps going to check how the header wraps at three lines and then ellipsizes it, at 120",
             time to "Thirty-two characters of time xx", room to "A room with a thirty-char name", roomLink to true),
     )
 }

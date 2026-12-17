@@ -372,7 +372,7 @@
     "functionName": "SettingsScreenPreview",
     "module": "androidApp",
     "renderBasename": "SettingsScreenPreview_Dark-ba1bef09.png",
-    "sha256": "e637d780625530a7667e5d0b037a8861be5eb15fca7f01baeded8cccc5ea36c9",
+    "sha256": "8df26b24b3e8656d18702c0516928147be91350520845ae7903152f20f0e6a3a",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/ui/RecentMobileUiPreviews.kt"
   },
   "androidApp/dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.SettingsScreenPreview_Light": {
@@ -380,7 +380,7 @@
     "functionName": "SettingsScreenPreview",
     "module": "androidApp",
     "renderBasename": "SettingsScreenPreview_Light-dbd36222.png",
-    "sha256": "73327ef53895ce913f79d64b7895e18ca9dce8b57b1422f952b9ba482078a6da",
+    "sha256": "a9951605843580a15c7c156bfb97fb9ef786bf6e698ba9bf5cb5547c2cf8ffc7",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/ui/RecentMobileUiPreviews.kt"
   },
   "androidApp/dev.johnoreilly.confetti.ui.ThemeFoundationPreviewsKt.ThemeFoundationAndroidPreview_Dark": {
@@ -628,7 +628,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "4c013daf2ab4c7ef910ffb6bc21049367fa765c8f46e07d15740c123b5e2065e",
+    "sha256": "e5d6d453df3b822465f925f85ffb9c37479e3bffbddb3fff85dd30fcfd27bbb3",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -988,7 +988,7 @@
     "functionName": "SettingsScreenPreview",
     "module": "shared",
     "renderBasename": "SettingsScreenPreview_Phone_large-fd155dd2.png",
-    "sha256": "6139a811cf3a3fcb68e92963b2f066d202011ccb158aef9325563511af37ea5b",
+    "sha256": "5df7b27d1328f1dcd0748d287bdbc36b4aa92ffef053a3da155f800231c26e76",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/settings/SettingsUI.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.settings.SettingsUIKt.SettingsScreenPreview_Phone (small)": {

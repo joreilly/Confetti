@@ -305,6 +305,25 @@ class LiveryComponentsTest {
         }
     }
 
+    /**
+     * A pull request's preview draws only the series its review published a catalog for: with
+     * none served (here, nothing to fetch), every conference keeps the published components.
+     */
+    @Test fun aPreviewWithoutTheSeriesCatalogDrawsThePublishedOne() {
+        val components = PreviewSwitchingComponents(published = NativeComponents(), forPullRequest = { livery() })
+        try {
+            ConfettiLiveryDevOptions.previewPullRequest = 2141
+            compose.setContent {
+                MaterialTheme(colorScheme = lightColorScheme()) { components.SessionCard(card("kotlinconf2026")) }
+            }
+            compose.waitForIdle()
+            assertEquals(1, nativeRows())
+            assertEquals(0, compose.onAllNodes(liverySlot).fetchSemanticsNodes().size)
+        } finally {
+            ConfettiLiveryDevOptions.previewPullRequest = null
+        }
+    }
+
     /** Force refresh reports a line per catalog; with no templates URL there's nothing to fetch. */
     @Test fun forceRefreshReportsEachCatalog() {
         val result = kotlinx.coroutines.runBlocking { livery().refreshDesigns() }

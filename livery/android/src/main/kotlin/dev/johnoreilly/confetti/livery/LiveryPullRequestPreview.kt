@@ -9,6 +9,11 @@ import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
 import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
+import dev.johnoreilly.confetti.ui.livery.LiveryComponents
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Where a pull request's catalog for a series is served: the Livery catalog-review workflow
@@ -21,63 +26,78 @@ fun pullRequestCatalogUrl(template: String, pullRequest: Int, series: String): S
 /**
  * The published catalogs' components ([published]), or, while
  * [ConfettiLiveryDevOptions.previewPullRequest] is set, that pull request's ([forPullRequest], built
- * the first time each is previewed and kept for the process). Reads the dev option on every call,
- * which is snapshot state, so open screens redraw from the other catalogs when it changes.
+ * the first time each is previewed and kept for the process) for the conferences whose series it
+ * has a catalog for. The review publishes a series' catalog only when the pull request changes it,
+ * so every other conference keeps the published designs rather than the bundled ones.
+ *
+ * Reads the dev option, and whether the pull request's catalog has been served, on every call:
+ * both are snapshot state, so open screens redraw when either changes.
  */
 class PreviewSwitchingComponents(
     private val published: ConferenceComponents,
-    private val forPullRequest: (Int) -> ConferenceComponents,
+    private val forPullRequest: (Int) -> LiveryComponents,
+    /** Where a new preview fetches its catalogs. */
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : ConferenceComponents {
-    private val previews = mutableMapOf<Int, ConferenceComponents>()
+    private val previews = mutableMapOf<Int, LiveryComponents>()
 
-    private fun current(): ConferenceComponents {
-        val pr = ConfettiLiveryDevOptions.previewPullRequest ?: return published
-        return synchronized(previews) { previews.getOrPut(pr) { forPullRequest(pr) } }
+    private fun preview(): LiveryComponents? {
+        val pr = ConfettiLiveryDevOptions.previewPullRequest ?: return null
+        return synchronized(previews) {
+            previews.getOrPut(pr) {
+                // Nothing of a preview draws until its catalogs are fetched: fetch them now.
+                forPullRequest(pr).also { scope.launch { runCatching { it.refreshDesigns() } } }
+            }
+        }
     }
 
-    override suspend fun prepare(conference: String) = current().prepare(conference)
-
-    override fun notPreparedInTime(conference: String) = current().notPreparedInTime(conference)
+    private fun pick(conference: String): ConferenceComponents =
+        preview()?.takeIf { it.serves(conference) } ?: published
 
     override suspend fun refreshDesigns(): String? {
+        val preview = preview() ?: return published.refreshDesigns()
         val pr = ConfettiLiveryDevOptions.previewPullRequest
-        val result = current().refreshDesigns()
-        return if (pr == null) result else "Pull request #$pr\n${result.orEmpty()}".trimEnd()
+        return "Pull request #$pr (a series it doesn't change draws the published designs)\n" +
+            preview.refreshDesigns()
     }
+
+    override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
+
+    override fun notPreparedInTime(conference: String) = pick(conference).notPreparedInTime(conference)
 
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) =
-        current().ConferenceTheme(conference, themeColor, content)
+        pick(conference).ConferenceTheme(conference, themeColor, content)
 
-    override fun hasConferenceHeader(conference: String) = current().hasConferenceHeader(conference)
-
-    @Composable
-    override fun ConferenceHeader(state: SessionsUiState.Success) = current().ConferenceHeader(state)
+    override fun hasConferenceHeader(conference: String) = pick(conference).hasConferenceHeader(conference)
 
     @Composable
-    override fun SessionCard(card: SessionCardModel) = current().SessionCard(card)
+    override fun ConferenceHeader(state: SessionsUiState.Success) = pick(state.conference).ConferenceHeader(state)
 
     @Composable
-    override fun SpeakerCard(card: SpeakerCardModel) = current().SpeakerCard(card)
+    override fun SessionCard(card: SessionCardModel) = pick(card.conference).SessionCard(card)
 
-    override fun speakerGridMinCellWidth(conference: String) = current().speakerGridMinCellWidth(conference)
+    @Composable
+    override fun SpeakerCard(card: SpeakerCardModel) = pick(card.conference).SpeakerCard(card)
+
+    override fun speakerGridMinCellWidth(conference: String) = pick(conference).speakerGridMinCellWidth(conference)
 
     @Composable
     override fun SectionHeader(conference: String, text: String, icon: ImageVector) =
-        current().SectionHeader(conference, text, icon)
+        pick(conference).SectionHeader(conference, text, icon)
 
-    override fun hasPromo(placement: String, conference: String) = current().hasPromo(placement, conference)
+    override fun hasPromo(placement: String, conference: String) = pick(conference).hasPromo(placement, conference)
 
     @Composable
-    override fun TopBarTitle(conference: String, title: String) = current().TopBarTitle(conference, title)
+    override fun TopBarTitle(conference: String, title: String) = pick(conference).TopBarTitle(conference, title)
 
     @Composable
     override fun Promo(placement: String, conference: String, modifier: Modifier) =
-        current().Promo(placement, conference, modifier)
+        pick(conference).Promo(placement, conference, modifier)
 
     @Composable
-    override fun SpeakerHeader(header: SpeakerHeaderModel) = current().SpeakerHeader(header)
+    override fun SpeakerHeader(header: SpeakerHeaderModel) = pick(header.conference).SpeakerHeader(header)
 
     @Composable
-    override fun SessionHeader(header: SessionHeaderModel) = current().SessionHeader(header)
+    override fun SessionHeader(header: SessionHeaderModel) = pick(header.conference).SessionHeader(header)
 }

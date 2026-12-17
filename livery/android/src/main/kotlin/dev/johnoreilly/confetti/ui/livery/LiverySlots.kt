@@ -212,7 +212,7 @@ class LiveryStyling(
                 lastRefreshEpochMs = now
             }
             try {
-                repository.refresh()
+                noteServed(repository.refresh())
             } catch (e: CancellationException) {
                 // The slot that started it left composition mid-download (scrolled away): nothing
                 // was refreshed, so let the next slot try now rather than in refreshEveryMs.
@@ -231,7 +231,7 @@ class LiveryStyling(
             if (!refresh) return "no server to refresh from"
             refreshLock.withLock { lastRefreshEpochMs = clock.nowEpochMs() }
             return try {
-                when (val result = repository.refresh(force = true)) {
+                when (val result = repository.refresh(force = true).also(::noteServed)) {
                     is RefreshResult.Updated -> "updated (serial ${result.serial})"
                     RefreshResult.Unchanged -> "up to date (serial ${repository.current()?.serial ?: 0})"
                     is RefreshResult.Skipped -> "skipped: ${result.reason}"
@@ -242,6 +242,18 @@ class LiveryStyling(
             } catch (e: Exception) {
                 "failed: ${e.message ?: e::class.simpleName}"
             }
+        }
+
+        /**
+         * Whether the server has served this catalog: its last refresh found a manifest there (new,
+         * unchanged or recently fetched) rather than failing (a 404: nothing published there).
+         * Snapshot state. A pull request's preview draws only the series its review published.
+         */
+        var served by mutableStateOf(false)
+            private set
+
+        private fun noteServed(result: RefreshResult) {
+            served = result !is RefreshResult.Failed
         }
 
         /** The contracts this catalog has a live design for; null until [watchDesigns] reads it. */

@@ -164,6 +164,9 @@ class LiveryComponents(
         styling.catalog(conference)?.awaitWarm()
     }
 
+    /** Whether the server has served [conference]'s catalog ([LiveryStyling.SeriesCatalog.served]). */
+    fun serves(conference: String): Boolean = styling.catalog(conference)?.served == true
+
     /** Every series' catalog refreshed now, one line each: `<series>: <what happened>`. */
     override suspend fun refreshDesigns(): String = coroutineScope {
         styling.catalogs.values

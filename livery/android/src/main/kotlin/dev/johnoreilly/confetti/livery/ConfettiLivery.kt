@@ -63,7 +63,7 @@ fun confettiComponents(
                 native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
             )
             if (pullRequestTemplatesUrl.isEmpty()) published
-            else PreviewSwitchingComponents(published) { pr ->
+            else PreviewSwitchingComponents(published, forPullRequest = { pr ->
                 LiveryComponents(
                     styling = confettiLiveryStyling(
                         context, httpClient, analytics,
@@ -76,7 +76,7 @@ fun confettiComponents(
                     ),
                     native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
                 )
-            }
+            })
         },
         fellBack = TrackedNativeComponents(tracking, SduiExperiment.LIVERY, fellBack = true),
     )

@@ -138,8 +138,9 @@ private fun LiveryPreviewDialog(pullRequest: Int, onConfirm: () -> Unit, onDismi
         title = { Text("Preview pull request #$pullRequest?") },
         text = {
             Text(
-                "For the next hour, conferences draw with the Livery templates from Confetti pull " +
-                    "request #$pullRequest instead of the published ones. They haven't been reviewed. " +
+                "For the next hour, the conferences whose Livery templates Confetti pull request " +
+                    "#$pullRequest changes draw with its templates instead of the published ones. " +
+                    "They haven't been reviewed. " +
                     "End it sooner in Settings, under Developer."
             )
         },

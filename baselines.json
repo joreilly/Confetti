@@ -628,7 +628,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "4c013daf2ab4c7ef910ffb6bc21049367fa765c8f46e07d15740c123b5e2065e",
+    "sha256": "e5d6d453df3b822465f925f85ffb9c37479e3bffbddb3fff85dd30fcfd27bbb3",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -1101,6 +1101,38 @@
     "module": "shared",
     "renderBasename": "SpeakerGridViewLoadedPreview_Tablet_landscape-c5e83e7b.png",
     "sha256": "d02f0310ae0742d350e560dc6857702d346f6c9e077b9cf0784962175f64c517",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/speakers/SpeakersGridView.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.speakers.SpeakersGridViewKt.SpeakerGridViewLongNamesLargeFontPreview_Phone (small), font x1.3": {
+    "captureLabel": "",
+    "functionName": "SpeakerGridViewLongNamesLargeFontPreview",
+    "module": "shared",
+    "renderBasename": "SpeakerGridViewLongNamesLargeFontPreview_Phone_small_font_x1_3-f6d72328.png",
+    "sha256": "4290917eacadf912f9e4445e8303144e380dd3f8699a126a780e334ba7d2a31a",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/speakers/SpeakersGridView.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.speakers.SpeakersGridViewKt.SpeakerGridViewLongNamesPreview_Phone (large)": {
+    "captureLabel": "",
+    "functionName": "SpeakerGridViewLongNamesPreview",
+    "module": "shared",
+    "renderBasename": "SpeakerGridViewLongNamesPreview_Phone_large-ca077717.png",
+    "sha256": "a84769574f8fe44fa92627f2a047bdbb8df0deb496420676c1d624350524fa94",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/speakers/SpeakersGridView.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.speakers.SpeakersGridViewKt.SpeakerGridViewLongNamesPreview_Phone (small)": {
+    "captureLabel": "",
+    "functionName": "SpeakerGridViewLongNamesPreview",
+    "module": "shared",
+    "renderBasename": "SpeakerGridViewLongNamesPreview_Phone_small-8619024d.png",
+    "sha256": "1d83f9cb7c9b0fe025d18590ec02d1ae9df1bb59cfd56ff195ad62975b10414b",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/speakers/SpeakersGridView.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.speakers.SpeakersGridViewKt.SpeakerGridViewLongNamesPreview_Tablet landscape": {
+    "captureLabel": "",
+    "functionName": "SpeakerGridViewLongNamesPreview",
+    "module": "shared",
+    "renderBasename": "SpeakerGridViewLongNamesPreview_Tablet_landscape-d8b6861d.png",
+    "sha256": "6dc16f1c1c1840ccad949e0b642f0ca228c372d8b76aea5d108ec93b594a2a52",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/speakers/SpeakersGridView.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.venue.VenueViewKt.VenueViewLoadedPreview_Phone (large)": {

@@ -154,6 +154,10 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `SpeakerGridViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerGridViewLoadedPreview_Phone_large-57300ee7.png" width="150" /> |
 | `SpeakerGridViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerGridViewLoadedPreview_Phone_small-2e44cd7b.png" width="150" /> |
 | `SpeakerGridViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerGridViewLoadedPreview_Tablet_landscape-c5e83e7b.png" width="150" /> |
+| `SpeakerGridViewLongNamesLargeFontPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerGridViewLongNamesLargeFontPreview_Phone_small_font_x1_3-f6d72328.png" width="150" /> |
+| `SpeakerGridViewLongNamesPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerGridViewLongNamesPreview_Phone_large-ca077717.png" width="150" /> |
+| `SpeakerGridViewLongNamesPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerGridViewLongNamesPreview_Phone_small-8619024d.png" width="150" /> |
+| `SpeakerGridViewLongNamesPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerGridViewLongNamesPreview_Tablet_landscape-d8b6861d.png" width="150" /> |
 | `VenueViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/VenueViewLoadedPreview_Phone_large-b6f27dff.png" width="150" /> |
 | `VenueViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/VenueViewLoadedPreview_Phone_small-f59709cb.png" width="150" /> |
 | `VenueViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/VenueViewLoadedPreview_Tablet_landscape-1e19528b.png" width="150" /> |

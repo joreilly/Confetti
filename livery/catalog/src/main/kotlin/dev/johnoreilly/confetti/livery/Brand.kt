@@ -44,7 +44,7 @@ val Confetti = ConferenceBrand(
 /** Every brand with a catalog; conference brands join in their own PRs. */
 val Droidcon = ConferenceBrand(
     series = "droidcon",
-    primary = Color(0xFF3DDC84), // Android green
+    primary = Color(0xFFFF6D00), // THROWAWAY: orange, to test the PR try link (was 0xFF3DDC84, Android green)
     onPrimary = Color(0xFF0E1116),
     secondary = Color(0xFFB4F54A),
     tertiary = Color(0xFF4285F4),

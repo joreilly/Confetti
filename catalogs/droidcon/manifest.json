@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797494335219,
-    "generatedAtEpochMs": 1797494335219,
-    "expiresAtEpochMs": 1800086335219,
+    "serial": 1797500572017,
+    "generatedAtEpochMs": 1797500572017,
+    "expiresAtEpochMs": 1800092572017,
     "minClient": 2,
     "contracts": [
         {
@@ -1851,63 +1851,6 @@
                     "type": "color",
                     "argb": 4283061603
                 }
-            }
-        }
-    ],
-    "placements": [
-        {
-            "id": "droidcon-london-party",
-            "placement": "home.feed",
-            "template": {
-                "designId": "droidcon-promo"
-            },
-            "data": {
-                "eyebrow": "TONIGHT",
-                "headline": "Community party at 7pm",
-                "body": "Drinks, demos and the famous droidcon quiz. Badge required.",
-                "cta": "SEE DETAILS",
-                "url": "https://london.droidcon.com/party"
-            },
-            "priority": 20,
-            "startEpochMs": 1793275200000,
-            "endEpochMs": 1793314800000,
-            "conditions": {
-                "segments": [
-                    "conference:droidconlondon2026"
-                ]
-            },
-            "frequency": {
-                "maxImpressions": 3,
-                "perSeconds": 86400
-            }
-        },
-        {
-            "id": "droidcon-sponsor-booth",
-            "placement": "speaker.footer",
-            "template": {
-                "designId": "droidcon-promo"
-            },
-            "data": {
-                "eyebrow": "SPONSOR",
-                "headline": "Meet the team at booth 12",
-                "body": "Live demos every hour, and the best stickers in the hall.",
-                "cta": "FIND BOOTH",
-                "url": "https://london.droidcon.com/partners"
-            },
-            "priority": 10,
-            "conditions": {
-                "segments": [
-                    "conference:droidconlondon2026"
-                ]
-            },
-            "rollout": {
-                "experiment": "droidcon-sponsor-2026",
-                "arm": "speaker-footer",
-                "toBasisPoints": 5000
-            },
-            "frequency": {
-                "maxImpressions": 5,
-                "perSeconds": 86400
             }
         }
     ],

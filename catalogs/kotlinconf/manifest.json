@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797494335081,
-    "generatedAtEpochMs": 1797494335081,
-    "expiresAtEpochMs": 1800086335081,
+    "serial": 1797500572035,
+    "generatedAtEpochMs": 1797500572035,
+    "expiresAtEpochMs": 1800092572035,
     "minClient": 8,
     "contracts": [
         {
@@ -2113,56 +2113,6 @@
                     "type": "color",
                     "argb": 4284175984
                 }
-            }
-        }
-    ],
-    "placements": [
-        {
-            "id": "kotlinconf-session-survey",
-            "placement": "session.footer",
-            "template": {
-                "designId": "kotlinconf-promo"
-            },
-            "data": {
-                "eyebrow": "1 minute",
-                "headline": "How was this session?",
-                "body": "Rate it and help speakers improve their talks.",
-                "cta": "Rate session",
-                "url": "https://kotlinconf.com/feedback"
-            },
-            "priority": 5,
-            "conditions": {
-                "segments": [
-                    "conference:kotlinconf2026"
-                ]
-            },
-            "frequency": {
-                "maxImpressions": 1,
-                "perSeconds": 3600
-            }
-        },
-        {
-            "id": "kotlinconf-workshops",
-            "placement": "home.feed",
-            "template": {
-                "designId": "kotlinconf-promo"
-            },
-            "data": {
-                "eyebrow": "Workshops",
-                "headline": "Hands-on Compose Multiplatform",
-                "body": "A full-day workshop the day before the conference. 12 seats left.",
-                "cta": "Book a seat",
-                "url": "https://kotlinconf.com/workshops"
-            },
-            "priority": 20,
-            "endEpochMs": 1779260400000,
-            "conditions": {
-                "segments": [
-                    "conference:kotlinconf2026"
-                ],
-                "excludeSegments": [
-                    "workshop-booked"
-                ]
             }
         }
     ],

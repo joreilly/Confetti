@@ -223,7 +223,9 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 3. **Promotions.** `catalogs/<series>/placements/` holds rules for `home.feed`, `session.footer` and
    `speaker.footer`: schedules, conference segments (`conference:<id>`), sticky rollouts and
    frequency caps, decided on the device. A promotion server could answer the same placements
-   later (`FirstDecider`).
+   later (`FirstDecider`). None ships today: the sample promotions (a sponsor booth, a party, a
+   survey, workshops) were placeholder copy and came out before testers saw them as real. Add one
+   here with a conference's real content, and its screens make room for it.
 4. **Animation and polish.** Animations are remote expressions on the player's clock, not
    recomposition: the "live" pills breathe, the KotlinConf gradient drifts and its diamond
    turns. They cost nothing on the app side and work in a widget host that can play them.

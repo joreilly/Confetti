@@ -473,7 +473,8 @@ fun KotlinConfSessionHeader() {
             .padding(20.rdp),
         verticalArrangement = RemoteArrangement.spacedBy(12.rdp),
     ) {
-        Label(text { title }, c.onSurface, size = 24, weight = FontWeight.Black, maxLines = 3)
+        // The session page is where its title is read: all of it, however many lines.
+        Label(text { title }, c.onSurface, size = 24, weight = FontWeight.Black, maxLines = Int.MAX_VALUE)
         RemoteColumn(verticalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
             Chip(text { time }, c.primary, c.onPrimary)
             RemoteBox(

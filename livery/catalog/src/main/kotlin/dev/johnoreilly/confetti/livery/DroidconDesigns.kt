@@ -357,7 +357,8 @@ fun DroidconSessionHeader() {
             modifier = RemoteModifier.fillMaxWidth().padding(16.rdp),
             verticalArrangement = RemoteArrangement.spacedBy(8.rdp),
         ) {
-            Label(text { title }, c.onSurface, size = 22, weight = FontWeight.Bold, maxLines = 3)
+            // The session page is where its title is read: all of it, however many lines.
+            Label(text { title }, c.onSurface, size = 22, weight = FontWeight.Bold, maxLines = Int.MAX_VALUE)
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(10.rdp)) {
                 Label("( WHEN? )".rs, c.tertiary, size = 12)
                 Label(text { time }, c.primary, size = 13)

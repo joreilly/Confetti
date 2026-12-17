@@ -820,6 +820,28 @@
       "variant": ""
     },
     {
+      "annotatedBasename": "SpeakerGridViewLongNamesLargeFontPreview_Phone_small_font_x1_3-f6d72328.a11y.png",
+      "cleanBasename": "SpeakerGridViewLongNamesLargeFontPreview_Phone_small_font_x1_3-f6d72328.png",
+      "findings": [],
+      "functionName": "SpeakerGridViewLongNamesLargeFontPreview",
+      "module": "shared",
+      "previewId": "dev.johnoreilly.confetti.ui.speakers.SpeakersGridViewKt.SpeakerGridViewLongNamesLargeFontPreview_Phone (small), font x1.3",
+      "rendersDir": "shared",
+      "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/speakers/SpeakersGridView.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "SpeakerGridViewLongNamesPreview_Phone_large-ca077717.a11y.png",
+      "cleanBasename": "SpeakerGridViewLongNamesPreview_Phone_large-ca077717.png",
+      "findings": [],
+      "functionName": "SpeakerGridViewLongNamesPreview",
+      "module": "shared",
+      "previewId": "dev.johnoreilly.confetti.ui.speakers.SpeakersGridViewKt.SpeakerGridViewLongNamesPreview_Phone (large)",
+      "rendersDir": "shared",
+      "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/speakers/SpeakersGridView.kt",
+      "variant": ""
+    },
+    {
       "annotatedBasename": "SpeakerItemViewLoadedPreview_Phone_large-41821238.a11y.png",
       "cleanBasename": "SpeakerItemViewLoadedPreview_Phone_large-41821238.png",
       "findings": [],

@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 127 preview(s) across 4 module(s) · 18 error(s) · 3 warning(s) · 8 info._
+_Auto-generated from `compose-preview/a11y/pr`. 129 preview(s) across 4 module(s) · 18 error(s) · 3 warning(s) · 8 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -428,6 +428,18 @@ _No findings._
 ### `SpeakerGridViewLoadedPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SpeakerGridViewLoadedPreview_Phone_large-57300ee7.a11y.png" width="400" />
+
+_No findings._
+
+### `SpeakerGridViewLongNamesLargeFontPreview`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SpeakerGridViewLongNamesLargeFontPreview_Phone_small_font_x1_3-f6d72328.a11y.png" width="400" />
+
+_No findings._
+
+### `SpeakerGridViewLongNamesPreview`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SpeakerGridViewLongNamesPreview_Phone_large-ca077717.a11y.png" width="400" />
 
 _No findings._
 

@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797500572016,
-    "generatedAtEpochMs": 1797500572016,
-    "expiresAtEpochMs": 1800092572016,
+    "serial": 1797519028328,
+    "generatedAtEpochMs": 1797519028328,
+    "expiresAtEpochMs": 1800111028328,
     "contracts": [
         {
             "id": "confetti/break",
@@ -1392,8 +1392,8 @@
             ]
         },
         {
-            "sha256": "71246ee283992865b062c5f1f4d5c67a746262dd8100e02ee199419117f74776",
-            "bytes": 2057,
+            "sha256": "ce7e459166a1853af614186c80aaee3cec521cce01af63155aba6bbfecf64111",
+            "bytes": 2052,
             "designId": "confetti-session-header",
             "contract": "confetti/session-header@1",
             "target": {

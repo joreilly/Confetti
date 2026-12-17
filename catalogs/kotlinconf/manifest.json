@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797500572035,
-    "generatedAtEpochMs": 1797500572035,
-    "expiresAtEpochMs": 1800092572035,
+    "serial": 1797519028458,
+    "generatedAtEpochMs": 1797519028458,
+    "expiresAtEpochMs": 1800111028458,
     "minClient": 8,
     "contracts": [
         {
@@ -1606,8 +1606,8 @@
             ]
         },
         {
-            "sha256": "f4b361535a4ab13af9461dfbb043cdbb7bf387e5f91b9c9e8f5f1e5d9888d88a",
-            "bytes": 2555,
+            "sha256": "4166bcb893e482d9f5eba0b23b8fc5c800b65cbd9a0166863b4dfa58621a74ea",
+            "bytes": 2550,
             "designId": "kotlinconf-session-header",
             "contract": "confetti/session-header@1",
             "target": {

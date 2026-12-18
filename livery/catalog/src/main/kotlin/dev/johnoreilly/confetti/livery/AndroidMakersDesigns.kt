@@ -11,6 +11,7 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteContentScale
 import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
+import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.border
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
@@ -130,7 +131,13 @@ fun AndroidMakersSession() {
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(16.rdp))
             .background(c.surface)
-            .border(1.rdp, c.onSurface.copy(alpha = 0.12f.rf), RemoteRoundedCornerShape(16.rdp))
+            // The card's outline takes the live colour while the session is on.
+            .border(1.rdp, liveOutline(flag { live }, c.primary, otherwise = c.onSurface.copy(alpha = 0.12f.rf)), RemoteRoundedCornerShape(16.rdp))
+            // A folded corner while it's bookmarked.
+            .drawWithContent {
+                drawContent()
+                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 16)
+            }
             .clickable(action { open }),
     ) {
         // The stub: the time, and the room under it, in a coral-tinted column of their own.
@@ -250,7 +257,7 @@ fun AndroidMakersBreak() {
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(14.rdp),
     ) {
-        BreakIcon(c.primary, size = 20)
+        AnimatedBreakIcon(c.primary, steam = c.muted)
         RemoteColumn(modifier = RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
             Label(text { title }, c.onSurface, size = 15, weight = FontWeight.Bold, maxLines = 2)
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {

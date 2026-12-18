@@ -12,6 +12,7 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteContentScale
 import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
+import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.border
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
@@ -137,7 +138,17 @@ fun DevFestSession() {
     val c = dfColors()
     val bookmarked = flag { bookmarked }
     RemoteRow(
-        modifier = RemoteModifier.fillMaxWidth().card(c).clickable(action { open }),
+        modifier = RemoteModifier
+            .fillMaxWidth()
+            .card(c)
+            // An outline in the live colour while it's on.
+            .border(1.5f.rdp, liveOutline(flag { live }, c.secondary), Outline)
+            // A folded corner while it's bookmarked.
+            .drawWithContent {
+                drawContent()
+                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 12)
+            }
+            .clickable(action { open }),
         verticalAlignment = RemoteAlignment.CenterVertically,
     ) {
         RemoteColumn(
@@ -232,8 +243,18 @@ fun DevFestBreak() {
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(14.rdp),
     ) {
+        val coffee = inputBool(BreakContract.coffee)
+        val social = inputBool(BreakContract.social)
         RemoteBox(
-            modifier = RemoteModifier.size(40.rdp, 40.rdp).clip(RemoteCircleShape).background(tint(YellowColor, 0.3f)),
+            modifier = RemoteModifier
+                .size(40.rdp, 40.rdp)
+                .clip(RemoteCircleShape)
+                .background(tint(YellowColor, 0.3f))
+                // Steam from the cup on a coffee break, party lights round the 🎉 at a social.
+                .drawWithContent {
+                    drawContent()
+                    breakEffects(coffee, social, steam = c.muted)
+                },
             contentAlignment = RemoteAlignment.Center,
         ) { BreakIcon(c.onSurface) }
         RemoteColumn(modifier = RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {

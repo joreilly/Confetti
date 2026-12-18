@@ -73,7 +73,11 @@ fun ListSectionHeader(
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation? = null,
 ) {
-    val native = @Composable { SectionHeader(text, modifier, transformation) }
+    val native = @Composable {
+        // Inside a Livery slot (its fallback), the slot has already laid out and transformed the item.
+        val inSlot = LocalSlotAppliesItemTransformation.current
+        SectionHeader(text, if (inSlot) Modifier.fillMaxWidth() else modifier, transformation.takeUnless { inSlot })
+    }
     if (conference == null) return native()
-    components.SectionHeader(conference, text, modifier, native)
+    components.SectionHeader(conference, text, modifier, transformation, native)
 }

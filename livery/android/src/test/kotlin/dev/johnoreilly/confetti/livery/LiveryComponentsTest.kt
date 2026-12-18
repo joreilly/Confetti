@@ -104,9 +104,9 @@ class LiveryComponentsTest {
         }.koin
         val components = koin.get<ConferenceComponents>()
         assertTrue(components is SduiComponents)
-        // No Remote Config value (no Firebase here): the app draws its own composables, Livery unbuilt.
+        // No Remote Config value (no Firebase here): Livery draws, built only once a slot draws it.
         components as SduiComponents
-        assertEquals(SduiExperiment.NATIVE, components.armFor("droidconlondon2025"))
+        assertEquals(SduiExperiment.LIVERY, components.armFor("droidconlondon2025"))
         assertFalse(components.liveryStarted)
     }
 

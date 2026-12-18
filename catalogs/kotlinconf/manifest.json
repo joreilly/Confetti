@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797615338485,
-    "generatedAtEpochMs": 1797615338485,
-    "expiresAtEpochMs": 1800207338485,
+    "serial": 1797616478004,
+    "generatedAtEpochMs": 1797616478004,
+    "expiresAtEpochMs": 1800208478004,
     "minClient": 8,
     "contracts": [
         {
@@ -1272,8 +1272,8 @@
     ],
     "templates": [
         {
-            "sha256": "749c2e48fdb687d6a6cfabf88fc48cb9b97153a83246363368a369f1f5072a4c",
-            "bytes": 2336,
+            "sha256": "2ea1be2c8525bc230febc9dedf0769d623f708483c0a8749b1877143ed0feac0",
+            "bytes": 3761,
             "designId": "kotlinconf-break",
             "contract": "confetti/break@1",
             "target": {
@@ -1671,8 +1671,8 @@
             }
         },
         {
-            "sha256": "8d3f08f5731cc3d8dbf1cacdeec84b3bf74adaf5f22c95ead061f62adb85aae6",
-            "bytes": 4208,
+            "sha256": "e14a4c147df12c26e8e6ca1376b2dc61407ab879bc141a458a48e992d01a132b",
+            "bytes": 4643,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1694,8 +1694,8 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "bookmarked",
-                "time",
                 "live",
+                "time",
                 "room",
                 "title",
                 "speakerList.count",
@@ -1830,8 +1830,8 @@
             ]
         },
         {
-            "sha256": "6179a16f87f70c39a2cb7c4aa0fc4b4c2f3664653ff5ca802ab658fea158f9c6",
-            "bytes": 12957,
+            "sha256": "364249c3e83cd591e13ada9d4df3fe9acb05e2f70085acb42d10fc0e47dfd277",
+            "bytes": 13392,
             "designId": "kotlinconf-session-confetti-talk",
             "contract": "confetti/session@1",
             "target": {
@@ -1853,8 +1853,8 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "bookmarked",
-                "time",
                 "live",
+                "time",
                 "room",
                 "title",
                 "speakerList.count",
@@ -1958,8 +1958,8 @@
             }
         },
         {
-            "sha256": "00e6adf6f9a03f51140abee769059f2b28e2da2d5fc98c2056c69062ff920c52",
-            "bytes": 4409,
+            "sha256": "88018b8b9eec7d23683735820c0dd54f00097bf6457802d8a5c49201eb757673",
+            "bytes": 4887,
             "designId": "kotlinconf-session-keynote",
             "contract": "confetti/session@1",
             "target": {
@@ -2012,8 +2012,8 @@
             ]
         },
         {
-            "sha256": "bc9ee2e02a0b29518e6c908517815b632f9d1350b8f9915939a9b1679567a107",
-            "bytes": 4318,
+            "sha256": "fb8603baf14b7c47202cbd91216c6e75630bdf782c0f584f92f488903ddfd399",
+            "bytes": 4753,
             "designId": "kotlinconf-session-lightning",
             "contract": "confetti/session@1",
             "target": {
@@ -2035,8 +2035,8 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "bookmarked",
-                "time",
                 "live",
+                "time",
                 "room",
                 "title",
                 "speakerList.count",

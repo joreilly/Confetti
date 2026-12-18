@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797615338523,
-    "generatedAtEpochMs": 1797615338523,
-    "expiresAtEpochMs": 1800207338523,
+    "serial": 1797616477958,
+    "generatedAtEpochMs": 1797616477958,
+    "expiresAtEpochMs": 1800208477958,
     "minClient": 9,
     "contracts": [
         {
@@ -1092,13 +1092,6 @@
                 "session": "450710"
             },
             "install": "Always",
-            "audience": [
-                {
-                    "match": {
-                        "conference": "androidmakers2023"
-                    }
-                }
-            ],
             "examples": [
                 "androidmakers"
             ]
@@ -1611,8 +1604,8 @@
     ],
     "templates": [
         {
-            "sha256": "a08b9e8528a4513c8c84d0b7fa0b089c893b1f75513ff13e919127d1ff0d7150",
-            "bytes": 2086,
+            "sha256": "f7412bb95fa7f1371109fc4e0fec9be2af3227d6af862bbf5a3e948160796b99",
+            "bytes": 3511,
             "designId": "androidmakers-break",
             "contract": "confetti/break@1",
             "target": {
@@ -1736,8 +1729,8 @@
             ]
         },
         {
-            "sha256": "bc165ab4550b14c640ceb2b5b41de2d4137da72cefa3d2c7eb2cdddd556527e1",
-            "bytes": 4011,
+            "sha256": "c69ed1056315a23c050cd152bf2f9055def51d9923f9cbd472aca1d72f1bf1be",
+            "bytes": 4392,
             "designId": "androidmakers-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1759,9 +1752,9 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "bookmarked",
+                "live",
                 "time",
                 "room",
-                "live",
                 "title",
                 "speakerList.count",
                 "speakerList.0.id",
@@ -1782,8 +1775,8 @@
             ]
         },
         {
-            "sha256": "e96166616d6a237a4546625d5506554a25268de6fe7a1e4ce8aea014fd3b704f",
-            "bytes": 12760,
+            "sha256": "7103e71678465f53877c3049253edbcd04df7ac22e86e43ae8890d221043029d",
+            "bytes": 13141,
             "designId": "androidmakers-session-confetti-talk",
             "contract": "confetti/session@1",
             "target": {
@@ -1805,9 +1798,9 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "bookmarked",
+                "live",
                 "time",
                 "room",
-                "live",
                 "title",
                 "speakerList.count",
                 "speakerList.0.id",
@@ -1963,8 +1956,8 @@
             ]
         },
         {
-            "sha256": "0def4749c3d4dbeb23525b6744f63c7f993cdd2bb92bbc29a2af9a1f99221ad1",
-            "bytes": 2487,
+            "sha256": "4d24cf04ca0268c69e2b6220daf5415fe3d9e437f89b1283b898a804949b19b6",
+            "bytes": 3815,
             "designId": "confetti-break",
             "contract": "confetti/break@1",
             "target": {
@@ -2236,8 +2229,8 @@
             }
         },
         {
-            "sha256": "e341a2cdc48741be53f05d5d82e7cb1480140c9767837a70c16c8320dbac1a33",
-            "bytes": 4051,
+            "sha256": "51b775f5905abca94e81389845fefb8654afa4f83067ee8b21d82187c3e6e174",
+            "bytes": 4495,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2259,8 +2252,8 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "bookmarked",
-                "time",
                 "live",
+                "time",
                 "room",
                 "title",
                 "speakerList.count",
@@ -2687,8 +2680,8 @@
             ]
         },
         {
-            "sha256": "ad54d888f8caefee819b36e9a55fc20ee5c844bf9c4bcf3fcbb234fe9361fbcb",
-            "bytes": 2269,
+            "sha256": "170532cd9562bf51368066017144e12db3d90f53b2912ed362bc44eee8655a6a",
+            "bytes": 3597,
             "designId": "devfest-break",
             "contract": "confetti/break@1",
             "target": {
@@ -2812,8 +2805,8 @@
             ]
         },
         {
-            "sha256": "c0a91fb8cdf6cbf4567f93a2134faeae797b80b77aa26a1e6b4d59361fca93fe",
-            "bytes": 3957,
+            "sha256": "d698f17aa94866ec832b17ef327eea76904c3a35f7402723518d876ff6ed1dad",
+            "bytes": 4383,
             "designId": "devfest-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2835,8 +2828,8 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "bookmarked",
-                "time",
                 "live",
+                "time",
                 "room",
                 "title",
                 "speakerList.count",

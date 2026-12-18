@@ -152,7 +152,7 @@ class LiveryComponents(
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) {
         val catalog = styling.catalog(conference)
-        catalog?.let { LaunchedEffect(it) { it.watchDesigns() } }
+        catalog?.let { LaunchedEffect(it, conference) { it.watchDesigns(conference) } }
         LiveryConferenceTheme(catalog, native, conference, themeColor, content)
     }
 
@@ -161,7 +161,7 @@ class LiveryComponents(
      * screens draw chosen and prepared, so their first frames are the conference's designs.
      */
     override suspend fun prepare(conference: String) {
-        styling.catalog(conference)?.awaitWarm()
+        styling.catalog(conference)?.awaitWarm(conference)
     }
 
     /** Whether the server has served [conference]'s catalog ([LiveryStyling.SeriesCatalog.served]). */

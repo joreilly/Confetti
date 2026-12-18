@@ -35,6 +35,7 @@ import dev.johnoreilly.confetti.preview.johnOreillySpeaker
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
 import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
+import dev.johnoreilly.confetti.ui.livery.LiveryEvents
 import dev.johnoreilly.confetti.ui.livery.toSeed
 import dev.johnoreilly.confetti.ui.icons.AccessTime
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
@@ -104,9 +105,9 @@ class LiveryComponentsTest {
         }.koin
         val components = koin.get<ConferenceComponents>()
         assertTrue(components is SduiComponents)
-        // No Remote Config value (no Firebase here): the app draws its own composables, Livery unbuilt.
+        // No Remote Config value (no Firebase here): Livery draws, built only once a slot draws it.
         components as SduiComponents
-        assertEquals(SduiExperiment.NATIVE, components.armFor("droidconlondon2025"))
+        assertEquals(SduiExperiment.LIVERY, components.armFor("droidconlondon2025"))
         assertFalse(components.liveryStarted)
     }
 
@@ -278,6 +279,40 @@ class LiveryComponentsTest {
         }
         val impression = synchronized(logged) { logged.first { it.id == "livery_impression" } }
         assertEquals(SduiExperiment.LIVERY, impression.properties["exp_${SduiExperiment.ID}"])
+        // Where each was served: the conference, its catalog, and that catalog's publish (the
+        // bundled copy's serial is 0), beside the design and its template's hash.
+        val byDesign = synchronized(logged) { logged.filter { it.id == "livery_impression" }.associateBy { it.properties["design_id"] } }
+        for ((design, conference, catalog) in listOf(
+            Triple("kotlinconf-session", "kotlinconf2026", "kotlinconf"),
+            Triple("droidcon-session", "droidconlondon2025", "droidcon"),
+            Triple("confetti-session", "fosdem2025", "confetti"),
+        )) {
+            val e = byDesign.getValue(design)
+            assertEquals(design, conference, e.properties[LiveryEvents.CONFERENCE])
+            assertEquals(design, catalog, e.properties[LiveryEvents.CATALOG])
+            assertTrue(design, e.properties[LiveryEvents.SERIAL] is Long)
+            assertEquals(design, 12, (e.properties["template"] as String).length)
+        }
+    }
+
+    /**
+     * A conference with designs made for it in the base catalog (their audience, `conference=devfest*`)
+     * draws them, by the conference fact every slot sends: no series, catalog or code of its own.
+     */
+    @Test fun aConferenceWithDesignsMadeForItDrawsThem() {
+        val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column {
+                    components.SessionCard(card("devfestlyon2026"))
+                    components.SessionCard(card("androidmakers2026"))
+                    components.SessionCard(card("fosdem2025"))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+        val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        assertEquals(listOf("devfest-session", "androidmakers-session", "confetti-session"), tags.map { it.substringAfterLast(':') })
     }
 
     /**
@@ -655,7 +690,7 @@ class LiveryComponentsTest {
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 // What the app's ConferenceTheme does for a conference's screens: watch (and warm) its catalog.
-                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns() }
+                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns(conference) }
                 if (opened) {
                     components.SessionHeader(SessionHeaderModel(conference, sessionDetails, onRoomClick = {}))
                 } else {
@@ -667,7 +702,7 @@ class LiveryComponentsTest {
         // The agenda's catalog has warmed: it knows the header's design before any page shows one.
         val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
         compose.waitUntil(10_000) {
-            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null) } != null
+            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags(), conference = conference), header, dark = false, app = null) } != null
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false

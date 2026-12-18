@@ -9,6 +9,9 @@ import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.wear.compose.material3.SurfaceTransformation
+import dev.johnoreilly.confetti.wear.components.LocalSlotAppliesItemTransformation
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.livery.ConferenceSeries
@@ -49,13 +52,14 @@ class WearLiveryComponents(
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
+        transformation: SurfaceTransformation?,
         native: @Composable (SlotTracker) -> Unit,
     ) = Wear {
         ConferenceSlot(
             styling = styling,
             conference = conference,
             data = session.toSessionCard(currentTime, isBookmarked),
-            modifier = modifier,
+            modifier = modifier.transformedBy(transformation),
             identity = session.id,
             specific = WEAR,
             seriesDefault = false,
@@ -65,12 +69,21 @@ class WearLiveryComponents(
             ),
             // Where the series has no Wear design: Confetti's card, its taps reported through the
             // slot's tracker (design_id=native, exp_sdui=livery), as the phone's rows are.
-        ) { tracker -> native(tracker) }
+        ) { tracker -> InSlot { native(tracker) } }
     }
 
     @Composable
-    override fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit) = Wear {
-        ConferenceSlot(styling, conference, SectionCard(text), modifier, identity = text, specific = WEAR, seriesDefault = false) { _ -> native() }
+    override fun SectionHeader(
+        conference: String,
+        text: String,
+        modifier: Modifier,
+        transformation: SurfaceTransformation?,
+        native: @Composable () -> Unit,
+    ) = Wear {
+        ConferenceSlot(
+            styling, conference, SectionCard(text), modifier.transformedBy(transformation),
+            identity = text, specific = WEAR, seriesDefault = false,
+        ) { _ -> InSlot { native() } }
     }
 
     @Composable
@@ -101,13 +114,30 @@ class WearLiveryComponents(
      */
     override suspend fun prepare(conference: String) {
         val catalog = styling.catalog(conference) ?: return
-        if (watched.add(catalog.series)) scope.launch { catalog.watchDesigns() }
-        catalog.awaitWarm()
+        if (watched.add(catalog.series)) scope.launch { catalog.watchDesigns(conference) }
+        catalog.awaitWarm(conference)
     }
 
     /** The slots in the series' dark pack: a watch has no phone `MaterialTheme` to judge it from. */
     @Composable
     private fun Wear(content: @Composable () -> Unit) = CompositionLocalProvider(LocalSlotsDark provides true, content = content)
+
+    /** Confetti's own composable as a slot's fallback: the slot has laid out and transformed the item. */
+    @Composable
+    private fun InSlot(content: @Composable () -> Unit) =
+        CompositionLocalProvider(LocalSlotAppliesItemTransformation provides true, content = content)
+
+    /**
+     * The list's scroll transformation on a slot, as Wear's own cards take it: the container's
+     * scale, slide and fade, then the content's fade. Without it a design keeps its full size at
+     * the screen's edges while the item's height shrinks, and spills over its neighbours. A design
+     * paints its own background, so there's no container painter to morph.
+     */
+    private fun Modifier.transformedBy(transformation: SurfaceTransformation?): Modifier =
+        if (transformation == null) this
+        else this
+            .graphicsLayer { with(transformation) { applyContainerTransformation() } }
+            .graphicsLayer { with(transformation) { applyContentTransformation() } }
 
     private companion object {
         /** A watch's designs: tagged for the device, beside their series. */
@@ -163,14 +193,20 @@ class WearSduiComponents(
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
+        transformation: SurfaceTransformation?,
         native: @Composable (SlotTracker) -> Unit,
-    ) = pick(conference).SessionCard(conference, session, currentTime, isBookmarked, onOpen, onToggleBookmark, modifier, native)
+    ) = pick(conference).SessionCard(conference, session, currentTime, isBookmarked, onOpen, onToggleBookmark, modifier, transformation, native)
 
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
     @Composable
-    override fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit) =
-        pick(conference).SectionHeader(conference, text, modifier, native)
+    override fun SectionHeader(
+        conference: String,
+        text: String,
+        modifier: Modifier,
+        transformation: SurfaceTransformation?,
+        native: @Composable () -> Unit,
+    ) = pick(conference).SectionHeader(conference, text, modifier, transformation, native)
 
     @Composable
     override fun SessionHeader(conference: String, session: SessionDetails, modifier: Modifier, native: @Composable () -> Unit) =
@@ -201,6 +237,7 @@ class TrackedNativeWearComponents(
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
+        transformation: SurfaceTransformation?,
         native: @Composable (SlotTracker) -> Unit,
     ) {
         val tracker = remember(conference) { tracking.tracker(conference, SessionContract, arm, fellBack) }

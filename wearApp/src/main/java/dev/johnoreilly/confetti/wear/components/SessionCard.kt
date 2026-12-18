@@ -70,14 +70,17 @@ fun SessionCard(
     transformation: SurfaceTransformation? = null,
 ) {
     // Confetti's own card, its open and bookmark taps reported through the tracker it's drawn with.
+    // Inside a Livery slot (its fallback), the slot has already laid out and transformed the item.
     val native = @Composable { tracker: SlotTracker ->
+        val inSlot = LocalSlotAppliesItemTransformation.current
         NativeSessionCard(
             session,
             { id -> tracker.action(SessionContract.open); sessionSelected(id) },
             currentTime, isBookmarked,
             addBookmark?.let { add -> { id: String -> tracker.action(SessionContract.bookmark); add(id) } },
             removeBookmark?.let { remove -> { id: String -> tracker.action(SessionContract.bookmark); remove(id) } },
-            modifier, timeDisplay, placeholderState, transformation,
+            if (inSlot) Modifier.fillMaxWidth() else modifier, timeDisplay, placeholderState,
+            transformation.takeUnless { inSlot },
         )
     }
     if (session == null || conference == null || session.isBreak()) return native(SlotTracker.None)
@@ -93,6 +96,7 @@ fun SessionCard(
             null
         },
         modifier = modifier,
+        transformation = transformation,
         native = native,
     )
 }

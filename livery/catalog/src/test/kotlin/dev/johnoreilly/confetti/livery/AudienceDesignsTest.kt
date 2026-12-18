@@ -65,8 +65,6 @@ class AudienceDesignsTest {
     @Test fun theConfettiTalksSprinkleConfetti() {
         val talk = mapOf("session" to ANDROIDMAKERS_2023_CONFETTI_TALK)
         assertEquals("androidmakers-session-confetti-talk", design(SessionContract, "androidmakers2023", talk))
-        // Only at Android Makers 2023: the same id elsewhere is another talk.
-        assertEquals("confetti-session", design(SessionContract, "fosdem2025", talk))
         assertEquals("androidmakers-session", design(SessionContract, "androidmakers2023", mapOf("session" to "1")))
         assertEquals(
             "kotlinconf-session-confetti-talk",

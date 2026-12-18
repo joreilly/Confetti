@@ -196,6 +196,6 @@ catalogsDir.asFile.listFiles { f -> f.isDirectory }.orEmpty().map { it.name }.so
 // publisher builds them, to check what Livery's own selector picks from them (the shader template,
 // its fallback, a design made for some conferences, the default design).
 tasks.named<Test>("test") {
-    dependsOn("buildLiveryChannelKotlinconf", "buildLiveryChannelConfetti", "buildLiveryChannelDroidcon")
+    dependsOn("buildLiveryChannelKotlinconf", "buildLiveryChannelConfetti")
     systemProperty("livery.channels", channelsDir.get().asFile.absolutePath)
 }

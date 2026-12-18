@@ -102,7 +102,6 @@ fun ConfettiSession() {
     val c = colors()
     val bookmarked = flag { bookmarked }
     val live = flag { live }
-    val bookmarkPressedAt = rememberBookmarkPress()
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
@@ -110,14 +109,10 @@ fun ConfettiSession() {
             .background(c.surface)
             // A red outline while the talk is on air (clear otherwise).
             .border(1.5f.rdp, onAirOutline(live), RemoteRoundedCornerShape(12.rdp))
-            // Stars from the bookmark button (its centre: 8dp padding + half its 40dp) when bookmarking.
+            // A folded corner while it's bookmarked.
             .drawWithContent {
                 drawContent()
-                starBurst(
-                    bookmarkPressedAt, bookmarked,
-                    originX = width - 28.rdp.toPx(), originY = height / 2f,
-                    colors = listOf(c.primary, c.secondary, c.tertiary),
-                )
+                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 12)
             }
             .clickable(action { open }),
         verticalAlignment = RemoteAlignment.CenterVertically,
@@ -136,7 +131,7 @@ fun ConfettiSession() {
             Chip(text { tag }, c.tertiary.copy(alpha = 0.15f.rf), c.tertiary, corner = 8)
         }
         RemoteBox(
-            modifier = RemoteModifier.padding(8.rdp).size(40.rdp, 40.rdp).bookmarkPress(bookmarkPressedAt).clickable(action { bookmark }),
+            modifier = RemoteModifier.padding(8.rdp).size(40.rdp, 40.rdp).clickable(action { bookmark }),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("★".rs, "☆".rs), bookmarked.select(c.primary, c.muted), size = 22)

@@ -121,7 +121,8 @@ fun ConfettiSession() {
             Chip(text { tag }, c.tertiary.copy(alpha = 0.15f.rf), c.tertiary, corner = 8)
         }
         RemoteBox(
-            modifier = RemoteModifier.padding(8.rdp).size(40.rdp, 40.rdp).clickable(action { bookmark }),
+            // Hidden where the app has no bookmarks (a TV display).
+            modifier = RemoteModifier.visibility(flag { bookmarkable }.visibleIf()).padding(8.rdp).size(40.rdp, 40.rdp).clickable(action { bookmark }),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("★".rs, "☆".rs), bookmarked.select(c.primary, c.muted), size = 22)

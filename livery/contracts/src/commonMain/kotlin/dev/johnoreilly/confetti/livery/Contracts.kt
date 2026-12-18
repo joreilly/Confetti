@@ -110,8 +110,10 @@ abstract class ConfettiContract(
     protected fun string(name: String, required: Boolean = false, maxLength: Int, description: String? = null) =
         add(Input(name, InputType.String, required, maxLength, description = description))
 
-    protected fun bool(name: String, default: Boolean = false, description: String? = null) =
-        add(Input(name, InputType.Bool, default = JsonPrimitive(default), description = description))
+    protected fun bool(name: String, default: Boolean = false, description: String? = null, since: Int = 0) =
+        add(Input(name, InputType.Bool, default = JsonPrimitive(default), description = description, since = since)).also {
+            check(since in 0..minor) { "$id input $name: since $since is not in 0..$minor" }
+        }
 
     protected fun int(name: String, default: Int, description: String? = null) =
         add(Input(name, InputType.Int, default = JsonPrimitive(default), description = description))
@@ -250,7 +252,7 @@ object ConferenceContract : ConfettiContract("confetti/conference", 1, 0, "Confe
 }
 
 /** One session: agenda rows, bookmarks, the "next up" widget and tile. */
-object SessionContract : ConfettiContract("confetti/session", 1, 1, "Session card", DataSource.App, "session") {
+object SessionContract : ConfettiContract("confetti/session", 1, 2, "Session card", DataSource.App, "session") {
     val title = string("title", required = true, maxLength = 120)
     val speakers = string("speakers", maxLength = 80, description = "names, comma separated; for templates before minor 1, which read speakerList")
     val room = string("room", maxLength = 30)
@@ -258,6 +260,12 @@ object SessionContract : ConfettiContract("confetti/session", 1, 1, "Session car
     val tag = string("tag", maxLength = 24)
     val live = bool("live")
     val bookmarked = bool("bookmarked")
+
+    /**
+     * Whether the app can bookmark here: false on a TV display, which has no bookmarks, so a design
+     * hides its bookmark button. Apps before minor 2 don't send it, and keep the button.
+     */
+    val bookmarkable = bool("bookmarkable", default = true, since = 2, description = "false where the app has no bookmarks (a TV display): hide the bookmark button")
     val open = action("open", "app:open-session")
     val bookmark = action("bookmark", "app:toggle-bookmark")
 
@@ -287,6 +295,10 @@ object SessionContract : ConfettiContract("confetti/session", 1, 1, "Session car
             speakers to "Speaker One, Speaker Two, Speaker Three, Speaker Four", room to "Room with a long name",
             time to "10:30 – 11:10", tag to "multiplatform",
             speakerList to people("A speaker name at forty characters long", "Speaker Two", "Speaker Three", "Speaker Four")),
+        // A TV display's card: nothing to bookmark, so no bookmark button.
+        "no-bookmarks" to mapOf(title to "Building adaptive apps with Compose", speakers to "Jane Doe, John Smith", room to "Hall 1",
+            time to "10:30 – 11:10", tag to "compose", live to true, bookmarkable to false,
+            speakerList to people("Jane Doe", "John Smith")),
     )
 }
 

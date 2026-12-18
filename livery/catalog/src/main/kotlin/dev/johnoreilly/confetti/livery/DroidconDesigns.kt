@@ -127,7 +127,8 @@ fun DroidconSession() {
             Chip("#".rs + input(C.tag), c.tertiary.copy(alpha = 0.18f.rf), c.tertiary, corner = 4)
         }
         RemoteBox(
-            modifier = RemoteModifier.padding(8.rdp).size(40.rdp, 40.rdp).clickable(emit(C.bookmark)),
+            // Hidden where the app has no bookmarks (a TV display).
+            modifier = RemoteModifier.visibility(inputBool(C.bookmarkable).visibleIf()).padding(8.rdp).size(40.rdp, 40.rdp).clickable(emit(C.bookmark)),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("★".rs, "☆".rs), bookmarked.select(c.secondary, c.muted), size = 22)

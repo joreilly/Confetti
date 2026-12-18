@@ -140,7 +140,7 @@ with `since` set to the new minor.
 | Contract | Data from | Inputs | Actions |
 | --- | --- | --- | --- |
 | `confetti/conference@1` | app | name, dates, location, tagline, live, ticketsUrl | tickets (open-url) |
-| `confetti/session@1` (minor 1) | app | title, speakers, room, time, tag, live, bookmarked; list `speakerList` (name, id; up to 4, since 1) | open, bookmark, openSpeaker (`id`, since 1) |
+| `confetti/session@1` (minor 2) | app | title, speakers, room, time, tag, live, bookmarked, bookmarkable (default true, since 2); list `speakerList` (name, id; up to 4, since 1) | open, bookmark, openSpeaker (`id`, since 1) |
 | `confetti/speaker@1` | app | name, tagline, photo, sessions | open |
 | `confetti/promo@1` | decision | eyebrow, headline, body, cta, url | cta (open-url), dismiss |
 | `confetti/break@1` | app | title, room, time, coffee, social, live | none |

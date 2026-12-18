@@ -122,6 +122,8 @@ fun KotlinConfKeynoteSession() {
         }
         RemoteBox(
             modifier = RemoteModifier
+                // Hidden where the app has no bookmarks (a TV display).
+                .visibility(inputBool(C.bookmarkable).visibleIf())
                 .size(40.rdp, 40.rdp)
                 .clip(RemoteCircleShape)
                 .background(bookmarked.select(onBrand, onBrand.copy(alpha = 0.2f.rf)))
@@ -241,6 +243,8 @@ fun KotlinConfSession(
         }
         RemoteBox(
             modifier = RemoteModifier
+                // Hidden where the app has no bookmarks (a TV display).
+                .visibility(inputBool(C.bookmarkable).visibleIf())
                 .size(40.rdp, 40.rdp)
                 .clip(RemoteCircleShape)
                 .background(bookmarked.select(c.primary, c.surface))

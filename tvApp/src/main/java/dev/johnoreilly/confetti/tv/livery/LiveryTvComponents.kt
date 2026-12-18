@@ -23,7 +23,7 @@ import org.koin.dsl.module
  * The display's session cards in each conference's Livery designs (`confetti/session@1`): a
  * design tagged `device=tv` where the series has one, else the series' own session card. Where the
  * conference has neither, the TV's own card draws. The TV has no session page or bookmarks, so a
- * card's actions do nothing.
+ * card's actions do nothing, and it sends `bookmarkable = false` so the designs hide their button.
  */
 class LiveryTvComponents(private val styling: LiveryStyling) : TvComponents {
     @Composable
@@ -62,6 +62,8 @@ fun TvSession.toSessionCard(live: Boolean) = SessionCard(
     live = live,
     // The TV data has no speaker ids; the TV opens nothing, so the names are enough to show.
     speakerList = speakers.mapIndexed { i, speaker -> SessionSpeaker(id = "speaker-${i + 1}", name = speaker.name) },
+    // A display has no bookmarks: the designs hide their bookmark button.
+    bookmarkable = false,
 )
 
 /**

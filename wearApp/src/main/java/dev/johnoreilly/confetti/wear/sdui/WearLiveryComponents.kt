@@ -54,7 +54,8 @@ class WearLiveryComponents(
         ConferenceSlot(
             styling = styling,
             conference = conference,
-            data = session.toSessionCard(currentTime, isBookmarked),
+            // No bookmark button where this card can't bookmark (onToggleBookmark is null).
+            data = session.toSessionCard(currentTime, isBookmarked).copy(bookmarkable = onToggleBookmark != null),
             modifier = modifier,
             identity = session.id,
             specific = WEAR,

@@ -244,6 +244,8 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
             put("id", design.id); put("contract", design.contract.ref); put("title", design.title)
             put("author", "confetti"); put("variant", design.variant); put("install", design.install)
             put("tags", buildJsonObject { put("series", design.brand.series); design.tags.forEach { (k, v) -> put(k, v) } })
+            // Review-only: the pictures draw the design's own example (and `long`), not every contract example.
+            put("examples", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(design.example)) })
         }.pretty())
         templates.forEach { t ->
             dir.resolve("${t.template.name}.rc").writeBytes(t.bytes)

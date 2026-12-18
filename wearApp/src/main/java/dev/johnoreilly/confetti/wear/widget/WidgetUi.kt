@@ -28,7 +28,7 @@ import androidx.compose.remote.creation.compose.state.rsp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.remote.creation.compose.vector.painterRemoteVector
+import androidx.compose.remote.creation.compose.vector.RemoteVectorPainter
 import androidx.compose.remote.creation.compose.text.RemoteFontWeight
 import androidx.compose.remote.creation.compose.text.RemoteTextAlign
 import androidx.compose.remote.creation.compose.text.RemoteTextOverflow
@@ -121,7 +121,7 @@ fun StepButton(
         contentAlignment = RemoteAlignment.Center,
     ) {
         val tint = if (enabled) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.38f)
-        RemoteBox(RemoteModifier.size(STEP_ICON_SIZE.rdp).background(painterRemoteVector(icon.toRemoteImageVector(), RemoteColor(tint))))
+        RemoteBox(RemoteModifier.size(STEP_ICON_SIZE.rdp).background(RemoteVectorPainter(icon.toRemoteImageVector(), RemoteColor(tint))))
     }
 }
 

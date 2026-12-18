@@ -400,7 +400,12 @@ analytics events (logcat in debug, Firebase in release):
 - `livery_impression`, `livery_viewable` and `livery_leave` with `duration_ms`;
 - `livery_action`, whose `action` is the contract action (`open`, `bookmark`, `tickets`, `cta`).
 
-Every event carries `exp_sdui` with the arm. In the native arm, Confetti's own session row
+Every event carries `exp_sdui` with the arm, and says what was served and where: `design_id`,
+`template` (the first 12 hex of the template's hash, so the exact build of the design),
+`livery_catalog` (the catalog it came from: `confetti` for the base, `droidcon`, `kotlinconf`),
+`catalog_serial` (that catalog's publish; 0 for the copy bundled in the APK) and, for a slot's
+events, `conference`. To report on them in Firebase, register them as event-scoped custom
+dimensions; DebugView shows them live from a test device. In the native arm, Confetti's own session row
 (in either arm, the livery arm's fallback rows included) reports its impression and taps under the same action names with `design_id=native`, through
 `SduiTracking`, which logs without loading Livery. So tap-through compares across arms.
 

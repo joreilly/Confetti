@@ -81,8 +81,11 @@ class LiveryStyling(
     val appVersion: Long,
     /** A stable, app-scoped id for sticky rollouts and arms; never an account id. */
     val bucketingId: String,
-    /** Every slot's events: Livery's analytics shape, a log, a test probe. */
-    val events: EventSink = EventSink {},
+    /**
+     * Every slot's events, with where they happened ([LiveryEvents]): Livery's analytics shape, a
+     * log, a test probe.
+     */
+    val events: LiveryEvents = LiveryEvents { _, _ -> },
     val images: (TemplateRepository) -> ImageResolver? = { null },
     val capabilities: PlayerCapabilities = InApp,
     /** Hosts an `open-url` action may open. */
@@ -115,8 +118,31 @@ class LiveryStyling(
             manifest = { repository.current() },
             context = { context(conference = series) },
             assigner = LocalBucketing,
-            events = events,
+            events = eventsFor(conference = null),
         )
+
+        /** The serial of the catalog revision last read ([readSerial]): which publish the slots draw from. */
+        @Volatile private var serial: Long? = null
+
+        /**
+         * Notes the current revision's serial for [eventsFor]: on [warm], and as a slot plans (so
+         * before it reports what it drew). Livery reads the manifest only from a coroutine.
+         */
+        suspend fun readSerial() {
+            serial = repository.current()?.serial ?: serial
+        }
+
+        /**
+         * Events tagged with where they happened: this catalog, its [serial] (a design's version is
+         * its catalog's publish, beside the event's own `template` hash) and the [conference].
+         */
+        fun eventsFor(conference: String?): EventSink = EventSink { e ->
+            events.emit(e, buildMap {
+                put(LiveryEvents.CATALOG, series)
+                serial?.let { put(LiveryEvents.SERIAL, it) }
+                conference?.let { put(LiveryEvents.CONFERENCE, it) }
+            })
+        }
         val planner = SlotPlanner(repository, experiments.sink, clock, experiments)
         val decider = LocalRulesDecider({ repository.current() }, MemoryFrequencyStore(), LocalBucketing)
         val imageResolver: ImageResolver? = images(repository)
@@ -142,6 +168,7 @@ class LiveryStyling(
         suspend fun warm(): Unit = coroutineScope {
             val revision = repository.revision.value
             val conference = warmConference
+            readSerial()
             val themes = async {
                 try {
                     mapOf(true to theme(true)(), false to theme(false)())
@@ -365,11 +392,19 @@ class LiveryStyling(
             specific.map { query(contract, it, conference) } + if (seriesDefault) listOf(query(contract, conference = conference)) else emptyList()
 
         /**
-         * Events through [Experiments.sink] (an `Impression` reports a catalog experiment's
-         * exposure once), each tagged `exp_sdui=livery`: the arm Firebase assigned this conference.
+         * One slot's events, for [conference] ([eventsFor]), each tagged `exp_sdui=livery`: the arm
+         * Firebase assigned this conference. An `Impression` reports a catalog experiment's
+         * exposure once, as [Experiments.sink] does.
          */
-        val slotEvents: EventSink = EventSink { e ->
-            experiments.sink.emit(e.copy(experiments = e.experiments + (SduiExperiment.ID to SduiExperiment.LIVERY)))
+        fun slotEvents(conference: String): EventSink {
+            val out = eventsFor(conference)
+            return EventSink { tagged ->
+                val e = tagged.copy(experiments = tagged.experiments + (SduiExperiment.ID to SduiExperiment.LIVERY))
+                out.emit(e)
+                if (e.type == TemplateEvent.Type.Impression) {
+                    for ((experiment, arm) in e.experiments) experiments.exposed(experiment, arm, e.atEpochMs, e.placement, e.designId)
+                }
+            }
         }
     }
 
@@ -432,10 +467,10 @@ fun ConferenceSlot(
     val contract = data.contract
     val json = remember(data) { data.toJson() }
     val queries = remember(catalog, contract, specific, seriesDefault, conference) { catalog.queries(contract, specific, seriesDefault, conference) }
-    val host = rememberHost(styling, catalog, actions)
+    val host = rememberHost(styling, catalog, conference, actions)
     val colors = rememberSlotColors()
     // When this conference has no template for the slot, the composable draws, still tracked.
-    val native = remember(catalog, contract) { nativeTracker(styling, catalog, contract) }
+    val native = remember(catalog, contract, conference) { nativeTracker(styling, catalog.slotEvents(conference), contract) }
     // Re-planned when the data or the colours change, and on a refreshed catalog (LiverySlot
     // watches the repository's revision): a mode switch or a new wallpaper recolours live.
     // slotId: a card scrolled away and back draws its last answer at once, not Confetti's row first.
@@ -451,13 +486,14 @@ fun ConferenceSlot(
         // the brief placeholder before a template arrives, and isn't counted.
         if (reason != null) {
             LaunchedEffect(contract, identity) {
-                catalog.slotEvents.emit(TemplateEvent(
+                catalog.slotEvents(conference).emit(TemplateEvent(
                     TemplateEvent.Type.Impression, styling.clock.nowEpochMs(), designId = SduiExperiment.NATIVE_DESIGN, detail = contract.ref,
                 ))
             }
         }
         draw(native)
     }) {
+        catalog.readSerial()
         catalog.planner.forAppData(queries, json, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
     }
 }
@@ -472,12 +508,12 @@ private val WarmContracts = listOf(
 
 private fun nativeTracker(
     styling: LiveryStyling,
-    catalog: LiveryStyling.SeriesCatalog,
+    events: EventSink,
     contract: ConfettiContract,
 ): SlotTracker = SlotTracker { action, args ->
     require(contract.actions[action.name] === action) { "${action.name} is not an action of ${contract.ref}" }
     // Only an argument the contract declares reaches analytics, as with a template (PROTOCOL §7).
-    catalog.slotEvents.emit(TemplateEvent(
+    events.emit(TemplateEvent(
         TemplateEvent.Type.Action, styling.clock.nowEpochMs(), designId = SduiExperiment.NATIVE_DESIGN,
         action = action.name, detail = contract.ref, args = args.filterKeys { it == action.arg },
     ))
@@ -501,12 +537,13 @@ fun PromoSlot(
     if (dismissed) return
     LaunchedEffect(catalog) { catalog.refreshIfDue() }
     val uriHandler = LocalUriHandler.current
-    val host = rememberHost(styling, catalog, mapOf(
+    val host = rememberHost(styling, catalog, conference, mapOf(
         PromoContract.ctaAction to { args -> args["url"]?.let(uriHandler::openUri) },
         PromoContract.dismiss to { _ -> dismissed = true },
     ))
     val colors = rememberSlotColors()
     LiverySlot(key = Triple(placement, conference, colors), host = host, modifier = modifier) {
+        catalog.readSerial()
         val decision = catalog.decider.decide(placement, styling.context(conference, segments))
             ?: return@LiverySlot PlanResult.Fallback("no decision for $placement")
         catalog.planner.forDecision(catalog.query(PromoContract, conference = conference), decision, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
@@ -555,11 +592,11 @@ private val ActionKinds = listOf(
 )
 
 @Composable
-private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCatalog, actions: ActionHandlers): LiveryHost {
+private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCatalog, conference: String, actions: ActionHandlers): LiveryHost {
     // The latest handlers, so a recomposition with new lambdas never rebuilds the host.
     val current by rememberUpdatedState(actions)
-    return remember(styling, catalog) {
-        val events = catalog.slotEvents
+    return remember(styling, catalog, conference) {
+        val events = catalog.slotEvents(conference)
         LiveryHost(
             repository = catalog.repository,
             actions = ActionRouter(

@@ -8,9 +8,9 @@ import com.google.firebase.remoteconfig.remoteConfig
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.livery.LiveryAnalyticsEvent
+import dev.johnoreilly.confetti.ui.livery.LiveryEvents
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import ee.schimke.livery.client.AnalyticsEventSink
 import ee.schimke.livery.client.AnalyticsSink
 import ee.schimke.livery.client.AndroidBundled
 import ee.schimke.livery.client.Clock
@@ -236,7 +236,7 @@ fun confettiLiveryStyling(
         locale = Locale.getDefault().toLanguageTag(),
         appVersion = appVersion(app),
         bucketingId = bucketingId(app),
-        events = AnalyticsEventSink(AnalyticsSink { name, params -> analytics.logEvent(LiveryAnalyticsEvent(name, params)) }),
+        events = LiveryEvents.analytics(AnalyticsSink { name, params -> analytics.logEvent(LiveryAnalyticsEvent(name, params)) }),
         // Speaker photos come from the conference data's own hosts (sessionize.com redirects to
         // cdn.sessionize.com; subdomains match). A catalog image proxy would replace this list.
         images = { repository ->

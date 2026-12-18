@@ -183,7 +183,7 @@ fun checkContracts(captured: List<CapturedTemplate>, catalog: File, brand: Confe
     // Placements name a design that exists and carry data its contract accepts.
     catalog.resolve("placements").listFiles { f -> f.extension == "json" }.orEmpty().forEach { f ->
         val rule = json.decodeFromString<PlacementRule>(f.readText())
-        val design = AllDesigns.find { it.id == rule.template.designId && it.brand == brand }
+        val design = AllDesigns.find { it.id == rule.template.designId && it.brand.series == brand.series }
         if (design == null) problems += "${brand.series}/placements/${f.name}: no ${brand.series} design ${rule.template.designId}"
         else runCatching { bind(design.contract, rule.data) }.onFailure { problems += "placements/${f.name}: ${it.message}" }
     }
@@ -232,7 +232,7 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
         AllContracts.forEach { dir.resolve("${it.fileName}.json").writeText(it.toJson().pretty()) }
     }
 
-    val captured = AllDesigns.filter { it.brand == brand }.flatMap { d -> d.templates.map { capture(d, it) } }
+    val captured = AllDesigns.filter { it.brand.series == brand.series }.flatMap { d -> d.templates.map { capture(d, it) } }
     val problems = checkContracts(captured, catalog, brand)
     if (problems.isNotEmpty()) error("Contract problems:\n  " + problems.joinToString("\n  "))
 
@@ -244,6 +244,9 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
             put("id", design.id); put("contract", design.contract.ref); put("title", design.title)
             put("author", "confetti"); put("variant", design.variant); put("install", design.install)
             put("tags", buildJsonObject { put("series", design.brand.series); design.tags.forEach { (k, v) -> put(k, v) } })
+            if (design.audience.isNotEmpty()) put("audience", buildJsonArray {
+                add(buildJsonObject { put("match", buildJsonObject { design.audience.forEach { (k, v) -> put(k, v) } }) })
+            })
         }.pretty())
         templates.forEach { t ->
             dir.resolve("${t.template.name}.rc").writeBytes(t.bytes)

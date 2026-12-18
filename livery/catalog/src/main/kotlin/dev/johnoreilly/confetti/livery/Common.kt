@@ -35,6 +35,8 @@ import ee.schimke.composeai.rccreation.compose.state.rsp
 import ee.schimke.composeai.rccreation.compose.state.sin
 import ee.schimke.composeai.rccreation.compose.text.RemoteFontFamily
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -59,6 +61,31 @@ fun brandColors(brand: ConferenceBrand): BrandColors = BrandColors(
     onSurface = themeColor(ThemeRoles.ON_SURFACE, brand.onSurface),
     muted = themeColor(ThemeRoles.ON_SURFACE_VARIANT, brand.muted),
 )
+
+/**
+ * A look in a shared catalog (the base one): the page and its type are the theme roles, which
+ * follow the app's light or dark scheme, and the accents are [look]'s own, fixed, so they stay
+ * the conference's whatever the scheme around the slot.
+ */
+@Composable
+fun lookColors(look: ConferenceBrand): BrandColors {
+    val roles = brandColors(look)
+    return BrandColors(
+        primary = RemoteColor(look.primary.toArgb()),
+        onPrimary = RemoteColor(look.onPrimary.toArgb()),
+        secondary = RemoteColor(look.secondary.toArgb()),
+        tertiary = RemoteColor(look.tertiary.toArgb()),
+        surface = roles.surface,
+        onSurface = roles.onSurface,
+        muted = roles.muted,
+    )
+}
+
+/**
+ * [color] at [alpha], as a fixed colour: a look's tints of its own accents. (`copy(alpha)` on a
+ * fixed colour isn't always applied by the player, so a look writes its tints out.)
+ */
+fun tint(color: Color, alpha: Float): RemoteColor = RemoteColor(color.copy(alpha = alpha).toArgb())
 
 // Remote Compose's Component.Visibility values.
 private const val GONE = 0

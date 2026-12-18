@@ -22,14 +22,14 @@ class CatalogTest {
 
     @Test fun contractChecksPass() {
         AllBrands.forEach { brand ->
-            assertEquals(emptyList(), checkContracts(captured.filter { it.design.brand == brand }, root.resolve(brand.series), brand), brand.series)
+            assertEquals(emptyList(), checkContracts(captured.filter { it.design.brand.series == brand.series }, root.resolve(brand.series), brand), brand.series)
         }
     }
 
     @Test fun eachSeriesCatalogHoldsOnlyItsOwnDesigns() {
         AllBrands.forEach { brand ->
             val designs = generated.resolve("${brand.series}/designs").list().orEmpty().toSet()
-            assertEquals(AllDesigns.filter { it.brand == brand }.map { it.id }.toSet(), designs, brand.series)
+            assertEquals(AllDesigns.filter { it.brand.series == brand.series }.map { it.id }.toSet(), designs, brand.series)
         }
     }
 

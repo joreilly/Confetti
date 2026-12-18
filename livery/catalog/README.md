@@ -9,6 +9,12 @@ tonal Material cards), which every conference without designs of its own draws; 
 (dark, terminal-flavoured, Android green); and **KotlinConf** (the Kotlin gradient, soft corners,
 a gradient that drifts on the player's clock).
 
+The base catalog also holds looks made for some conferences, picked by their designs' audience
+(Livery's `audience`, matched against the `conference` fact every slot sends):
+**Android Makers** (`conference=androidmakers*`: cream cards, a coral band, the time in a stub)
+and **DevFest** (`conference=devfest*`: outlined cards under the four-colour bar). A new
+conference's look is a design like these, with no app change; see AGENTS.md.
+
 **The source is always Kotlin.** Every design is a `@RemoteComposable` function in
 `livery/catalog/src/main`; a `.rc` document is build output (`build/livery/captured/`, and the
 APK's bundled catalogs) or lives on the `livery-templates` branch the workflow publishes. Neither

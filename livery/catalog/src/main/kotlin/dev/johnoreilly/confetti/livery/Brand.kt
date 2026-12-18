@@ -68,4 +68,35 @@ val KotlinConf = ConferenceBrand(
     fontFamily = "Poppins",
 )
 
+/**
+ * Android Makers on the base catalog: the page and type follow the app's light or dark scheme
+ * (the base catalog's slots take the conference's Material colours), the programme's coral, navy
+ * and teal stay its own.
+ */
+val AndroidMakersLook = ConferenceBrand(
+    series = ConferenceSeries.BASE,
+    primary = Color(0xFFE4572E), // coral
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = Color(0xFF17255A), // deep navy
+    tertiary = Color(0xFF1B998B), // teal
+    surface = Color(0xFFFFF6EC), // cream
+    onSurface = Color(0xFF17255A),
+    muted = Color(0xFF5C6382),
+    fontFamily = null,
+)
+
+/** DevFest on the base catalog: Google's four colours as fixed accents, the page the app's own. */
+val DevFestLook = ConferenceBrand(
+    series = ConferenceSeries.BASE,
+    primary = Color(0xFF1A73E8), // blue
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = Color(0xFFEA4335), // red
+    tertiary = Color(0xFF34A853), // green
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF202124),
+    muted = Color(0xFF5F6368),
+    fontFamily = null,
+)
+
+/** Every brand with a catalog of its own (the looks above live in the base one). */
 val AllBrands: List<ConferenceBrand> = listOf(Confetti, Droidcon, KotlinConf)

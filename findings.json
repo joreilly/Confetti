@@ -886,85 +886,6 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "ChooseConferenceNarrowPreview-66cc5134.a11y.png",
-      "cleanBasename": "ChooseConferenceNarrowPreview-66cc5134.png",
-      "findings": [],
-      "functionName": "ChooseConferenceNarrowPreview",
-      "module": "tvApp",
-      "previewId": "dev.johnoreilly.confetti.tv.ui.SetupScreenPreviewsKt.ChooseConferenceNarrowPreview",
-      "rendersDir": "tvApp",
-      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/SetupScreenPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "ChooseConferenceTvPreview_width_960dp_height_540dp_dpi_320-a369ca58.a11y.png",
-      "cleanBasename": "ChooseConferenceTvPreview_width_960dp_height_540dp_dpi_320-a369ca58.png",
-      "findings": [],
-      "functionName": "ChooseConferenceTvPreview",
-      "module": "tvApp",
-      "previewId": "dev.johnoreilly.confetti.tv.ui.SetupScreenPreviewsKt.ChooseConferenceTvPreview_width=960dp,height=540dp,dpi=320",
-      "rendersDir": "tvApp",
-      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/SetupScreenPreviews.kt",
-      "variant": "spec:width=960dp,height=540dp,dpi=320"
-    },
-    {
-      "annotatedBasename": "HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.a11y.png",
-      "cleanBasename": "HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.png",
-      "findings": [
-        {
-          "boundsInScreen": "718,921,931,954",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"NEXT \u00b7 in 40 min\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
-      "functionName": "HallwayLiveryKotlinConfPreview",
-      "module": "tvApp",
-      "previewId": "dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryKotlinConfPreview_width=960dp,height=540dp,dpi=320",
-      "rendersDir": "tvApp",
-      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt",
-      "variant": "spec:width=960dp,height=540dp,dpi=320"
-    },
-    {
-      "annotatedBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.a11y.png",
-      "cleanBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-      "findings": [
-        {
-          "boundsInScreen": "812,150,908,246",
-          "level": "WARNING",
-          "message": "This clickable item's speakable text: \"\u2661\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
-      "functionName": "HallwayLiveryTwoRoomsPreview",
-      "module": "tvApp",
-      "previewId": "dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryTwoRoomsPreview_width=960dp,height=540dp,dpi=320",
-      "rendersDir": "tvApp",
-      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt",
-      "variant": "spec:width=960dp,height=540dp,dpi=320"
-    },
-    {
-      "annotatedBasename": "HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.a11y.png",
-      "cleanBasename": "HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png",
-      "findings": [
-        {
-          "boundsInScreen": "718,921,931,954",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"NEXT \u00b7 in 40 min\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
-      "functionName": "HallwayNativePreview",
-      "module": "tvApp",
-      "previewId": "dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320",
-      "rendersDir": "tvApp",
-      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt",
-      "variant": "spec:width=960dp,height=540dp,dpi=320"
-    },
-    {
       "annotatedBasename": "BookmarksPreview_Devices_Large_Round-e89fefb0.a11y.png",
       "cleanBasename": "BookmarksPreview_Devices_Large_Round-e89fefb0.png",
       "findings": [],
@@ -1723,5 +1644,6 @@
       "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt",
       "variant": ""
     }
-  ]
+  ],
+  "status": "atf-unavailable"
 }

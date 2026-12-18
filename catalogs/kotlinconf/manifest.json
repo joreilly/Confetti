@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797588372289,
-    "generatedAtEpochMs": 1797588372289,
-    "expiresAtEpochMs": 1800180372289,
+    "serial": 1797593551787,
+    "generatedAtEpochMs": 1797593551787,
+    "expiresAtEpochMs": 1800185551787,
     "minClient": 8,
     "contracts": [
         {
@@ -851,7 +851,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-countdown",
@@ -861,7 +864,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-header",
@@ -871,7 +877,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-header-shader",
@@ -882,7 +891,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-now-next",
@@ -892,7 +904,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-promo",
@@ -901,7 +916,10 @@
             "author": "confetti",
             "tags": {
                 "series": "kotlinconf"
-            }
+            },
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-section",
@@ -911,7 +929,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-section-wear",
@@ -933,7 +954,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-session-header",
@@ -943,7 +967,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-session-header-wear",
@@ -967,7 +994,10 @@
                 "series": "kotlinconf",
                 "session": "1148503"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-session-lightning",
@@ -979,7 +1009,10 @@
                 "series": "kotlinconf",
                 "tag": "Lightning talk"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-session-wear",
@@ -1001,7 +1034,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-speaker-header",
@@ -1011,7 +1047,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-speaker-header-wear",
@@ -1033,7 +1072,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-venue",
@@ -1043,7 +1085,10 @@
             "tags": {
                 "series": "kotlinconf"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         }
     ],
     "templates": [

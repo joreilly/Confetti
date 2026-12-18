@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797588372205,
-    "generatedAtEpochMs": 1797588372205,
-    "expiresAtEpochMs": 1800180372205,
+    "serial": 1797593551583,
+    "generatedAtEpochMs": 1797593551583,
+    "expiresAtEpochMs": 1800185551583,
     "minClient": 2,
     "contracts": [
         {
@@ -851,7 +851,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-countdown",
@@ -861,7 +864,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-header",
@@ -871,7 +877,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-now-next",
@@ -881,7 +890,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-promo",
@@ -890,7 +902,10 @@
             "author": "confetti",
             "tags": {
                 "series": "droidcon"
-            }
+            },
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-section",
@@ -900,7 +915,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-section-wear",
@@ -922,7 +940,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-session-header",
@@ -932,7 +953,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-session-header-wear",
@@ -966,7 +990,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-speaker-header",
@@ -976,7 +1003,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-speaker-header-wear",
@@ -998,7 +1028,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-venue",
@@ -1008,7 +1041,10 @@
             "tags": {
                 "series": "droidcon"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         }
     ],
     "templates": [

@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797588372035,
-    "generatedAtEpochMs": 1797588372035,
-    "expiresAtEpochMs": 1800180372035,
+    "serial": 1797593551623,
+    "generatedAtEpochMs": 1797593551623,
+    "expiresAtEpochMs": 1800185551623,
     "contracts": [
         {
             "id": "confetti/break",
@@ -850,7 +850,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-countdown",
@@ -860,7 +863,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-header",
@@ -870,7 +876,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-now-next",
@@ -880,7 +889,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-promo",
@@ -889,7 +901,10 @@
             "author": "confetti",
             "tags": {
                 "series": "confetti"
-            }
+            },
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-section",
@@ -899,7 +914,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-section-wear",
@@ -921,7 +939,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-session-header",
@@ -931,7 +952,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-session-header-wear",
@@ -965,7 +989,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-speaker-header",
@@ -975,7 +1002,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-speaker-header-wear",
@@ -997,7 +1027,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-venue",
@@ -1007,7 +1040,10 @@
             "tags": {
                 "series": "confetti"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         }
     ],
     "templates": [

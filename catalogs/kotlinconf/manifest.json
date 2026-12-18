@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797594924103,
-    "generatedAtEpochMs": 1797594924103,
-    "expiresAtEpochMs": 1800186924103,
+    "serial": 1797597539054,
+    "generatedAtEpochMs": 1797597539054,
+    "expiresAtEpochMs": 1800189539054,
     "minClient": 8,
     "contracts": [
         {
@@ -1227,8 +1227,8 @@
     ],
     "templates": [
         {
-            "sha256": "913fb02100ad6e7c7575dfe4254fa53b0f1524f8d8622790946135592007f3c7",
-            "bytes": 2403,
+            "sha256": "749c2e48fdb687d6a6cfabf88fc48cb9b97153a83246363368a369f1f5072a4c",
+            "bytes": 2336,
             "designId": "kotlinconf-break",
             "contract": "confetti/break@1",
             "target": {
@@ -1267,8 +1267,8 @@
             ]
         },
         {
-            "sha256": "585b4ce0c76b964db6e2bb883d846903dbccf45549a15b93780a26ffd7f07c3e",
-            "bytes": 2314,
+            "sha256": "09e78e6be49a68aaff40a82a56f1c9d722da31e042fdf68d15263fb2fffe0023",
+            "bytes": 2263,
             "designId": "kotlinconf-countdown",
             "contract": "confetti/countdown@1",
             "target": {
@@ -1296,8 +1296,8 @@
             ]
         },
         {
-            "sha256": "0d415b11458aad0a943e4dae3ca9e49cf7c3ef51e946e05bf7fec6278f67a3d7",
-            "bytes": 4256,
+            "sha256": "4e8a9d25fbe7b37f912bf9cade794115ba76bcf09fabb3a2cc2292beabf67d4a",
+            "bytes": 4128,
             "designId": "kotlinconf-header",
             "contract": "confetti/conference@1",
             "target": {
@@ -1339,8 +1339,8 @@
             ]
         },
         {
-            "sha256": "4d5f3fff630fea429e5bbb28b15b72b2cd1486b9a294a801551144f7b286d538",
-            "bytes": 4753,
+            "sha256": "113ec739bbad294fb6d366aac0454ce564875a88f3836396a91087b10ffeeb83",
+            "bytes": 4661,
             "designId": "kotlinconf-header-shader",
             "contract": "confetti/conference@1",
             "target": {
@@ -1386,8 +1386,8 @@
             ]
         },
         {
-            "sha256": "0d415b11458aad0a943e4dae3ca9e49cf7c3ef51e946e05bf7fec6278f67a3d7",
-            "bytes": 4256,
+            "sha256": "4e8a9d25fbe7b37f912bf9cade794115ba76bcf09fabb3a2cc2292beabf67d4a",
+            "bytes": 4128,
             "designId": "kotlinconf-header-shader",
             "contract": "confetti/conference@1",
             "target": {
@@ -1429,8 +1429,8 @@
             ]
         },
         {
-            "sha256": "ac15cd66da25d050f9d84a6f9f18f14e04433b69910f48da7be8d565a0406833",
-            "bytes": 10227,
+            "sha256": "f96fbcad7fbd51e62d6c6a39cb5bd087749d15d06117cbec74b7be059a988d41",
+            "bytes": 10122,
             "designId": "kotlinconf-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1480,8 +1480,8 @@
             ]
         },
         {
-            "sha256": "444914b978a3afbb8f74e51ae65d1a7388c1128e6dcd70adaa9b0c9782d390b4",
-            "bytes": 6510,
+            "sha256": "c39bf507622118078e3a3343e377f7558d91e9910388e330c5f3b7a66939065e",
+            "bytes": 6397,
             "designId": "kotlinconf-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1521,8 +1521,8 @@
             ]
         },
         {
-            "sha256": "a8d04a63bfb76a475735b521781d84b8afc11ac6b06f04db18b8b72ab065ddfb",
-            "bytes": 2384,
+            "sha256": "145930e500ebf248e6065cedaa9b74b7cc414faced01136ed4cc182b86faefdb",
+            "bytes": 2334,
             "designId": "kotlinconf-promo",
             "contract": "confetti/promo@1",
             "target": {
@@ -1564,7 +1564,7 @@
             ]
         },
         {
-            "sha256": "439285aa0e99c70b00b4bfc872b78a08c3ebb2bf57a99d5ec186d6612b415d0e",
+            "sha256": "3745c6a419c741c1932de385238a197b0a201714efb68464356dc6c192f4f4b4",
             "bytes": 1017,
             "designId": "kotlinconf-section",
             "contract": "confetti/section@1",
@@ -1599,8 +1599,8 @@
             ]
         },
         {
-            "sha256": "4ea8e8ff1c0430eda58b1677cb75512b29f53de56fb24843a073d29a979a7702",
-            "bytes": 1036,
+            "sha256": "b7726d0bcaba7564e45f8eb3117ccbae93c49aa48155a9cfc954f324ee04ad78",
+            "bytes": 993,
             "designId": "kotlinconf-section-wear",
             "contract": "confetti/section@1",
             "target": {
@@ -1626,8 +1626,8 @@
             }
         },
         {
-            "sha256": "d5886f164342ae75b410151869ae50fbbb61de1cf586fc64824888707c95ac82",
-            "bytes": 4553,
+            "sha256": "3db34756464eafea61b568f7ee37331837d68fd7e0016d9d4166c8f932c59820",
+            "bytes": 4469,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1681,8 +1681,8 @@
             ]
         },
         {
-            "sha256": "85a12df6b7be55f47f740a125560734b5a2f039f4cc6543cb56f1767775097e9",
-            "bytes": 1425,
+            "sha256": "d254a36ae54229936c774b8c88b7a1e39098bfee406baba8f73c503cb1637ae8",
+            "bytes": 1404,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1724,8 +1724,8 @@
             ]
         },
         {
-            "sha256": "1d5746c995175c4233bd5ffae06c14a3bb046daffdb0a9b666f3de09bc787449",
-            "bytes": 6250,
+            "sha256": "d458d465f62826567a1ca7fcc683cea7a0ae9ec8a18af494485dfe88ae233499",
+            "bytes": 6136,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1756,8 +1756,8 @@
             ]
         },
         {
-            "sha256": "02716dd71d759e3ce9b223ec29e0ff99f643a793368d4ba7ad62c243f7d8a27d",
-            "bytes": 2356,
+            "sha256": "ce89ca012cf00eb51aa5617d42c0dfab4053285ccafac7a46476468d1744d120",
+            "bytes": 2305,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1785,8 +1785,8 @@
             ]
         },
         {
-            "sha256": "4166bcb893e482d9f5eba0b23b8fc5c800b65cbd9a0166863b4dfa58621a74ea",
-            "bytes": 2550,
+            "sha256": "259e740b551e2ef6a971b48448b68a86fed78505a6e16d875abd290e217b7c39",
+            "bytes": 2505,
             "designId": "kotlinconf-session-header",
             "contract": "confetti/session-header@1",
             "target": {
@@ -1826,8 +1826,8 @@
             ]
         },
         {
-            "sha256": "4043025137afc8d9e80d12c9e57645280c07755dac4fe763f6c50b9d4bd10baf",
-            "bytes": 1728,
+            "sha256": "f1e9f6f93cdf70bf8f9d3dbd0aecc308098df2fc7ed033361556ba9d0819273c",
+            "bytes": 1706,
             "designId": "kotlinconf-session-header-wear",
             "contract": "confetti/session-header@1",
             "target": {
@@ -1858,8 +1858,8 @@
             }
         },
         {
-            "sha256": "160b0079c48da5210bd1769acbd7ceecb8564d80bad6b8cfb07032256add3c27",
-            "bytes": 4798,
+            "sha256": "c88280ab47e34df83437dc743720a5b6f7aae33f3df4edde52a51c1559ad82cd",
+            "bytes": 4685,
             "designId": "kotlinconf-session-keynote",
             "contract": "confetti/session@1",
             "target": {
@@ -1912,8 +1912,8 @@
             ]
         },
         {
-            "sha256": "176daf88f93e13868a4456896a2044174a39652c7b5ad5387bb1ebb3741555a8",
-            "bytes": 4663,
+            "sha256": "e6051b4b07030b3645418a69e403e18b97703a9f6f36949416429a8db5afac68",
+            "bytes": 4579,
             "designId": "kotlinconf-session-lightning",
             "contract": "confetti/session@1",
             "target": {
@@ -1967,8 +1967,8 @@
             ]
         },
         {
-            "sha256": "78e2fbed083610d69141f366dd91d573630006f0f047ac8ee5c82be7b96af986",
-            "bytes": 3094,
+            "sha256": "b1048141a9b19b6e7a06365cfe0fc4efec440143445563244ac42fa2d95f6857",
+            "bytes": 2997,
             "designId": "kotlinconf-session-wear",
             "contract": "confetti/session@1",
             "target": {
@@ -2005,8 +2005,8 @@
             }
         },
         {
-            "sha256": "d6159151a7c0f23f3101bda11216299aa6df3f1b79a90640ab525d4b01762a76",
-            "bytes": 2248,
+            "sha256": "afa2edd45eb9771d27815b48f1c9bfc0f8c3ac04bad9f02277cbc6ae342b7620",
+            "bytes": 2198,
             "designId": "kotlinconf-speaker",
             "contract": "confetti/speaker@1",
             "target": {
@@ -2046,8 +2046,8 @@
             ]
         },
         {
-            "sha256": "fb7f1ebbe335ff16ca23d2db6b8aaa4a7840bd2b21ee9b437d4dfa04aed0b3fa",
-            "bytes": 5378,
+            "sha256": "1ce0a721102decfbac96812537312090ed94025ba8ae9f3f6bdca843f91ef805",
+            "bytes": 5316,
             "designId": "kotlinconf-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {
@@ -2100,7 +2100,7 @@
             ]
         },
         {
-            "sha256": "efffc39834933f878c543b1960b385a9cfcdd25ba07c21b2a46302ecc0ed0d74",
+            "sha256": "c622e3a7c437c84620ac8144770921590732f035498616e48ccf089317b94a1f",
             "bytes": 2083,
             "designId": "kotlinconf-speaker-header-wear",
             "contract": "confetti/speaker-header@1",
@@ -2132,7 +2132,7 @@
             }
         },
         {
-            "sha256": "c72c096609d95eb35b59e77bc18e99132611ff09a1c6c1554a789db1c8b73a38",
+            "sha256": "7af6ec6c42b9c255f70daec19e84cd3deffee1114cc86946c6fe5f21eb7ccaf6",
             "bytes": 985,
             "designId": "kotlinconf-title",
             "contract": "confetti/title@1",
@@ -2167,8 +2167,8 @@
             ]
         },
         {
-            "sha256": "474d6644e9b7dcafcd77117f7286c8c0c7c01847c9034d44461015696b42d10f",
-            "bytes": 2879,
+            "sha256": "ecd58869447d31d0473eda643423ff01433d069d627c7600696242bc4e7ecd05",
+            "bytes": 2829,
             "designId": "kotlinconf-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2196,8 +2196,8 @@
             ]
         },
         {
-            "sha256": "fd79a1778bf07f7e5913237d97af733303183af0eba9d9a589f00e9057a84939",
-            "bytes": 2327,
+            "sha256": "41a21b2ca1ba9939150e6a9cbe80e908e952acff9bdf7c2daaf5f199fb799ccd",
+            "bytes": 2298,
             "designId": "kotlinconf-venue",
             "contract": "confetti/venue@1",
             "target": {

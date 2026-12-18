@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797594924120,
-    "generatedAtEpochMs": 1797594924120,
-    "expiresAtEpochMs": 1800186924120,
+    "serial": 1797597538987,
+    "generatedAtEpochMs": 1797597538987,
+    "expiresAtEpochMs": 1800189538987,
     "minClient": 9,
     "contracts": [
         {
@@ -1559,8 +1559,8 @@
     ],
     "templates": [
         {
-            "sha256": "e74fc942bbdddfbf18e50b8e964e4115f2d47d6501e036f8054787d4e8e5036a",
-            "bytes": 2153,
+            "sha256": "a08b9e8528a4513c8c84d0b7fa0b089c893b1f75513ff13e919127d1ff0d7150",
+            "bytes": 2086,
             "designId": "androidmakers-break",
             "contract": "confetti/break@1",
             "target": {
@@ -1590,8 +1590,8 @@
             ]
         },
         {
-            "sha256": "34c8bed32fff0019eb64eb4602f027d433fd50df76a466ddf2732aecde77bf35",
-            "bytes": 3548,
+            "sha256": "ccd0b42683b6c80c439a19b3bec504f5c67344f1452d2eec8bd0749dc0087813",
+            "bytes": 3453,
             "designId": "androidmakers-header",
             "contract": "confetti/conference@1",
             "target": {
@@ -1624,8 +1624,8 @@
             ]
         },
         {
-            "sha256": "095b27178d54f5b5515513b761930fca227961e93301318e1ec35223ccb196ce",
-            "bytes": 2473,
+            "sha256": "f0156996593ace14aa1956240e3c2c41d7bcab2045dc26433c9e14ca7f6fcead",
+            "bytes": 2410,
             "designId": "androidmakers-promo",
             "contract": "confetti/promo@1",
             "target": {
@@ -1658,7 +1658,7 @@
             ]
         },
         {
-            "sha256": "5091a3dfe9a1c6d790b3d8c44fa1bed271fc2180229edf9304024edc698bbf57",
+            "sha256": "b61a1e7e05096bc1f03d2b1d5dcbda71893b26b9a321c4b392a753eef2dd8367",
             "bytes": 758,
             "designId": "androidmakers-section",
             "contract": "confetti/section@1",
@@ -1684,8 +1684,8 @@
             ]
         },
         {
-            "sha256": "724af05bb3f8195432927728e144f2f2115f3783a0f284230f6b46863ff5a7b7",
-            "bytes": 4356,
+            "sha256": "9cef6251ae091d159c2e63ffe3cbf65d04b8f37c4378ad2f58301756fee6d8c8",
+            "bytes": 4272,
             "designId": "androidmakers-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1730,8 +1730,8 @@
             ]
         },
         {
-            "sha256": "44c5bf5b91fae237526c18948d5e17366d754235391800d895360cc6af2941e9",
-            "bytes": 2347,
+            "sha256": "40dee28d670ef22cf7f9564bb18e21430136ccaf3475b3d9105a227d40dda130",
+            "bytes": 2263,
             "designId": "androidmakers-session-header",
             "contract": "confetti/session-header@1",
             "target": {
@@ -1762,8 +1762,8 @@
             ]
         },
         {
-            "sha256": "6f17ec808fff59e1030c8237b7e49fb5d8d1c4959d0ac386f27ac9f8da75203f",
-            "bytes": 1923,
+            "sha256": "9d9c2f7cee4e65a8e40eed0b23a3ea5eae4b704fc2986c478917e241634e709d",
+            "bytes": 1881,
             "designId": "androidmakers-speaker",
             "contract": "confetti/speaker@1",
             "target": {
@@ -1794,8 +1794,8 @@
             ]
         },
         {
-            "sha256": "5a41c9f22f341a3e035b4b1ed2f49e489e67f68222c4591f56af899e8fc3c898",
-            "bytes": 4268,
+            "sha256": "7220049a3537516aa7be08aa53f2a6907f3bd6c0532113ae261ea6630361f7b2",
+            "bytes": 4238,
             "designId": "androidmakers-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {
@@ -1839,7 +1839,7 @@
             ]
         },
         {
-            "sha256": "a3c9ccc75b45bf231995bb6c5b72f0ca01f519f8aa4ce96795eb82d7f6b0238d",
+            "sha256": "c0176894b0fe56403b24a1ff7e7a9720aead5110234efdbd788aa908ecaba9d7",
             "bytes": 797,
             "designId": "androidmakers-title",
             "contract": "confetti/title@1",
@@ -1865,8 +1865,8 @@
             ]
         },
         {
-            "sha256": "c8109121dc278ab0a5db0cd4740082df1a32d5a4812979b3e3850e8c50d899d8",
-            "bytes": 2554,
+            "sha256": "0def4749c3d4dbeb23525b6744f63c7f993cdd2bb92bbc29a2af9a1f99221ad1",
+            "bytes": 2487,
             "designId": "confetti-break",
             "contract": "confetti/break@1",
             "target": {
@@ -1896,8 +1896,8 @@
             ]
         },
         {
-            "sha256": "6fa48124dfb15597aaf75f4c6c2063abc5e29b402eb150bd21e00c77e774e291",
-            "bytes": 3374,
+            "sha256": "741879e169d9b218d318f457fb9ddbd7cb3c7582fe01ff7290e995da4ddc4fbb",
+            "bytes": 3331,
             "designId": "confetti-countdown",
             "contract": "confetti/countdown@1",
             "target": {
@@ -1925,8 +1925,8 @@
             ]
         },
         {
-            "sha256": "b8179cc908ec6e54ca875d1cdb96ca091a665690bc4f93f2a1fcc254a4333b94",
-            "bytes": 3460,
+            "sha256": "08627b4c63a1eb79e2e0670ec861bd103938cea9dbcf1a1e1c1417d39e78c2cb",
+            "bytes": 3353,
             "designId": "confetti-header",
             "contract": "confetti/conference@1",
             "target": {
@@ -1959,8 +1959,8 @@
             ]
         },
         {
-            "sha256": "f1791a820280068e384d9312b83e673bf0a5ea59671ba933a0c0602a5e3d6bde",
-            "bytes": 11247,
+            "sha256": "945027f247290603789bfbfa74e47a530805b91d76a7f924f96f6e6e0011cc5b",
+            "bytes": 11150,
             "designId": "confetti-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -2010,8 +2010,8 @@
             ]
         },
         {
-            "sha256": "8ba5a8d8a4f986c95e50acecb9a47b164043e36656e199e8333cf6fc8a09e5b8",
-            "bytes": 7530,
+            "sha256": "922c32e628f817ec131b90c864ed14c1d345d9e8ae95ae0235c7f43a5d8850c2",
+            "bytes": 7425,
             "designId": "confetti-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -2051,8 +2051,8 @@
             ]
         },
         {
-            "sha256": "4cf440ea3df2890f5b71e251f2ec2bebad3621e063e7d60a28aa68ed5c5e4ee5",
-            "bytes": 2290,
+            "sha256": "c99014186768b511342cbba03aae95a3b0d6a33fc61d60ce61f0b6cf416bb4d4",
+            "bytes": 2227,
             "designId": "confetti-promo",
             "contract": "confetti/promo@1",
             "target": {
@@ -2085,7 +2085,7 @@
             ]
         },
         {
-            "sha256": "dbee7fd5c12790d4ed07b814321cce9951443102c11010004b595b05a97c6e38",
+            "sha256": "1e7bc5cec4511d90b7ea0611f15396feca4956d678557df87811c7e3e9c4e3ae",
             "bytes": 841,
             "designId": "confetti-section",
             "contract": "confetti/section@1",
@@ -2111,8 +2111,8 @@
             ]
         },
         {
-            "sha256": "da122bf1746b60b3329f9ecc5b8838b63d0812f85f286d67f6683a087352cb54",
-            "bytes": 1615,
+            "sha256": "175ad9af1cb04c80084a2b9efe181a4f648685a236b96801c74b5acb6761eb00",
+            "bytes": 1580,
             "designId": "confetti-section-wear",
             "contract": "confetti/section@1",
             "target": {
@@ -2138,8 +2138,8 @@
             }
         },
         {
-            "sha256": "43836118f0b3ea2254690b01c3ac40594aff982b72b71d51436342d3659c33f3",
-            "bytes": 4396,
+            "sha256": "db0e9eee69e1317963a94b155641b24b0cd8e6dfdb14652572b591271864c7ac",
+            "bytes": 4312,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2184,8 +2184,8 @@
             ]
         },
         {
-            "sha256": "ebd83fc0cd123f4a20bf9344f18c1c873345211adef64afb87306fa1e9f1b7d6",
-            "bytes": 7270,
+            "sha256": "3c0d3a5a6c868bc044ea1102a62b8a47eb4e12d4a1b281c955edc0839f432121",
+            "bytes": 7164,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2216,8 +2216,8 @@
             ]
         },
         {
-            "sha256": "416e3731e2afe4a29256a43358212cfc68eda4cbab2bfd487051d766ecce44c4",
-            "bytes": 3367,
+            "sha256": "3a4a752a8ae02298c54f4250b97fd0eac0ab4d88fb3da9ab3d8b30d83e97b730",
+            "bytes": 3324,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2245,8 +2245,8 @@
             ]
         },
         {
-            "sha256": "ce7e459166a1853af614186c80aaee3cec521cce01af63155aba6bbfecf64111",
-            "bytes": 2052,
+            "sha256": "a3d314d14ddd2cb7b8fcd45abec1a0fefe14e76c440d8ddfb9cef5060b4bb3c8",
+            "bytes": 1989,
             "designId": "confetti-session-header",
             "contract": "confetti/session-header@1",
             "target": {
@@ -2277,8 +2277,8 @@
             ]
         },
         {
-            "sha256": "7e74ed7feb6793f4622e23effe51b0004d95201356edb9c7b31aa1d91aecf490",
-            "bytes": 2563,
+            "sha256": "6b3aa5e34bc8f8d455a4f574d3a0640d275c048de09bdd909d637b1b52869755",
+            "bytes": 2541,
             "designId": "confetti-session-header-wear",
             "contract": "confetti/session-header@1",
             "target": {
@@ -2309,8 +2309,8 @@
             }
         },
         {
-            "sha256": "10be0ddf3aec61ea824073c7a80521748b7cb8c95d06f0804e6c718c12f80918",
-            "bytes": 3685,
+            "sha256": "ccdd36ebca3246169215d3249953e22f109a8cfe91842885c7053157a4bd27f2",
+            "bytes": 3588,
             "designId": "confetti-session-wear",
             "contract": "confetti/session@1",
             "target": {
@@ -2347,8 +2347,8 @@
             }
         },
         {
-            "sha256": "5fa98da626babebeae8a638a56d8dbf36e06f235cfb481b3032885a885ad9b72",
-            "bytes": 1622,
+            "sha256": "53cd9f7220a0166652a74e5cd5fbfb19fae39757d57ad0d918272615f5b82e9b",
+            "bytes": 1580,
             "designId": "confetti-speaker",
             "contract": "confetti/speaker@1",
             "target": {
@@ -2379,8 +2379,8 @@
             ]
         },
         {
-            "sha256": "f6e13f19f4eae6d38ee352c650bff4f345182970cfc9872cbf37b16844af4fcb",
-            "bytes": 4109,
+            "sha256": "60111cbfbd3158824b0a5dfe410306ad8316cd4a338605c9e4ee46173d2866f9",
+            "bytes": 4079,
             "designId": "confetti-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {
@@ -2424,7 +2424,7 @@
             ]
         },
         {
-            "sha256": "a629fe286f7bb000711152803cb65248c1d7e265f8cd6f99d85535d253359b00",
+            "sha256": "695914a8b66d12fce68d1dfe374d8236c0061b331afb608403d589bbe86ca0fe",
             "bytes": 2952,
             "designId": "confetti-speaker-header-wear",
             "contract": "confetti/speaker-header@1",
@@ -2456,7 +2456,7 @@
             }
         },
         {
-            "sha256": "454548c8f922993cb0939fb411becd15d798f2bb9b020bfb183233da504ced0a",
+            "sha256": "16faea7271eb66362b2ef76e8f8f1082f2ff976af95175eab0495d4917d02eda",
             "bytes": 552,
             "designId": "confetti-title",
             "contract": "confetti/title@1",
@@ -2482,8 +2482,8 @@
             ]
         },
         {
-            "sha256": "7d2c32cea447873363b3d53b87659eacbdc7108ab7e7da162f4661b029580e43",
-            "bytes": 3899,
+            "sha256": "6f6de4a20fee0db8069406117d49bc536a57e35cbbe203f271bad584afc1221a",
+            "bytes": 3857,
             "designId": "confetti-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2511,8 +2511,8 @@
             ]
         },
         {
-            "sha256": "992086759a3e4f1f0240a64bb9d480b971a556f0c75fcf059d7a423fd1a7a5f5",
-            "bytes": 3338,
+            "sha256": "a23430bee3dd123137bb5af5734e2826e968bd7613643149c66505b4e66b4b74",
+            "bytes": 3317,
             "designId": "confetti-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2539,8 +2539,8 @@
             ]
         },
         {
-            "sha256": "bc7cbe75ba63dc62f4f0fd4e3f60e8c39e08907d26b866bd61a30c7f945d066f",
-            "bytes": 2336,
+            "sha256": "ad54d888f8caefee819b36e9a55fc20ee5c844bf9c4bcf3fcbb234fe9361fbcb",
+            "bytes": 2269,
             "designId": "devfest-break",
             "contract": "confetti/break@1",
             "target": {
@@ -2570,8 +2570,8 @@
             ]
         },
         {
-            "sha256": "120b3e01d0fd6bdaf9e403173d0b4c0c7794e38d30b607926d80fefaa850d71a",
-            "bytes": 3971,
+            "sha256": "8aa311c213697d6ddc2bdc9ab471bcda15c983bcf2e317616b26113928354aa7",
+            "bytes": 3921,
             "designId": "devfest-header",
             "contract": "confetti/conference@1",
             "target": {
@@ -2604,8 +2604,8 @@
             ]
         },
         {
-            "sha256": "8bf2b7efd37133c54c93647be314743b5d47ccd9bf228b29cda2f5ce9f808b59",
-            "bytes": 2872,
+            "sha256": "4949a4b8ead9805b5c88389812c34e51bb982e705b6b56365a648af9bf7bccc5",
+            "bytes": 2809,
             "designId": "devfest-promo",
             "contract": "confetti/promo@1",
             "target": {
@@ -2638,7 +2638,7 @@
             ]
         },
         {
-            "sha256": "ee0f688d313cd829a75879f1ec3bc4562289e851bc5656c8a4b99704d85f76c0",
+            "sha256": "cc816311a7347df93e78ef01f0b6e75a02368205220a0f3ea86d873f75071b67",
             "bytes": 1459,
             "designId": "devfest-section",
             "contract": "confetti/section@1",
@@ -2664,8 +2664,8 @@
             ]
         },
         {
-            "sha256": "198b0477d0cdef88125f61c1e25e7295cf455f46be5a947f3e130c9c9d3b34db",
-            "bytes": 4302,
+            "sha256": "30a08f24b03d6619c80f9162e3418d826549f7c55cf25e67ad6b27203a151829",
+            "bytes": 4218,
             "designId": "devfest-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2710,8 +2710,8 @@
             ]
         },
         {
-            "sha256": "9109cd5e5d9108a45ba88720f61f73f17a81a71e62738e3c7e713735a21e526c",
-            "bytes": 2746,
+            "sha256": "606522d326a4d5b77c044cf44913bead871147b2ae3dc1fb34c6f463de1e5b5f",
+            "bytes": 2662,
             "designId": "devfest-session-header",
             "contract": "confetti/session-header@1",
             "target": {
@@ -2742,8 +2742,8 @@
             ]
         },
         {
-            "sha256": "0f641839ed9ffce16f516ef5b2e7b2b84082e8d1a46cae2e074e1a7d16642892",
-            "bytes": 1718,
+            "sha256": "3195f4cc8f4fbca90ba382eb40701b193b6475800b205c490ef5f19149b38d2d",
+            "bytes": 1676,
             "designId": "devfest-speaker",
             "contract": "confetti/speaker@1",
             "target": {
@@ -2774,8 +2774,8 @@
             ]
         },
         {
-            "sha256": "fdf358c91cda9e8176114ad4cbe298cdf43920abbcc580197d691e283e0af2f2",
-            "bytes": 4627,
+            "sha256": "c1f0f73de5c5fff7e2f16c8bc59048458fad8056d353cf3c3cea7734a49676d5",
+            "bytes": 4597,
             "designId": "devfest-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {
@@ -2819,7 +2819,7 @@
             ]
         },
         {
-            "sha256": "122938c8d0b68279c81c3bd14da630cec1cc8d0cb9dfb085280e7fd9cf90b52c",
+            "sha256": "1805aa0da2b0707ca7a988ebe7eb3060f93f1a48fb0513cc806ced18e60e86ac",
             "bytes": 552,
             "designId": "devfest-title",
             "contract": "confetti/title@1",

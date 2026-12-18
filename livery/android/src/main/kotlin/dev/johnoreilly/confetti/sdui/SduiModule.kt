@@ -10,9 +10,9 @@ import org.koin.dsl.module
 /**
  * The phone app's sdui Koin module, added after the app's own: it overrides shared's
  * `ConferenceComponents` binding (Confetti's own composables) with the sdui experiment's, built
- * from the app's Context, OkHttpClient and AnalyticsLogger. Livery draws only once Remote Config's
- * `livery_enabled` is `true`; until then every conference draws Confetti's own composables and
- * Livery is never built. Its settings are this module's own (BuildConfig), not the app's.
+ * from the app's Context, OkHttpClient and AnalyticsLogger. Livery draws unless Remote Config's
+ * `livery_enabled` is `false`; then every conference draws Confetti's own composables and Livery
+ * is never built. Its settings are this module's own (BuildConfig), not the app's.
  */
 val sduiModule = module {
     single<ConferenceComponents> {
@@ -21,7 +21,7 @@ val sduiModule = module {
             okHttp = get(),
             analytics = get(),
             templatesUrl = BuildConfig.TEMPLATES_URL,
-            arms = FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = false),
+            arms = FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = true),
             pullRequestTemplatesUrl = BuildConfig.PULL_REQUEST_TEMPLATES_URL,
         )
     }

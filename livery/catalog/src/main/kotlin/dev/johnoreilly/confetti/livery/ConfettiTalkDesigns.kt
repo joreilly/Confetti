@@ -75,7 +75,7 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
     CREATOR_SPEAKER_IDS.mapIndexed { i, speakerId ->
         DesignDef(
             "${brand.series}-speaker-creator" + if (i == 0) "" else "-$i", SpeakerContract, brand, "John O'Reilly's card", "default",
-            templates = listOf(TemplateDef("in-app", IN_APP, 360, 190) { with(ContractScope(SpeakerContract, brand)) { CreatorSpeaker() } }),
+            templates = listOf(TemplateDef("in-app", IN_APP, 360, 215) { with(ContractScope(SpeakerContract, brand)) { CreatorSpeaker() } }),
             variant = "creator" + if (i == 0) "" else "-$i",
             tags = mapOf("speaker" to speakerId),
         )
@@ -186,7 +186,7 @@ fun CreatorSpeaker() {
             )
         }
         RemoteColumn(RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(3.rdp)) {
-            Label(text { name }, tint(ink, 1f), size = 18, weight = FontWeight.Bold, maxLines = 3)
+            Label(text { name }, tint(ink, 1f), size = 18, weight = FontWeight.Bold, maxLines = 4)
             Label(text { tagline }, tint(ink, 0.7f), size = 13, weight = FontWeight.Normal, maxLines = 3)
             // The sessions line gets the column's full width: beside the chip a long one was cut short.
             Chip("🎊 Made Confetti".rs, tint(accent, 1f), tint(Color.White, 1f), corner = 10)

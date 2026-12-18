@@ -1,0 +1,32 @@
+# Android only: CI's Android maestro job runs this instead of Confetti.flow. It runs the shared
+# flow first (onboarding, conference list, KotlinConf 2026 schedule), then opens a talk, taps
+# Share and screenshots the system share sheet. The sheet is the platform's own UI, outside
+# Compose, so no @Preview can show it.
+appId: ${APP_ID}
+---
+- runFlow: Confetti.flow
+
+# KotlinConf 2026 is over, so day 1's first talk is stable. The list item merges its texts into
+# one node, hence the surrounding wildcards.
+- scrollUntilVisible:
+    element: ".*Building Shared UI With Compose Multiplatform\\. Part 1\\..*"
+    direction: DOWN
+    timeout: 30000
+- tapOn: ".*Building Shared UI With Compose Multiplatform\\. Part 1\\..*"
+
+# Share appears in the top bar once the session has loaded
+- extendedWaitUntil:
+    visible: "Share session"
+    timeout: 30000
+- takeScreenshot: SessionDetails
+- tapOn: "Share session"
+
+# The chooser's text preview (Android 10+) starts with the session title. Optional: the
+# screenshot is the evidence, and the chooser layout varies between Android versions.
+- extendedWaitUntil:
+    visible: ".*Building Shared UI With Compose Multiplatform.*"
+    timeout: 10000
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ShareSheet
+- back

@@ -14,6 +14,7 @@ import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
 import dev.johnoreilly.confetti.backend.resize.AvatarFetcher
 import dev.johnoreilly.confetti.backend.resize.AvatarSize
+import dev.johnoreilly.confetti.backend.share.SessionSharePage
 import galak.apollo.reporting.ApolloReportingInstrumentation
 import galak.apollo.reporting.ApolloReportingOperationContext
 import galak.spring.OnRequestResult
@@ -46,7 +47,10 @@ import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.reactive.CorsWebFilter
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource
 import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.http.MediaType
 import org.springframework.web.reactive.function.server.ServerRequest
+import org.springframework.web.reactive.function.server.ServerResponse
+import org.springframework.web.reactive.function.server.buildAndAwait
 import org.springframework.web.reactive.function.server.bodyValueAndAwait
 import org.springframework.web.reactive.function.server.coRouter
 import org.springframework.web.reactive.function.server.queryParamOrNull
@@ -184,6 +188,21 @@ class DefaultApplication {
                 speakerId = it.pathVariable("avatar"),
                 size = size
             )
+        }
+
+        GET("/conference/{conference}/session/{session}") {
+            val model = SessionSharePage.load(
+                conference = it.pathVariable("conference"),
+                sessionId = it.pathVariable("session"),
+            )
+            if (model == null) {
+                ServerResponse.notFound().buildAndAwait()
+            } else {
+                ServerResponse.ok()
+                    .contentType(MediaType.TEXT_HTML)
+                    .header("Cache-Control", "public, max-age=1800")
+                    .bodyValueAndAwait(SessionSharePage.render(model))
+            }
         }
 
         galakRoutes(

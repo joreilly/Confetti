@@ -43,6 +43,7 @@ NON_IOS_PATHS = (
     "design/",
     "docs/",
     "fastlane/",
+    "livery/",
     "proto/",
     "tmp-previews/",
     "wearApp/",

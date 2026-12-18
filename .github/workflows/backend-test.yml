@@ -1,6 +1,10 @@
 name: Backend Test
 
-on: pull_request
+on:
+  pull_request:
+    # The backend doesn't use Livery: skip PRs that only change it.
+    paths-ignore:
+      - 'livery/**'
 
 # Cancel any current or previous job from the same PR
 concurrency:

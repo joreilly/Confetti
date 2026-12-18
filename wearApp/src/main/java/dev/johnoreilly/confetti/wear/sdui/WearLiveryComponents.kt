@@ -101,8 +101,8 @@ class WearLiveryComponents(
      */
     override suspend fun prepare(conference: String) {
         val catalog = styling.catalog(conference) ?: return
-        if (watched.add(catalog.series)) scope.launch { catalog.watchDesigns() }
-        catalog.awaitWarm()
+        if (watched.add(catalog.series)) scope.launch { catalog.watchDesigns(conference) }
+        catalog.awaitWarm(conference)
     }
 
     /** The slots in the series' dark pack: a watch has no phone `MaterialTheme` to judge it from. */

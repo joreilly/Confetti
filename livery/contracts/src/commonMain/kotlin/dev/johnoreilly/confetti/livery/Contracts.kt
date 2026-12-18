@@ -241,6 +241,11 @@ object ConferenceContract : ConfettiContract("confetti/conference", 1, 0, "Confe
             tagline to "The Android developer community, in person.", live to true, ticketsUrl to "https://london.droidcon.com"),
         "kotlinconf" to mapOf(name to "KotlinConf 2026", dates to "May 21–23, 2026", location to "Messe München, Munich",
             tagline to "The Kotlin conference, by JetBrains.", live to true, ticketsUrl to "https://kotlinconf.com"),
+        // The base catalog's looks for some conferences (their designs' audiences), each drawn with its own.
+        "devfest" to mapOf(name to "DevFest Lyon 2026", dates to "Oct 15–16, 2026", location to "Lyon",
+            tagline to "Your local Google Developer Group's festival.", live to true, ticketsUrl to "https://gdg.community.dev"),
+        "androidmakers" to mapOf(name to "Android Makers 2026", dates to "Apr 9–10, 2026", location to "Paris",
+            tagline to "The Android conference in Paris, by droidcon.", live to true, ticketsUrl to "https://androidmakers.droidcon.com"),
         "long" to mapOf(name to "A conference name that is forty chars xx", dates to "Thirty-two characters of dates x",
             location to "A venue name that runs on for quite a while, sixty chars xx",
             tagline to "A tagline at its ninety character limit, to check that the header wraps and stays legibl",
@@ -283,6 +288,10 @@ object SessionContract : ConfettiContract("confetti/session", 1, 1, "Session car
         "kotlinconf" to mapOf(title to "What's new in Kotlin 2.4", speakers to "Alex Kotlin", room to "Auditorium",
             time to "09:00 – 09:45", tag to "language", live to true, bookmarked to false,
             speakerList to people("Alex Kotlin")),
+        "devfest" to mapOf(title to "Gemini in your Android app", speakers to "Sam Rivera", room to "Amphi A",
+            time to "14:00 – 14:40", tag to "AI", live to true, bookmarked to true, speakerList to people("Sam Rivera")),
+        "androidmakers" to mapOf(title to "Edge-to-edge, for real this time", speakers to "Camille Martin", room to "Moebius",
+            time to "11:00 – 11:40", tag to "UI", live to false, bookmarked to true, speakerList to people("Camille Martin")),
         "long" to mapOf(title to "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest",
             speakers to "Speaker One, Speaker Two, Speaker Three, Speaker Four", room to "Room with a long name",
             time to "10:30 – 11:10", tag to "multiplatform",
@@ -300,6 +309,8 @@ object SpeakerContract : ConfettiContract("confetti/speaker", 1, 0, "Speaker car
     override val examples get() = mapOf(
         "default" to mapOf(name to "Jane Doe", tagline to "Android GDE · Acme", sessions to "2 sessions"),
         "kotlinconf" to mapOf(name to "Alex Kotlin", tagline to "Kotlin team · JetBrains", sessions to "Keynote"),
+        "devfest" to mapOf(name to "Sam Rivera", tagline to "GDE, Android · Studio Nord", sessions to "1 session"),
+        "androidmakers" to mapOf(name to "Camille Martin", tagline to "Android engineer · Atelier", sessions to "2 sessions"),
         // Every input at its limit: the renders check the card still fits.
         "long" to mapOf(name to "A speaker name that runs to sixty characters, just to check!", tagline to
             "A job title and a company name that wraps over two lines and keeps on going on.",
@@ -322,6 +333,10 @@ object PromoContract : ConfettiContract("confetti/promo", 1, 0, "Conference prom
             body to "Drinks, demos and the famous droidcon quiz. Badge required.", cta to "SEE DETAILS", url to "https://london.droidcon.com"),
         "kotlinconf" to mapOf(eyebrow to "Workshops", headline to "Hands-on Compose Multiplatform",
             body to "A full-day workshop the day before the conference. 12 seats left.", cta to "Book a seat", url to "https://kotlinconf.com/workshops"),
+        "devfest" to mapOf(eyebrow to "Codelabs", headline to "Build with Gemini, hands on",
+            body to "Bring your laptop: codelabs run all afternoon in room B.", cta to "See codelabs", url to "https://gdg.community.dev"),
+        "androidmakers" to mapOf(eyebrow to "Tonight", headline to "Makers party on the rooftop",
+            body to "Drinks and demos after the last talk. Badge required.", cta to "See details", url to "https://androidmakers.droidcon.com"),
         "long" to mapOf(eyebrow to "Twenty chars eyebrow", headline to "A headline that runs to forty-eight characters x",
             body to "A body that runs on for all of the one hundred and twenty characters it may use, to check that the whole promotion fits.",
             cta to "Twenty-char CTA text", url to "https://kotlinconf.com/workshops"),
@@ -343,6 +358,8 @@ object BreakContract : ConfettiContract("confetti/break", 1, 0, "Agenda break", 
     override val examples get() = mapOf(
         "default" to mapOf(title to "Coffee break", room to "Foyer", time to "10:30 – 11:00", coffee to true, live to true),
         "kotlinconf" to mapOf(title to "Break", room to "Keynote, Room 14", time to "10:00 – 10:15", coffee to true),
+        "devfest" to mapOf(title to "Lunch", room to "Hall", time to "12:30 – 13:30", coffee to true),
+        "androidmakers" to mapOf(title to "Coffee break", room to "Foyer", time to "10:40 – 11:00", coffee to true),
         "social" to mapOf(title to "Conference party", room to "Main hall", time to "19:00 – 23:00", social to true),
         "long" to mapOf(title to "Registration and badge pickup, with breakfast at the door xx",
             room to "Room with a long name x", time to "07:30 – 09:00"),
@@ -356,6 +373,8 @@ object TitleContract : ConfettiContract("confetti/title", 1, 0, "Top bar title",
     override val examples get() = mapOf(
         "default" to mapOf(title to "droidcon London 2026"),
         "kotlinconf" to mapOf(title to "KotlinConf 2026"),
+        "devfest" to mapOf(title to "DevFest Lyon 2026"),
+        "androidmakers" to mapOf(title to "Android Makers 2026"),
         "long" to mapOf(title to "A conference name that is forty chars xx"),
     )
 }
@@ -394,6 +413,14 @@ object SpeakerHeaderContract : ConfettiContract("confetti/speaker-header", 1, 0,
         "kotlinconf" to mapOf(name to "Alex Kotlin", tagline to "Kotlin team · JetBrains", socials to listOf(
             mapOf(socialLabel to "Web", socialUrl to "https://kotlinlang.org"),
         )),
+        "devfest" to mapOf(name to "Sam Rivera", tagline to "GDE, Android · Studio Nord", socials to listOf(
+            mapOf(socialLabel to "GitHub", socialUrl to "https://github.com"),
+            mapOf(socialLabel to "Web", socialUrl to "https://developers.google.com"),
+        )),
+        "androidmakers" to mapOf(name to "Camille Martin", tagline to "Android engineer · Atelier", socials to listOf(
+            mapOf(socialLabel to "Bluesky", socialUrl to "https://bsky.app"),
+            mapOf(socialLabel to "GitHub", socialUrl to "https://github.com"),
+        )),
         "long" to mapOf(name to "A speaker name that runs to sixty characters, just to check!", tagline to
             "A job title and a company name that wraps over two lines and keeps on going on.",
             socials to List(MAX_SOCIALS) { mapOf(socialLabel to "Twelve ch #${it + 1}", socialUrl to "https://example.com/$it") }),
@@ -415,6 +442,8 @@ object SessionHeaderContract : ConfettiContract("confetti/session-header", 1, 0,
     override val examples get() = mapOf(
         "default" to mapOf(title to "Building adaptive apps with Compose", time to "Oct 29 10:30 - 11:10", room to "Hall 1", roomLink to true),
         "kotlinconf" to mapOf(title to "What's new in Kotlin 2.4", time to "May 21 09:00 - 09:45", room to "Auditorium"),
+        "devfest" to mapOf(title to "Gemini in your Android app", time to "Oct 15 14:00 - 14:40", room to "Amphi A", roomLink to true),
+        "androidmakers" to mapOf(title to "Edge-to-edge, for real this time", time to "Apr 9 11:00 - 11:40", room to "Moebius", roomLink to true),
         "long" to mapOf(title to "A very long session title that keeps going to check how the header wraps at three lines and then ellipsizes it, at 120",
             time to "Thirty-two characters of time xx", room to "A room with a thirty-char name", roomLink to true),
     )
@@ -431,6 +460,8 @@ object SectionContract : ConfettiContract("confetti/section", 1, 0, "Section hea
     override val examples get() = mapOf(
         "default" to mapOf(title to "10:30"),
         "kotlinconf" to mapOf(title to "Speakers"),
+        "devfest" to mapOf(title to "14:00"),
+        "androidmakers" to mapOf(title to "11:00"),
         "long" to mapOf(title to "A section title at its forty-char limit!"),
     )
 }
@@ -565,6 +596,17 @@ object ConferenceSeries {
 
     fun of(conferenceId: String): String? =
         prefixes.firstOrNull { (prefix, _) -> conferenceId.startsWith(prefix) }?.second
+
+    /** The query fact naming the conference a slot draws for (`droidconlondon2026`). */
+    const val CONFERENCE_FACT = "conference"
+
+    /**
+     * What every slot tells Livery about where it draws, as query facts (PROTOCOL §2.3): a design
+     * with an audience (`conference=devfest*`, `conference=droidcon*2026`) is picked only where they
+     * match, ahead of the catalog's design for everyone. So a conference, a year of one or a whole
+     * family of them gets its own look as a design alone, with no change here.
+     */
+    fun facts(conferenceId: String): Map<String, String> = mapOf(CONFERENCE_FACT to conferenceId)
 
     /** The Livery segment a placement targets a conference's attendees with. */
     fun segment(conferenceId: String): String = "conference:$conferenceId"

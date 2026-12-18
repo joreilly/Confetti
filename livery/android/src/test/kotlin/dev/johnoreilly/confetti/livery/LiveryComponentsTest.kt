@@ -296,6 +296,26 @@ class LiveryComponentsTest {
     }
 
     /**
+     * A conference with designs made for it in the base catalog (their audience, `conference=devfest*`)
+     * draws them, by the conference fact every slot sends: no series, catalog or code of its own.
+     */
+    @Test fun aConferenceWithDesignsMadeForItDrawsThem() {
+        val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column {
+                    components.SessionCard(card("devfestlyon2026"))
+                    components.SessionCard(card("androidmakers2026"))
+                    components.SessionCard(card("fosdem2025"))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+        val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        assertEquals(listOf("devfest-session", "androidmakers-session", "confetti-session"), tags.map { it.substringAfterLast(':') })
+    }
+
+    /**
      * The developer setting's override switches what an open screen draws, both ways, without a
      * restart: Remote Config says native, the override draws Livery, clearing it draws native again.
      */
@@ -670,7 +690,7 @@ class LiveryComponentsTest {
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 // What the app's ConferenceTheme does for a conference's screens: watch (and warm) its catalog.
-                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns() }
+                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns(conference) }
                 if (opened) {
                     components.SessionHeader(SessionHeaderModel(conference, sessionDetails, onRoomClick = {}))
                 } else {
@@ -682,7 +702,7 @@ class LiveryComponentsTest {
         // The agenda's catalog has warmed: it knows the header's design before any page shows one.
         val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
         compose.waitUntil(10_000) {
-            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null) } != null
+            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags(), conference = conference), header, dark = false, app = null) } != null
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false

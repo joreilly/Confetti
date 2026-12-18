@@ -192,9 +192,10 @@ catalogsDir.asFile.listFiles { f -> f.isDirectory }.orEmpty().map { it.name }.so
     verifyLiveryChannels.configure { dependsOn(verify) }
 }
 
-// ShaderExperimentTest reads the KotlinConf channel as the publisher builds it, to check what
-// Livery's own selector picks from it (the shader template, its fallback, the default design).
+// ShaderExperimentTest and AudienceDesignsTest read the KotlinConf and base channels as the
+// publisher builds them, to check what Livery's own selector picks from them (the shader template,
+// its fallback, a design made for some conferences, the default design).
 tasks.named<Test>("test") {
-    dependsOn("buildLiveryChannelKotlinconf")
+    dependsOn("buildLiveryChannelKotlinconf", "buildLiveryChannelConfetti")
     systemProperty("livery.channels", channelsDir.get().asFile.absolutePath)
 }

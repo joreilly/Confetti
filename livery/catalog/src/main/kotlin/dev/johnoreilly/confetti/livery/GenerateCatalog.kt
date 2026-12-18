@@ -247,6 +247,8 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
             if (design.audience.isNotEmpty()) put("audience", buildJsonArray {
                 add(buildJsonObject { put("match", buildJsonObject { design.audience.forEach { (k, v) -> put(k, v) } }) })
             })
+            // Review-only: the pictures draw the design's own example (and `long`), not every contract example.
+            put("examples", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(design.example)) })
         }.pretty())
         templates.forEach { t ->
             dir.resolve("${t.template.name}.rc").writeBytes(t.bytes)

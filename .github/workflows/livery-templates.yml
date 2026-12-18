@@ -188,15 +188,17 @@ jobs:
       fail-fast: false
       matrix:
         series: [confetti, droidcon, kotlinconf]
-    # TODO: back to a Livery release tag once yschimke/livery#253 (channel, try link, merged) is released.
-    uses: yschimke/livery/.github/workflows/catalog-review.yml@faa6b0d6038363f9d444a1df36cb188261616232
+    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.34.0
     with:
       source: build/livery-review/${{ matrix.series }}
       source-artifact: catalog-${{ matrix.series }}
       base-artifact: catalog-${{ matrix.series }}-base
       name: ${{ matrix.series }}
-      livery-version: 0.30.0
+      livery-version: 0.34.0
       previews: true
+      # Report-only checks on what the previews draw: text cut mid-line (error) or ended in "…"
+      # (warning), each marked when the base drew it too. They never fail the review.
+      checks: text-fit
       # The repository's older `livery-previews` branch (hand-made PR images) blocks livery-previews/*.
       preview-branch: livery-review
       # When the pull request changes a series' catalog, it is built and published unsigned to
@@ -212,7 +214,7 @@ jobs:
   try-link:
     needs: review
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@faa6b0d6038363f9d444a1df36cb188261616232
+    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@v0.34.0
     with:
       names: confetti droidcon kotlinconf
       preview-branch: livery-review

@@ -67,11 +67,13 @@ fun conferenceWearWidgets(style: WearWidgetStyle, title: String, example: String
     )
 }
 
-/** Every series' conference Wear widgets: Confetti's base, droidcon's and KotlinConf's. */
+/** Every series' conference Wear widgets: Confetti's base and each conference series'. */
 val ConferenceWearWidgetDesigns: List<DesignDef> =
     conferenceWearWidgets(ConfettiWearWidget, "Confetti", "default") +
         conferenceWearWidgets(DroidconWearWidget, "droidcon", "default") +
-        conferenceWearWidgets(KotlinConfWearWidget, "KotlinConf", "kotlinconf")
+        conferenceWearWidgets(KotlinConfWearWidget, "KotlinConf", "kotlinconf") +
+        conferenceWearWidgets(AndroidMakersWearWidget, "Android Makers", "default") +
+        conferenceWearWidgets(DevFestWearWidget, "DevFest", "default")
 
 /**
  * One time slot: its label ("Now", "Next") in a pill and its start, then its sessions, each with

@@ -68,4 +68,31 @@ val KotlinConf = ConferenceBrand(
     fontFamily = "Poppins",
 )
 
-val AllBrands: List<ConferenceBrand> = listOf(Confetti, Droidcon, KotlinConf)
+/** Android Makers (Paris): a warm cream page, coral and deep navy, like a printed programme. */
+val AndroidMakers = ConferenceBrand(
+    series = "androidmakers",
+    primary = Color(0xFFE4572E), // coral
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = Color(0xFF17255A), // deep navy
+    tertiary = Color(0xFF1B998B), // teal
+    surface = Color(0xFFFFF6EC),
+    onSurface = Color(0xFF17255A),
+    muted = Color(0xFF5C6382),
+    // The platform's face: the programme look comes from the layout, not a font file.
+    fontFamily = null,
+)
+
+/** DevFest (every Google Developer Group's): white cards under the four-colour bar. */
+val DevFest = ConferenceBrand(
+    series = "devfest",
+    primary = Color(0xFF1A73E8), // blue
+    onPrimary = Color(0xFFFFFFFF),
+    secondary = Color(0xFFEA4335), // red
+    tertiary = Color(0xFF34A853), // green
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF202124),
+    muted = Color(0xFF5F6368),
+    fontFamily = null,
+)
+
+val AllBrands: List<ConferenceBrand> = listOf(Confetti, Droidcon, KotlinConf, AndroidMakers, DevFest)

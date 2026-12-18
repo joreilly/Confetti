@@ -45,6 +45,8 @@ on:
       - 'website/**'
       - 'docs/**'
       - '**.md'
+      # Livery designs aren't the app's previews (their renders are Livery templates' review).
+      - 'livery/catalog/**'
   workflow_dispatch:
 
 permissions: {}

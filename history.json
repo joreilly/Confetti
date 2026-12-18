@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "3cb9a3e6357db0642ecaf1b54a97e57f5260b855",
+    "generatedFrom": "757fd331e6c1257911362b041c26fca9166af404",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -3080,6 +3080,13 @@
             "path": "renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png",
             "versions": [
                 {
+                    "blob": "d6bb1c4e52c0ba12aba61c5659724afc94ddd7e4",
+                    "commit": "757fd331e6c1257911362b041c26fca9166af404",
+                    "date": "2026-12-18T17:43:24Z",
+                    "sourceSha": "58ecbd10",
+                    "commits": 1
+                },
+                {
                     "blob": "44b8a6a5837b4953135e4510633e53f961b3aa00",
                     "commit": "4fef6b90614880dccb10a620e7963d2064ec5a95",
                     "date": "2026-12-18T16:45:18Z",
@@ -3137,13 +3144,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 35,
+            "observations": 36,
             "unstable": true,
             "flapCount": 28
         },
         "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
             "path": "renders/livery:android/LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
             "versions": [
+                {
+                    "blob": "2de62e0c01937b55b85d2836de7c6376832e6974",
+                    "commit": "757fd331e6c1257911362b041c26fca9166af404",
+                    "date": "2026-12-18T17:43:24Z",
+                    "sourceSha": "58ecbd10",
+                    "commits": 1
+                },
                 {
                     "blob": "5d0a4c06a7efb07279fa49d835d09ccf5181d4cb",
                     "commit": "3cb9a3e6357db0642ecaf1b54a97e57f5260b855",
@@ -3194,7 +3208,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 7,
+            "observations": 8,
             "unstable": false,
             "flapCount": 0
         },
@@ -4952,30 +4966,27 @@
             "path": "renders/tvApp/activity__MainActivity.png",
             "versions": [
                 {
+                    "blob": "9077b572e1383ed5ccb91c1eb0c76f94a6bb1eb4",
+                    "commit": "757fd331e6c1257911362b041c26fca9166af404",
+                    "date": "2026-12-18T17:43:24Z",
+                    "sourceSha": "58ecbd10",
+                    "sinceCommit": "b3bb228c2ecd326265a625853050025ec3a47e5d",
+                    "commits": 2,
+                    "occurrences": 2
+                },
+                {
                     "blob": "5cb09f7fc75dd075a92030a2215620c92f31fe6d",
                     "commit": "34a475fe2cf2a30bd168cff6fd725f3f0a3ed6d5",
                     "date": "2026-12-16T20:44:38Z",
                     "sourceSha": "50f4c966",
-                    "commits": 1
-                },
-                {
-                    "blob": "9077b572e1383ed5ccb91c1eb0c76f94a6bb1eb4",
-                    "commit": "b3bb228c2ecd326265a625853050025ec3a47e5d",
-                    "date": "2026-12-16T19:47:37Z",
-                    "sourceSha": "d19a9ab0",
-                    "commits": 1
-                },
-                {
-                    "blob": "5cb09f7fc75dd075a92030a2215620c92f31fe6d",
-                    "commit": "fe12b2659dccc3804912855b6207d71591b760b4",
-                    "date": "2026-12-13T20:55:26Z",
-                    "sourceSha": "2c740c1f",
-                    "commits": 1
+                    "sinceCommit": "fe12b2659dccc3804912855b6207d71591b760b4",
+                    "commits": 2,
+                    "occurrences": 2
                 }
             ],
-            "observations": 3,
-            "unstable": false,
-            "flapCount": 1
+            "observations": 4,
+            "unstable": true,
+            "flapCount": 2
         },
         "wearApp/activity__DirectionsActivity": {
             "path": "renders/wearApp/activity__DirectionsActivity.png",

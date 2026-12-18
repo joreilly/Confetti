@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797593551583,
-    "generatedAtEpochMs": 1797593551583,
-    "expiresAtEpochMs": 1800185551583,
+    "serial": 1797594923840,
+    "generatedAtEpochMs": 1797594923840,
+    "expiresAtEpochMs": 1800186923840,
     "minClient": 2,
     "contracts": [
         {
@@ -51,6 +51,18 @@
                     "title": "Break",
                     "room": "Keynote, Room 14",
                     "time": "10:00 – 10:15",
+                    "coffee": true
+                },
+                "devfest": {
+                    "title": "Lunch",
+                    "room": "Hall",
+                    "time": "12:30 – 13:30",
+                    "coffee": true
+                },
+                "androidmakers": {
+                    "title": "Coffee break",
+                    "room": "Foyer",
+                    "time": "10:40 – 11:00",
                     "coffee": true
                 },
                 "social": {
@@ -127,6 +139,22 @@
                     "tagline": "The Kotlin conference, by JetBrains.",
                     "live": true,
                     "ticketsUrl": "https://kotlinconf.com"
+                },
+                "devfest": {
+                    "name": "DevFest Lyon 2026",
+                    "dates": "Oct 15–16, 2026",
+                    "location": "Lyon",
+                    "tagline": "Your local Google Developer Group's festival.",
+                    "live": true,
+                    "ticketsUrl": "https://gdg.community.dev"
+                },
+                "androidmakers": {
+                    "name": "Android Makers 2026",
+                    "dates": "Apr 9–10, 2026",
+                    "location": "Paris",
+                    "tagline": "The Android conference in Paris, by droidcon.",
+                    "live": true,
+                    "ticketsUrl": "https://androidmakers.droidcon.com"
                 },
                 "long": {
                     "name": "A conference name that is forty chars xx",
@@ -400,6 +428,20 @@
                     "cta": "Book a seat",
                     "url": "https://kotlinconf.com/workshops"
                 },
+                "devfest": {
+                    "eyebrow": "Codelabs",
+                    "headline": "Build with Gemini, hands on",
+                    "body": "Bring your laptop: codelabs run all afternoon in room B.",
+                    "cta": "See codelabs",
+                    "url": "https://gdg.community.dev"
+                },
+                "androidmakers": {
+                    "eyebrow": "Tonight",
+                    "headline": "Makers party on the rooftop",
+                    "body": "Drinks and demos after the last talk. Badge required.",
+                    "cta": "See details",
+                    "url": "https://androidmakers.droidcon.com"
+                },
                 "long": {
                     "eyebrow": "Twenty chars eyebrow",
                     "headline": "A headline that runs to forty-eight characters x",
@@ -428,6 +470,12 @@
                 },
                 "kotlinconf": {
                     "title": "Speakers"
+                },
+                "devfest": {
+                    "title": "14:00"
+                },
+                "androidmakers": {
+                    "title": "11:00"
                 },
                 "long": {
                     "title": "A section title at its forty-char limit!"
@@ -477,6 +525,18 @@
                     "title": "What's new in Kotlin 2.4",
                     "time": "May 21 09:00 - 09:45",
                     "room": "Auditorium"
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "time": "Oct 15 14:00 - 14:40",
+                    "room": "Amphi A",
+                    "roomLink": true
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Apr 9 11:00 - 11:40",
+                    "room": "Moebius",
+                    "roomLink": true
                 },
                 "long": {
                     "title": "A very long session title that keeps going to check how the header wraps at three lines and then ellipsizes it, at 120",
@@ -597,6 +657,36 @@
                         }
                     ]
                 },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "speakers": "Sam Rivera",
+                    "room": "Amphi A",
+                    "time": "14:00 – 14:40",
+                    "tag": "AI",
+                    "live": true,
+                    "bookmarked": true,
+                    "speakerList": [
+                        {
+                            "name": "Sam Rivera",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "speakers": "Camille Martin",
+                    "room": "Moebius",
+                    "time": "11:00 – 11:40",
+                    "tag": "UI",
+                    "live": false,
+                    "bookmarked": true,
+                    "speakerList": [
+                        {
+                            "name": "Camille Martin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
                 "long": {
                     "title": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest",
                     "speakers": "Speaker One, Speaker Two, Speaker Three, Speaker Four",
@@ -703,6 +793,34 @@
                         }
                     ]
                 },
+                "devfest": {
+                    "name": "Sam Rivera",
+                    "tagline": "GDE, Android · Studio Nord",
+                    "socials": [
+                        {
+                            "label": "GitHub",
+                            "url": "https://github.com"
+                        },
+                        {
+                            "label": "Web",
+                            "url": "https://developers.google.com"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "name": "Camille Martin",
+                    "tagline": "Android engineer · Atelier",
+                    "socials": [
+                        {
+                            "label": "Bluesky",
+                            "url": "https://bsky.app"
+                        },
+                        {
+                            "label": "GitHub",
+                            "url": "https://github.com"
+                        }
+                    ]
+                },
                 "long": {
                     "name": "A speaker name that runs to sixty characters, just to check!",
                     "tagline": "A job title and a company name that wraps over two lines and keeps on going on.",
@@ -775,6 +893,16 @@
                     "tagline": "Kotlin team · JetBrains",
                     "sessions": "Keynote"
                 },
+                "devfest": {
+                    "name": "Sam Rivera",
+                    "tagline": "GDE, Android · Studio Nord",
+                    "sessions": "1 session"
+                },
+                "androidmakers": {
+                    "name": "Camille Martin",
+                    "tagline": "Android engineer · Atelier",
+                    "sessions": "2 sessions"
+                },
                 "long": {
                     "name": "A speaker name that runs to sixty characters, just to check!",
                     "tagline": "A job title and a company name that wraps over two lines and keeps on going on.",
@@ -799,6 +927,12 @@
                 },
                 "kotlinconf": {
                     "title": "KotlinConf 2026"
+                },
+                "devfest": {
+                    "title": "DevFest Lyon 2026"
+                },
+                "androidmakers": {
+                    "title": "Android Makers 2026"
                 },
                 "long": {
                     "title": "A conference name that is forty chars xx"

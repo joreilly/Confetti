@@ -66,7 +66,7 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
     ),
     DesignDef(
         "kotlinconf-session-confetti-talk", SessionContract, KotlinConf, "KotlinConf: the Confetti talk", "kotlinconf",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 170) { ConfettiBurst(corner = 24) { KotlinConfSession() } }),
+        templates = listOf(TemplateDef("in-app", IN_APP, 360, 170) { ConfettiBurst(corner = 20) { KotlinConfSession() } }),
         variant = "confetti-talk",
         tags = mapOf("session" to KOTLINCONF_2023_CONFETTI_TALK),
     ),
@@ -97,8 +97,9 @@ private val ConfettiColors = listOf(
 /**
  * [content] as it is, with a burst of confetti over it from every press: the press stores the
  * document's animation time, and each piece's place, turn and size are expressions of the time
- * since, so the burst is drawn by the template alone (no particle system, which the app would have
- * to allow first). Taps still reach [content]'s own actions.
+ * since, so the burst is drawn by the template alone. Not Remote Compose's particle system: players
+ * run its operations, but the authoring library (rc-creation) can't write them yet. Taps still reach
+ * [content]'s own actions.
  */
 @Composable
 fun ConfettiBurst(pieces: Int = 36, corner: Int = 16, content: @Composable () -> Unit) {

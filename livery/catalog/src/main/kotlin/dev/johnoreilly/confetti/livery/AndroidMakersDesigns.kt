@@ -149,7 +149,7 @@ fun AndroidMakersSession() {
             modifier = RemoteModifier.weight(1f.rf).padding(start = 14.rdp, top = 12.rdp, end = 4.rdp, bottom = 12.rdp),
             verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
         ) {
-            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.Bold, maxLines = 4)
+            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.Bold, maxLines = 7)
             SpeakerLinks(c.muted, size = 13)
             Chip(text { tag }, tint(AndroidMakersLook.tertiary, 0.14f), c.tertiary, corner = 6, modifier = RemoteModifier.padding(top = 2.rdp))
         }

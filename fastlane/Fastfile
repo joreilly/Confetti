@@ -2,7 +2,10 @@ fastlane_version "2.68.0"
 
 import_from_git(
     url: "https://github.com/yschimke/android-simulator",
-    path: "fastlane/Fastfile"
+    path: "fastlane/Fastfile",
+    # Pinned so lanes don't change under us. v1.11.0's simulator fails the 10-inch
+    # day-tab tap in store/tablet10.yaml; these screenshots were taken with v1.10.0.
+    version: "v1.10.0"
 )
 
 default_platform :android

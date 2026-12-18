@@ -5,7 +5,7 @@ import_from_git(
     path: "fastlane/Fastfile",
     # Pinned so lanes don't change under us. v1.11.0's simulator fails the 10-inch
     # day-tab tap in store/tablet10.yaml; these screenshots were taken with v1.10.0.
-    version: "v1.10.0"
+    branch: "v1.10.0"
 )
 
 default_platform :android

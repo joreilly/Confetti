@@ -16,34 +16,25 @@ import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.wear.navigation.DefaultWearAppComponent
 import dev.johnoreilly.confetti.wear.navigation.NavigationHelper.logNavigationEvent
 import dev.johnoreilly.confetti.wear.navigation.WearAppComponent
-import dev.johnoreilly.confetti.wear.tile.TileSync
 import dev.johnoreilly.confetti.wear.ui.ConfettiApp
-import kotlinx.coroutines.delay
+import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import org.koin.core.context.GlobalContext
 import org.koin.androidx.compose.KoinAndroidContext
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.annotation.KoinInternalApi
-import kotlin.time.Duration.Companion.seconds
 
 class MainActivity : ComponentActivity() {
     internal lateinit var appComponent: WearAppComponent
     private val analyticsLogger: AnalyticsLogger by inject()
 
-    private val tileSync: TileSync by inject()
     val signInProcess: SignInProcess by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
 
         super.onCreate(savedInstanceState)
-
-        // Schedule an update of tiles if user keeps apps open for 5 seconds
-        lifecycleScope.launch {
-            delay(5.seconds)
-
-            tileSync.trackInstalledTiles(this@MainActivity)
-        }
 
         appComponent =
             DefaultWearAppComponent(
@@ -76,6 +67,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Leaving the app: the schedule and bookmarks may have changed while it was open, so the
+        // widgets and complications redraw from what's now cached. (Koin may be gone in a test.)
+        GlobalContext.getOrNull()?.getOrNull<SurfaceUpdater>()?.updateAll()
     }
 
     override fun onNewIntent(intent: Intent) {

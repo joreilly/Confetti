@@ -68,6 +68,19 @@
             </intent-filter>
         </receiver>
 
+        <!-- Requests from the paired watch: the phone owns the conference and the sign-in. -->
+        <service
+            android:name="dev.johnoreilly.confetti.wear.WearRequestListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/confetti/request/"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
+
         <service
             android:name="dev.johnoreilly.confetti.functions.ConfettiAppFunctionService"
             android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"

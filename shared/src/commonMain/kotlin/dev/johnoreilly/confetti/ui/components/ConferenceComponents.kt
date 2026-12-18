@@ -3,6 +3,7 @@ package dev.johnoreilly.confetti.ui.components
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -31,6 +32,26 @@ import org.koin.compose.koinInject
  * some of these can delegate the rest to [NativeComponents].
  */
 interface ConferenceComponents {
+    /**
+     * Gets [conference]'s components ready to draw before its screens show: what a splash screen
+     * or a list of conferences waits for, so a screen's first frame is complete. Nothing to do by
+     * default; may suspend for as long as reading the device's storage takes.
+     */
+    suspend fun prepare(conference: String) {}
+
+    /**
+     * [prepare] didn't finish in the time the splash screen waits for it: draw [conference] as if
+     * there were nothing to prepare (Confetti's own components) for the rest of this launch, rather
+     * than switching looks on screen as its designs finish loading. Nothing to do by default.
+     */
+    fun notPreparedInTime(conference: String) {}
+
+    /**
+     * Developer option: fetches every conference's designs now, whenever they were last fetched,
+     * and says what came of it, a line per catalog. Null where there is nothing to fetch.
+     */
+    suspend fun refreshDesigns(): String? = null
+
     /** The conference's colours around everything shown for [conference]. */
     @Composable
     fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit)
@@ -49,6 +70,12 @@ interface ConferenceComponents {
     /** One speaker in the speakers grid. */
     @Composable
     fun SpeakerCard(card: SpeakerCardModel)
+
+    /**
+     * The narrowest column of the speakers grid that [conference]'s [SpeakerCard] fits: Confetti's
+     * own card is a small centred tile, a design may be a full-width row that needs more.
+     */
+    fun speakerGridMinCellWidth(conference: String): Dp = 150.dp
 
     /** A list's section header: a time in the agenda and bookmarks, a result type in search. */
     @Composable

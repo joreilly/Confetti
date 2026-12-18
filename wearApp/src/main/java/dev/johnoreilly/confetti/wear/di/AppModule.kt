@@ -6,7 +6,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import androidx.credentials.CredentialManager
 import androidx.room.Room
-import androidx.wear.tiles.TileService
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import com.apollographql.cache.normalized.FetchPolicy
@@ -37,13 +36,17 @@ import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
 import dev.johnoreilly.confetti.wear.auth.WearAuthentication
-import dev.johnoreilly.confetti.wear.complication.ComplicationUpdater
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
 import dev.johnoreilly.confetti.wear.networks.WearNetworkingRules
+import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
-import dev.johnoreilly.confetti.wear.tile.TileSync
-import dev.johnoreilly.confetti.wear.tile.TileUpdater
+import dev.johnoreilly.confetti.wear.widget.CachedConferenceSnapshotSource
+import dev.johnoreilly.confetti.wear.widget.CoilSpeakerPhotos
+import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
+import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
+import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
+import dev.johnoreilly.confetti.wear.widget.WidgetRefreshWorker
 import dev.johnoreilly.confetti.wear.work.WearConferenceSetting
 import dev.johnoreilly.confetti.work.AvatarType
 import dev.johnoreilly.confetti.work.ConferenceSetting
@@ -56,17 +59,21 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
+import kotlinx.coroutines.flow.map
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import kotlin.time.Duration.Companion.seconds
 
 val appModule = module {
-    // Confetti's own composables; the sduiDebug build overrides it with Livery's.
+    // Confetti's own composables; WearSduiModule overrides it with Livery's.
     single<WearComponents> { NativeWearComponents }
     singleOf(::PhoneSettingsSync)
-    single { TileService.getUpdater(androidContext()) }
-    singleOf(::ComplicationUpdater)
-    singleOf(::TileUpdater)
+    single { PhoneRequests(androidContext()) }
+    // The widgets and complications: what they draw, and redrawing them. WearSduiModule adds Livery's.
+    single<ConferenceSnapshotSource> { CachedConferenceSnapshotSource(get(), get(), get()) }
+    single<SpeakerPhotos> { CoilSpeakerPhotos(get()) }
+    single { SurfaceUpdater(androidContext()) }
+    workerOf(::WidgetRefreshWorker)
     single<Authentication> {
         val defaultAuthentication = try {
             DefaultAuthentication(get())
@@ -75,7 +82,11 @@ val appModule = module {
             // TODO override just in robolectric
             Authentication.Disabled
         }
-        WearAuthentication(get(), defaultAuthentication, get())
+        WearAuthentication(
+            mobileTokenFlow = get<PhoneSettingsSync>().settingsFlow.map { it.idToken },
+            defaultAuthentication = defaultAuthentication,
+            coroutineScope = get(),
+        )
     }
     single {
         Firebase.auth
@@ -208,9 +219,6 @@ val appModule = module {
         { wearPhotoUrl }
     }
 
-    single<TileSync> {
-        TileSync(get(), get())
-    }
 
     single<WearDataLayerAppHelper> {
         WearDataLayerAppHelper(context = androidContext(), registry = get(), scope = get())

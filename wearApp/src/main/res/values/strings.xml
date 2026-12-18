@@ -18,6 +18,8 @@
     <string name="now">Now</string>
     <string name="conference_days">Conference Days</string>
     <string name="settings_change_conference">Change Conference</string>
+    <string name="settings_also_changes_phone">Also changes your phone</string>
+    <string name="settings_also_signs_out_phone">Also signs out your phone</string>
     <string name="settings_refresh">Refresh</string>
     <string name="settings_sign_in">Sign In</string>
     <string name="settings_sign_out">Sign Out</string>
@@ -32,4 +34,16 @@
     <string name="settings_show_networks_and_data">Show Networks and Data</string>
     <string name="settings_hide_networks">Hide Network Info</string>
 
+
+    <!-- Widgets (Glance Wear) and complications -->
+    <string name="widget_now_next_label">Now &amp; Next</string>
+    <string name="widget_now_next_description">What\'s on now at your conference; tap ‹ › to step through the day</string>
+    <string name="widget_countdown_label">Conference countdown</string>
+    <string name="widget_countdown_description">Days until your conference, or which day of it this is</string>
+    <string name="widget_venue_label">Venue directions</string>
+    <string name="widget_venue_description">Your conference venue, one tap from directions</string>
+    <string name="complication_next_bookmark_label">Next bookmark</string>
+    <string name="complication_now_next_label">Next session slot</string>
+    <string name="complication_countdown_label">Days to conference</string>
+    <string name="complication_venue_label">Venue directions</string>
 </resources>

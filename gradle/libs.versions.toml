@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.14"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0-0.6.x-compat"
@@ -11,16 +11,17 @@ tapmoc = "0.5.0"
 # 9.1.x is the newest AGP the current Android Studio release supports
 agp = "9.1.1"
 activity-compose = "1.13.0"
-androidx-lifecycle = "2.11.0"
+androidx-lifecycle = "2.11.1"
 androidx-datastore = "1.3.0"
 apollo = "5.2.0"
 apollo-adapters = "0.8.0"
 apollo-cache = "1.0.9"
-compose-bom = "2026.09.00"
+compose-bom = "2026.11.01"
 composeLifecyleRuntime="2.11.0"
-compose-multiplatform = "1.12.2"
-composeWindowSize = "0.5.0"
+compose-multiplatform = "1.13.0"
+composeAdaptive = "1.3.0"
 credentials = "1.6.0"
+tv-material = "1.1.0"
 decompose = "3.5.0"
 doistx-normalize = "1.4.0"
 essenty = "2.6.0"
@@ -42,13 +43,16 @@ haze = "2.1.0"
 cache4k = "0.14.0"
 stately = "2.1.0"
 protolayout = "1.4.2"
-robolectric = "4.17"
+robolectric = "4.18.1"
 room = "2.8.5"
 scrimage = "4.6.11"
 tiles-tooling-preview = "1.6.2"
+# Wear Widgets: Glance Wear, drawn with Remote Compose. Livery's Wear widgets build on the same release.
+glance-wear = "1.0.0-alpha24"
+wear-remote-interactions = "1.1.0"
 wear = "1.4.0"
 wear-watchface = "1.3.0"
-wear-compose = "1.7.1"
+wear-compose = "1.7.2"
 # Wear's Remote Material 3, multiplatform: yschimke/remote-m3-catalog's port (vendor/), which runs on
 # the plain JVM, so :livery:wear-designs captures without Android. Its version names the AndroidX
 # change and patch set it was copied from (remote-compose-upstream.json there).
@@ -66,8 +70,8 @@ composeai-preview = "2.103.0"
 composeai-preview-annotations = "3.28.2"
 koogAgents = "1.3.0"
 koogPromptExecutorAll = "1.2.0-beta"
-livery = "0.22.0"
-rc-players = "3.12.0"
+livery = "0.33.0"
+rc-players = "4.13.2"
 
 
 androidx-appfunctions = "1.0.0"
@@ -99,6 +103,7 @@ ktor-bom = { module = "io.ktor:ktor-bom", version.ref = "ktor" }
 okhttp-bom = { module = "com.squareup.okhttp3:okhttp-bom", version.ref = "okhttp" }
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+androidx-tv-material = { module = "androidx.tv:tv-material", version.ref = "tv-material" }
 androidx-benchmarkmacro = "androidx.benchmark:benchmark-macro-junit4:1.5.0"
 androidx-complications-rendering = { module = "androidx.wear.watchface:watchface-complications-rendering", version = "1.3.0-alpha07"}
 androidx-compose-ui-tooling = { module = "androidx.wear.compose:compose-ui-tooling", version.ref = "wear-compose" }
@@ -116,6 +121,10 @@ androidx-protolayout-material3 = { module = "androidx.wear.protolayout:protolayo
 androidx-protolayout-proto = { module = "androidx.wear.protolayout:protolayout-proto", version.ref = "protolayout" }
 androidx-tiles-tooling-preview = { module = "androidx.wear.tiles:tiles-tooling-preview", version.ref = "tiles-tooling-preview" }
 androidx-tiles-tooling = { module = "androidx.wear.tiles:tiles-tooling", version.ref = "tiles-tooling-preview" }
+androidx-glance-wear = { module = "androidx.glance.wear:wear", version.ref = "glance-wear" }
+androidx-glance-wear-core = { module = "androidx.glance.wear:wear-core", version.ref = "glance-wear" }
+androidx-glance-wear-tooling-preview = { module = "androidx.glance.wear:wear-tooling-preview", version.ref = "glance-wear" }
+androidx-wear-remote-interactions = { module = "androidx.wear:wear-remote-interactions", version.ref = "wear-remote-interactions" }
 androidx-wear = { module = "androidx.wear:wear", version.ref = "wear" }
 androidx-wear-phone-interactions = { module = "androidx.wear:wear-phone-interactions", version.ref = "wearPhoneInteractions" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
@@ -150,7 +159,7 @@ apollo-testing = { module = "com.apollographql.apollo:apollo-testing-support" }
 apollo-debug-server = { module = "com.apollographql.apollo:apollo-debug-server" }
 atomicfu = "org.jetbrains.kotlinx:atomicfu:0.33.0"
 bare-graphQL = "net.mbonnin.bare-graphql:bare-graphql:0.0.2"
-car-app-auto = "androidx.car.app:app:1.7.0"
+car-app-auto = "androidx.car.app:app:1.8.0"
 car-app-automotive = "androidx.car.app:app-automotive:1.7.0"
 coil-base = { module = "io.coil-kt:coil-base" }
 coil-compose = { module = "io.coil-kt:coil-compose" }
@@ -182,12 +191,12 @@ desugar = "com.android.tools:desugar_jdk_libs:2.1.5"
 firebase-admin = { module = "com.google.firebase:firebase-admin", version = "9.12.0" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
-firebase-bom = "com.google.firebase:firebase-bom:35.2.0"
+firebase-bom = "com.google.firebase:firebase-bom:35.3.0"
 firebase-config = { module = "com.google.firebase:firebase-config" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-performance = { module = "com.google.firebase:firebase-perf" }
 firebase-mpp-auth = "dev.gitlive:firebase-auth:2.8.0"
-google-cloud-bom = "com.google.cloud:libraries-bom:26.93.0"
+google-cloud-bom = "com.google.cloud:libraries-bom:26.96.0"
 google-cloud-storage = { module = "com.google.cloud:google-cloud-storage" }
 google-cloud-datastore = { module = "com.google.cloud:google-cloud-datastore" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
@@ -218,6 +227,7 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core" }
 kotlinx-coroutines-reactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactor" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services" }
+kotlinx-coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json" }
@@ -225,7 +235,7 @@ ktor-cio = { module = "io.ktor:ktor-server-cio" }
 ktor-status-pages = { module = "io.ktor:ktor-server-status-pages" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 material3-core = { module = "androidx.compose.material3:material3" }
-compose-window-size = { module = "dev.chrisbanes.material3:material3-window-size-class-multiplatform", version.ref = "composeWindowSize" }
+compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "composeAdaptive" }
 
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
 multiplatform-settings-serialization = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatform-settings" }
@@ -246,7 +256,7 @@ plugin-kotlin-serialization = { module = "org.jetbrains.kotlin:kotlin-serializat
 plugin-kotlin-spring = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
 plugin-ksp = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
 plugin-spring-boot = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring" }
-plugin-wire = { module = "com.squareup.wire:wire-gradle-plugin", version = "7.1.2" }
+plugin-wire = { module = "com.squareup.wire:wire-gradle-plugin", version = "7.2.2" }
 plugin-compose-multiplatform = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
 roborazzi-gradle-plugin = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 scrimage-core = { module = "com.sksamuel.scrimage:scrimage-core", version.ref = "scrimage" }
@@ -267,8 +277,8 @@ wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", v
 xoxo = "net.mbonnin.xoxo:xoxo:0.4.0"
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 tink = "com.google.crypto.tink:tink:1.24.0"
-jib-core = "com.google.cloud.tools:jib-core:0.28.2"
-google-cloud-run = "com.google.cloud:google-cloud-run:0.102.0"
+jib-core = "com.google.cloud.tools:jib-core:0.28.4"
+google-cloud-run = "com.google.cloud:google-cloud-run:0.105.0"
 # The real artifact, not the `...gradle.plugin` marker: Renovate cannot look markers up.
 tapmoc = { module = "com.gradleup.tapmoc:tapmoc-gradle-plugin", version.ref = "tapmoc" }
 generativeai = { module = "dev.shreyaspatil.generativeai:generativeai-google", version.ref = "generativeai" }

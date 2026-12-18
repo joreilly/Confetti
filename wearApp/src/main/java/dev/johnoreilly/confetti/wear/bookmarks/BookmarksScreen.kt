@@ -43,8 +43,9 @@ context(components: WearComponents)
 fun BookmarksScreen(
     uiState: QueryResult<BookmarksUiState>,
     sessionSelected: (String) -> Unit,
-    addBookmark: (sessionId: String) -> Unit,
-    removeBookmark: (sessionId: String) -> Unit,
+    // Null hides the swipe-to-unbookmark action on the cards.
+    addBookmark: ((sessionId: String) -> Unit)?,
+    removeBookmark: ((sessionId: String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val columnState = rememberTransformingLazyColumnState()
@@ -139,8 +140,8 @@ fun BookmarksScreen(
                                 },
                                 currentTime = uiState.result.now,
                                 isBookmarked = true,
-                                addBookmark = {},
-                                removeBookmark = {},
+                                addBookmark = addBookmark,
+                                removeBookmark = removeBookmark,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .transformedHeight(this, transformationSpec)

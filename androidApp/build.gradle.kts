@@ -128,14 +128,6 @@ android {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("confetti")
         }
-        // Server-driven UI: debug plus the :livery module (Livery templates per conference, with
-        // Confetti's own composables as the fallback). The only variant that includes Livery. Same
-        // applicationId as debug: google-services.json has no client for a suffixed one.
-        create("sduiDebug") {
-            initWith(getByName("debug"))
-            versionNameSuffix = "-sdui"
-            matchingFallbacks += listOf("debug")
-        }
     }
 
     packaging {
@@ -181,6 +173,10 @@ dependencies {
 
     implementation(projects.common.car)
     implementation(projects.shared)
+    // Livery (server-driven conference designs). Whether it draws is Remote Config's call at
+    // launch (livery_enabled, off by default): otherwise the app draws its own composables and
+    // never builds Livery. See livery/android/README.md.
+    implementation(projects.livery.android)
 
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling)
@@ -237,13 +233,10 @@ dependencies {
     testImplementation(libs.roborazzi.rule)
     testImplementation(libs.coil.test)
     // SpeakerPhotoLoadingTest: Coil's ktor3 fetcher uses HttpClient(), whose engine must be OkHttp
-    // in every variant (sduiDebug's :livery pulls rc-player-compose, which must not add CIO).
+    // in every variant (:livery pulls rc-player-compose, which must not add CIO).
     testImplementation(platform(libs.ktor.bom))
     testImplementation(libs.ktor.client.okhttp)
     debugImplementation(libs.compose.ui.manifest)
-    "sduiDebugImplementation"(libs.compose.ui.manifest)
-    // Livery, only in the sduiDebug build type: no other variant ships it.
-    "sduiDebugImplementation"(project(":livery:android"))
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 }
@@ -256,10 +249,6 @@ baselineProfile {
 // The plugin's profiling builds copy release's signing config, whose keystore isn't checked in.
 // They're only installed on the generator's emulator, so sign them with the committed key.
 androidComponents {
-    // AGP creates unit tests only for the test build type (debug); sduiDebug's run too.
-    beforeVariants(selector().withBuildType("sduiDebug")) { variant ->
-        variant.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
-    }
     onVariants(selector().withBuildType("nonMinifiedRelease")) {
         it.signingConfig.setConfig(android.signingConfigs.getByName("confetti"))
     }

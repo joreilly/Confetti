@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti
 
 import android.app.AlarmManager
 import android.content.Context
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.work.SessionAlarmReceiver
 import dev.johnoreilly.confetti.work.SessionAlarmManager
@@ -9,22 +10,32 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.GlobalContext.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.SQLiteMode
 
-// Legacy (Java) SQLite: this test runs the real ConfettiApplication, whose onCreate gets WorkManager,
-// which opens its SQLite database. Robolectric's native SQLite has crashed the test JVM on the Linux
-// CI runners (SIGSEGV in SQLiteConnectionNatives.nativeOpen after "Invalid ICU dat file path"), and
-// nothing here needs native SQLite.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [30])
-@SQLiteMode(SQLiteMode.Mode.LEGACY)
 class SessionNotificationTest {
+
+    // The real ConfettiApplication starts SessionNotificationSender, which on the app-wide
+    // Dispatchers.Default scope cancels every alarm while nobody is signed in. Left running, that
+    // races with the alarms these tests schedule. Let startup run, then stop and drain that scope.
+    @Before
+    fun stopAppBackgroundWork() {
+        shadowOf(Looper.getMainLooper()).idle()
+        val appScope = GlobalContext.get().get<CoroutineScope>()
+        runBlocking { appScope.coroutineContext[Job]?.cancelAndJoin() }
+    }
 
     @After
     fun tearDown() {
@@ -66,9 +77,42 @@ class SessionNotificationTest {
         assertEquals("Auditorium 1", savedIntent.getStringExtra(SessionAlarmReceiver.EXTRA_ROOM_NAME))
         assertEquals("10:00", savedIntent.getStringExtra(SessionAlarmReceiver.EXTRA_STARTS_AT_TIME))
 
-        sessionAlarmManager.cancelAlarm(sessionId)
+        sessionAlarmManager.cancelAlarm("kotlinconf2023", sessionId)
 
         assertNull(shadowAlarmManager.getNextScheduledAlarm())
+    }
+
+    @Test
+    fun testScheduleMultipleAndCancelAllAlarms() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val shadowAlarmManager = shadowOf(alarmManager)
+
+        val sessionAlarmManager = SessionAlarmManager(context)
+        val triggerTime = System.currentTimeMillis() + 100000
+
+        sessionAlarmManager.scheduleAlarm(
+            conferenceId = "kotlinconf2023",
+            sessionId = "session_1",
+            sessionTitle = "Talk 1",
+            roomName = "Room A",
+            startsAtTime = "10:00",
+            triggerTimeMillis = triggerTime
+        )
+        sessionAlarmManager.scheduleAlarm(
+            conferenceId = "droidconberlin2026",
+            sessionId = "session_2",
+            sessionTitle = "Talk 2",
+            roomName = "Room B",
+            startsAtTime = "11:00",
+            triggerTimeMillis = triggerTime + 1000
+        )
+
+        assertEquals(2, shadowAlarmManager.scheduledAlarms.size)
+
+        sessionAlarmManager.cancelAllAlarms()
+
+        assertEquals(0, shadowAlarmManager.scheduledAlarms.size)
     }
 
     @Test
@@ -110,5 +154,17 @@ class SessionNotificationTest {
         assertNotNull(info)
         assertEquals("droidconberlin2026", info?.conferenceId)
         assertNull(info?.sessionId)
+    }
+
+    @Test
+    fun testLiveryPreviewLink() {
+        assertEquals(2141, android.net.Uri.parse("https://confetti-app.dev/livery/pr/2141").liveryPreviewPullRequestOrNull())
+        assertEquals(7, android.net.Uri.parse("https://confetti-app.dev/livery/pr/7/").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/livery/pr/abc").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/livery/pr/0").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://example.com/livery/pr/12").liveryPreviewPullRequestOrNull())
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/conference/droidconberlin2026").liveryPreviewPullRequestOrNull())
+        // Not a conference link either: the app opens where it was.
+        assertNull(android.net.Uri.parse("https://confetti-app.dev/livery/pr/2141").extractDeepLinkInfoOrNull())
     }
 }

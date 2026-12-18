@@ -17,11 +17,14 @@ import ee.schimke.livery.client.Clock
 import ee.schimke.livery.client.FileBlobStore
 import ee.schimke.livery.client.FileKeyValueStore
 import ee.schimke.livery.client.ImageResolver
+import okio.ByteString
+import okio.ByteString.Companion.decodeBase64
 import ee.schimke.livery.client.JavaCrypto
 import ee.schimke.livery.client.KtorFetcher
 import ee.schimke.livery.client.StaticSource
 import ee.schimke.livery.client.TemplateRepository
 import ee.schimke.livery.client.TrustPolicy
+import ee.schimke.livery.client.TrustedKey
 import ee.schimke.livery.client.liveryDefaults
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -29,10 +32,9 @@ import okhttp3.OkHttpClient
 import java.io.File
 import java.util.Locale
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What the agenda, session and speaker screens draw with in the sduiDebug build: per conference,
+ * What the agenda, session and speaker screens draw with in the app: per conference,
  * the arm of the sdui experiment Firebase assigned (see [FirebaseSduiArms]). The Livery side,
  * repositories, bundled catalogs, refreshes and all, is built only when the first conference in
  * the livery arm draws, so a user whose conferences are all native never loads it.
@@ -44,70 +46,90 @@ fun confettiComponents(
     /** Where each series' catalog is served (`<url>/<series>/manifest.json`); empty: bundled only. */
     templatesUrl: String = "",
     arms: SduiArms = FirebaseSduiArms(),
+    /**
+     * Where a pull request's catalog for a series is served, with `{pr}` and `{series}` (see
+     * [pullRequestCatalogUrl]); empty: no pull request previews.
+     */
+    pullRequestTemplatesUrl: String = "",
 ): SduiComponents {
     val tracking = SduiTracking(analytics)
     return SduiComponents(
-        arms = arms,
+        arms = DevOptionArms(arms),
         native = TrackedNativeComponents(tracking, SduiExperiment.NATIVE),
         livery = {
-            LiveryComponents(
-                styling = confettiLiveryStyling(context, liveryHttpClient(okHttp), analytics, templatesUrl),
+            val httpClient = liveryHttpClient(okHttp)
+            val published = LiveryComponents(
+                styling = confettiLiveryStyling(context, httpClient, analytics, templatesUrl),
                 native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
             )
+            if (pullRequestTemplatesUrl.isEmpty()) published
+            else PreviewSwitchingComponents(published, forPullRequest = { pr ->
+                LiveryComponents(
+                    styling = confettiLiveryStyling(
+                        context, httpClient, analytics,
+                        sourceUrl = { series -> pullRequestCatalogUrl(pullRequestTemplatesUrl, pr, series) },
+                        refresh = true,
+                        // A pull request's catalogs are built by the review workflow, unsigned.
+                        trust = TrustPolicy.AllowUnsigned,
+                        // Throwaway: in the cache, apart from the published catalogs' stores.
+                        storeDir = { series -> File(context.applicationContext.cacheDir, "livery-pr/$pr/$series") },
+                    ),
+                    native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
+                )
+            })
         },
+        fellBack = TrackedNativeComponents(tracking, SduiExperiment.LIVERY, fellBack = true),
     )
 }
 
 /**
- * The arm per series from Firebase Remote Config: `sdui_<series>` (`sdui_droidcon`,
- * `sdui_kotlinconf`) holds `native` or `livery`. Run the split as a Firebase A/B Testing
- * experiment on those parameters: Firebase assigns users, counts exposures and reads the outcome
- * from Analytics, where every slot's events carry `exp_sdui`.
+ * The arm from Firebase Remote Config's `livery_enabled`, the same for every conference: `true`
+ * draws [SduiExperiment.LIVERY], anything else [SduiExperiment.NATIVE], where Livery is never
+ * built (no repository, no bundled catalog, no player). What a conference looks like under Livery
+ * is the server templates' business: change or remove a series' designs there. To measure it, run
+ * a Firebase A/B Testing experiment on `livery_enabled`; every slot's events carry `exp_sdui`.
  *
- * `livery_enabled` is the kill switch: set it to `false` and every series draws
- * [SduiExperiment.NATIVE], so Livery is never built (no repository, no bundled catalog, no
- * player), whatever its arm. Use it when Livery is crashing or misbehaving in the field; the A/B
- * test's events then all report `exp_sdui=native`, so pause the experiment while it's off.
+ * With no value (no fetch has activated yet, an unreadable value, or no Firebase) it is
+ * [enabledByDefault]: the apps pass `false`, so they ship Livery in every build and draw it only
+ * once Remote Config turns it on. Setting it back to `false` is the kill switch.
  *
- * Each value is read once per process and kept, so a background fetch never swaps the UI under
- * the user; the next launch draws what it activated (Remote Config activates a fetch on the next
- * read, and the app fetches at every launch). Until a fetch has activated, and wherever Firebase
- * isn't available (tests), Livery is enabled and a series draws [SduiExperiment.LIVERY].
+ * Read once per process and kept, so a background fetch never swaps the UI under the user; the
+ * next launch draws what it activated (Remote Config activates a fetch on the next read, and the
+ * app fetches at every launch).
  */
 class FirebaseSduiArms(
     private val forced: String? = null,
     private val config: RemoteValues = FirebaseRemoteValues,
+    /** Whether Livery draws while Remote Config has no `livery_enabled` value. */
+    private val enabledByDefault: Boolean = true,
 ) : SduiArms {
-    private val arms = ConcurrentHashMap<String, String>()
+    /** Read once: a switch that flips mid-session applies from the next launch. */
+    private val enabled: Boolean by lazy { config[KILL_SWITCH]?.toBooleanStrictOrNull() ?: enabledByDefault }
 
-    /** Read once: a kill switch that flips mid-session applies from the next launch. */
-    private val enabled: Boolean by lazy { config[KILL_SWITCH]?.toBooleanStrictOrNull() ?: true }
+    /**
+     * Whether Livery draws in this process: the switch, or a forced arm. Also what decides
+     * surfaces that aren't per conference, such as which of a watch's widgets the picker offers.
+     */
+    val liveryEnabled: Boolean get() = forced?.let { it == SduiExperiment.LIVERY } ?: enabled
 
-    override fun arm(series: String): String? {
-        forced?.let { return it }
-        if (!enabled) return SduiExperiment.NATIVE
-        arms[series]?.let { return it }
-        // Whatever this first lookup draws is kept, the default included: a value that arrives
-        // later in this process (defaults or a fetch finishing) applies from the next launch.
-        val value = config[key(series)]?.takeIf { it in SduiExperiment.ARMS } ?: SduiExperiment.LIVERY
-        return arms.putIfAbsent(series, value) ?: value
-    }
+    override fun arm(series: String): String =
+        if (liveryEnabled) SduiExperiment.LIVERY else SduiExperiment.NATIVE
 
-    /** Where the switch and arms come from: Firebase Remote Config in the app, a map in tests. */
+    /** Where the switches come from: Firebase Remote Config in the app, a map in tests. */
     fun interface RemoteValues {
         /** The value of [key], or null when it has none. */
         operator fun get(key: String): String?
     }
 
-    /** Firebase Remote Config, with every key's default, fetched and activated on first use. */
+    /**
+     * Firebase Remote Config, with the shaders' default (not [KILL_SWITCH]'s, which is the app's
+     * [enabledByDefault]), fetched and activated on first use.
+     */
     object FirebaseRemoteValues : RemoteValues {
         private val remoteConfig by lazy {
             runCatching {
                 Firebase.remoteConfig.apply {
-                    setDefaultsAsync(
-                        (ConferenceSeries.ALL + ConferenceSeries.BASE).associate { key(it) to SduiExperiment.LIVERY } +
-                            (KILL_SWITCH to "true") + (SHADERS_SWITCH to "true"),
-                    )
+                    setDefaultsAsync(mapOf(SHADERS_SWITCH to "true"))
                     fetchAndActivate()
                 }
             }.getOrNull()
@@ -118,13 +140,11 @@ class FirebaseSduiArms(
     }
 
     companion object {
-        /** Remote Config's kill switch: `false` turns Livery off everywhere. */
+        /** Remote Config's switch for Livery: `true` draws it, `false` turns it off everywhere. */
         const val KILL_SWITCH = "livery_enabled"
 
         /** Remote Config's switch for AGSL shaders: `false` serves every design's shader-free template. */
         const val SHADERS_SWITCH = "livery_shaders"
-
-        private fun key(series: String) = "${SduiExperiment.ID}_$series"
     }
 }
 
@@ -159,43 +179,54 @@ fun liveryHttpClient(okHttp: OkHttpClient): HttpClient = HttpClient(OkHttp) {
  * - refreshed from `<templatesUrl>/<series>/` when the app gives one. Anything downloaded has a
  *   higher serial than the bundled copy and wins.
  *
- * The branch isn't signed yet, so this debug-only build accepts unsigned manifests (https from one
- * repository). A release build needs `TrustPolicy.Signed` with the public key of the CI's signing
- * key (`livery keygen confetti`, the private half as a CI secret, `--key` in the publish step).
+ * What a download must be signed with is [trust]: in release, the Livery templates workflow's key
+ * (see [templatesTrust]); debug builds also take unsigned channels.
  */
 fun confettiLiveryStyling(
     context: Context,
     httpClient: HttpClient,
     analytics: AnalyticsLogger = AnalyticsLogger.None,
     templatesUrl: String = "",
+    /** Where each series' catalog is served: by default `<templatesUrl>/<series>/`. */
+    sourceUrl: (series: String) -> String = { "${templatesUrl.trimEnd('/')}/$it/" },
     clock: Clock = Clock { System.currentTimeMillis() },
     refresh: Boolean = templatesUrl.isNotEmpty(),
+    /** Which downloaded manifests to accept; nothing downloads without a [templatesUrl]. */
+    trust: TrustPolicy = if (templatesUrl.isNotEmpty()) templatesTrust() else TrustPolicy.Signed(emptyList()),
     shaders: Boolean = shadersSupported(),
     /**
      * Other players the app draws these catalogs in beside its own screens (a watch's widgets), so
      * a refreshed catalog downloads their templates too.
      */
     extraTargets: List<PlayerCapabilities> = emptyList(),
+    /**
+     * The app's own images, by the key after `app:` in an image value, at the size the document
+     * draws them (a watch's speaker photos, small enough for a widget). Null for a key it hasn't.
+     */
+    appImages: suspend (key: String, widthPx: Int, heightPx: Int) -> ByteString? = { _, _, _ -> null },
+    /** Where a series' downloaded catalog is kept (its manifest, and `blobs/`); null: the app's own stores. */
+    storeDir: ((series: String) -> File)? = null,
 ): LiveryStyling {
     val capabilities = LiveryStyling.inApp(shaders)
     val app = context.applicationContext
-    val fetcher = KtorFetcher(httpClient)
+    // Each wrapped for the developer option that slows Livery's I/O (ConfettiLiveryDevOptions); off, they only pass through.
+    val fetcher = DevDelayedFetcher(KtorFetcher(httpClient))
     // A catalog per series this build bundles (catalogs/<series>, built into :livery's assets),
     // the base one included: a series without one draws the base catalog's designs.
     val catalogs = (ConferenceSeries.ALL + ConferenceSeries.BASE)
         .filter { AndroidBundled.fromAssets(app, "livery/$it") != null }
         .associateWith { series ->
         TemplateRepository(
-            source = StaticSource("${templatesUrl.trimEnd('/')}/$series/", id = "confetti-$series"),
+            source = StaticSource(sourceUrl(series), id = "confetti-$series"),
             fetcher = fetcher,
             crypto = JavaCrypto,
-            trust = if (templatesUrl.isNotEmpty()) TrustPolicy.AllowUnsigned else TrustPolicy.Signed(emptyList()),
+            trust = trust,
             // Separate stores per catalog: one conference's cache never evicts another's.
-            blobs = FileBlobStore(File(app.cacheDir, "livery/$series/blobs")),
-            kv = FileKeyValueStore(File(app.filesDir, "livery/$series")),
+            blobs = DevDelayedBlobStore(FileBlobStore(storeDir?.let { File(it(series), "blobs") } ?: File(app.cacheDir, "livery/$series/blobs"))),
+            kv = FileKeyValueStore(storeDir?.let { it(series) } ?: File(app.filesDir, "livery/$series")),
             clock = clock,
             targets = listOf(capabilities) + extraTargets,
-            bundled = AndroidBundled.fromAssets(app, "livery/$series"),
+            bundled = AndroidBundled.fromAssets(app, "livery/$series")?.devDelayed(),
         )
     }
     return LiveryStyling(
@@ -212,12 +243,34 @@ fun confettiLiveryStyling(
             ImageResolver(
                 repository, fetcher, JavaCrypto,
                 directHosts = setOf("sessionize.com", "storage.googleapis.com", "githubusercontent.com"),
+                // The app's own images, and Now & Next's clear stand-in for a session with no photo.
+                app = { key, w, h ->
+                    if ("app:$key" == NowNextContract.NO_PHOTO) ClearPixel
+                    else { ConfettiLiveryDevOptions.beforeBackgroundWork(); appImages(key, w, h) }
+                },
             )
         },
         refresh = refresh,
         capabilities = capabilities,
     )
 }
+
+/**
+ * What this build accepts from the templates channel. Release: only manifests signed by the
+ * Livery templates workflow's key (`livery/android/signing/<key id>.pub`, whose private half is the
+ * repository's LIVERY_SIGNING_KEY secret); with no key in the build, nothing, and release then has
+ * no templates URL either. Debug: anything over https from its channel, signed or not.
+ */
+fun templatesTrust(
+    signed: Boolean = BuildConfig.TEMPLATES_SIGNED,
+    keyId: String = BuildConfig.TEMPLATES_KEY_ID,
+    publicKey: String = BuildConfig.TEMPLATES_PUBLIC_KEY,
+): TrustPolicy = if (!signed) TrustPolicy.AllowUnsigned else TrustPolicy.Signed(
+    listOfNotNull(publicKey.decodeBase64()?.takeIf { it.size > 0 }?.let { TrustedKey(keyId, it) }),
+)
+
+/** A 1×1 transparent PNG. */
+private val ClearPixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=".decodeBase64()!!
 
 @Suppress("DEPRECATION")
 private fun appVersion(context: Context): Long =

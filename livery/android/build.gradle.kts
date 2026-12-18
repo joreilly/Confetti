@@ -1,7 +1,6 @@
-// Confetti's server-driven UI (Livery: Remote Compose templates per conference). The app depends
-// on this module only in the sduiDebug build type (androidApp: sduiDebugImplementation), so every
-// other variant ships without Livery; the module itself builds, tests and previews in its own
-// debug and release like any library. See livery/README.md.
+// Confetti's server-driven UI (Livery: Remote Compose templates per conference). The phone and
+// Wear apps depend on it in every variant and draw it only where Remote Config's livery_enabled
+// turns it on. See livery/README.md.
 plugins {
     id("com.android.library")
     alias(libs.plugins.compose.compiler)
@@ -18,13 +17,42 @@ android {
         minSdk = AndroidSdk.min
         // -Pconfetti.livery.arm=native|livery pins the sdui arm (QA, screenshots).
         buildConfigField("String", "FORCED_ARM", "\"${findProperty("confetti.livery.arm") ?: ""}\"")
+        // Where a pull request's catalogs are (the Livery templates workflow's review job publishes
+        // them, unsigned, for same-repo pull requests): what the developer setting and the
+        // https://confetti-app.dev/livery/pr/<n> link preview for an hour. {pr} and {series} are
+        // filled in; -Pconfetti.livery.prTemplates= (empty) turns previews off.
+        val prTemplates = findProperty("confetti.livery.prTemplates") as String?
+            ?: "https://raw.githubusercontent.com/joreilly/Confetti/refs/heads/livery-review/pr-{pr}-{series}/channel/"
+        buildConfigField("String", "PULL_REQUEST_TEMPLATES_URL", "\"$prTemplates\"")
+    }
+
+    buildTypes {
         // Each series is served from <url>/<series>/manifest.json: the livery-templates branch the
         // Livery templates workflow publishes. Until it has published (404), the app draws the
         // bundled catalogs. -Pconfetti.livery.templates=<url> points at another (a fork's
         // raw.githubusercontent.com/<owner>/Confetti/livery-templates/catalogs, a PR's channel).
-        val templates = (findProperty("confetti.livery.templates") as String?)
-            ?: "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs"
-        buildConfigField("String", "TEMPLATES_URL", "\"$templates\"")
+        //
+        // Release (and the app's build types that fall back to it) accepts only manifests signed
+        // by the key in signing/<key id>.pub, which the Livery templates workflow signs with (the
+        // LIVERY_SIGNING_KEY secret): without that file it doesn't fetch, and draws the catalogs
+        // bundled into the APK. Debug also accepts unsigned channels (a PR's, a fork's).
+        val templates = findProperty("confetti.livery.templates") as String?
+        val defaultTemplates = "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs"
+        val keyId = "confetti"
+        val publicKey = file("signing/$keyId.pub").takeIf { it.isFile }?.readText()?.trim().orEmpty()
+        getByName("debug") {
+            buildConfigField("String", "TEMPLATES_URL", "\"${templates ?: defaultTemplates}\"")
+            buildConfigField("boolean", "TEMPLATES_SIGNED", "false")
+        }
+        getByName("release") {
+            val url = templates ?: defaultTemplates.takeIf { publicKey.isNotEmpty() }.orEmpty()
+            buildConfigField("String", "TEMPLATES_URL", "\"$url\"")
+            buildConfigField("boolean", "TEMPLATES_SIGNED", "true")
+        }
+        all {
+            buildConfigField("String", "TEMPLATES_KEY_ID", "\"$keyId\"")
+            buildConfigField("String", "TEMPLATES_PUBLIC_KEY", "\"$publicKey\"")
+        }
     }
 
     testOptions {

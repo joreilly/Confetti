@@ -68,6 +68,10 @@ private fun wear(content: @Composable (WearWidgetSize) -> Unit) = listOf(
     TemplateDef("wear-large", WEAR_LARGE, 200, 112) { content(WearWidgetSize.Large) },
 )
 
+/** A Wear widget's templates: its small container's, and its large one's unless [large] is false. */
+fun wearTemplates(large: Boolean = true, content: @Composable (WearWidgetSize) -> Unit): List<TemplateDef> =
+    wear(content).filter { large || it.name == "wear-small" }
+
 /** Which of a Wear widget's containers a template is for. */
 enum class WearWidgetSize { Small, Large }
 
@@ -114,4 +118,5 @@ fun designs(
 )
 
 /** Every design in every catalog. Each conference's designs join in their own PR. */
-val AllDesigns: List<DesignDef> = ConfettiDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns
+val AllDesigns: List<DesignDef> = ConfettiDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
+    ConferenceWearWidgetDesigns

@@ -58,7 +58,9 @@ class CatalogTest {
 
     @Test fun aWearWidgetNamesNoFont() {
         val wear = captured.filter { it.template.isWearWidget }
-        assertEquals(6, wear.size, "each series' session design has a small and a large Wear widget")
+        // Per series: the session, Now & Next and venue designs' small and large Wear widgets, and
+        // the countdown's small one.
+        assertEquals(AllBrands.size * 7, wear.size, wear.map { "${it.design.id}/${it.template.name}" }.toString())
         wear.forEach { assertEquals(emptySet(), it.fonts, "${it.design.id}/${it.template.name}") }
     }
 

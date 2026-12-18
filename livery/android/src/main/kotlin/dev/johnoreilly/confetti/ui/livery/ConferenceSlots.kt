@@ -1,5 +1,10 @@
 package dev.johnoreilly.confetti.ui.livery
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +44,9 @@ import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
 import dev.johnoreilly.confetti.ui.sessions.detailsTimeString
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.livery.SlotTracker
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.datetime.LocalDateTime
 import sessionTimeFormat
 
@@ -119,7 +127,7 @@ fun SessionDetails.designTags(): List<Map<String, String>> =
 fun SpeakerDetails.toSpeakerCard() = SpeakerCard(
     name = name,
     tagline = listOfNotNull(tagline, company).filter { it.isNotBlank() }.joinToString(" · "),
-    photoUrl = photoUrlThumbnail ?: photoUrl,
+    photoUrl = avatarUrl(),
     sessions = when (val n = sessions.size) {
         0 -> null
         1 -> "1 session"
@@ -146,6 +154,25 @@ class LiveryComponents(
         val catalog = styling.catalog(conference)
         catalog?.let { LaunchedEffect(it) { it.watchDesigns() } }
         LiveryConferenceTheme(catalog, native, conference, themeColor, content)
+    }
+
+    /**
+     * Warms the conference's catalog ([LiveryStyling.SeriesCatalog.awaitWarm]): every design its
+     * screens draw chosen and prepared, so their first frames are the conference's designs.
+     */
+    override suspend fun prepare(conference: String) {
+        styling.catalog(conference)?.awaitWarm()
+    }
+
+    /** Whether the server has served [conference]'s catalog ([LiveryStyling.SeriesCatalog.served]). */
+    fun serves(conference: String): Boolean = styling.catalog(conference)?.served == true
+
+    /** Every series' catalog refreshed now, one line each: `<series>: <what happened>`. */
+    override suspend fun refreshDesigns(): String = coroutineScope {
+        styling.catalogs.values
+            .map { catalog -> async { "${catalog.series}: ${catalog.refreshNow()}" } }
+            .awaitAll()
+            .joinToString("\n")
     }
 
     /** Only once the conference's catalog has a header design: the agenda adds no empty item. */
@@ -203,12 +230,17 @@ class LiveryComponents(
         }
     }
 
-    /** The top bar's title, as the conference's title design draws it; Material's where it has none. */
+    /**
+     * The top bar's title, as the conference's title design draws it; Material's where it has none.
+     * Held to the bar's own height: the designs fill their box, and the top app bar measures its
+     * title against the whole screen and grows to fit it, so unbounded the title took the page.
+     */
     @Composable
     override fun TopBarTitle(conference: String, title: String) = ConferenceSlot(
         styling = styling,
         conference = conference,
         data = TitleCard(title),
+        modifier = Modifier.fillMaxWidth().height(TopAppBarDefaults.TopAppBarExpandedHeight),
         identity = title,
     ) { _ -> native.TopBarTitle(conference, title) }
 
@@ -220,6 +252,16 @@ class LiveryComponents(
         onOpen = { card.speakerSelected(card.speaker.id) },
         fallback = { native.SpeakerCard(card) },
     )
+
+    /**
+     * A speaker design is laid out for an in-app slot's width (at least [SPEAKER_DESIGN_MIN_WIDTH],
+     * the `minWidthDp` its templates are captured for): in Confetti's 150dp grid a phone's two
+     * columns squeezed its row into half the screen and cut every name short. Snapshot state: the
+     * grid re-lays out once the catalog is read.
+     */
+    override fun speakerGridMinCellWidth(conference: String) =
+        if (styling.catalog(conference)?.hasDesign(SpeakerContract) == true) SPEAKER_DESIGN_MIN_WIDTH
+        else native.speakerGridMinCellWidth(conference)
 
     /** A speaker page's header; Confetti's own where the conference's catalog has no design for one. */
     @Composable
@@ -304,7 +346,12 @@ fun SpeakerCardSlot(
         conference = conference,
         data = speaker.toSpeakerCard(),
         identity = speaker.id,
+        // Apart, as Confetti's own cards are (each a Card with 8dp around it): the designs fill their cell.
+        modifier = Modifier.fillMaxWidth().padding(4.dp),
         actions = mapOf(SpeakerContract.open to { _ -> onOpen() }),
         fallback = fallback,
     )
 }
+
+/** The narrowest width an in-app design is captured for (`IN_APP`'s `minWidthDp` in the catalog). */
+private val SPEAKER_DESIGN_MIN_WIDTH = 280.dp

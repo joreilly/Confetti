@@ -29,3 +29,15 @@ fun Uri.extractDeepLinkInfoOrNull(): DeepLinkInfo? {
 
     return DeepLinkInfo(conferenceId = conferenceId, sessionId = sessionId)
 }
+
+/**
+ * From `https://confetti-app.dev/livery/pr/<n>`, the link the Livery templates workflow puts on a
+ * pull request, its number: the app offers to preview that pull request's Livery catalogs for an
+ * hour. Null for any other link.
+ */
+fun Uri.liveryPreviewPullRequestOrNull(): Int? {
+    if (host != "confetti-app.dev") return null
+    val parts = path?.trim('/')?.split('/') ?: return null
+    if (parts.size != 3 || parts[0] != "livery" || parts[1] != "pr") return null
+    return parts[2].toIntOrNull()?.takeIf { it > 0 }
+}

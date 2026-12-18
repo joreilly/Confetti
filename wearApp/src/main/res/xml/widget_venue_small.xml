@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The venue widget's small container (VenueWidget). One container type per service: Glance Wear's picker offers one per provider. -->
+<wearwidget-provider
+    label="@string/widget_venue_label"
+    description="@string/widget_venue_description"
+    icon="@drawable/ic_launcher_round"
+    preferredType="@integer/glance_wear_container_type_small">
+
+    <container type="@integer/glance_wear_container_type_small" />
+
+</wearwidget-provider>

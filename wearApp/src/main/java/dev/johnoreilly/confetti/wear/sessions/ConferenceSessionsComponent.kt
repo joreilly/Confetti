@@ -21,8 +21,12 @@ interface ConferenceSessionsComponent {
 
     fun onSessionClicked(session: String)
 
+    /** Bookmarks are saved to the signed-in account; without one there is nothing to save to. */
+    val canBookmark: Boolean get() = true
+
     fun addBookmark(sessionId: String)
     fun removeBookmark(sessionId: String)
+    fun refresh() {}
 }
 
 class DefaultConferenceSessionsComponent(
@@ -44,6 +48,8 @@ class DefaultConferenceSessionsComponent(
 
     val repository: ConfettiRepository = get()
 
+    override val canBookmark: Boolean = user != null
+
     override val uiState: Value<SessionsUiState> = simpleComponent.uiState.asValue(lifecycle = lifecycle)
 
     override fun onSessionClicked(session: String) {
@@ -60,5 +66,9 @@ class DefaultConferenceSessionsComponent(
         coroutineScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
+    }
+
+    override fun refresh() {
+        simpleComponent.refresh(forceRefresh = true)
     }
 }

@@ -79,6 +79,32 @@ class AppSettings(val settings: FlowSettings) {
         settings.putBoolean(FORCE_ENABLE_ASSISTANT, value)
     }
 
+    /** Developer option: slow Livery's background loading, so a frame that waits on it is visible. */
+    val slowLiveryLoadingFlow: Flow<Boolean> = settings
+        .getBooleanFlow(SLOW_LIVERY_LOADING, false)
+
+    suspend fun setSlowLiveryLoading(value: Boolean) {
+        settings.putBoolean(SLOW_LIVERY_LOADING, value)
+    }
+
+    /** Developer option: Livery on or off whatever Remote Config's `livery_enabled` says; null follows it. */
+    val liveryEnabledOverrideFlow: Flow<Boolean?> = settings
+        .getStringFlow(LIVERY_ENABLED_OVERRIDE, "")
+        .map { it.toBooleanStrictOrNull() }
+
+    suspend fun setLiveryEnabledOverride(value: Boolean?) {
+        settings.putString(LIVERY_ENABLED_OVERRIDE, value?.toString().orEmpty())
+    }
+
+    /** Developer option: a pull request's Livery templates, drawn in place of the published ones until it ends. */
+    val liveryPreviewFlow: Flow<LiveryPreview?> = settings
+        .getStringFlow(LIVERY_PREVIEW, "")
+        .map { LiveryPreview.decode(it) }
+
+    suspend fun setLiveryPreview(preview: LiveryPreview?) {
+        settings.putString(LIVERY_PREVIEW, preview?.encode().orEmpty())
+    }
+
     val onboardingCompletedFlow: Flow<Boolean> = settings
         .getBooleanFlow(ONBOARDING_COMPLETED, false)
 
@@ -111,7 +137,31 @@ class AppSettings(val settings: FlowSettings) {
         const val CONFERENCE_NOT_SET = ""
         const val ONBOARDING_COMPLETED = "onboarding_completed"
         const val FORCE_ENABLE_ASSISTANT = "force_enable_assistant"
+        const val SLOW_LIVERY_LOADING = "slow_livery_loading"
+        const val LIVERY_ENABLED_OVERRIDE = "livery_enabled_override"
+        const val LIVERY_PREVIEW = "livery_preview"
         const val SELECTED_TRACKS_PREFIX = "selected_tracks_"
         private const val SELECTED_TRACKS_SEPARATOR = "\n"
+    }
+}
+
+/**
+ * A pull request's Livery templates (the catalog its review publishes), drawn in place of the
+ * published ones until [untilEpochMs]: for trying a design change on a device before it merges.
+ */
+data class LiveryPreview(val pullRequest: Int, val untilEpochMs: Long) {
+    fun isActive(nowEpochMs: Long): Boolean = nowEpochMs < untilEpochMs
+
+    internal fun encode(): String = "$pullRequest@$untilEpochMs"
+
+    companion object {
+        /** How long a preview lasts: long enough to try a change, short enough not to be forgotten. */
+        const val DURATION_MS: Long = 60 * 60 * 1000L
+
+        internal fun decode(value: String): LiveryPreview? {
+            val pr = value.substringBefore('@').toIntOrNull() ?: return null
+            val until = value.substringAfter('@', "").toLongOrNull() ?: return null
+            return LiveryPreview(pr, until)
+        }
     }
 }

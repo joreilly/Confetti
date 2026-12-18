@@ -37,6 +37,8 @@ import androidx.wear.compose.material3.rememberRevealState
 import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.isBreak
+import dev.johnoreilly.confetti.livery.SessionContract
+import dev.johnoreilly.confetti.livery.SlotTracker
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDateTime
@@ -44,8 +46,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * A session in a list: [conference]'s design where [components] has one (the sduiDebug build's
- * Livery designs), Confetti's own card otherwise. A placeholder (no session yet) is always
+ * A session in a list: [conference]'s design where [components] has one (Livery's designs,
+ * where Remote Config turns Livery on), Confetti's own card otherwise. A placeholder (no session yet) is always
  * Confetti's, with its shimmer.
  */
 context(components: WearComponents)
@@ -67,13 +69,18 @@ fun SessionCard(
     placeholderState: PlaceholderState = rememberPlaceholderState(false),
     transformation: SurfaceTransformation? = null,
 ) {
-    val native = @Composable {
+    // Confetti's own card, its open and bookmark taps reported through the tracker it's drawn with.
+    val native = @Composable { tracker: SlotTracker ->
         NativeSessionCard(
-            session, sessionSelected, currentTime, isBookmarked, addBookmark, removeBookmark,
+            session,
+            { id -> tracker.action(SessionContract.open); sessionSelected(id) },
+            currentTime, isBookmarked,
+            addBookmark?.let { add -> { id: String -> tracker.action(SessionContract.bookmark); add(id) } },
+            removeBookmark?.let { remove -> { id: String -> tracker.action(SessionContract.bookmark); remove(id) } },
             modifier, timeDisplay, placeholderState, transformation,
         )
     }
-    if (session == null || conference == null || session.isBreak()) return native()
+    if (session == null || conference == null || session.isBreak()) return native(SlotTracker.None)
     components.SessionCard(
         conference = conference,
         session = session,

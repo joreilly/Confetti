@@ -245,10 +245,11 @@ class ConfettiRepository : KoinComponent {
 
     suspend fun setConference(conference: String, conferenceThemeColor: String?) {
         println(conference)
-        appSettings.setConference(conference)
+        // Color first: whoever follows the conference setting reads the new conference's color.
         conferenceThemeColor?.let {
             appSettings.setConferenceThemeColor(conferenceThemeColor)
         }
+        appSettings.setConference(conference)
         updateConfenceListeners(conference, conferenceThemeColor)
     }
 

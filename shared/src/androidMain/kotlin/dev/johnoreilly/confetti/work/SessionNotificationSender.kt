@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toInstant
 import kotlin.random.Random
@@ -65,7 +65,7 @@ class SessionNotificationSender(
     }
 
     private fun startObservingBookmarks() {
-        bookmarksJob?.cancel()
+        if (bookmarksJob?.isActive == true) return
         bookmarksJob = coroutineScope.launch {
             // Combine flows to react to logins, logouts, and conference switches.
             // flatMapLatest cancels obsolete queries immediately.
@@ -78,13 +78,15 @@ class SessionNotificationSender(
                 if (user == null || conferenceId.isBlank()) {
                     flowOf(null)
                 } else {
-                    repository.bookmarks(
+                    repository.watchBookmarks(
                         conference = conferenceId,
                         uid = user.uid,
                         tokenProvider = user,
-                        fetchPolicy = FetchPolicy.CacheFirst
-                    ).map { response ->
-                        Triple(conferenceId, user, response.data?.bookmarks?.sessionIds.orEmpty().toSet())
+                        initialData = null,
+                    ).mapNotNull { response ->
+                        response.data?.let { data ->
+                            Triple(conferenceId, user, data.bookmarks?.sessionIds.orEmpty().toSet())
+                        }
                     }
                 }
             }.collect { triple ->
@@ -124,9 +126,7 @@ class SessionNotificationSender(
         val now = dateService.now()
         val nowInstant = now.toInstant(conferenceTimeZone)
 
-        for (session in sessions) {
-            alarmManager.cancelAlarm(session.id)
-        }
+        alarmManager.cancelAllAlarms()
 
         val upcomingBookmarkedSessions = sessions.filter { session ->
             bookmarks.contains(session.id) && session.startsAt.toInstant(conferenceTimeZone) > nowInstant
@@ -148,23 +148,8 @@ class SessionNotificationSender(
         }
     }
 
-    private suspend fun cancelAllAlarms() {
-        val conferenceId = repository.getConference()
-        if (conferenceId.isBlank()) return
-
-        val sessionsResponse = repository.sessions(
-            conference = conferenceId,
-            uid = null,
-            tokenProvider = null,
-            fetchPolicy = FetchPolicy.CacheFirst
-        )
-        val sessions = sessionsResponse.data?.sessions?.nodes
-            ?.map { it.sessionDetails }
-            .orEmpty()
-
-        for (session in sessions) {
-            alarmManager.cancelAlarm(session.id)
-        }
+    private fun cancelAllAlarms() {
+        alarmManager.cancelAllAlarms()
     }
 
     override suspend fun sendNotification(selector: Selector) {

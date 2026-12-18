@@ -18,7 +18,12 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.BuildConfig
+import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.livery.FirebaseSduiArms
+import dev.johnoreilly.confetti.wear.sdui.wearSduiModule
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryWidgetComponents
+import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.di.appModule
 import dev.johnoreilly.confetti.work.setupDailyRefresh
 import okhttp3.Call
@@ -31,10 +36,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
 import java.net.URL
 
-open class ConfettiApplication : Application(), ImageLoaderFactory {
-
-    /** Koin modules a build variant adds after the app's own (sduiDebug: Livery's components). */
-    protected open val variantModules: List<Module> get() = emptyList()
+class ConfettiApplication : Application(), ImageLoaderFactory {
 
     override fun newImageLoader(): ImageLoader = get()
 
@@ -62,25 +64,38 @@ open class ConfettiApplication : Application(), ImageLoaderFactory {
 
         val androidContext = this@ConfettiApplication
         if (GlobalContext.getOrNull() == null) {
-            initWearApp(androidContext, extraModules = variantModules) {
+            // After the app's own: Livery's components and widget updater, drawn only where
+            // Remote Config's livery_enabled turns Livery on (see WearSduiModule).
+            initWearApp(androidContext, extraModules = listOf(wearSduiModule)) {
                 workManagerFactory()
             }
         }
 
         val callFactory = get<Call.Factory>()
-        URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
-            val requestType = if (request.url.pathSegments.contains("firelog")) {
-                RequestType.LogsRequest
-            } else {
-                RequestType.ApiRequest
-            }
+        try {
+            URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
+                val requestType = if (request.url.pathSegments.contains("firelog")) {
+                    RequestType.LogsRequest
+                } else {
+                    RequestType.ApiRequest
+                }
 
-            val finalRequest = request.withDefaultRequestType(requestType)
+                val finalRequest = request.withDefaultRequestType(requestType)
 
-            callFactory.newCall(finalRequest)
-        })
+                callFactory.newCall(finalRequest)
+            })
+        } catch (_: Error) {
+            // The factory can be set once per JVM. A real process creates the Application once,
+            // but Robolectric (tests, a preview render per activity) creates it again in one JVM.
+        }
 
         setupDailyRefresh(get())
+
+        // The picker offers Livery's widgets or the app's own, as the switch says for this launch.
+        LiveryWidgetComponents.sync(this, get<FirebaseSduiArms>().liveryEnabled)
+
+        // The widgets and complications follow the selected conference.
+        get<ConfettiRepository>().addConferenceListener { _, _ -> get<SurfaceUpdater>().updateAll() }
     }
 
     companion object {

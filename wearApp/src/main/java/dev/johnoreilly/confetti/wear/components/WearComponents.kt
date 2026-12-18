@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
+import dev.johnoreilly.confetti.livery.SlotTracker
 import kotlinx.datetime.LocalDateTime
 import org.koin.compose.koinInject
 
@@ -14,14 +15,32 @@ import org.koin.compose.koinInject
  *
  * Each slot is handed Confetti's own composable as [native]: an implementation that has nothing
  * for a conference (the default, [NativeWearComponents]) just draws it. The screens don't change
- * with the implementation; the sduiDebug build binds Livery's (see its WearSduiModule).
+ * with the implementation; WearSduiModule binds Livery's.
  *
  * The app's composables take it as a context parameter (`context(components: WearComponents)`)
  * from [WithWearComponents] at the app's root down, as the phone's take `ConferenceComponents`, so
  * no screen looks it up and one that draws a slot says so in its signature.
  */
 interface WearComponents {
-    /** One session in a list (sessions, bookmarks, home). */
+    /**
+     * Gets [conference]'s designs ready to draw, so its screens' first frames are already those
+     * designs rather than Confetti's own for a frame while they're chosen. Nothing to do natively.
+     */
+    suspend fun prepare(conference: String) {}
+
+    /**
+     * [prepare] didn't finish in the time the app waits for it before showing [conference]'s home:
+     * draw it as if there were nothing to prepare (Confetti's own composables) until the app is next
+     * started, rather than switching looks on screen as its designs finish loading. Nothing to do
+     * natively.
+     */
+    fun notPreparedInTime(conference: String) {}
+
+    /**
+     * One session in a list (sessions, bookmarks, home). [native] is Confetti's own card, reporting
+     * its taps through the [SlotTracker] it's given, as the phone's rows do: [SlotTracker.None] where
+     * nothing is measured.
+     */
     @Composable
     fun SessionCard(
         conference: String,
@@ -32,7 +51,7 @@ interface WearComponents {
         /** Adds or removes the bookmark; null where the list has none. */
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
-        native: @Composable () -> Unit,
+        native: @Composable (SlotTracker) -> Unit,
     )
 
     /** A list's section header: a time, "Bookmarked sessions", "Conference days". */
@@ -59,8 +78,8 @@ object NativeWearComponents : WearComponents {
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
-        native: @Composable () -> Unit,
-    ) = native()
+        native: @Composable (SlotTracker) -> Unit,
+    ) = native(SlotTracker.None)
 
     @Composable
     override fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit) = native()

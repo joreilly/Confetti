@@ -17,6 +17,10 @@ class ContractDataTest {
         SpeakerHeaderCard("Jane Doe", "GDE · Acme", "https://example.com/jane.png", listOf(SpeakerLink("GitHub", "https://github.com/jane"))),
         SessionHeaderCard("Keynote", "Apr 13 09:00 - 09:45", "Hall 1", roomLink = true),
         SectionCard("10:30"),
+        NowNextCard("Now", "10:30", hasPrevious = true, hasNext = true, startMinute = 630,
+            sessions = List(4) { NowNextSession("Talk $it", "Hall $it", "Jane Doe", "https://example.com/$it.png") }),
+        CountdownCard("KotlinConf 2026", "in 12 days"),
+        VenueCard("Messe München", "Am Messesee, 81829 München"),
     )
 
     @Test fun everyInputIsMapped() {
@@ -63,6 +67,30 @@ class ContractDataTest {
     @Test fun aSessionWithNoRoomHasNoRoomLink() {
         val json = SessionHeaderCard("Talk", "Apr 13 09:00 - 09:45", room = null, roomLink = true).toJson()
         assertEquals("false", json["roomLink"].toString())
+    }
+
+    @Test fun nowNextBindsWhatFitsAndCountsTheRest() {
+        val rows = (1..5).map { NowNextSession("Talk $it", photo = when (it) {
+            2 -> "http://insecure.example/p.png"
+            3 -> "app:speaker/3"
+            else -> "https://example.com/$it.png"
+        }) }
+        val json = NowNextCard("Next", "11:15", sessions = rows).toJson()
+        assertEquals(NowNextContract.MAX_SESSIONS, (json["sessions"] as kotlinx.serialization.json.JsonArray).size)
+        assertEquals("\"+2 more\"", json["more"].toString())
+        assertEquals("\"https://example.com/1.png\"", json["photo0"].toString())
+        // Only https binds; the row keeps its place, drawn with the design's placeholder.
+        assertEquals("\"${NowNextContract.NO_PHOTO}\"", json["photo1"].toString())
+        assertEquals("\"app:speaker/3\"", json["photo2"].toString())
+        // Every photo is bound, a row not drawn too: a widget falls back on an image with no value.
+        assertEquals("\"${NowNextContract.NO_PHOTO}\"", NowNextCard("Now", "10:30").toJson()["photo2"].toString())
+        assertFalse("more" in NowNextCard("Now", "10:30", sessions = rows.take(2)).toJson())
+    }
+
+    @Test fun nowNextCountsDownOnlyToAMinuteOfTheDay() {
+        assertEquals("675", NowNextCard("Next", "11:15", startMinute = 675).toJson()["startMinute"].toString())
+        assertEquals("-1", NowNextCard("Now", "10:30").toJson()["startMinute"].toString())
+        assertEquals("-1", NowNextCard("Next", "11:15", startMinute = 24 * 60).toJson()["startMinute"].toString())
     }
 
     @Test fun theExperimentHasBothArms() {

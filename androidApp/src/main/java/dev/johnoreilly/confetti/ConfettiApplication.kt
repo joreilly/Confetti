@@ -10,20 +10,21 @@ import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.di.appModule
 import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions
+import dev.johnoreilly.confetti.sdui.sduiModule
 import dev.johnoreilly.confetti.work.SessionNotificationSender
 import dev.johnoreilly.confetti.work.setupDailyRefresh
+import kotlin.time.Duration
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.GlobalContext
-import org.koin.core.module.Module
 
-open class ConfettiApplication : Application() {
-
-    /** Koin modules a build variant adds after the app's own, to override its bindings. */
-    protected open val variantModules: List<Module> get() = emptyList()
+class ConfettiApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
@@ -47,7 +48,9 @@ open class ConfettiApplication : Application() {
                 androidLogger()
                 androidContext(this@ConfettiApplication)
                 modules(appModule)
-                modules(variantModules)
+                // After the app's own: rebinds ConferenceComponents to the sdui experiment's,
+                // which draws Livery only where Remote Config turns it on.
+                modules(sduiModule)
 
                 workManagerFactory()
             }
@@ -58,6 +61,32 @@ open class ConfettiApplication : Application() {
 
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             get<SessionNotificationSender>().updateSchedule()
+        }
+
+        // Developer option: slow Livery's background loading, so frames that wait on it are visible.
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            get<AppSettings>().slowLiveryLoadingFlow.collect { slow ->
+                ConfettiLiveryDevOptions.backgroundDelay = if (slow) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
+            }
+        }
+
+        // Developer setting: draw Livery, or Confetti's own components, whatever Remote Config says.
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            get<AppSettings>().liveryEnabledOverrideFlow.collect { ConfettiLiveryDevOptions.armOverride = it }
+        }
+
+        // A pull request's Livery catalogs (the developer setting, or a confetti-app.dev/livery/pr/<n>
+        // link), until its hour is up: then it is cleared, and the published catalogs draw again.
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            val settings = get<AppSettings>()
+            settings.liveryPreviewFlow.collectLatest { preview ->
+                val remaining = preview?.let { it.untilEpochMs - System.currentTimeMillis() } ?: 0L
+                ConfettiLiveryDevOptions.previewPullRequest = preview?.pullRequest?.takeIf { remaining > 0 }
+                if (preview != null) {
+                    delay(remaining.coerceAtLeast(0L))
+                    settings.setLiveryPreview(null)
+                }
+            }
         }
     }
 }

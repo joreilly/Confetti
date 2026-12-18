@@ -23,6 +23,8 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
                     onConferenceSelected = { conference ->
                         coroutineScope.launch {
                             repository.setConference(conference = conference.id, conferenceThemeColor = conference.themeColor)
+                            // The phone owns the choice: ask it to switch too, so both devices agree.
+                            phoneRequests.setConference(conference.id, conference.themeColor)
                         }
                         showConference(conference = conference.id)
                     },
@@ -70,7 +72,9 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
         is Config.Settings -> Child.Settings(
             DefaultSettingsComponent(
                 componentContext,
-                onNavigateToConferences = this::showConferences,
+                // Pushed, not replaceAll: Back from the picker returns to Settings
+                // instead of leaving the app with no way to cancel the switch.
+                onNavigateToConferences = { navigation.push(Config.Conferences) },
                 onSignOut = this.onSignOut,
                 onSignIn = this.onSignIn,
             )

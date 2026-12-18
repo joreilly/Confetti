@@ -51,6 +51,8 @@ val ConfettiDesigns: List<DesignDef> = designs(
     // 210dp, and a two-line headline and three-line body the promo's CTA none at 200dp.
     headerHeightDp = 250,
     promoHeightDp = 240,
+    // A two-line name and tagline at the grid's narrowest column.
+    speakerHeightDp = 130,
 )
 
 @Composable
@@ -149,7 +151,7 @@ fun ConfettiSpeaker() {
             alpha = 1f.rf,
         )
         RemoteColumn(RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
-            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.SemiBold)
+            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.SemiBold, maxLines = 2)
             Label(text { tagline }, c.muted, size = 13, weight = FontWeight.Normal, maxLines = 2)
             Label(text { sessions }, c.primary, size = 12, weight = FontWeight.Medium)
         }
@@ -230,16 +232,16 @@ fun ConfettiTitle() {
 /**
  * The top of a speaker's page, as Confetti draws it: the photo in a circle, the name and tagline
  * centred under it, then their links, three to a row. The document is as tall as its longest
- * name, tagline and six links, so shorter ones sit centred in it.
+ * name, tagline and six links: a shorter one starts at the top, not centred under an empty band.
  */
 @Composable
 context(_: ContractScope<SpeakerHeaderContract>)
 fun ConfettiSpeakerHeader() {
     val c = colors()
     RemoteColumn(
-        modifier = RemoteModifier.fillMaxSize().padding(vertical = 8.rdp),
+        modifier = RemoteModifier.fillMaxWidth().padding(vertical = 8.rdp),
         horizontalAlignment = RemoteAlignment.CenterHorizontally,
-        verticalArrangement = RemoteArrangement.spacedBy(6.rdp, RemoteAlignment.CenterVertically),
+        verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
     ) {
         RemoteImage(
             bitmap = image { photo },
@@ -293,7 +295,8 @@ fun ConfettiSessionHeader() {
         modifier = RemoteModifier.fillMaxWidth(),
         verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
     ) {
-        Label(text { title }, c.primary, size = 26, weight = FontWeight.Bold, maxLines = 3, modifier = RemoteModifier.padding(bottom = 12.rdp))
+        // The session page is where its title is read: all of it, however many lines.
+        Label(text { title }, c.primary, size = 26, weight = FontWeight.Bold, maxLines = Int.MAX_VALUE, modifier = RemoteModifier.padding(bottom = 12.rdp))
         RemoteRow(
             modifier = RemoteModifier.fillMaxWidth().padding(vertical = 8.rdp),
             verticalAlignment = RemoteAlignment.CenterVertically,

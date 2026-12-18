@@ -8,8 +8,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -60,6 +65,7 @@ import dev.johnoreilly.confetti.wear.preview.ConferenceFixtures
 import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold
 import dev.johnoreilly.confetti.wear.ui.conferenceThemeFor
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDateTime
@@ -78,12 +84,28 @@ fun HomeScreen(
     removeBookmark: ((sessionId: String) -> Unit)?,
     onBookmarksClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The conference, known before its data loads: the placeholder's headers draw in its design. */
+    conference: String? = (uiState as? QueryResult.Success)?.result?.conference,
 ) {
     val dayFormatter = remember { DateTimeFormatter.ofPattern("cccc") }
 
     val columnState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
     val placeholderState = rememberPlaceholderState(uiState is QueryResult.Loading)
+
+    // The list keeps its anchor item (below the header) in place, so when the data lands and the
+    // header grows (conference icon, real name) the list is pushed up and TimeText scrolls away.
+    // Until the user scrolls it themselves, pin the list to the top each time a load finishes.
+    // requestScrollToItem from composition is applied in this same layout pass: no visible jump.
+    var userScrolled by remember { mutableStateOf(false) }
+    LaunchedEffect(columnState) {
+        snapshotFlow { columnState.isScrollInProgress }.first { it }
+        userScrolled = true
+    }
+    remember(uiState is QueryResult.Loading, bookmarksUiState is QueryResult.Loading) {
+        if (!userScrolled) columnState.requestScrollToItem(0)
+    }
+
     ScreenScaffold(
         modifier = modifier,
         scrollState = columnState,
@@ -123,6 +145,7 @@ fun HomeScreen(
                 removeBookmark = removeBookmark,
                 onBookmarksClick = onBookmarksClick,
                 transformationSpec = transformationSpec,
+                conference = conference,
             )
 
             conferenceDaysSection(
@@ -130,6 +153,7 @@ fun HomeScreen(
                 daySelected = daySelected,
                 dayFormatter = dayFormatter,
                 transformationSpec = transformationSpec,
+                conference = conference,
             )
         }
     }
@@ -205,10 +229,11 @@ private fun TransformingLazyColumnScope.bookmarksSection(
     removeBookmark: ((sessionId: String) -> Unit)?,
     onBookmarksClick: () -> Unit,
     transformationSpec: TransformationSpec,
+    conference: String?,
 ) {
     item {
         ListSectionHeader(
-            conference = (uiState as? QueryResult.Success)?.result?.conference,
+            conference = conference,
             modifier = Modifier
                 .fillMaxWidth()
                 .transformedHeight(this, transformationSpec),
@@ -282,10 +307,11 @@ private fun TransformingLazyColumnScope.conferenceDaysSection(
     daySelected: (LocalDate) -> Unit,
     dayFormatter: DateTimeFormatter,
     transformationSpec: TransformationSpec,
+    conference: String?,
 ) {
     item {
         ListSectionHeader(
-            conference = (uiState as? QueryResult.Success)?.result?.conference,
+            conference = conference,
             modifier = Modifier
                 .fillMaxWidth()
                 .transformedHeight(this, transformationSpec),

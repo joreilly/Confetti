@@ -25,11 +25,15 @@ import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.wear.AppUiState
+import dev.johnoreilly.confetti.wear.components.WearComponents
 import dev.johnoreilly.confetti.wear.navigation.WearAppComponent.NetworkStatusAppState
+import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -37,6 +41,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -86,6 +91,8 @@ class DefaultWearAppComponent(
     private val networkRepository: NetworkRepository by inject()
     private val dataRequestRepository: DataRequestRepository by inject()
     private val wearAppHelper: WearDataLayerAppHelper by inject()
+    internal val phoneRequests: PhoneRequests by inject()
+    private val components: WearComponents by inject()
 
     override val appState: StateFlow<AppUiState?> = combine(
         phoneSettingsSync.conferenceFlow,
@@ -145,6 +152,7 @@ class DefaultWearAppComponent(
         source = navigation,
         serializer = Config.serializer(),
         initialStack = { initialConfig(intent) },
+        handleBackButton = true,
         childFactory = this::buildChild,
     )
 
@@ -153,6 +161,24 @@ class DefaultWearAppComponent(
     init {
         coroutineScope.launch {
             authentication.currentUser.map { it?.uid }.distinctUntilChanged().collect(::onUserChanged)
+        }
+        coroutineScope.launch {
+            phoneSettingsSync.phoneConferenceFlow.filterNotNull().collect(::followPhoneConference)
+        }
+    }
+
+    /**
+     * The phone's conference choice wins. When the phone picks one while the app is open (or
+     * while it is still on the first-run conference list), switch to it rather than staying on
+     * the previous conference until the next launch.
+     */
+    private fun followPhoneConference(conference: String) {
+        val stack = stack.value.items.map { it.configuration }
+        // Still starting: the loading screen already waits for the conference.
+        if (stack.last() is Config.Loading) return
+        val shown = stack.filterIsInstance<Config.ConferenceAware>().firstOrNull()?.conference
+        if (shown != conference) {
+            showConference(conference)
         }
     }
 
@@ -171,8 +197,25 @@ class DefaultWearAppComponent(
         navigation.replaceAll(Config.Conferences)
     }
 
+    /** The pending [showConference], waiting for its conference's components. */
+    private var opening: Job? = null
+
+    /**
+     * Opens [conference]'s home once its components are prepared (Livery's designs chosen and
+     * readied, for at most [PREPARE_MS]), so the home's first frame is already in its designs: the
+     * splash screen or the conference list stays up meanwhile, as the phone's splash does.
+     */
     override fun showConference(conference: String) {
-        navigation.replaceAll(Config.Home(uid = user?.uid, conference = conference))
+        // The latest choice wins: a tap and the phone's switch never both navigate.
+        opening?.cancel()
+        opening = coroutineScope.launch {
+            // The warm outlives the wait: what it readies after PREPARE_MS still spares later frames.
+            val prepared = coroutineScope.async { runCatching { components.prepare(conference) } }
+            // Not ready in time: one look until the app next starts (Confetti's own), rather than
+            // the home's headers and cards changing as the designs arrive.
+            if (withTimeoutOrNull(PREPARE_MS) { prepared.await() } == null) components.notPreparedInTime(conference)
+            navigation.replaceAll(Config.Home(uid = user?.uid, conference = conference))
+        }
     }
 
     override fun navigateUp() {
@@ -247,3 +290,6 @@ class DefaultWearAppComponent(
         return stack
     }
 }
+
+/** The longest a conference's home waits for its components to be ready. */
+private const val PREPARE_MS = 1_000L

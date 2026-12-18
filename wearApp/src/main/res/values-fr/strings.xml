@@ -18,6 +18,8 @@
     <string name="now">Maintenant</string>
     <string name="conference_days">Jours de conférence</string>
     <string name="settings_change_conference">Change Conference</string>
+    <string name="settings_also_changes_phone">Change aussi votre téléphone</string>
+    <string name="settings_also_signs_out_phone">Déconnecte aussi votre téléphone</string>
     <string name="settings_refresh">Refresh</string>
     <string name="settings_sign_in">Sign In</string>
     <string name="settings_sign_out">Sign Out</string>

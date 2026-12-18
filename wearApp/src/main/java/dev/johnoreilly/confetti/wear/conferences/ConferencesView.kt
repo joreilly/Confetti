@@ -9,7 +9,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.size
+import androidx.wear.compose.material3.CircularProgressIndicator
+import dev.johnoreilly.confetti.wear.components.WearComponents
+import kotlin.coroutines.cancellation.CancellationException
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalScrollCaptureInProgress
 import androidx.compose.ui.text.style.TextAlign
@@ -48,10 +56,30 @@ import dev.johnoreilly.confetti.wear.ui.seedColor
 import dev.johnoreilly.confetti.wear.ui.toColor
 
 @Composable
+context(components: WearComponents)
 fun ConferencesRoute(
     component: ConferencesComponent,
 ) {
     val uiState by component.uiState.subscribeAsState()
+
+    // Gets the listed conferences' designs ready while the list is open, so the one tapped opens
+    // without waiting for them (the app waits up to a second for them before showing its home).
+    val conferences = (uiState as? ConferencesComponent.Success)?.relevantConferences?.map { it.id }.orEmpty()
+    LaunchedEffect(conferences) {
+        for (conference in conferences) {
+            try {
+                components.prepare(conference)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Readied as its screens draw instead.
+            }
+        }
+    }
+
+    // The conference tapped, while its home is being got ready: its chip shows progress and the
+    // list takes no second tap.
+    var opening by remember { mutableStateOf<String?>(null) }
 
     if (!BuildConfig.DEBUG) {
         ReportDrawnWhen {
@@ -62,9 +90,13 @@ fun ConferencesRoute(
     ConferencesView(
         uiState = uiState,
         navigateToConference = { conference ->
-            component.onConferenceClicked(conference)
+            if (opening == null) {
+                opening = conference.id
+                component.onConferenceClicked(conference)
+            }
         },
         onRetry = component::refresh,
+        opening = opening,
     )
 }
 
@@ -75,6 +107,8 @@ fun ConferencesView(
     modifier: Modifier = Modifier,
     columnState: TransformingLazyColumnState = rememberTransformingLazyColumnState(),
     onRetry: () -> Unit = {},
+    /** The conference being opened, whose chip shows progress. */
+    opening: String? = null,
 ) {
     val transformationSpec = rememberTransformationSpec()
     ScreenScaffold(
@@ -132,6 +166,7 @@ fun ConferencesView(
                             conference = conference,
                             navigateToConference = navigateToConference,
                             transformation = SurfaceTransformation(transformationSpec),
+                            opening = conference.id == opening,
                         )
                     }
                 }
@@ -174,6 +209,7 @@ private fun ConferencesChip(
     conference: GetConferencesQuery.Conference,
     navigateToConference: (GetConferencesQuery.Conference) -> Unit,
     transformation: SurfaceTransformation? = null,
+    opening: Boolean = false,
 ) {
     // Curated conference themes (KotlinConf, AndroidMakers, Droidcon,
     // DevFest) win over the backend-supplied themeColor so each chip on
@@ -187,7 +223,12 @@ private fun ConferencesChip(
             onClick = {
                 navigateToConference(conference)
             },
-            colors = ButtonDefaults.filledVariantButtonColors()
+            colors = ButtonDefaults.filledVariantButtonColors(),
+            icon = if (opening) {
+                { CircularProgressIndicator(modifier = Modifier.size(ButtonDefaults.IconSize)) }
+            } else {
+                null
+            },
         ) { Text(conference.name) }
     }
 }

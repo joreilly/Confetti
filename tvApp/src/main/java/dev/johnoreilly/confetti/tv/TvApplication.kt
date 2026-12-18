@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.tv
 
 import android.app.Application
 import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.tv.livery.tvSduiModule
 import org.koin.android.ext.koin.androidContext
 
 class TvApplication : Application() {

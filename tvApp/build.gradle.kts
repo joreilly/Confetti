@@ -1,5 +1,7 @@
 plugins {
     id("com.android.application")
+    // Firebase Remote Config's livery_enabled switches Livery on, as on the phone and watch.
+    id("com.google.gms.google-services")
     alias(libs.plugins.compose.compiler)
 }
 
@@ -59,6 +61,14 @@ android {
 
 dependencies {
     implementation(projects.shared)
+    // Livery (server-driven conference designs) for the display's session cards. Whether it draws
+    // is Remote Config's call at launch (livery_enabled, off by default): otherwise the TV draws
+    // its own cards and never builds Livery. See livery/android/README.md.
+    implementation(projects.livery.android)
+    implementation(projects.livery.contracts)
+    // Livery's catalog client (liveryHttpClient: Ktor over the app's OkHttpClient).
+    implementation(platform(libs.ktor.bom))
+    implementation(libs.ktor.client.okhttp)
 
     implementation(enforcedPlatform(libs.compose.bom))
     implementation(platform(libs.koin.bom))

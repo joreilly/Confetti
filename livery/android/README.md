@@ -4,7 +4,9 @@ Confetti's server-driven UI: each conference's [Livery](https://github.com/yschi
 templates (Remote Compose documents) drawn in place of Confetti's own composables, with those
 composables as the fallback.
 
-- Every variant of `:androidApp` and `:wearApp` depends on this module, and Firebase Remote
+- Every variant of `:androidApp`, `:wearApp` and `:tvApp` depends on this module (the TV draws
+  its displays' session cards through `confetti/session@1`: a series' `device=tv` design, else its
+  own session design, else the TV's card), and Firebase Remote
   Config decides at launch whether it draws: `livery_enabled` is off by default, so the apps draw
   Confetti's own composables (and the watch offers its own widgets) and never build Livery until
   Remote Config sets it to `true`, for every conference. There's no per-conference setting: change

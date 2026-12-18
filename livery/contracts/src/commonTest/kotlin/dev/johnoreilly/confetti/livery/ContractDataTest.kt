@@ -10,7 +10,7 @@ class ContractDataTest {
     private val full: List<ContractData> = listOf(
         ConferenceCard("droidcon London", "29–30 OCT 2026", "London", "In person.", live = true, ticketsUrl = "https://london.droidcon.com"),
         SessionCard("Keynote", "Jane Doe", "Hall 1", "09:00 – 09:45", "android", live = true, bookmarked = true,
-            speakerList = listOf(SessionSpeaker("s1", "Jane Doe"))),
+            speakerList = listOf(SessionSpeaker("s1", "Jane Doe")), bookmarkable = false),
         SpeakerCard("Jane Doe", "GDE · Acme", "https://example.com/jane.png", "2 sessions"),
         BreakCard("Coffee break", "Foyer", "10:30 – 11:00", coffee = true, live = true),
         TitleCard("KotlinConf 2026"),

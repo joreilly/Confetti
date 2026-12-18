@@ -45,7 +45,8 @@ class ContractsTest {
     @Test fun bookmarkableIsOptionalSinceMinorTwoAndDefaultsOn() {
         val input = SessionContract.toJson()["inputs"].toString()
         assertTrue("\"bookmarkable\":{\"type\":\"bool\",\"default\":true," in input && "\"since\":2" in input, input)
-        assertEquals("true", SessionCard("Talk").toJson()["bookmarkable"].toString())
+        // Sent only when off: older catalogs don't declare it, and the default covers true.
+        assertNull(SessionCard("Talk").toJson()["bookmarkable"])
         assertEquals("false", SessionCard("Talk", bookmarkable = false).toJson()["bookmarkable"].toString())
     }
 

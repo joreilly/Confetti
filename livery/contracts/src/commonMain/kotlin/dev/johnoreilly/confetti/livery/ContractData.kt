@@ -90,7 +90,9 @@ data class SessionCard(
         putText(c.tag, tag)
         put(c.live, live)
         put(c.bookmarked, bookmarked)
-        put(c.bookmarkable, bookmarkable)
+        // Only when off: the default (true) binds where it's absent, and a catalog downloaded
+        // before minor 2 doesn't declare it, so sending it there would fail the binding.
+        if (!bookmarkable) put(c.bookmarkable, false)
     }
 }
 

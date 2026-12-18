@@ -14,7 +14,7 @@ import androidx.compose.remote.creation.compose.layout.RemoteRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.remote.creation.compose.shapes.RemoteCircleShape
-import androidx.compose.remote.creation.compose.vector.painterRemoteVector
+import androidx.compose.remote.creation.compose.vector.RemoteVectorPainter
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.remote.creation.compose.layout.RemoteText
@@ -219,7 +219,7 @@ class NowNextContent(
                 ) {
                     RemoteBox(
                         RemoteModifier.size((size * 0.6f).rdp)
-                            .background(painterRemoteVector(Icons.Rounded.Person.toRemoteImageVector(), RemoteColor(colors.onSurfaceVariant))),
+                            .background(RemoteVectorPainter(Icons.Rounded.Person.toRemoteImageVector(), RemoteColor(colors.onSurfaceVariant))),
                     )
                 }
             }

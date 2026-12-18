@@ -90,8 +90,8 @@ fun confettiComponents(
  * a Firebase A/B Testing experiment on `livery_enabled`; every slot's events carry `exp_sdui`.
  *
  * With no value (no fetch has activated yet, an unreadable value, or no Firebase) it is
- * [enabledByDefault]: the apps pass `false`, so they ship Livery in every build and draw it only
- * once Remote Config turns it on. Setting it back to `false` is the kill switch.
+ * [enabledByDefault]: the apps pass `true`, so they draw Livery from the first launch, before
+ * any fetch. Setting `livery_enabled` to `false` is the kill switch, from the next launch.
  *
  * Read once per process and kept, so a background fetch never swaps the UI under the user; the
  * next launch draws what it activated (Remote Config activates a fetch on the next read, and the

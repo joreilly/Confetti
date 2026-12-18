@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797612258385,
-    "generatedAtEpochMs": 1797612258385,
-    "expiresAtEpochMs": 1800204258385,
+    "serial": 1797615338523,
+    "generatedAtEpochMs": 1797615338523,
+    "expiresAtEpochMs": 1800207338523,
     "minClient": 9,
     "contracts": [
         {
@@ -1082,6 +1082,28 @@
             ]
         },
         {
+            "id": "androidmakers-session-confetti-talk",
+            "contract": "confetti/session@1",
+            "title": "Android Makers: the Confetti talk",
+            "author": "confetti",
+            "variant": "confetti-talk",
+            "tags": {
+                "series": "confetti",
+                "session": "450710"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers2023"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
             "id": "androidmakers-session-header",
             "contract": "confetti/session-header@1",
             "title": "Android Makers session page",
@@ -1311,6 +1333,36 @@
             "author": "confetti",
             "tags": {
                 "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator",
+            "tags": {
+                "series": "confetti",
+                "speaker": "0392772c-28d4-47f6-bd39-47d743fb4a81"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator-1",
+            "tags": {
+                "series": "confetti",
+                "speaker": "DZDWL8"
             },
             "install": "Always",
             "examples": [
@@ -1687,6 +1739,52 @@
             "sha256": "bc165ab4550b14c640ceb2b5b41de2d4137da72cefa3d2c7eb2cdddd556527e1",
             "bytes": 4011,
             "designId": "androidmakers-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "time",
+                "room",
+                "live",
+                "title",
+                "speakerList.count",
+                "speakerList.0.id",
+                "speakerList.0.name",
+                "speakerList.1.id",
+                "speakerList.1.name",
+                "speakerList.2.id",
+                "speakerList.2.name",
+                "speakerList.3.id",
+                "speakerList.3.name",
+                "tag"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "e96166616d6a237a4546625d5506554a25268de6fe7a1e4ce8aea014fd3b704f",
+            "bytes": 12760,
+            "designId": "androidmakers-session-confetti-talk",
             "contract": "confetti/session@1",
             "target": {
                 "surface": "in-app",
@@ -2369,6 +2467,56 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "26d3e67b4a8ebcf47fd8f648edb9812c8c4da183a60f0883e3ec580d6f700ab7",
+            "bytes": 3766,
+            "designId": "confetti-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "26d3e67b4a8ebcf47fd8f648edb9812c8c4da183a60f0883e3ec580d6f700ab7",
+            "bytes": 3766,
+            "designId": "confetti-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
                 "photo",
                 "name",
                 "tagline",

@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797612258248,
-    "generatedAtEpochMs": 1797612258248,
-    "expiresAtEpochMs": 1800204258248,
+    "serial": 1797615338416,
+    "generatedAtEpochMs": 1797615338416,
+    "expiresAtEpochMs": 1800207338416,
     "minClient": 2,
     "contracts": [
         {
@@ -1130,6 +1130,36 @@
             ]
         },
         {
+            "id": "droidcon-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator",
+            "tags": {
+                "series": "droidcon",
+                "speaker": "0392772c-28d4-47f6-bd39-47d743fb4a81"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "droidcon-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator-1",
+            "tags": {
+                "series": "droidcon",
+                "speaker": "DZDWL8"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
             "id": "droidcon-speaker-header",
             "contract": "confetti/speaker-header@1",
             "title": "droidcon speaker page",
@@ -1764,6 +1794,70 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
+        },
+        {
+            "sha256": "f7ef1b91d7922908394b90cb3f62ba38a167dd75f4c4cae75c03bcad3ba5b4e7",
+            "bytes": 3769,
+            "designId": "droidcon-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
+        },
+        {
+            "sha256": "f7ef1b91d7922908394b90cb3f62ba38a167dd75f4c4cae75c03bcad3ba5b4e7",
+            "bytes": 3769,
+            "designId": "droidcon-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
                 "photo",
                 "name",
                 "tagline",

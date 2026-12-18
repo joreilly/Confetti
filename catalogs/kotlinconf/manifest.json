@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797612258447,
-    "generatedAtEpochMs": 1797612258447,
-    "expiresAtEpochMs": 1800204258447,
+    "serial": 1797615338485,
+    "generatedAtEpochMs": 1797615338485,
+    "expiresAtEpochMs": 1800207338485,
     "minClient": 8,
     "contracts": [
         {
@@ -1094,6 +1094,21 @@
             ]
         },
         {
+            "id": "kotlinconf-session-confetti-talk",
+            "contract": "confetti/session@1",
+            "title": "KotlinConf: the Confetti talk",
+            "author": "confetti",
+            "variant": "confetti-talk",
+            "tags": {
+                "series": "kotlinconf",
+                "session": "368995"
+            },
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
+        },
+        {
             "id": "kotlinconf-session-header",
             "contract": "confetti/session-header@1",
             "title": "KotlinConf session page",
@@ -1171,6 +1186,36 @@
             "install": "Always",
             "examples": [
                 "kotlinconf"
+            ]
+        },
+        {
+            "id": "kotlinconf-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator",
+            "tags": {
+                "series": "kotlinconf",
+                "speaker": "0392772c-28d4-47f6-bd39-47d743fb4a81"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "kotlinconf-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator-1",
+            "tags": {
+                "series": "kotlinconf",
+                "speaker": "DZDWL8"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
             ]
         },
         {
@@ -1785,6 +1830,61 @@
             ]
         },
         {
+            "sha256": "6179a16f87f70c39a2cb7c4aa0fc4b4c2f3664653ff5ca802ab658fea158f9c6",
+            "bytes": 12957,
+            "designId": "kotlinconf-session-confetti-talk",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "time",
+                "live",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.id",
+                "speakerList.0.name",
+                "speakerList.1.id",
+                "speakerList.1.name",
+                "speakerList.2.id",
+                "speakerList.2.name",
+                "speakerList.3.id",
+                "speakerList.3.name",
+                "tag"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
             "sha256": "259e740b551e2ef6a971b48448b68a86fed78505a6e16d875abd290e217b7c39",
             "bytes": 2505,
             "designId": "kotlinconf-session-header",
@@ -2027,6 +2127,74 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "faff35e42c41fce22b9f09a99f21411dc25966043da2c017c86b92eebd342e5e",
+            "bytes": 3766,
+            "designId": "kotlinconf-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "faff35e42c41fce22b9f09a99f21411dc25966043da2c017c86b92eebd342e5e",
+            "bytes": 3766,
+            "designId": "kotlinconf-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
                 "photo",
                 "name",
                 "tagline",

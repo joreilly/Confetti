@@ -1,6 +1,9 @@
 name: confetti-wear-screenshots
 # Wear OS (WO-G5): 1:1 square >= 384px, circular crop on solid #000000 black
 # background, 24-bit PNG (no alpha), UI-only (frame defaults to false).
+# Each conference series draws its own Wear Livery designs (session card, session and speaker
+# pages): the shots alternate KotlinConf and droidcon London. Build the APK with
+# -Pconfetti.livery.arm=livery (see screenshots.yaml).
 matrix:
   locale: [en-US]
 store:
@@ -12,26 +15,21 @@ steps:
   - waitFor: { text: "droidcon London 2026", timeoutMs: 30000 }
   - wait: { until: still, ms: 2000 }
   - storeShot: a_conferencesScreen
+  # KotlinConf 2026: gradient outlines and glows.
   - cmd: startActivity
     action: android.intent.action.VIEW
-    data: "confetti://confetti/home/kotlinconf2026"
-  - waitFor: { text: "KotlinConf 2026", timeoutMs: 20000 }
+    data: "confetti://confetti/sessions/kotlinconf2026/2026-05-21"
+  - waitFor: { text: "07:30", timeoutMs: 30000 }
   - wait: { until: still, ms: 3000 }
-  - storeShot: f_conferenceHomeScreen
+  # The top of the list: Livery's cards don't take the list's scroll transformation yet (no
+  # scale or fade at the edges), so a scrolled frame shows cards overlapping at the top edge.
+  - storeShot: b_kotlinconfSessionsScreen
   - cmd: startActivity
     action: android.intent.action.VIEW
-    data: "confetti://confetti/sessions/kotlinconf2026/2026-05-22"
-  - wait: { until: still, ms: 3000 }
-  - scrollTo: { text: "John O'Reilly", maxSwipes: 40 }
-  - wait: { until: still, ms: 2000 }
-  - storeShot: b_sessionsScreen
-  - cmd: startActivity
-    action: android.intent.action.VIEW
-    data: "confetti://confetti/session/kotlinconf2026/1074938"
-  - waitFor: { text: "Friday 14:00", timeoutMs: 20000 }
-  - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
+    data: "confetti://confetti/session/kotlinconf2026/1126816"
+  - waitFor: { text: "May 21 10:15 - 11:00", timeoutMs: 20000 }
   - wait: { until: still, ms: 2500 }
-  - storeShot: c_sessionDetailsScreen
+  - storeShot: d_kotlinconfSessionScreen
   - cmd: startActivity
     action: android.intent.action.VIEW
     data: "confetti://confetti/speaker/kotlinconf2026/0392772c-28d4-47f6-bd39-47d743fb4a81"
@@ -39,4 +37,25 @@ steps:
   - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
   - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
   - wait: { until: still, ms: 2500 }
-  - storeShot: d_speakerDetailsScreen
+  - storeShot: f_kotlinconfSpeakerScreen
+  # droidcon London 2026: the green rule and dot grid.
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/sessions/droidconlondon2026/2026-12-10"
+  - waitFor: { text: "Gallery Hall", timeoutMs: 30000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: c_droidconSessionsScreen
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/session/droidconlondon2026/1321162"
+  - waitFor: { text: "> Dec 10 10:20 - 11:00", timeoutMs: 20000 }
+  - wait: { until: still, ms: 2500 }
+  - storeShot: e_droidconSessionScreen
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "confetti://confetti/speaker/droidconlondon2026/ce796919-a8d8-438e-a0b6-900ac554f98e"
+  - waitFor: { text: "Jaewoong Eum", timeoutMs: 20000 }
+  - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
+  - swipe: { x1: 227, y1: 110, x2: 227, y2: 370 }
+  - wait: { until: still, ms: 2500 }
+  - storeShot: g_droidconSpeakerScreen

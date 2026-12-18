@@ -62,8 +62,10 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
             ConfettiBurst { with(ContractScope(SessionContract, AndroidMakersLook)) { AndroidMakersSession() } }
         }),
         variant = "confetti-talk",
+        // The session tag alone, as KotlinConf's talk and keynote: with an audience as well, it tied
+        // with Android Makers' own design for every Android Makers 2023 session, and the tie went to
+        // whichever template's sha256 sorted first.
         tags = mapOf("session" to ANDROIDMAKERS_2023_CONFETTI_TALK),
-        audience = mapOf("conference" to "androidmakers2023"),
     ),
     DesignDef(
         "kotlinconf-session-confetti-talk", SessionContract, KotlinConf, "KotlinConf: the Confetti talk", "kotlinconf",

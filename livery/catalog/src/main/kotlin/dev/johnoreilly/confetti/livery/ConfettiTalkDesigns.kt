@@ -32,6 +32,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteTimeVariables
 import ee.schimke.composeai.rccreation.compose.state.clamp
+import ee.schimke.composeai.rccreation.compose.state.max
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.rs
@@ -110,7 +111,9 @@ fun ConfettiBurst(pieces: Int = 36, corner: Int = 16, content: @Composable () ->
             .fillMaxWidth()
             // Over the card only: a list's next card isn't sprinkled.
             .clip(RemoteRoundedCornerShape(corner.rdp))
-            .onTouchDown(valueChangeAction(pressedAt, RemoteTimeVariables.animationTime))
+            // An expression, not the bare time variable: rc-players' player has no float expression
+            // for a bare variable and drops the action ("Missing float action expression").
+            .onTouchDown(valueChangeAction(pressedAt, max(RemoteTimeVariables.animationTime, 0f)))
             .drawWithContent {
                 drawContent()
                 confetti(RemoteTimeVariables.animationTime - pressedAt, pieces)

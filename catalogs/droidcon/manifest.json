@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797597539069,
-    "generatedAtEpochMs": 1797597539069,
-    "expiresAtEpochMs": 1800189539069,
+    "serial": 1797612258248,
+    "generatedAtEpochMs": 1797612258248,
+    "expiresAtEpochMs": 1800204258248,
     "minClient": 2,
     "contracts": [
         {
@@ -1482,8 +1482,8 @@
             }
         },
         {
-            "sha256": "5ac60e385d37446567706af6e30cc1245d35a5dca468c62746b27f6e9d8075a1",
-            "bytes": 4416,
+            "sha256": "37588754918c5de79a02a9815530439cd78c59497d4b662d9e6d7e006cfa8965",
+            "bytes": 4155,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {

@@ -44,8 +44,10 @@ import dev.johnoreilly.confetti.preview.breakSession
 import dev.johnoreilly.confetti.preview.lightningSession
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.isBreak
+import dev.johnoreilly.confetti.isCoffeeBreak
 import dev.johnoreilly.confetti.isLightning
 import dev.johnoreilly.confetti.isService
+import dev.johnoreilly.confetti.isSocial
 import dev.johnoreilly.confetti.listTags
 import dev.johnoreilly.confetti.sessionSpeakers
 import dev.johnoreilly.confetti.ui.SignInDialog
@@ -89,9 +91,8 @@ private fun BreakSessionItemView(
     modifier: Modifier = Modifier,
 ) {
     val icon = when {
-        session.isBreak() -> Icons.Default.Coffee
-        session.title.contains("party", ignoreCase = true) ||
-            session.title.contains("reception", ignoreCase = true) -> Icons.Default.Celebration
+        session.isCoffeeBreak() -> Icons.Default.Coffee
+        session.isSocial() -> Icons.Default.Celebration
         else -> Icons.Default.Info
     }
 

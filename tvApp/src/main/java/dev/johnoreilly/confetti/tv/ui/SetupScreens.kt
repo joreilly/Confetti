@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -52,14 +52,20 @@ fun ChooseConferenceScreen(
         subtitle = "This TV will keep showing its agenda. Press Back on the display to change it.",
     ) {
         LoadContent(state) { conferences ->
-            ChoiceGrid(
-                items = conferences,
-                label = { it.name },
-                detail = { formatDays(it.days) },
-                onClick = onConferenceChosen,
-            )
+            ConferenceChoices(conferences, onConferenceChosen)
         }
     }
+}
+
+/** The conferences, newest first, as a grid of cards: each one's full name and its dates. */
+@Composable
+internal fun ConferenceChoices(conferences: List<TvConference>, onConferenceChosen: (TvConference) -> Unit) {
+    ChoiceGrid(
+        items = conferences,
+        label = { it.name },
+        detail = { formatDays(it.days) },
+        onClick = onConferenceChosen,
+    )
 }
 
 @Composable
@@ -90,7 +96,7 @@ fun ChooseDisplayScreen(
 }
 
 @Composable
-private fun SetupScaffold(title: String, subtitle: String, content: @Composable () -> Unit) {
+internal fun SetupScaffold(title: String, subtitle: String, content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -128,7 +134,9 @@ private fun <T> ChoiceGrid(
 ) {
     val firstItem = remember { FocusRequester() }
     LazyVerticalGrid(
-        columns = GridCells.Fixed(3),
+        // As many columns as fit cards wide enough for a conference name at titleLarge: three on a
+        // 960dp TV, fewer on a narrower window, so a name is never squeezed to a few letters.
+        columns = GridCells.Adaptive(minSize = ChoiceMinWidth),
         contentPadding = PaddingValues(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -138,14 +146,15 @@ private fun <T> ChoiceGrid(
                 onClick = { onClick(item) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp)
+                    // Grows for a name that wraps, so the dates under it are never clipped.
+                    .heightIn(min = 120.dp)
                     .then(if (index == 0) Modifier.focusRequester(firstItem) else Modifier),
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         label(item),
                         style = MaterialTheme.typography.titleLarge,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(detail(item), style = MaterialTheme.typography.bodyMedium)
@@ -158,6 +167,9 @@ private fun <T> ChoiceGrid(
         if (items.isNotEmpty()) runCatching { firstItem.requestFocus() }
     }
 }
+
+/** The narrowest a choice card gets: wide enough for "droidcon London 2026" on a line or two. */
+private val ChoiceMinWidth = 260.dp
 
 private fun formatDays(days: List<LocalDate>): String {
     val first = days.minOrNull() ?: return ""

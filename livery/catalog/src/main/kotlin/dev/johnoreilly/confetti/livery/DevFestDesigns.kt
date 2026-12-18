@@ -55,9 +55,9 @@ val DevFestDesigns: List<DesignDef> = designs(
     id = "devfest", variant = "devfest",
     audience = mapOf(ConferenceSeries.CONFERENCE_FACT to "devfest*"),
     // At the contracts' limits: a two-line name and tagline, the venue and the button.
-    headerHeightDp = 270,
-    sessionHeightDp = 160,
-    speakerHeightDp = 130,
+    headerHeightDp = 330,
+    sessionHeightDp = 190,
+    speakerHeightDp = 165,
     promoHeightDp = 250,
     // Six links take two rows under a two-line name.
     speakerHeaderHeightDp = 420,
@@ -113,9 +113,9 @@ fun DevFestHeader() {
                 Label(text { dates }, c.primary, size = 13, weight = FontWeight.Bold)
                 LivePill(flag { live }, c.secondary, c.onPrimary, text = "Live")
             }
-            Label(text { name }, c.onSurface, size = 30, weight = FontWeight.Bold, maxLines = 2, modifier = RemoteModifier.padding(top = 2.rdp))
-            Label(text { tagline }, c.muted, size = 15, weight = FontWeight.Normal, maxLines = 2)
-            Label("📍 ".rs + text { location }, c.onSurface, size = 13, weight = FontWeight.Medium)
+            Label(text { name }, c.onSurface, size = 30, weight = FontWeight.Bold, maxLines = 3, modifier = RemoteModifier.padding(top = 2.rdp))
+            Label(text { tagline }, c.muted, size = 15, weight = FontWeight.Normal, maxLines = 3)
+            Label("📍 ".rs + text { location }, c.onSurface, size = 13, weight = FontWeight.Medium, maxLines = 2)
             // Only when the app has somewhere to send people: no URL, no button.
             val ticketsUrl = text { ticketsUrl }
             RemoteBox(
@@ -147,9 +147,9 @@ fun DevFestSession() {
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Label(text { time }, c.primary, size = 12, weight = FontWeight.Bold)
                 LivePill(flag { live }, c.secondary, c.onPrimary, text = "Live")
-                Label(text { room }, c.muted, size = 12, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
+                Label(text { room }, c.muted, size = 12, weight = FontWeight.Medium, maxLines = 2, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 3)
+            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 4)
             SpeakerLinks(c.muted, size = 13)
             Chip(text { tag }, tint(DevFestLook.tertiary, 0.14f), c.tertiary, corner = 50, modifier = RemoteModifier.padding(top = 2.rdp))
         }
@@ -179,8 +179,8 @@ fun DevFestSpeaker() {
             alpha = 1f.rf,
         )
         RemoteColumn(RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
-            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.SemiBold, maxLines = 2)
-            Label(text { tagline }, c.muted, size = 13, weight = FontWeight.Normal, maxLines = 2)
+            Label(text { name }, c.onSurface, size = 18, weight = FontWeight.SemiBold, maxLines = 3)
+            Label(text { tagline }, c.muted, size = 13, weight = FontWeight.Normal, maxLines = 3)
             Label(text { sessions }, c.primary, size = 12, weight = FontWeight.Medium)
         }
     }
@@ -237,7 +237,7 @@ fun DevFestBreak() {
             contentAlignment = RemoteAlignment.Center,
         ) { BreakIcon(c.onSurface) }
         RemoteColumn(modifier = RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
-            Label(text { title }, c.onSurface, size = 15, weight = FontWeight.SemiBold)
+            Label(text { title }, c.onSurface, size = 15, weight = FontWeight.SemiBold, maxLines = 2)
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 LivePill(flag { live }, c.secondary, c.onPrimary, text = "Now")
                 Label(text { time } + "  ·  ".rs + text { room }, c.muted, size = 12, weight = FontWeight.Normal, modifier = RemoteModifier.weight(1f.rf))
@@ -281,7 +281,7 @@ fun DevFestSpeakerHeader() {
             alpha = 1f.rf,
         )
         ColourBar(c, height = 4, modifier = RemoteModifier.padding(top = 10.rdp).size(64.rdp, 4.rdp).clip(RemoteCircleShape))
-        Label(text { name }, c.onSurface, size = 26, weight = FontWeight.Bold, maxLines = 2, modifier = RemoteModifier.padding(top = 6.rdp))
+        Label(text { name }, c.onSurface, size = 26, weight = FontWeight.Bold, maxLines = 3, modifier = RemoteModifier.padding(top = 6.rdp))
         Label(text { tagline }, c.muted, size = 15, weight = FontWeight.Medium, maxLines = 2)
         val socials = SpeakerHeaderContract.socials
         val count = listCount(socials)

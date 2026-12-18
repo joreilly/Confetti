@@ -116,7 +116,7 @@ fun KotlinConfKeynoteSession() {
                 LivePill(inputBool(C.live), c.tertiary, onBrand, text = "Live")
                 Label(input(C.time), onBrand, size = 13, weight = FontWeight.SemiBold, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(input(C.title), onBrand, size = 22, weight = FontWeight.Black, maxLines = 2)
+            Label(input(C.title), onBrand, size = 22, weight = FontWeight.Black, maxLines = 6)
             SpeakerLinks(onBrand, size = 15, weight = FontWeight.SemiBold)
             Label(input(C.room), onBrand, size = 13, weight = FontWeight.Medium)
         }
@@ -235,7 +235,7 @@ fun KotlinConfSession(
                 LivePill(inputBool(C.live), c.tertiary, c.onPrimary, text = "Live")
                 Label(input(C.room), c.muted, size = 13, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(input(C.title), c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 2)
+            Label(input(C.title), c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 6)
             SpeakerLinks(c.muted, size = 14)
             Label(input(C.tag), c.secondary, size = 12, weight = FontWeight.SemiBold)
         }

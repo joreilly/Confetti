@@ -149,7 +149,7 @@ fun DevFestSession() {
                 LivePill(flag { live }, c.secondary, c.onPrimary, text = "Live")
                 Label(text { room }, c.muted, size = 12, weight = FontWeight.Medium, maxLines = 2, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 4)
+            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 6)
             SpeakerLinks(c.muted, size = 13)
             Chip(text { tag }, tint(DevFestLook.tertiary, 0.14f), c.tertiary, corner = 50, modifier = RemoteModifier.padding(top = 2.rdp))
         }

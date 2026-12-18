@@ -1,7 +1,9 @@
 package dev.johnoreilly.confetti.wear.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.wear.compose.material3.SurfaceTransformation
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.livery.SlotTracker
@@ -40,6 +42,9 @@ interface WearComponents {
      * One session in a list (sessions, bookmarks, home). [native] is Confetti's own card, reporting
      * its taps through the [SlotTracker] it's given, as the phone's rows do: [SlotTracker.None] where
      * nothing is measured.
+     *
+     * [transformation] is the `TransformingLazyColumn` item's scroll transformation (scale, fade and
+     * slide at the screen's edges), as Confetti's own card takes it; null outside such a list.
      */
     @Composable
     fun SessionCard(
@@ -51,12 +56,22 @@ interface WearComponents {
         /** Adds or removes the bookmark; null where the list has none. */
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
+        transformation: SurfaceTransformation? = null,
         native: @Composable (SlotTracker) -> Unit,
     )
 
-    /** A list's section header: a time, "Bookmarked sessions", "Conference days". */
+    /**
+     * A list's section header: a time, "Bookmarked sessions", "Conference days". [transformation]
+     * as [SessionCard]'s.
+     */
     @Composable
-    fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit)
+    fun SectionHeader(
+        conference: String,
+        text: String,
+        modifier: Modifier,
+        transformation: SurfaceTransformation? = null,
+        native: @Composable () -> Unit,
+    )
 
     /** The top of a session's page: its title and time. */
     @Composable
@@ -78,11 +93,18 @@ object NativeWearComponents : WearComponents {
         onOpen: () -> Unit,
         onToggleBookmark: (() -> Unit)?,
         modifier: Modifier,
+        transformation: SurfaceTransformation?,
         native: @Composable (SlotTracker) -> Unit,
     ) = native(SlotTracker.None)
 
     @Composable
-    override fun SectionHeader(conference: String, text: String, modifier: Modifier, native: @Composable () -> Unit) = native()
+    override fun SectionHeader(
+        conference: String,
+        text: String,
+        modifier: Modifier,
+        transformation: SurfaceTransformation?,
+        native: @Composable () -> Unit,
+    ) = native()
 
     @Composable
     override fun SessionHeader(conference: String, session: SessionDetails, modifier: Modifier, native: @Composable () -> Unit) = native()
@@ -102,3 +124,10 @@ fun WithWearComponents(
 ) {
     content(components)
 }
+
+/**
+ * True inside a slot that already lays out and transforms the list item (its modifier and its
+ * [SurfaceTransformation]): Confetti's own composable, drawn there as the slot's fallback, then
+ * takes neither again, or it would shrink, scale and fade twice.
+ */
+val LocalSlotAppliesItemTransformation = compositionLocalOf { false }

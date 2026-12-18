@@ -36,7 +36,7 @@ pluginManagement {
 // that supports our Kotlin version, otherwise it will hold R8 back.
 buildscript {
     repositories { google() }
-    dependencies { classpath("com.android.tools:r8:9.5.39") }
+    dependencies { classpath("com.android.tools:r8:9.6.3") }
 }
 
 rootProject.name = "Confetti"

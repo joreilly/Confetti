@@ -628,7 +628,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "fa46c3bf5425171437e24206dd6c0388c6fb8374f2a06fa0911edcb546b92055",
+    "sha256": "e5a179e78d79ce58091083d411dbc243d31b032651f5010e31c7faa63a3f8664",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -636,7 +636,7 @@
     "functionName": "LiveryKotlinConfPreview",
     "module": "livery:android",
     "renderBasename": "LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
-    "sha256": "e282316652e08fac8f2681a718905b963143d6ad2f4a593728ecdc6ad3dd8550",
+    "sha256": "80249bf80153333afcf5ae4573ce60802262495c108556d5f49ed4ffc733c0b3",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.AccountIconKt.AccountIconSignedInPreview_Signed in": {
@@ -1172,7 +1172,7 @@
     "functionName": "MainActivity",
     "module": "tvApp",
     "renderBasename": "activity__MainActivity.png",
-    "sha256": "c13b0c6fd472593b40e35cc2618505607d7677a93f0b55069beb6866fb755d76",
+    "sha256": "97f8259b08df194e8bace5321d58f4b8bc3fe4867cfd7f6dcee1d7dbefe5ff1c",
     "sourceFile": null
   },
   "wearApp/activity__DirectionsActivity": {

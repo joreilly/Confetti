@@ -606,7 +606,26 @@ object ConferenceSeries {
      * match, ahead of the catalog's design for everyone. So a conference, a year of one or a whole
      * family of them gets its own look as a design alone, with no change here.
      */
-    fun facts(conferenceId: String): Map<String, String> = mapOf(CONFERENCE_FACT to conferenceId)
+    fun facts(conferenceId: String, form: String? = null): Map<String, String> =
+        mapOf(CONFERENCE_FACT to conferenceId) + form?.let { mapOf(FORM_FACT to it) }.orEmpty()
+
+    /**
+     * The query fact naming the device's form factor: [PHONE], [TABLET], [WATCH], [TV] or [CAR]. A
+     * design with an audience of `form=tablet` is picked only on a tablet, ahead of the one for
+     * everyone: a layout for a form factor is a design, not app code.
+     */
+    const val FORM_FACT = "form"
+    const val PHONE = "phone"
+    const val TABLET = "tablet"
+    const val WATCH = "watch"
+    const val TV = "tv"
+    const val CAR = "car"
+
+    /**
+     * The tag a speaker's slots ask for first (`speaker=<id>`), as a session's ask for
+     * `session=<id>`: a card made for one speaker is a design tagged with their id.
+     */
+    const val SPEAKER_TAG = "speaker"
 
     /** The Livery segment a placement targets a conference's attendees with. */
     fun segment(conferenceId: String): String = "conference:$conferenceId"

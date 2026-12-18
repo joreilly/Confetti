@@ -246,16 +246,16 @@ fun DevFestBreak() {
     }
 }
 
-/** The top bar's title, centred, after the four dots. */
+/**
+ * The top bar's title, centred. No dots: the bar is narrow (between its buttons), and a
+ * conference's whole name needs the room.
+ */
 @Composable
 context(_: ContractScope<TitleContract>)
 fun DevFestTitle() {
     val c = dfColors()
     RemoteBox(modifier = RemoteModifier.fillMaxSize(), contentAlignment = RemoteAlignment.Center) {
-        RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(10.rdp)) {
-            Dots(c, size = 7)
-            Label(text { title }, c.onSurface, size = 20, weight = FontWeight.SemiBold)
-        }
+        Label(text { title }, c.onSurface, size = 20, weight = FontWeight.SemiBold)
     }
 }
 

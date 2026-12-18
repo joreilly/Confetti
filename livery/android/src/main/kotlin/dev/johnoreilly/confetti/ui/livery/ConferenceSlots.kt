@@ -18,7 +18,9 @@ import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.isBreak
+import dev.johnoreilly.confetti.isCoffeeBreak
 import dev.johnoreilly.confetti.isService
+import dev.johnoreilly.confetti.isSocial
 import dev.johnoreilly.confetti.livery.BreakCard
 import dev.johnoreilly.confetti.livery.ConferenceCard
 import dev.johnoreilly.confetti.livery.ConferenceContract
@@ -87,8 +89,8 @@ fun SessionDetails.toBreakCard(now: LocalDateTime?) = BreakCard(
     title = title,
     room = room?.name,
     time = "${startsAt.sessionTimeFormat()} – ${endsAt.sessionTimeFormat()}",
-    coffee = isBreak(),
-    social = !isBreak() && (title.contains("party", ignoreCase = true) || title.contains("reception", ignoreCase = true)),
+    coffee = isCoffeeBreak(),
+    social = isSocial(),
     live = now != null && now >= startsAt && now < endsAt,
 )
 

@@ -29,12 +29,12 @@ import org.koin.dsl.module
 /**
  * The Wear app's sdui Koin module, added after the app's own: it overrides the app's
  * `WearComponents` (Confetti's own composables) with the sdui experiment's, as on the phone.
- * Livery draws only once Remote Config's `livery_enabled` is `true`; then the app's `SurfaceUpdater` is replaced with one that redraws
+ * Livery draws unless Remote Config's `livery_enabled` is `false`; while it does, the app's `SurfaceUpdater` is replaced with one that redraws
  * Livery's widgets, which [LiveryWidgetComponents] offers in place of the app's own. Livery is
  * built on first use, by whichever needs it first: the slots or a widget.
  */
 val wearSduiModule = module {
-    single { FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = false) }
+    single { FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = true) }
     single<LiveryStyling> {
         confettiLiveryStyling(
             androidContext(), liveryHttpClient(get<OkHttpClient>()), get<AnalyticsLogger>(),

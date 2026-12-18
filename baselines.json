@@ -636,7 +636,7 @@
     "functionName": "LiveryKotlinConfPreview",
     "module": "livery:android",
     "renderBasename": "LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
-    "sha256": "af5f7c9691c58b92c41e7710cfc8f6554299e82e03a924a1c1fd3795d14742bf",
+    "sha256": "a96acb789e8eb43b59bbbcde8896ef2dc46fd9a33500fb4adf88ada08f8c982c",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.AccountIconKt.AccountIconSignedInPreview_Signed in": {

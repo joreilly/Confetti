@@ -21,8 +21,10 @@ steps:
     data: "confetti://confetti/sessions/kotlinconf2026/2026-05-21"
   - waitFor: { text: "07:30", timeoutMs: 30000 }
   - wait: { until: still, ms: 3000 }
-  # The top of the list: Livery's cards don't take the list's scroll transformation yet (no
-  # scale or fade at the edges), so a scrolled frame shows cards overlapping at the top edge.
+  # Mid-list, so the cards at the edges show the list's scale and fade.
+  - scrollTo: { text: "Bootiful Kotlin", maxSwipes: 40 }
+  - swipe: { x1: 227, y1: 300, x2: 227, y2: 180 }
+  - wait: { until: still, ms: 2000 }
   - storeShot: b_kotlinconfSessionsScreen
   - cmd: startActivity
     action: android.intent.action.VIEW
@@ -44,6 +46,9 @@ steps:
     data: "confetti://confetti/sessions/droidconlondon2026/2026-12-10"
   - waitFor: { text: "Gallery Hall", timeoutMs: 30000 }
   - wait: { until: still, ms: 3000 }
+  - scrollTo: { text: "Compose Hot Reload for Android", maxSwipes: 20 }
+  - swipe: { x1: 227, y1: 370, x2: 227, y2: 110 }
+  - wait: { until: still, ms: 2000 }
   - storeShot: c_droidconSessionsScreen
   - cmd: startActivity
     action: android.intent.action.VIEW

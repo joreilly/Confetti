@@ -116,7 +116,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : 
             contract.ref, slot.caps,
             widthDp = slot.frame.widthDp.toInt(), heightDp = slot.frame.heightDp.toInt(),
             tags = mapOf(ConferenceSeries.TAG to catalog.series), minor = contract.minor,
-            facts = ConferenceSeries.facts(snapshot.id),
+            facts = ConferenceSeries.facts(snapshot.id, ConferenceSeries.WATCH),
         )
         return catalog.planner.forAppData(
             query, bound.data.toJson(),

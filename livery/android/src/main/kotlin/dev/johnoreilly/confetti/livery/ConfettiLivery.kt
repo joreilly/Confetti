@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.livery
 
 import ee.schimke.livery.protocol.PlayerCapabilities
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.remoteConfig
@@ -236,6 +237,7 @@ fun confettiLiveryStyling(
         locale = Locale.getDefault().toLanguageTag(),
         appVersion = appVersion(app),
         bucketingId = bucketingId(app),
+        deviceFacts = mapOf(ConferenceSeries.FORM_FACT to formFactor(app)),
         events = LiveryEvents.analytics(AnalyticsSink { name, params -> analytics.logEvent(LiveryAnalyticsEvent(name, params)) }),
         // Speaker photos come from the conference data's own hosts (sessionize.com redirects to
         // cdn.sessionize.com; subdomains match). A catalog image proxy would replace this list.
@@ -281,4 +283,20 @@ private fun bucketingId(context: Context): String {
     val file = File(context.filesDir, "livery/bucketing-id")
     return file.takeIf { it.isFile }?.readText()?.takeIf { it.isNotBlank() }
         ?: UUID.randomUUID().toString().also { file.parentFile?.mkdirs(); file.writeText(it) }
+}
+
+/**
+ * The device's form factor, as Livery's `form` fact ([ConferenceSeries.FORM_FACT]): what a design's
+ * audience can target. A tablet is a screen at least 600dp on its shortest side, as Android's own
+ * resources split them.
+ */
+fun formFactor(context: Context): String {
+    val pm = context.packageManager
+    return when {
+        pm.hasSystemFeature(PackageManager.FEATURE_WATCH) -> ConferenceSeries.WATCH
+        pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) -> ConferenceSeries.TV
+        pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE) -> ConferenceSeries.CAR
+        context.resources.configuration.smallestScreenWidthDp >= 600 -> ConferenceSeries.TABLET
+        else -> ConferenceSeries.PHONE
+    }
 }

@@ -131,5 +131,5 @@ fun designs(
 
 /** Every design in every catalog. Each conference's designs join in their own PR. */
 val AllDesigns: List<DesignDef> = ConfettiDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
-    AndroidMakersDesigns + DevFestDesigns +
+    AndroidMakersDesigns + DevFestDesigns + ConfettiTalkDesigns +
     ConferenceWearWidgetDesigns

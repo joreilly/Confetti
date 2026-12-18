@@ -93,6 +93,12 @@ class LiveryStyling(
     /** Whether slots ask each catalog's server for a newer catalog (at most every [refreshEveryMs]). */
     val refresh: Boolean = true,
     val refreshEveryMs: Long = 5 * 60_000L,
+    /**
+     * What every query tells Livery about the device, beside the conference's facts: its form
+     * factor ([ConferenceSeries.FORM_FACT]), so a design with an audience of `form=tablet` draws
+     * only there.
+     */
+    val deviceFacts: Map<String, String> = emptyMap(),
 ) {
     val catalogs: Map<String, SeriesCatalog> = catalogs.mapValues { (series, repo) -> SeriesCatalog(series, repo) }
 
@@ -381,7 +387,7 @@ class LiveryStyling(
         fun query(contract: ConfettiContract, tags: Map<String, String> = emptyMap(), conference: String? = null) =
             TemplateQuery(
                 contract.ref, capabilities, tags = mapOf(ConferenceSeries.TAG to series) + tags, minor = contract.minor,
-                facts = conference?.let(ConferenceSeries::facts).orEmpty(),
+                facts = deviceFacts + conference?.let(ConferenceSeries::facts).orEmpty(),
             )
 
         /**

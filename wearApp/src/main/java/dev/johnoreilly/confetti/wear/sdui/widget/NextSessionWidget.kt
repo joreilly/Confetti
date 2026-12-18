@@ -73,7 +73,7 @@ abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
             SessionContract.ref, slot.caps,
             widthDp = slot.frame.widthDp.toInt(), heightDp = slot.frame.heightDp.toInt(),
             tags = mapOf(ConferenceSeries.TAG to catalog.series), minor = SessionContract.minor,
-            facts = ConferenceSeries.facts(next.conference),
+            facts = ConferenceSeries.facts(next.conference, ConferenceSeries.WATCH),
         )
         return catalog.planner.forAppData(
             query,

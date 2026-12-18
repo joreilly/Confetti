@@ -15,6 +15,10 @@ The base catalog also holds looks made for some conferences, picked by their des
 and **DevFest** (`conference=devfest*`: outlined cards under the four-colour bar). A new
 conference's look is a design like these, with no app change; see AGENTS.md.
 
+Every query also carries the device's form factor (`form`: `phone`, `tablet`, `watch`, `tv` or
+`car`), so a design with an audience of `form=tablet` (or `conference=devfest*` and `form=tablet`
+together) draws only there.
+
 **The source is always Kotlin.** Every design is a `@RemoteComposable` function in
 `livery/catalog/src/main`; a `.rc` document is build output (`build/livery/captured/`, and the
 APK's bundled catalogs) or lives on the `livery-templates` branch the workflow publishes. Neither
@@ -344,6 +348,17 @@ draws. KotlinConf's catalog shows two: its 2026 opening keynote (`session=114850
 gradient; Sessionize marks a keynote only by its title) and lightning talks (`tag=Lightning talk`).
 Each has a variant of its own, so the series' `default` design still wins for every other
 session (`SpecificDesignsTest`).
+
+The talks about Confetti itself (Android Makers 2023's and KotlinConf 2023's) draw as their
+conference's card, and every press sprinkles confetti over it: the press stores the document's
+animation time and each piece is drawn by expressions of the time since, so it needs no particle
+system for the app to allow (`ConfettiTalkDesigns.kt`). Their ids are Sessionize's, which are unique
+across conferences; the Android Makers one is also held to `conference=androidmakers2023`.
+
+**Designs made for a speaker.** A speaker's card and page header ask for `speaker=<id>` first, as a
+session's ask for `session=<id>`. John O'Reilly, who started Confetti, has a card of his own in every
+catalog (`speaker=<his Sessionize id>`): Confetti's garland, his photo in a ring of its colours, and
+a "Made Confetti" chip.
 
 | Opening keynote | Lightning talk |
 | --- | --- |

@@ -22,6 +22,7 @@ import dev.johnoreilly.confetti.isService
 import dev.johnoreilly.confetti.livery.BreakCard
 import dev.johnoreilly.confetti.livery.ConferenceCard
 import dev.johnoreilly.confetti.livery.ConferenceContract
+import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.SectionCard
 import dev.johnoreilly.confetti.livery.SessionCard
 import dev.johnoreilly.confetti.livery.SessionHeaderCard
@@ -272,6 +273,7 @@ class LiveryComponents(
             conference = header.conference,
             data = speaker.toSpeakerHeaderCard(),
             identity = speaker.id,
+            specific = listOf(mapOf(ConferenceSeries.SPEAKER_TAG to speaker.id)),
             actions = mapOf(
                 SpeakerHeaderContract.openPhoto to { _ -> header.onPhotoClick() },
                 // Only one of this speaker's own links: a document can't send the app elsewhere.
@@ -346,6 +348,8 @@ fun SpeakerCardSlot(
         conference = conference,
         data = speaker.toSpeakerCard(),
         identity = speaker.id,
+        // A card made for this speaker, where the catalog has one (a design tagged speaker=<id>).
+        specific = listOf(mapOf(ConferenceSeries.SPEAKER_TAG to speaker.id)),
         // Apart, as Confetti's own cards are (each a Card with 8dp around it): the designs fill their cell.
         modifier = Modifier.fillMaxWidth().padding(4.dp),
         actions = mapOf(SpeakerContract.open to { _ -> onOpen() }),

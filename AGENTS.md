@@ -31,6 +31,10 @@ there is no other way, and flag it as above when there isn't.
   (`designs(..., audience = mapOf("conference" to "devfest*"))`, globs allowed) and put them in the
   base catalog (`catalogs/confetti`). Livery picks them for matching conferences, ahead of the
   design for everyone; an app that sends no facts keeps the base design.
+- **Target a device, a talk or a speaker the same way.** Every query also sends the form factor
+  (`form=phone|tablet|watch|tv|car`) as a fact, a session's slots ask for `session=<id>` first and
+  a speaker's for `speaker=<id>`: a layout for tablets is a design with an audience, a card for one
+  talk or speaker is a design tagged with its id (with a variant of its own).
 - **Draw with the look's own example.** Add an example for it to each contract it draws (additive
   only) and pass its name to `designs(...)`, so the review's pictures show that conference's data.
 - **Don't add a series to `ConferenceSeries`** for a new conference: the droidcon and KotlinConf

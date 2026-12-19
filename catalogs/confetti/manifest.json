@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797693554597,
-    "generatedAtEpochMs": 1797693554597,
-    "expiresAtEpochMs": 1800285554597,
+    "serial": 1797708900343,
+    "generatedAtEpochMs": 1797708900343,
+    "expiresAtEpochMs": 1800300900343,
     "minClient": 9,
     "contracts": [
         {
@@ -549,7 +549,7 @@
         {
             "id": "confetti/session",
             "major": 1,
-            "minor": 1,
+            "minor": 2,
             "title": "Session card",
             "inputs": {
                 "title": {
@@ -582,6 +582,12 @@
                 "bookmarked": {
                     "type": "bool",
                     "default": false
+                },
+                "bookmarkable": {
+                    "type": "bool",
+                    "default": true,
+                    "description": "false where the app has no bookmarks (a TV display): hide the bookmark button",
+                    "since": 2
                 }
             },
             "lists": {
@@ -709,6 +715,25 @@
                         {
                             "name": "Speaker Four",
                             "id": "speaker-4"
+                        }
+                    ]
+                },
+                "no-bookmarks": {
+                    "title": "Building adaptive apps with Compose",
+                    "speakers": "Jane Doe, John Smith",
+                    "room": "Hall 1",
+                    "time": "10:30 – 11:10",
+                    "tag": "compose",
+                    "live": true,
+                    "bookmarkable": false,
+                    "speakerList": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
                         }
                     ]
                 }
@@ -2284,8 +2309,8 @@
             }
         },
         {
-            "sha256": "51b775f5905abca94e81389845fefb8654afa4f83067ee8b21d82187c3e6e174",
-            "bytes": 4495,
+            "sha256": "7b5e5d0f73de7d3ab89209af33b97f7ca40e5822ff8f060057c09939956c4d6d",
+            "bytes": 4568,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2320,7 +2345,8 @@
                 "speakerList.2.name",
                 "speakerList.3.id",
                 "speakerList.3.name",
-                "tag"
+                "tag",
+                "bookmarkable"
             ],
             "requiresMinor": 1,
             "emits": [

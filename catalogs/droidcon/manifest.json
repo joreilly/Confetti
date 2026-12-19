@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797693554624,
-    "generatedAtEpochMs": 1797693554624,
-    "expiresAtEpochMs": 1800285554624,
+    "serial": 1797708900246,
+    "generatedAtEpochMs": 1797708900246,
+    "expiresAtEpochMs": 1800300900246,
     "minClient": 2,
     "contracts": [
         {
@@ -549,7 +549,7 @@
         {
             "id": "confetti/session",
             "major": 1,
-            "minor": 1,
+            "minor": 2,
             "title": "Session card",
             "inputs": {
                 "title": {
@@ -582,6 +582,12 @@
                 "bookmarked": {
                     "type": "bool",
                     "default": false
+                },
+                "bookmarkable": {
+                    "type": "bool",
+                    "default": true,
+                    "description": "false where the app has no bookmarks (a TV display): hide the bookmark button",
+                    "since": 2
                 }
             },
             "lists": {
@@ -709,6 +715,25 @@
                         {
                             "name": "Speaker Four",
                             "id": "speaker-4"
+                        }
+                    ]
+                },
+                "no-bookmarks": {
+                    "title": "Building adaptive apps with Compose",
+                    "speakers": "Jane Doe, John Smith",
+                    "room": "Hall 1",
+                    "time": "10:30 – 11:10",
+                    "tag": "compose",
+                    "live": true,
+                    "bookmarkable": false,
+                    "speakerList": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
                         }
                     ]
                 }
@@ -1517,8 +1542,8 @@
             }
         },
         {
-            "sha256": "329ddea91aca67b8d6b26e45370a19a06c6e5f496e07e5a1f1698e9b3982bbbb",
-            "bytes": 4689,
+            "sha256": "e0621ab4893804585cee1a103d2d14f4a845cf9c92fc6141390a9df6b5bd7a1f",
+            "bytes": 4762,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1553,7 +1578,8 @@
                 "speakerList.2.name",
                 "speakerList.3.id",
                 "speakerList.3.name",
-                "tag"
+                "tag",
+                "bookmarkable"
             ],
             "requiresMinor": 1,
             "emits": [

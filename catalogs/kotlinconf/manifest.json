@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797693554838,
-    "generatedAtEpochMs": 1797693554838,
-    "expiresAtEpochMs": 1800285554838,
+    "serial": 1797708900405,
+    "generatedAtEpochMs": 1797708900405,
+    "expiresAtEpochMs": 1800300900405,
     "minClient": 8,
     "contracts": [
         {
@@ -549,7 +549,7 @@
         {
             "id": "confetti/session",
             "major": 1,
-            "minor": 1,
+            "minor": 2,
             "title": "Session card",
             "inputs": {
                 "title": {
@@ -582,6 +582,12 @@
                 "bookmarked": {
                     "type": "bool",
                     "default": false
+                },
+                "bookmarkable": {
+                    "type": "bool",
+                    "default": true,
+                    "description": "false where the app has no bookmarks (a TV display): hide the bookmark button",
+                    "since": 2
                 }
             },
             "lists": {
@@ -709,6 +715,25 @@
                         {
                             "name": "Speaker Four",
                             "id": "speaker-4"
+                        }
+                    ]
+                },
+                "no-bookmarks": {
+                    "title": "Building adaptive apps with Compose",
+                    "speakers": "Jane Doe, John Smith",
+                    "room": "Hall 1",
+                    "time": "10:30 – 11:10",
+                    "tag": "compose",
+                    "live": true,
+                    "bookmarkable": false,
+                    "speakerList": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
                         }
                     ]
                 }
@@ -1676,8 +1701,8 @@
             }
         },
         {
-            "sha256": "e14a4c147df12c26e8e6ca1376b2dc61407ab879bc141a458a48e992d01a132b",
-            "bytes": 4643,
+            "sha256": "850e90d57ff3bcb3afa69ff9f736c9f3f964cc69715ab3571b14f1fb5d029531",
+            "bytes": 4716,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1712,7 +1737,8 @@
                 "speakerList.2.name",
                 "speakerList.3.id",
                 "speakerList.3.name",
-                "tag"
+                "tag",
+                "bookmarkable"
             ],
             "requiresMinor": 1,
             "emits": [
@@ -1835,8 +1861,8 @@
             ]
         },
         {
-            "sha256": "d5f47e2a0b53e1578560d1b7c39a36032d00744b81f1031c30e5d08a108eb08b",
-            "bytes": 5703,
+            "sha256": "c44da9b8654574c84c5de12a5e2c1a9eba2e1f41c3a59f664d8cd9428f91e1f4",
+            "bytes": 5776,
             "designId": "kotlinconf-session-confetti-talk",
             "contract": "confetti/session@1",
             "target": {
@@ -1872,7 +1898,8 @@
                 "speakerList.2.name",
                 "speakerList.3.id",
                 "speakerList.3.name",
-                "tag"
+                "tag",
+                "bookmarkable"
             ],
             "requiresMinor": 1,
             "emits": [
@@ -1894,8 +1921,8 @@
             ]
         },
         {
-            "sha256": "364249c3e83cd591e13ada9d4df3fe9acb05e2f70085acb42d10fc0e47dfd277",
-            "bytes": 13392,
+            "sha256": "a0a84e068ac46b18e6d3e3d26b72ef73cea3d73243f0b8f6b5ccda2054b1fb23",
+            "bytes": 13465,
             "designId": "kotlinconf-session-confetti-talk",
             "contract": "confetti/session@1",
             "target": {
@@ -1930,7 +1957,8 @@
                 "speakerList.2.name",
                 "speakerList.3.id",
                 "speakerList.3.name",
-                "tag"
+                "tag",
+                "bookmarkable"
             ],
             "requiresMinor": 1,
             "emits": [
@@ -2022,8 +2050,8 @@
             }
         },
         {
-            "sha256": "88018b8b9eec7d23683735820c0dd54f00097bf6457802d8a5c49201eb757673",
-            "bytes": 4887,
+            "sha256": "861eb72127912f66e0a4ccfdb756d240e9d2de3e33d3b21c2e73ad25ac77e893",
+            "bytes": 4960,
             "designId": "kotlinconf-session-keynote",
             "contract": "confetti/session@1",
             "target": {
@@ -2057,7 +2085,8 @@
                 "speakerList.2.name",
                 "speakerList.3.id",
                 "speakerList.3.name",
-                "room"
+                "room",
+                "bookmarkable"
             ],
             "requiresMinor": 1,
             "emits": [
@@ -2076,8 +2105,8 @@
             ]
         },
         {
-            "sha256": "fb8603baf14b7c47202cbd91216c6e75630bdf782c0f584f92f488903ddfd399",
-            "bytes": 4753,
+            "sha256": "8f501a93a695b857157b3cd10cb02b95766a9abebdeec7ac7f033a7bfb843fd4",
+            "bytes": 4826,
             "designId": "kotlinconf-session-lightning",
             "contract": "confetti/session@1",
             "target": {
@@ -2112,7 +2141,8 @@
                 "speakerList.2.name",
                 "speakerList.3.id",
                 "speakerList.3.name",
-                "tag"
+                "tag",
+                "bookmarkable"
             ],
             "requiresMinor": 1,
             "emits": [

@@ -64,9 +64,9 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
     // Android Makers 2023: its catalog is the base one, which draws Android Makers' look.
     DesignDef(
         "androidmakers-session-confetti-talk", SessionContract, AndroidMakersLook, "Android Makers: the Confetti talk", "androidmakers",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 160) {
-            ConfettiBurst { with(ContractScope(SessionContract, AndroidMakersLook)) { AndroidMakersSession() } }
-        }),
+        templates = burstTemplates(160) { particles ->
+            ConfettiBurst(particles) { with(ContractScope(SessionContract, AndroidMakersLook)) { AndroidMakersSession() } }
+        },
         variant = "confetti-talk",
         // The session tag alone, as KotlinConf's talk and keynote: with an audience as well, it tied
         // with Android Makers' own design for every Android Makers 2023 session, and the tie went to
@@ -75,7 +75,7 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
     ),
     DesignDef(
         "kotlinconf-session-confetti-talk", SessionContract, KotlinConf, "KotlinConf: the Confetti talk", "kotlinconf",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 170) { ConfettiBurst(corner = 20) { KotlinConfSession() } }),
+        templates = burstTemplates(170) { particles -> ConfettiBurst(particles, corner = 20) { KotlinConfSession() } },
         variant = "confetti-talk",
         tags = mapOf("session" to KOTLINCONF_2023_CONFETTI_TALK),
     ),
@@ -109,13 +109,28 @@ private val ConfettiGreens = RemoteFloatArray(*ConfettiColors.map { it.green }.t
 private val ConfettiBlues = RemoteFloatArray(*ConfettiColors.map { it.blue }.toFloatArray())
 
 /**
- * [content] as it is, with a burst of confetti over it from every press, drawn with Remote
- * Compose's particle system: the press stores the document's animation time and starts an impulse
- * that seeds [pieces] particles (each its own direction, speed, spin, colour and shape) and draws
- * them every frame until the burst lands. Taps still reach [content]'s own actions.
+ * A Confetti-talk design's two documents, as the KotlinConf shader design's: `in-app-particles`
+ * draws the burst with Remote Compose's particle system, and Livery marks it `features: [particles]`,
+ * so only a player that says it runs them gets it; every other player gets `in-app`, the same card
+ * with the burst drawn piece by piece. Livery prefers the narrower size range, hence the width cap.
+ */
+private fun burstTemplates(heightDp: Int, card: @Composable (particles: Boolean) -> Unit) = listOf(
+    TemplateDef("in-app-particles", IN_APP_PARTICLES, 360, heightDp) { card(true) },
+    TemplateDef("in-app", IN_APP, 360, heightDp) { card(false) },
+)
+
+private const val IN_APP_PARTICLES =
+    """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 280, "maxWidthDp": 4000 } }"""
+
+/**
+ * [content] as it is, with a burst of confetti over it from every press: the press stores the
+ * document's animation time, and the burst is worked out from the time since. With [particles],
+ * an impulse seeds Remote Compose particles (each its own direction, speed, spin, colour and
+ * shape) and draws them every frame until the burst lands; without, each of the pieces is its own
+ * expressions, for players without particles. Taps still reach [content]'s own actions.
  */
 @Composable
-fun ConfettiBurst(pieces: Int = 48, corner: Int = 16, content: @Composable () -> Unit) {
+fun ConfettiBurst(particles: Boolean, corner: Int = 16, content: @Composable () -> Unit) {
     // Long before any press: nothing flies until the first one.
     val pressedAt = remember { MutableRemoteFloat(-1000f) }
     RemoteBox(
@@ -128,13 +143,14 @@ fun ConfettiBurst(pieces: Int = 48, corner: Int = 16, content: @Composable () ->
             .onTouchDown(valueChangeAction(pressedAt, max(RemoteTimeVariables.animationTime, 0f)))
             .drawWithContent {
                 drawContent()
-                confetti(pressedAt, pieces)
+                if (particles) particleConfetti(pressedAt, pieces = 48)
+                else confetti(RemoteTimeVariables.animationTime - pressedAt, pieces = 36)
             },
     ) { content() }
 }
 
-/** [pieces] of confetti from a press at [pressedAt]: thrown up from the card's middle, then falling. */
-private fun RemoteDrawScope.confetti(pressedAt: RemoteFloat, pieces: Int) {
+/** [pieces] particles of confetti from a press at [pressedAt]: thrown up from the card's middle, then falling. */
+private fun RemoteDrawScope.particleConfetti(pressedAt: RemoteFloat, pieces: Int) {
     val dp = 1.rdp.toPx()
     impulse(BURST_SECONDS.rf, pressedAt) {
         val burst = createParticles(pieces) {
@@ -160,7 +176,7 @@ private fun RemoteDrawScope.confetti(pressedAt: RemoteFloat, pieces: Int) {
                 val x = width / 2f + sin(direction) * speed * dp * t
                 val y = height * 0.65f - cos(direction) * speed * dp * t + dp * 450f * t * t
                 val w = (strip * 4f + 7f) * dp * alive
-                val h = (7f - strip * 2.5f) * dp * alive
+                val h = (strip * -2.5f + 7f) * dp * alive
                 val paint = RemotePaint { color = RemoteColor.rgb(ConfettiReds[colour], ConfettiGreens[colour], ConfettiBlues[colour]) }
                 rotate(spin * t, RemoteOffset(x, y)) {
                     drawRect(paint, RemoteOffset(x - w / 2f, y - h / 2f), RemoteSize(w, h))
@@ -169,6 +185,37 @@ private fun RemoteDrawScope.confetti(pressedAt: RemoteFloat, pieces: Int) {
         }
     }
 }
+
+/** [pieces] of confetti, [elapsed] seconds after a press: thrown up from the card's middle, then falling. */
+private fun RemoteDrawScope.confetti(elapsed: RemoteFloat, pieces: Int) {
+    // 1 while the burst flies (0 before a press and after it lands): each piece's size, as a
+    // colour's alpha isn't applied to a fixed colour by every player.
+    val alive = clamp(elapsed * 30f, 0f, 1f) * clamp((BURST_SECONDS.rf - elapsed) * 3f, 0f, 1f)
+    val originX = width / 2f
+    val originY = height * 0.65f
+    val dp = 1.rdp.toPx()
+    val gravity = dp * 900f
+    for (i in 0 until pieces) {
+        // A fixed scatter per piece: its direction (upwards, ±70°), speed, spin and shape.
+        val r1 = fraction(i * 7 + 1)
+        val r2 = fraction(i * 13 + 5)
+        val r3 = fraction(i * 29 + 11)
+        val angle = (-PI / 2 + (r1 - 0.5) * 2 * (70 * PI / 180)).toFloat()
+        val speed = dp * (200f + 280f * r2)
+        val x = originX + speed * kotlin.math.cos(angle) * elapsed
+        val y = originY + speed * kotlin.math.sin(angle) * elapsed + gravity * 0.5f * elapsed * elapsed
+        val paint = RemotePaint { color = tint(ConfettiColors[i % ConfettiColors.size], 1f) }
+        val strip = i % 3 != 0
+        val w = dp * (if (strip) 11f else 7f) * alive
+        val h = dp * (if (strip) 4.5f else 7f) * alive
+        rotate(elapsed * (360f + 540f * r3) + r3 * 180f, RemoteOffset(x, y)) {
+            drawRect(paint, RemoteOffset(x - w / 2f, y - h / 2f), RemoteSize(w, h))
+        }
+    }
+}
+
+/** A repeatable fraction in [0, 1) for [seed]: the same scatter on every capture. */
+private fun fraction(seed: Int): Float = ((seed * 0x9E3779B1L) and 0xFFFF).toFloat() / 0x10000
 
 /**
  * John O'Reilly's card: Confetti's garland across the top, his photo in a ring of its colours, and

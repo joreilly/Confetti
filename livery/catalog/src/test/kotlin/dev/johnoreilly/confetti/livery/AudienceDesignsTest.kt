@@ -7,6 +7,7 @@ import ee.schimke.livery.protocol.PlayerCapabilities
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlinx.serialization.json.Json
 
 /**
@@ -21,7 +22,8 @@ class AudienceDesignsTest {
 
     private val manifest: Manifest by lazy { manifest(ConferenceSeries.BASE) }
 
-    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"))
+    // As the app's player (LiveryStyling.InApp): it runs particle systems.
+    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
 
     /** As the app asks: each [specific] tag set first, then the series' own (LiveryStyling's queries). */
     private fun design(
@@ -70,6 +72,25 @@ class AudienceDesignsTest {
             "kotlinconf-session-confetti-talk",
             design(SessionContract, "kotlinconf2023", mapOf("session" to KOTLINCONF_2023_CONFETTI_TALK), series = "kotlinconf"),
         )
+    }
+
+    @Test fun aPlayerWithParticlesGetsTheParticleBurstAndAnyOtherThePieceByPieceOne() {
+        fun template(caps: PlayerCapabilities) = assertNotNull(
+            TemplateSelector.select(
+                manifest,
+                TemplateQuery(
+                    SessionContract.ref, caps, widthDp = 360,
+                    tags = mapOf(ConferenceSeries.TAG to ConferenceSeries.BASE, "session" to ANDROIDMAKERS_2023_CONFETTI_TALK),
+                    facts = ConferenceSeries.facts("androidmakers2023", null),
+                ),
+            ),
+        )
+        assertEquals("androidmakers-session-confetti-talk", template(inApp).designId)
+        assertEquals(listOf("particles"), template(inApp).features)
+        // Every app before it said it runs particles: the same design, its burst drawn piece by piece.
+        val older = inApp.copy(features = emptySet())
+        assertEquals("androidmakers-session-confetti-talk", template(older).designId)
+        assertEquals(emptyList(), template(older).features)
     }
 
     @Test fun johnOReillyHasHisOwnCardInEveryCatalog() {

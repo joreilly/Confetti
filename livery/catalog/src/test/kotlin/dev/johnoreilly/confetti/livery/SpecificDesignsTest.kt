@@ -20,7 +20,8 @@ class SpecificDesignsTest {
         Json { ignoreUnknownKeys = true }.decodeFromString(Manifest.serializer(), dir.resolve("manifest.json").readText())
     }
 
-    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"))
+    // As the app's player (LiveryStyling.InApp): it runs particle systems.
+    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
 
     private fun query(tags: Map<String, String> = emptyMap()) =
         TemplateQuery(SessionContract.ref, inApp, widthDp = 360, tags = mapOf(ConferenceSeries.TAG to "kotlinconf") + tags)

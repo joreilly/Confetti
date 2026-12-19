@@ -49,6 +49,7 @@ import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.client.SlotPlanner
 import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.client.TemplateRepository
+import ee.schimke.livery.compose.CardFailurePolicy
 import ee.schimke.livery.compose.LiveryHost
 import ee.schimke.livery.compose.LiveryResources
 import ee.schimke.livery.compose.LiverySlot
@@ -100,6 +101,11 @@ class LiveryStyling(
      * only there.
      */
     val deviceFacts: Map<String, String> = emptyMap(),
+    /**
+     * What a card does when its player can't draw its document ([CardFailurePolicy]): the app's
+     * builds pick it ([cardFailurePolicy]); [CardFailurePolicy.Crash], Livery's default, elsewhere.
+     */
+    val failurePolicy: CardFailurePolicy = CardFailurePolicy.Crash,
 ) {
     val catalogs: Map<String, SeriesCatalog> = catalogs.mapValues { (series, repo) -> SeriesCatalog(series, repo) }
 
@@ -632,6 +638,7 @@ private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCa
             clock = styling.clock,
             images = catalog.imageResolver,
             resources = catalog.resources,
+            failurePolicy = styling.failurePolicy,
         )
     }
 }

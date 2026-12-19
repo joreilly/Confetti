@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "69539eb79865188c47b6493f7270e2786f23590a",
+    "generatedFrom": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -4998,31 +4998,80 @@
             "unstable": false,
             "flapCount": 0
         },
-        "tvApp/activity__MainActivity": {
-            "path": "renders/tvApp/activity__MainActivity.png",
+        "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryKotlinConfPreview_width=960dp,height=540dp,dpi=320": {
+            "path": "renders/tvApp/HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.png",
             "versions": [
                 {
-                    "blob": "5cb09f7fc75dd075a92030a2215620c92f31fe6d",
-                    "commit": "664821c0fff3d65e04ff5792786f8b16988190a4",
-                    "date": "2026-12-18T17:57:39Z",
-                    "sourceSha": "e5dd53c7",
-                    "sinceCommit": "fe12b2659dccc3804912855b6207d71591b760b4",
-                    "commits": 3,
-                    "occurrences": 3
-                },
-                {
-                    "blob": "9077b572e1383ed5ccb91c1eb0c76f94a6bb1eb4",
-                    "commit": "757fd331e6c1257911362b041c26fca9166af404",
-                    "date": "2026-12-18T17:43:24Z",
-                    "sourceSha": "58ecbd10",
-                    "sinceCommit": "b3bb228c2ecd326265a625853050025ec3a47e5d",
-                    "commits": 2,
-                    "occurrences": 2
+                    "blob": "7fa897eada7ca19f8e166a37f863196c8641c0f1",
+                    "commit": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
+                    "date": "2026-12-19T19:36:42Z",
+                    "sourceSha": "8522dc7e",
+                    "commits": 1
                 }
             ],
-            "observations": 5,
-            "unstable": true,
-            "flapCount": 3
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryTwoRoomsPreview_width=960dp,height=540dp,dpi=320": {
+            "path": "renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
+            "versions": [
+                {
+                    "blob": "9ff3f4c3ee76bc0ddb698d9c470526c6490234e9",
+                    "commit": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
+                    "date": "2026-12-19T19:36:42Z",
+                    "sourceSha": "8522dc7e",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {
+            "path": "renders/tvApp/HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png",
+            "versions": [
+                {
+                    "blob": "7fa897eada7ca19f8e166a37f863196c8641c0f1",
+                    "commit": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
+                    "date": "2026-12-19T19:36:42Z",
+                    "sourceSha": "8522dc7e",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "tvApp/dev.johnoreilly.confetti.tv.ui.SetupScreenPreviewsKt.ChooseConferenceNarrowPreview": {
+            "path": "renders/tvApp/ChooseConferenceNarrowPreview-66cc5134.png",
+            "versions": [
+                {
+                    "blob": "1a86d127e5eaab524e33782be46a7fb846e3c50b",
+                    "commit": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
+                    "date": "2026-12-19T19:36:42Z",
+                    "sourceSha": "8522dc7e",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "tvApp/dev.johnoreilly.confetti.tv.ui.SetupScreenPreviewsKt.ChooseConferenceTvPreview_width=960dp,height=540dp,dpi=320": {
+            "path": "renders/tvApp/ChooseConferenceTvPreview_width_960dp_height_540dp_dpi_320-a369ca58.png",
+            "versions": [
+                {
+                    "blob": "d50eba3bc6678fcd4ae3ad186705da70b540a251",
+                    "commit": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
+                    "date": "2026-12-19T19:36:42Z",
+                    "sourceSha": "8522dc7e",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
         },
         "wearApp/activity__DirectionsActivity": {
             "path": "renders/wearApp/activity__DirectionsActivity.png",

@@ -160,7 +160,7 @@ apollo-debug-server = { module = "com.apollographql.apollo:apollo-debug-server" 
 atomicfu = "org.jetbrains.kotlinx:atomicfu:0.33.0"
 bare-graphQL = "net.mbonnin.bare-graphql:bare-graphql:0.0.2"
 car-app-auto = "androidx.car.app:app:1.8.0"
-car-app-automotive = "androidx.car.app:app-automotive:1.7.0"
+car-app-automotive = "androidx.car.app:app-automotive:1.8.0"
 coil-base = { module = "io.coil-kt:coil-base" }
 coil-compose = { module = "io.coil-kt:coil-compose" }
 coil-svg = { module = "io.coil-kt:coil-svg" }
@@ -196,7 +196,7 @@ firebase-config = { module = "com.google.firebase:firebase-config" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-performance = { module = "com.google.firebase:firebase-perf" }
 firebase-mpp-auth = "dev.gitlive:firebase-auth:2.8.0"
-google-cloud-bom = "com.google.cloud:libraries-bom:26.96.0"
+google-cloud-bom = "com.google.cloud:libraries-bom:26.97.0"
 google-cloud-storage = { module = "com.google.cloud:google-cloud-storage" }
 google-cloud-datastore = { module = "com.google.cloud:google-cloud-datastore" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }

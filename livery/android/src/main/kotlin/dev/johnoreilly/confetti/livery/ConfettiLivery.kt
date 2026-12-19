@@ -1,5 +1,14 @@
 package dev.johnoreilly.confetti.livery
 
+import android.os.Handler
+import android.os.Looper
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import ee.schimke.livery.protocol.PlayerCapabilities
 import android.content.Context
 import android.content.pm.PackageManager
@@ -261,7 +270,26 @@ fun confettiLiveryStyling(
         refresh = refresh,
         capabilities = capabilities,
         failurePolicy = failurePolicy,
-    )
+    ).also { releaseWarmGuardsInBackground(it) }
+}
+
+/**
+ * Drops [styling]'s crash-guard markers written ahead of a card that hasn't drawn
+ * ([LiveryStyling.releaseWarmGuards]) whenever the app leaves the foreground: a process ended
+ * there, swiped away just after a session's header was readied, then blocks no design that never
+ * drew. Where there's no process lifecycle (a unit test without one), nothing.
+ */
+private fun releaseWarmGuardsInBackground(styling: LiveryStyling) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val observer = object : DefaultLifecycleObserver {
+        override fun onStop(owner: LifecycleOwner) {
+            scope.launch { styling.releaseWarmGuards() }
+        }
+    }
+    // Lifecycle observers are added on the main thread; the styling may be built off it (Koin).
+    Handler(Looper.getMainLooper()).post {
+        runCatching { ProcessLifecycleOwner.get().lifecycle.addObserver(observer) }
+    }
 }
 
 /**

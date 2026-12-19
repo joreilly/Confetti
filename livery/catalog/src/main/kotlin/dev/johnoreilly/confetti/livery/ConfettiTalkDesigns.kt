@@ -36,9 +36,15 @@ import ee.schimke.composeai.rccreation.compose.state.max
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.rs
+import ee.schimke.composeai.rccreation.compose.layout.createParticles
+import ee.schimke.composeai.rccreation.compose.layout.impulse
+import ee.schimke.composeai.rccreation.compose.layout.particlesLoop
+import ee.schimke.composeai.rccreation.compose.state.RemoteColor
+import ee.schimke.composeai.rccreation.compose.state.RemoteFloatArray
+import ee.schimke.composeai.rccreation.compose.state.cos
+import ee.schimke.composeai.rccreation.compose.state.floor
+import ee.schimke.composeai.rccreation.compose.state.sin
 import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Designs made for one speaker or one talk, in the catalog of the conference they're at. Each is
@@ -58,9 +64,9 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
     // Android Makers 2023: its catalog is the base one, which draws Android Makers' look.
     DesignDef(
         "androidmakers-session-confetti-talk", SessionContract, AndroidMakersLook, "Android Makers: the Confetti talk", "androidmakers",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 160) {
-            ConfettiBurst { with(ContractScope(SessionContract, AndroidMakersLook)) { AndroidMakersSession() } }
-        }),
+        templates = burstTemplates(160) { particles ->
+            ConfettiBurst(particles) { with(ContractScope(SessionContract, AndroidMakersLook)) { AndroidMakersSession() } }
+        },
         variant = "confetti-talk",
         // The session tag alone, as KotlinConf's talk and keynote: with an audience as well, it tied
         // with Android Makers' own design for every Android Makers 2023 session, and the tie went to
@@ -69,7 +75,7 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
     ),
     DesignDef(
         "kotlinconf-session-confetti-talk", SessionContract, KotlinConf, "KotlinConf: the Confetti talk", "kotlinconf",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 170) { ConfettiBurst(corner = 20) { KotlinConfSession() } }),
+        templates = burstTemplates(170) { particles -> ConfettiBurst(particles, corner = 20) { KotlinConfSession() } },
         variant = "confetti-talk",
         tags = mapOf("session" to KOTLINCONF_2023_CONFETTI_TALK),
     ),
@@ -97,15 +103,34 @@ private val ConfettiColors = listOf(
     Color(0xFFE4572E), Color(0xFFFFC145), Color(0xFF1B998B), Color(0xFF7F52FF), Color(0xFF2196F3), Color(0xFFEA4C89),
 )
 
+/** [ConfettiColors] as red, green and blue lists that a piece's colour index looks up. */
+private val ConfettiReds = RemoteFloatArray(*ConfettiColors.map { it.red }.toFloatArray())
+private val ConfettiGreens = RemoteFloatArray(*ConfettiColors.map { it.green }.toFloatArray())
+private val ConfettiBlues = RemoteFloatArray(*ConfettiColors.map { it.blue }.toFloatArray())
+
+/**
+ * A Confetti-talk design's two documents, as the KotlinConf shader design's: `in-app-particles`
+ * draws the burst with Remote Compose's particle system, and Livery marks it `features: [particles]`,
+ * so only a player that says it runs them gets it; every other player gets `in-app`, the same card
+ * with the burst drawn piece by piece. Livery prefers the narrower size range, hence the width cap.
+ */
+private fun burstTemplates(heightDp: Int, card: @Composable (particles: Boolean) -> Unit) = listOf(
+    TemplateDef("in-app-particles", IN_APP_PARTICLES, 360, heightDp) { card(true) },
+    TemplateDef("in-app", IN_APP, 360, heightDp) { card(false) },
+)
+
+private const val IN_APP_PARTICLES =
+    """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 280, "maxWidthDp": 4000 } }"""
+
 /**
  * [content] as it is, with a burst of confetti over it from every press: the press stores the
- * document's animation time, and each piece's place, turn and size are expressions of the time
- * since, so the burst is drawn by the template alone. Not Remote Compose's particle system: players
- * run its operations, but the authoring library (rc-creation) can't write them yet. Taps still reach
- * [content]'s own actions.
+ * document's animation time, and the burst is worked out from the time since. With [particles],
+ * an impulse seeds Remote Compose particles (each its own direction, speed, spin, colour and
+ * shape) and draws them every frame until the burst lands; without, each of the pieces is its own
+ * expressions, for players without particles. Taps still reach [content]'s own actions.
  */
 @Composable
-fun ConfettiBurst(pieces: Int = 36, corner: Int = 16, content: @Composable () -> Unit) {
+fun ConfettiBurst(particles: Boolean, corner: Int = 16, content: @Composable () -> Unit) {
     // Long before any press: nothing flies until the first one.
     val pressedAt = remember { MutableRemoteFloat(-1000f) }
     RemoteBox(
@@ -118,9 +143,47 @@ fun ConfettiBurst(pieces: Int = 36, corner: Int = 16, content: @Composable () ->
             .onTouchDown(valueChangeAction(pressedAt, max(RemoteTimeVariables.animationTime, 0f)))
             .drawWithContent {
                 drawContent()
-                confetti(RemoteTimeVariables.animationTime - pressedAt, pieces)
+                if (particles) particleConfetti(pressedAt, pieces = 48)
+                else confetti(RemoteTimeVariables.animationTime - pressedAt, pieces = 36)
             },
     ) { content() }
+}
+
+/** [pieces] particles of confetti from a press at [pressedAt]: thrown up from the card's middle, then falling. */
+private fun RemoteDrawScope.particleConfetti(pressedAt: RemoteFloat, pieces: Int) {
+    val dp = 1.rdp.toPx()
+    impulse(BURST_SECONDS.rf, pressedAt) {
+        val burst = createParticles(pieces) {
+            listOf(
+                // Direction, in radians from straight up: ±70°.
+                (random() * 140f - 70f) * (PI.toFloat() / 180f),
+                // Speed, dp/s.
+                random() * 280f + 200f,
+                // Spin, degrees/s, either way.
+                random() * 1800f - 900f,
+                // Colour index, 0..5.
+                floor(random() * (ConfettiColors.size - 0.001f)),
+                // Shape: 1 for a strip (two in three), 0 for a square.
+                floor(random() * 1.5f),
+            )
+        }
+        val (direction, speed, spin, colour, strip) = burst
+        process {
+            particlesLoop(burst) {
+                val t = RemoteTimeVariables.animationTime - pressedAt
+                // Shrinks away over the burst's last third of a second.
+                val alive = clamp((BURST_SECONDS.rf - t) * 3f, 0f, 1f)
+                val x = width / 2f + sin(direction) * speed * dp * t
+                val y = height * 0.65f - cos(direction) * speed * dp * t + dp * 450f * t * t
+                val w = (strip * 4f + 7f) * dp * alive
+                val h = (strip * -2.5f + 7f) * dp * alive
+                val paint = RemotePaint { color = RemoteColor.rgb(ConfettiReds[colour], ConfettiGreens[colour], ConfettiBlues[colour]) }
+                rotate(spin * t, RemoteOffset(x, y)) {
+                    drawRect(paint, RemoteOffset(x - w / 2f, y - h / 2f), RemoteSize(w, h))
+                }
+            }
+        }
+    }
 }
 
 /** [pieces] of confetti, [elapsed] seconds after a press: thrown up from the card's middle, then falling. */
@@ -139,8 +202,8 @@ private fun RemoteDrawScope.confetti(elapsed: RemoteFloat, pieces: Int) {
         val r3 = fraction(i * 29 + 11)
         val angle = (-PI / 2 + (r1 - 0.5) * 2 * (70 * PI / 180)).toFloat()
         val speed = dp * (200f + 280f * r2)
-        val x = originX + speed * cos(angle) * elapsed
-        val y = originY + speed * sin(angle) * elapsed + gravity * 0.5f * elapsed * elapsed
+        val x = originX + speed * kotlin.math.cos(angle) * elapsed
+        val y = originY + speed * kotlin.math.sin(angle) * elapsed + gravity * 0.5f * elapsed * elapsed
         val paint = RemotePaint { color = tint(ConfettiColors[i % ConfettiColors.size], 1f) }
         val strip = i % 3 != 0
         val w = dp * (if (strip) 11f else 7f) * alive

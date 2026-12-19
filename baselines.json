@@ -628,7 +628,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "5ed4875a579422f724501d52f4ecca826b65f95b61636eb0f31a412ff5918b8d",
+    "sha256": "32bfcd7f36ba7f21c0018b7ae8cfc9a0edd941141f44ef8da5e39edf0a610c7c",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {

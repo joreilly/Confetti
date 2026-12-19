@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797618287662,
-    "generatedAtEpochMs": 1797618287662,
-    "expiresAtEpochMs": 1800210287662,
+    "serial": 1797673792261,
+    "generatedAtEpochMs": 1797673792261,
+    "expiresAtEpochMs": 1800265792261,
     "minClient": 2,
     "contracts": [
         {
@@ -903,6 +903,11 @@
                     "tagline": "Android engineer · Atelier",
                     "sessions": "2 sessions"
                 },
+                "creator": {
+                    "name": "John O'Reilly",
+                    "tagline": "Creator of Confetti",
+                    "sessions": "1 session"
+                },
                 "long": {
                     "name": "A speaker name that runs to sixty characters, just to check!",
                     "tagline": "A job title and a company name that wraps over two lines and keeps on going on.",
@@ -1141,7 +1146,7 @@
             },
             "install": "Always",
             "examples": [
-                "default"
+                "creator"
             ]
         },
         {
@@ -1156,7 +1161,7 @@
             },
             "install": "Always",
             "examples": [
-                "default"
+                "creator"
             ]
         },
         {

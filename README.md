@@ -1,6 +1,6 @@
 # Confetti Livery templates
 
-Published by the Livery templates workflow from 5c9dd2e3596c45dc97fb922f08ea911f1085b043. One static catalog
+Published by the Livery templates workflow from 48f5d9093467e645a8eac8d4c89073e0680d070b. One static catalog
 channel per conference series: `catalogs/<series>/manifest.json`, and every design's
 previews in `renders/`. Generated from the Kotlin designs; don't edit by hand: change
 `livery/catalog/` on main.

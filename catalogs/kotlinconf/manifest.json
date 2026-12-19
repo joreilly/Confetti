@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797618287728,
-    "generatedAtEpochMs": 1797618287728,
-    "expiresAtEpochMs": 1800210287728,
+    "serial": 1797673792563,
+    "generatedAtEpochMs": 1797673792563,
+    "expiresAtEpochMs": 1800265792563,
     "minClient": 8,
     "contracts": [
         {
@@ -903,6 +903,11 @@
                     "tagline": "Android engineer · Atelier",
                     "sessions": "2 sessions"
                 },
+                "creator": {
+                    "name": "John O'Reilly",
+                    "tagline": "Creator of Confetti",
+                    "sessions": "1 session"
+                },
                 "long": {
                     "name": "A speaker name that runs to sixty characters, just to check!",
                     "tagline": "A job title and a company name that wraps over two lines and keeps on going on.",
@@ -1200,7 +1205,7 @@
             },
             "install": "Always",
             "examples": [
-                "default"
+                "creator"
             ]
         },
         {
@@ -1215,7 +1220,7 @@
             },
             "install": "Always",
             "examples": [
-                "default"
+                "creator"
             ]
         },
         {

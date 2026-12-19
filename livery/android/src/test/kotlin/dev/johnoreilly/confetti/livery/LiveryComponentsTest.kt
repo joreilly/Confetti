@@ -684,10 +684,12 @@ class LiveryComponentsTest {
     }
 
     /**
-     * A session page opened for the first time draws its header's design on its first frame: the
-     * catalog prepared it, and chose it, while the agenda was open.
+     * A session page opened for the first time draws its header's design one frame after it opens,
+     * never Confetti's own header first: the catalog prepared the design, and chose it, while the
+     * agenda was open, and Livery's crash guard (0.37) holds a design no card has drawn yet in this
+     * process for the one frame it takes to write its marker once the screen's first frame is past.
      */
-    @Test fun aSessionPageOpenedForTheFirstTimeDrawsItsHeaderOnItsFirstFrame() {
+    @Test fun aSessionPageOpenedForTheFirstTimeDrawsItsHeaderAfterTheCrashGuardsFrame() {
         val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
         val components = SduiComponents(
             arms = { SduiExperiment.LIVERY }, native = NativeComponents(),
@@ -715,6 +717,10 @@ class LiveryComponentsTest {
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         Snapshot.withMutableSnapshot { opened = true }
+        compose.mainClock.advanceTimeByFrame()
+        // The crash guard's frame: the header's place is held, with neither the design nor Confetti's header.
+        assertEquals(0, compose.onAllNodes(liverySlot).fetchSemanticsNodes().size)
+        assertEquals("Confetti's header drew first", 0, nativeRows())
         compose.mainClock.advanceTimeByFrame()
         val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
         assertEquals(listOf("droidcon-session-header"), tags)

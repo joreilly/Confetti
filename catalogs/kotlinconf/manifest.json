@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797678179380,
-    "generatedAtEpochMs": 1797678179380,
-    "expiresAtEpochMs": 1800270179380,
+    "serial": 1797679616489,
+    "generatedAtEpochMs": 1797679616489,
+    "expiresAtEpochMs": 1800271616489,
     "minClient": 8,
     "contracts": [
         {
@@ -1832,6 +1832,65 @@
             ],
             "emits": [
                 "open"
+            ]
+        },
+        {
+            "sha256": "d5f47e2a0b53e1578560d1b7c39a36032d00744b81f1031c30e5d08a108eb08b",
+            "bytes": 5703,
+            "designId": "kotlinconf-session-confetti-talk",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "maxWidthDp": 4000
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.id",
+                "speakerList.0.name",
+                "speakerList.1.id",
+                "speakerList.1.name",
+                "speakerList.2.id",
+                "speakerList.2.name",
+                "speakerList.3.id",
+                "speakerList.3.name",
+                "tag"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ],
+            "features": [
+                "particles"
             ]
         },
         {

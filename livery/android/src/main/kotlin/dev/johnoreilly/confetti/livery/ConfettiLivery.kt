@@ -13,6 +13,7 @@ import dev.johnoreilly.confetti.ui.livery.LiveryEvents
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import ee.schimke.livery.client.AnalyticsSink
+import ee.schimke.livery.compose.CardFailurePolicy
 import ee.schimke.livery.client.AndroidBundled
 import ee.schimke.livery.client.Clock
 import ee.schimke.livery.client.FileBlobStore
@@ -207,6 +208,8 @@ fun confettiLiveryStyling(
     appImages: suspend (key: String, widthPx: Int, heightPx: Int) -> ByteString? = { _, _, _ -> null },
     /** Where a series' downloaded catalog is kept (its manifest, and `blobs/`); null: the app's own stores. */
     storeDir: ((series: String) -> File)? = null,
+    /** What a card does when its player can't draw it: see [cardFailurePolicy]. */
+    failurePolicy: CardFailurePolicy = cardFailurePolicy(),
 ): LiveryStyling {
     val capabilities = LiveryStyling.inApp(shaders)
     val app = context.applicationContext
@@ -228,6 +231,9 @@ fun confettiLiveryStyling(
             clock = clock,
             targets = listOf(capabilities) + extraTargets,
             bundled = AndroidBundled.fromAssets(app, "livery/$series")?.devDelayed(),
+            // A template the crash guard kept off after it took the app down draws again once the
+            // app updates (a fix may be in it), as well as when the catalog changes it.
+            appVersion = appVersion(app).toString(),
         )
     }
     return LiveryStyling(
@@ -254,8 +260,18 @@ fun confettiLiveryStyling(
         },
         refresh = refresh,
         capabilities = capabilities,
+        failurePolicy = failurePolicy,
     )
 }
+
+/**
+ * What a card does when its player reports it can't draw its document (past its operation budget,
+ * a value it can't use). Release: [CardFailurePolicy.Fallback], so the slot draws Confetti's own
+ * composable rather than crashing the app; debug: [CardFailurePolicy.Warning], so a broken design
+ * shows itself to whoever tests it. Either way Livery reports one `livery_error` per template.
+ */
+fun cardFailurePolicy(debug: Boolean = BuildConfig.DEBUG): CardFailurePolicy =
+    if (debug) CardFailurePolicy.Warning() else CardFailurePolicy.Fallback
 
 /**
  * What this build accepts from the templates channel. Release: only manifests signed by the

@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "aadea9a632da8970c8cbc23c89a4705cbc9313a4",
+    "generatedFrom": "a63b71e740cacfe988ce65aecec97a50d989f704",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -5017,6 +5017,13 @@
             "path": "renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
             "versions": [
                 {
+                    "blob": "dab60aca8fb22b8d51a1e75e3835bc73a29179c9",
+                    "commit": "a63b71e740cacfe988ce65aecec97a50d989f704",
+                    "date": "2026-12-19T20:36:28Z",
+                    "sourceSha": "95444ca0",
+                    "commits": 1
+                },
+                {
                     "blob": "f92bc21e396ca82426cd2c19134a0f1972b407b2",
                     "commit": "aadea9a632da8970c8cbc23c89a4705cbc9313a4",
                     "date": "2026-12-19T19:51:23Z",
@@ -5031,7 +5038,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 2,
+            "observations": 3,
             "unstable": false,
             "flapCount": 0
         },

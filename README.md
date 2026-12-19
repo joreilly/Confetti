@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 129 preview(s) across 4 module(s) · 18 error(s) · 5 warning(s) · 8 info._
+_Auto-generated from `compose-preview/a11y/pr`. 134 preview(s) across 5 module(s) · 18 error(s) · 6 warning(s) · 10 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -467,6 +467,44 @@ _No findings._
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/VenueViewWithFloorPlanPreview_With_floor_plan-78f0fed0.a11y.png" width="400" />
 
 _No findings._
+
+## tvApp
+
+### `ChooseConferenceNarrowPreview`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/ChooseConferenceNarrowPreview-66cc5134.a11y.png" width="400" />
+
+_No findings._
+
+### `ChooseConferenceTvPreview` · `spec:width=960dp,height=540dp,dpi=320`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/ChooseConferenceTvPreview_width_960dp_height_540dp_dpi_320-a369ca58.a11y.png" width="400" />
+
+_No findings._
+
+### `HallwayLiveryKotlinConfPreview` · `spec:width=960dp,height=540dp,dpi=320`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.a11y.png" width="400" />
+
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "NEXT · in 40 min" is identical to that of 1 other item(s). |
+
+### `HallwayLiveryTwoRoomsPreview` · `spec:width=960dp,height=540dp,dpi=320`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.a11y.png" width="400" />
+
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.TextView | This item's height is 22dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
+
+### `HallwayNativePreview` · `spec:width=960dp,height=540dp,dpi=320`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.a11y.png" width="400" />
+
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "NEXT · in 40 min" is identical to that of 1 other item(s). |
 
 ## wearApp
 

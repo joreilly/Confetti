@@ -1167,13 +1167,45 @@
     "sha256": "e1eed2dfa178127179470f47dbfd8066d6c7db0c4f30dc8ff085a544c735a158",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/venue/VenueView.kt"
   },
-  "tvApp/activity__MainActivity": {
+  "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryKotlinConfPreview_width=960dp,height=540dp,dpi=320": {
     "captureLabel": "",
-    "functionName": "MainActivity",
+    "functionName": "HallwayLiveryKotlinConfPreview",
     "module": "tvApp",
-    "renderBasename": "activity__MainActivity.png",
-    "sha256": "c13b0c6fd472593b40e35cc2618505607d7677a93f0b55069beb6866fb755d76",
-    "sourceFile": null
+    "renderBasename": "HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.png",
+    "sha256": "77ad456f6e564894ac6e6df5bef0f7ea174101468b45f3d630b8237b39c5db72",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
+  },
+  "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryTwoRoomsPreview_width=960dp,height=540dp,dpi=320": {
+    "captureLabel": "",
+    "functionName": "HallwayLiveryTwoRoomsPreview",
+    "module": "tvApp",
+    "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
+    "sha256": "9f6dfd03625c5699cd47459bed5fa90688711e4bb1eceb25c64c8ae0feae0f35",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
+  },
+  "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {
+    "captureLabel": "",
+    "functionName": "HallwayNativePreview",
+    "module": "tvApp",
+    "renderBasename": "HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png",
+    "sha256": "77ad456f6e564894ac6e6df5bef0f7ea174101468b45f3d630b8237b39c5db72",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
+  },
+  "tvApp/dev.johnoreilly.confetti.tv.ui.SetupScreenPreviewsKt.ChooseConferenceNarrowPreview": {
+    "captureLabel": "",
+    "functionName": "ChooseConferenceNarrowPreview",
+    "module": "tvApp",
+    "renderBasename": "ChooseConferenceNarrowPreview-66cc5134.png",
+    "sha256": "805b400d6fba06bc0ae26baf9b80d0adc1571a75df8df2ae788da57b42a9e999",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/SetupScreenPreviews.kt"
+  },
+  "tvApp/dev.johnoreilly.confetti.tv.ui.SetupScreenPreviewsKt.ChooseConferenceTvPreview_width=960dp,height=540dp,dpi=320": {
+    "captureLabel": "",
+    "functionName": "ChooseConferenceTvPreview",
+    "module": "tvApp",
+    "renderBasename": "ChooseConferenceTvPreview_width_960dp_height_540dp_dpi_320-a369ca58.png",
+    "sha256": "30048bcb939a76478f3904752edbd5226d1d9535da09cf9cc541e391b0104abe",
+    "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/SetupScreenPreviews.kt"
   },
   "wearApp/activity__DirectionsActivity": {
     "captureLabel": "",

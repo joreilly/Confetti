@@ -9,6 +9,8 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
+import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
+import ee.schimke.composeai.rccreation.compose.modifier.border
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
 import ee.schimke.composeai.rccreation.compose.modifier.clip
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxSize
@@ -99,11 +101,19 @@ context(_: ContractScope<SessionContract>)
 fun ConfettiSession() {
     val c = colors()
     val bookmarked = flag { bookmarked }
+    val live = flag { live }
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(12.rdp))
             .background(c.surface)
+            // A red outline while the talk is on air (clear otherwise).
+            .border(1.5f.rdp, onAirOutline(live), RemoteRoundedCornerShape(12.rdp))
+            // A folded corner while it's bookmarked.
+            .drawWithContent {
+                drawContent()
+                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 12)
+            }
             .clickable(action { open }),
         verticalAlignment = RemoteAlignment.CenterVertically,
     ) {
@@ -113,10 +123,10 @@ fun ConfettiSession() {
         ) {
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Label(text { time }, c.primary, size = 12, weight = FontWeight.SemiBold)
-                LivePill(flag { live }, c.secondary, c.onPrimary, text = "Live")
+                OnAirPill(live)
                 Label(text { room }, c.muted, size = 12, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 2)
+            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 6)
             SpeakerLinks(c.muted, size = 13)
             Chip(text { tag }, c.tertiary.copy(alpha = 0.15f.rf), c.tertiary, corner = 8)
         }
@@ -206,8 +216,18 @@ fun ConfettiBreak() {
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(14.rdp),
     ) {
+        val coffee = inputBool(C.coffee)
+        val social = inputBool(C.social)
         RemoteBox(
-            modifier = RemoteModifier.size(40.rdp, 40.rdp).clip(RemoteCircleShape).background(c.primary.copy(alpha = 0.12f.rf)),
+            modifier = RemoteModifier
+                .size(40.rdp, 40.rdp)
+                .clip(RemoteCircleShape)
+                .background(c.primary.copy(alpha = 0.12f.rf))
+                // Steam from the cup on a coffee break, party lights round the 🎉 at a social.
+                .drawWithContent {
+                    drawContent()
+                    breakEffects(coffee, social, steam = c.muted)
+                },
             contentAlignment = RemoteAlignment.Center,
         ) { BreakIcon(c.primary) }
         RemoteColumn(modifier = RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {

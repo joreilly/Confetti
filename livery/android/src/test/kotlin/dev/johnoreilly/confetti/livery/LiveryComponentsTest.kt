@@ -32,9 +32,10 @@ import dev.johnoreilly.confetti.analytics.AnalyticsEvent
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.preview.johnOreillySpeaker
-import dev.johnoreilly.confetti.preview.sessionDetails
+import dev.johnoreilly.confetti.preview.sessionDetails as mockSession
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
 import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
+import dev.johnoreilly.confetti.ui.livery.LiveryEvents
 import dev.johnoreilly.confetti.ui.livery.toSeed
 import dev.johnoreilly.confetti.ui.icons.AccessTime
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
@@ -54,6 +55,8 @@ import dev.johnoreilly.confetti.ui.livery.ConferenceSlot
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
 import dev.johnoreilly.confetti.ui.livery.designTags
 import dev.johnoreilly.confetti.ui.livery.toSessionCard
+import dev.johnoreilly.confetti.ui.livery.toSpeakerCard
+import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.ui.livery.toSessionHeaderCard
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
@@ -66,6 +69,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The preview's session, as an ordinary talk: its own id is the KotlinConf 2023 talk about Confetti,
+ * which has a design made for it (ConfettiTalkDesigns).
+ */
+private val sessionDetails = mockSession.copy(id = "session-1")
 
 /**
  * The conference components as the app's screens use them: the livery arm draws the bundled
@@ -104,9 +113,9 @@ class LiveryComponentsTest {
         }.koin
         val components = koin.get<ConferenceComponents>()
         assertTrue(components is SduiComponents)
-        // No Remote Config value (no Firebase here): the app draws its own composables, Livery unbuilt.
+        // No Remote Config value (no Firebase here): Livery draws, built only once a slot draws it.
         components as SduiComponents
-        assertEquals(SduiExperiment.NATIVE, components.armFor("droidconlondon2025"))
+        assertEquals(SduiExperiment.LIVERY, components.armFor("droidconlondon2025"))
         assertFalse(components.liveryStarted)
     }
 
@@ -278,6 +287,40 @@ class LiveryComponentsTest {
         }
         val impression = synchronized(logged) { logged.first { it.id == "livery_impression" } }
         assertEquals(SduiExperiment.LIVERY, impression.properties["exp_${SduiExperiment.ID}"])
+        // Where each was served: the conference, its catalog, and that catalog's publish (the
+        // bundled copy's serial is 0), beside the design and its template's hash.
+        val byDesign = synchronized(logged) { logged.filter { it.id == "livery_impression" }.associateBy { it.properties["design_id"] } }
+        for ((design, conference, catalog) in listOf(
+            Triple("kotlinconf-session", "kotlinconf2026", "kotlinconf"),
+            Triple("droidcon-session", "droidconlondon2025", "droidcon"),
+            Triple("confetti-session", "fosdem2025", "confetti"),
+        )) {
+            val e = byDesign.getValue(design)
+            assertEquals(design, conference, e.properties[LiveryEvents.CONFERENCE])
+            assertEquals(design, catalog, e.properties[LiveryEvents.CATALOG])
+            assertTrue(design, e.properties[LiveryEvents.SERIAL] is Long)
+            assertEquals(design, 12, (e.properties["template"] as String).length)
+        }
+    }
+
+    /**
+     * A conference with designs made for it in the base catalog (their audience, `conference=devfest*`)
+     * draws them, by the conference fact every slot sends: no series, catalog or code of its own.
+     */
+    @Test fun aConferenceWithDesignsMadeForItDrawsThem() {
+        val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                Column {
+                    components.SessionCard(card("devfestlyon2026"))
+                    components.SessionCard(card("androidmakers2026"))
+                    components.SessionCard(card("fosdem2025"))
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+        val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        assertEquals(listOf("devfest-session", "androidmakers-session", "confetti-session"), tags.map { it.substringAfterLast(':') })
     }
 
     /**
@@ -655,7 +698,7 @@ class LiveryComponentsTest {
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 // What the app's ConferenceTheme does for a conference's screens: watch (and warm) its catalog.
-                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns() }
+                LaunchedEffect(Unit) { styling.catalog(conference)!!.watchDesigns(conference) }
                 if (opened) {
                     components.SessionHeader(SessionHeaderModel(conference, sessionDetails, onRoomClick = {}))
                 } else {
@@ -667,7 +710,7 @@ class LiveryComponentsTest {
         // The agenda's catalog has warmed: it knows the header's design before any page shows one.
         val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
         compose.waitUntil(10_000) {
-            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null) } != null
+            styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags(), conference = conference), header, dark = false, app = null) } != null
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
@@ -701,6 +744,46 @@ class LiveryComponentsTest {
         assertEquals(
             "kotlinconf-session-header",
             catalog.planNow(catalog.queries(SessionHeaderContract, sessionDetails.designTags()), header, dark = false, app = null)?.plan?.template?.entry?.designId,
+        )
+    }
+
+    /**
+     * A card made for one speaker or one talk is a design tagged with their id: the speaker's
+     * slots ask for `speaker=<id>` first, as a session's ask for `session=<id>`, so John O'Reilly
+     * draws his own card and everyone else the conference's; the talk about Confetti, its own.
+     * The `form` fact every query carries leaves those choices as they were.
+     */
+    @Test fun aSpeakerOrATalkWithADesignOfTheirOwnDrawsIt() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        assertEquals(ConferenceSeries.PHONE, styling.deviceFacts[ConferenceSeries.FORM_FACT])
+        val components = LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY))
+        // As the splash screen does: the conference's designs ready before its screens draw.
+        fun prepare(conference: String) = kotlinx.coroutines.runBlocking { components.prepare(conference) }
+        fun speakerDesign(conference: String, id: String): String? {
+            prepare(conference)
+            val catalog = styling.catalog(conference)!!
+            val speaker = SpeakerDetails(
+                id = id, name = "A speaker", photoUrl = null, photoUrlThumbnail = null, tagline = "", company = "",
+                companyLogoUrl = "", city = "", bio = "", sessions = emptyList(), socials = emptyList(), __typename = "Speaker",
+            )
+            return catalog.planNow(
+                catalog.queries(SpeakerContract, listOf(mapOf(ConferenceSeries.SPEAKER_TAG to id)), conference = conference),
+                speaker.toSpeakerCard().toJson(), dark = false, app = null,
+            )?.plan?.template?.entry?.designId
+        }
+        assertEquals("kotlinconf-speaker-creator", speakerDesign("kotlinconf2026", "0392772c-28d4-47f6-bd39-47d743fb4a81"))
+        assertEquals("kotlinconf-speaker", speakerDesign("kotlinconf2026", "someone-else"))
+        assertEquals("confetti-speaker-creator", speakerDesign("androidmakers2025", "0392772c-28d4-47f6-bd39-47d743fb4a81"))
+
+        prepare("androidmakers2023")
+        val catalog = styling.catalog("androidmakers2023")!!
+        val talk = sessionDetails.copy(id = "450710")
+        assertEquals(
+            "androidmakers-session-confetti-talk",
+            catalog.planNow(
+                catalog.queries(SessionContract, talk.designTags(), conference = "androidmakers2023"),
+                talk.toSessionCard(live, false).toJson(), dark = false, app = null,
+            )?.plan?.template?.entry?.designId,
         )
     }
 

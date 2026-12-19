@@ -2,6 +2,11 @@ name: Android, Wear and JVM CI
 
 on:
   pull_request:
+    # A PR that only changes Livery designs doesn't change the apps: installed apps download the
+    # published catalogs, and Livery templates already captures them and runs :livery:android's
+    # tests. Any other file in the PR still runs this workflow.
+    paths-ignore:
+      - 'livery/catalog/**'
   # Also run on main so this job SEEDS the BuildFetch remote cache with the debug-variant task
   # outputs. Without a main-branch writer building assembleDebug/testDebugUnitTest, PR runs of the
   # same target can only reuse whatever overlaps with the release build that publish-android seeds,
@@ -127,7 +132,7 @@ jobs:
         "$HOME/.maestro/bin/maestro" --version
         echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       env:
-        MAESTRO_VERSION: 2.11.0
+        MAESTRO_VERSION: 2.14.0
 
     - name: Run Maestro tests
       uses: reactivecircus/android-emulator-runner@v2

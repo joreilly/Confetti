@@ -47,6 +47,13 @@ class DesignDef(
      * `default` still wins for every other item.
      */
     val tags: Map<String, String> = emptyMap(),
+    /**
+     * Who it's made for, as query facts with `*` wildcards (Livery's design audience, PROTOCOL
+     * §2.3), e.g. `conference=devfest*`: picked only where the app's facts match, ahead of the
+     * catalog's design for everyone. Empty: for everyone. How one conference, a year of a series or
+     * a family of conferences gets its own look without an app change.
+     */
+    val audience: Map<String, String> = emptyMap(),
 )
 
 internal const val IN_APP = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 280 } }"""
@@ -104,19 +111,25 @@ fun designs(
     /** A list's or page's section header (`confetti/section@1`); without one, the app draws Confetti's own. */
     section: (@Composable () -> Unit)? = null,
     sectionHeightDp: Int = 40,
-) = listOfNotNull(
-    DesignDef("${brand.series}-header", ConferenceContract, brand, "$title header", example, listOf(inApp(headerHeightDp, header))),
-    DesignDef("${brand.series}-session", SessionContract, brand, "$title session", example,
+    /** The designs' id prefix: the series', unless the brand's catalog holds more than one look. */
+    id: String = brand.series,
+    variant: String = "default",
+    /** Who these designs are for ([DesignDef.audience]); empty for everyone. */
+    audience: Map<String, String> = emptyMap(),
+) = listOfNotNull<DesignDef>(
+    DesignDef("$id-header", ConferenceContract, brand, "$title header", example, listOf(inApp(headerHeightDp, header))),
+    DesignDef("$id-session", SessionContract, brand, "$title session", example,
         listOfNotNull(inApp(sessionHeightDp, session), sessionWidget?.let(::launcher)) + sessionWear?.let(::wear).orEmpty()),
-    DesignDef("${brand.series}-speaker", SpeakerContract, brand, "$title speaker", example, listOf(inApp(speakerHeightDp, speaker))),
-    DesignDef("${brand.series}-promo", PromoContract, brand, "$title promotion", example, listOf(inApp(promoHeightDp, promo)), install = "OnDemand"),
-    breakRow?.let { DesignDef("${brand.series}-break", BreakContract, brand, "$title break", example, listOf(inApp(breakHeightDp, it))) },
-    topBarTitle?.let { DesignDef("${brand.series}-title", TitleContract, brand, "$title title", example, listOf(TemplateDef("in-app", IN_APP_BAR, 280, 48, content = it))) },
-    speakerHeader?.let { DesignDef("${brand.series}-speaker-header", SpeakerHeaderContract, brand, "$title speaker page", example, listOf(inApp(speakerHeaderHeightDp, it))) },
-    sessionHeader?.let { DesignDef("${brand.series}-session-header", SessionHeaderContract, brand, "$title session page", example, listOf(inApp(sessionHeaderHeightDp, it))) },
-    section?.let { DesignDef("${brand.series}-section", SectionContract, brand, "$title section header", example, listOf(inApp(sectionHeightDp, it))) },
-)
+    DesignDef("$id-speaker", SpeakerContract, brand, "$title speaker", example, listOf(inApp(speakerHeightDp, speaker))),
+    DesignDef("$id-promo", PromoContract, brand, "$title promotion", example, listOf(inApp(promoHeightDp, promo)), install = "OnDemand"),
+    breakRow?.let { DesignDef("$id-break", BreakContract, brand, "$title break", example, listOf(inApp(breakHeightDp, it))) },
+    topBarTitle?.let { DesignDef("$id-title", TitleContract, brand, "$title title", example, listOf(TemplateDef("in-app", IN_APP_BAR, 280, 48, content = it))) },
+    speakerHeader?.let { DesignDef("$id-speaker-header", SpeakerHeaderContract, brand, "$title speaker page", example, listOf(inApp(speakerHeaderHeightDp, it))) },
+    sessionHeader?.let { DesignDef("$id-session-header", SessionHeaderContract, brand, "$title session page", example, listOf(inApp(sessionHeaderHeightDp, it))) },
+    section?.let { DesignDef("$id-section", SectionContract, brand, "$title section header", example, listOf(inApp(sectionHeightDp, it))) },
+).map { DesignDef(it.id, it.contract, it.brand, it.title, it.example, it.templates, it.install, variant, it.tags, audience) }
 
 /** Every design in every catalog. Each conference's designs join in their own PR. */
 val AllDesigns: List<DesignDef> = ConfettiDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
+    AndroidMakersDesigns + DevFestDesigns + ConfettiTalkDesigns +
     ConferenceWearWidgetDesigns

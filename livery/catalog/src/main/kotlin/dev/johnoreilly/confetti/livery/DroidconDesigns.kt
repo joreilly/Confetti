@@ -9,6 +9,7 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.alpha
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
+import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.border
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
@@ -103,10 +104,18 @@ fun DroidconSession() {
     val C = SessionContract
     val c = brandColors(Droidcon)
     val bookmarked = inputBool(C.bookmarked)
+    val live = inputBool(C.live)
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(6.rdp))
+            // A folded corner while it's bookmarked.
+            .drawWithContent {
+                drawContent()
+                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 6)
+            }
+            // An outline in the live colour while it's on.
+            .border(1.5f.rdp, liveOutline(live, c.primary), RemoteRoundedCornerShape(6.rdp))
             // The green rule down the left edge: the row's own background, 4dp of it left showing.
             .background(c.primary)
             .padding(start = 4.rdp)
@@ -122,7 +131,7 @@ fun DroidconSession() {
                 LivePill(inputBool(C.live), c.primary, c.onPrimary)
                 Label("@ ".rs + input(C.room), c.muted, size = 12, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(input(C.title), c.onSurface, size = 17, weight = FontWeight.Bold, maxLines = 2)
+            Label(input(C.title), c.onSurface, size = 17, weight = FontWeight.Bold, maxLines = 6)
             SpeakerLinks(c.muted, size = 13)
             Chip("#".rs + input(C.tag), c.tertiary.copy(alpha = 0.18f.rf), c.tertiary, corner = 4)
         }
@@ -241,7 +250,7 @@ fun DroidconBreak() {
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
     ) {
-        BreakIcon(c.primary, size = 20)
+        AnimatedBreakIcon(c.primary, steam = c.muted)
         RemoteColumn(modifier = RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Label(input(C.time), c.primary, size = 12)

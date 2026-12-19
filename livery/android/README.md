@@ -6,10 +6,11 @@ composables as the fallback.
 
 - Every variant of `:androidApp`, `:wearApp` and `:tvApp` depends on this module (the TV draws
   its displays' session cards through `confetti/session@1`: a series' `device=tv` design, else its
-  own session design, else the TV's card), and Firebase Remote
-  Config decides at launch whether it draws: `livery_enabled` is off by default, so the apps draw
-  Confetti's own composables (and the watch offers its own widgets) and never build Livery until
-  Remote Config sets it to `true`, for every conference. There's no per-conference setting: change
+  own session design, else the TV's card), and Firebase Remote Config decides at launch whether it
+  draws. On the phone and watch `livery_enabled` is on by default, so they draw Livery for every
+  conference from the first launch; Remote Config setting it to `false` draws Confetti's own
+  composables (and the watch's own widgets) instead, with Livery never built. The TV still
+  defaults to off: it draws its own cards until Remote Config sets it to `true`. There's no per-conference setting: change
   or remove a conference's server templates instead. `-Pconfetti.livery.arm=native|livery` pins
   it for QA.
 - Every build refreshes the catalogs from the `livery-templates` branch. Release builds accept

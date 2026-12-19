@@ -7,6 +7,8 @@ import ee.schimke.livery.protocol.ThemeRoles
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
+import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
+import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.shaders.RemoteBrush
 import ee.schimke.composeai.rccreation.compose.shaders.radialGradient
@@ -35,6 +37,8 @@ import ee.schimke.composeai.rccreation.compose.state.rsp
 import ee.schimke.composeai.rccreation.compose.state.sin
 import ee.schimke.composeai.rccreation.compose.text.RemoteFontFamily
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -59,6 +63,31 @@ fun brandColors(brand: ConferenceBrand): BrandColors = BrandColors(
     onSurface = themeColor(ThemeRoles.ON_SURFACE, brand.onSurface),
     muted = themeColor(ThemeRoles.ON_SURFACE_VARIANT, brand.muted),
 )
+
+/**
+ * A look in a shared catalog (the base one): the page and its type are the theme roles, which
+ * follow the app's light or dark scheme, and the accents are [look]'s own, fixed, so they stay
+ * the conference's whatever the scheme around the slot.
+ */
+@Composable
+fun lookColors(look: ConferenceBrand): BrandColors {
+    val roles = brandColors(look)
+    return BrandColors(
+        primary = RemoteColor(look.primary.toArgb()),
+        onPrimary = RemoteColor(look.onPrimary.toArgb()),
+        secondary = RemoteColor(look.secondary.toArgb()),
+        tertiary = RemoteColor(look.tertiary.toArgb()),
+        surface = roles.surface,
+        onSurface = roles.onSurface,
+        muted = roles.muted,
+    )
+}
+
+/**
+ * [color] at [alpha], as a fixed colour: a look's tints of its own accents. (`copy(alpha)` on a
+ * fixed colour isn't always applied by the player, so a look writes its tints out.)
+ */
+fun tint(color: Color, alpha: Float): RemoteColor = RemoteColor(color.copy(alpha = alpha).toArgb())
 
 // Remote Compose's Component.Visibility values.
 private const val GONE = 0
@@ -139,15 +168,15 @@ fun Label(
 fun SpeakerLinks(color: RemoteColor, size: Int = 13, weight: FontWeight = FontWeight.Normal, modifier: RemoteModifier = RemoteModifier) {
     val list = SessionContract.speakerList
     val count = listCount(list)
-    RemoteRow(modifier = modifier, verticalAlignment = RemoteAlignment.CenterVertically) {
+    // One name a line, each its own link: in a row, the names after a long one were squeezed to
+    // "…" (a flow row would wrap them, but it's newer than the players the catalog serves). A name
+    // too long for one line takes two.
+    RemoteColumn(modifier = modifier, verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
         for (i in 0 until list.max) {
             val shown = RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf())
-            // A trailing space is trimmed from a text, a no-break space isn't: the gap after "," is
-            // then the font's own space, as wide in a monospaced brand font as in any other.
-            if (i > 0) Label(",\u00A0".rs, color, size = size, weight = weight, modifier = shown)
             val id = listText(list, i, SessionContract.speakerId)
             Label(
-                listText(list, i, SessionContract.speakerName), color, size = size, weight = weight,
+                listText(list, i, SessionContract.speakerName), color, size = size, weight = weight, maxLines = 2,
                 modifier = shown.clickable(emit(SessionContract.openSpeaker, id)),
             )
         }

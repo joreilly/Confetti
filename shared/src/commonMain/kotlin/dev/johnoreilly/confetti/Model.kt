@@ -12,6 +12,21 @@ import kotlin.time.ExperimentalTime
 fun SessionDetails.isBreak() = this.type == "break"
 fun SessionDetails.isService() = this.type == "service"
 
+/**
+ * A break between talks (coffee, lunch, breakfast): a `break` session, or a `service` session whose
+ * title says so. Many conferences' breaks come in as service sessions (all of KotlinConf 2026's
+ * do), so for those the title decides, as it already does for a party ([isSocial]).
+ */
+fun SessionDetails.isCoffeeBreak(): Boolean =
+    isBreak() || (isService() && !isSocial() && BreakTitle.containsMatchIn(title))
+
+/** A party or reception, by its title. */
+fun SessionDetails.isSocial(): Boolean =
+    !isBreak() && (title.contains("party", ignoreCase = true) || title.contains("reception", ignoreCase = true))
+
+// Whole words: "Break" and "Coffee Break" are breaks, "Breaking Frozen Frames" is not.
+private val BreakTitle = Regex("""\b(coffee|break|lunch|breakfast)\b""", RegexOption.IGNORE_CASE)
+
 fun SessionDetails.isLightning() = !isService() &&
     endsAt.toInstant(TimeZone.UTC)
     .minus(startsAt.toInstant(TimeZone.UTC))

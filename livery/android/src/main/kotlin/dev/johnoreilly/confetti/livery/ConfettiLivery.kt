@@ -2,15 +2,16 @@ package dev.johnoreilly.confetti.livery
 
 import ee.schimke.livery.protocol.PlayerCapabilities
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.remoteConfig
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.livery.LiveryAnalyticsEvent
+import dev.johnoreilly.confetti.ui.livery.LiveryEvents
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import ee.schimke.livery.client.AnalyticsEventSink
 import ee.schimke.livery.client.AnalyticsSink
 import ee.schimke.livery.client.AndroidBundled
 import ee.schimke.livery.client.Clock
@@ -90,8 +91,8 @@ fun confettiComponents(
  * a Firebase A/B Testing experiment on `livery_enabled`; every slot's events carry `exp_sdui`.
  *
  * With no value (no fetch has activated yet, an unreadable value, or no Firebase) it is
- * [enabledByDefault]: the apps pass `false`, so they ship Livery in every build and draw it only
- * once Remote Config turns it on. Setting it back to `false` is the kill switch.
+ * [enabledByDefault]: the apps pass `true`, so they draw Livery from the first launch, before
+ * any fetch. Setting `livery_enabled` to `false` is the kill switch, from the next launch.
  *
  * Read once per process and kept, so a background fetch never swaps the UI under the user; the
  * next launch draws what it activated (Remote Config activates a fetch on the next read, and the
@@ -236,7 +237,8 @@ fun confettiLiveryStyling(
         locale = Locale.getDefault().toLanguageTag(),
         appVersion = appVersion(app),
         bucketingId = bucketingId(app),
-        events = AnalyticsEventSink(AnalyticsSink { name, params -> analytics.logEvent(LiveryAnalyticsEvent(name, params)) }),
+        deviceFacts = mapOf(ConferenceSeries.FORM_FACT to formFactor(app)),
+        events = LiveryEvents.analytics(AnalyticsSink { name, params -> analytics.logEvent(LiveryAnalyticsEvent(name, params)) }),
         // Speaker photos come from the conference data's own hosts (sessionize.com redirects to
         // cdn.sessionize.com; subdomains match). A catalog image proxy would replace this list.
         images = { repository ->
@@ -281,4 +283,20 @@ private fun bucketingId(context: Context): String {
     val file = File(context.filesDir, "livery/bucketing-id")
     return file.takeIf { it.isFile }?.readText()?.takeIf { it.isNotBlank() }
         ?: UUID.randomUUID().toString().also { file.parentFile?.mkdirs(); file.writeText(it) }
+}
+
+/**
+ * The device's form factor, as Livery's `form` fact ([ConferenceSeries.FORM_FACT]): what a design's
+ * audience can target. A tablet is a screen at least 600dp on its shortest side, as Android's own
+ * resources split them.
+ */
+fun formFactor(context: Context): String {
+    val pm = context.packageManager
+    return when {
+        pm.hasSystemFeature(PackageManager.FEATURE_WATCH) -> ConferenceSeries.WATCH
+        pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) -> ConferenceSeries.TV
+        pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE) -> ConferenceSeries.CAR
+        context.resources.configuration.smallestScreenWidthDp >= 600 -> ConferenceSeries.TABLET
+        else -> ConferenceSeries.PHONE
+    }
 }

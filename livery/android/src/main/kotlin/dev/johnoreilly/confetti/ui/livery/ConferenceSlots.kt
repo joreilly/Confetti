@@ -18,10 +18,13 @@ import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.isBreak
+import dev.johnoreilly.confetti.isCoffeeBreak
 import dev.johnoreilly.confetti.isService
+import dev.johnoreilly.confetti.isSocial
 import dev.johnoreilly.confetti.livery.BreakCard
 import dev.johnoreilly.confetti.livery.ConferenceCard
 import dev.johnoreilly.confetti.livery.ConferenceContract
+import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.SectionCard
 import dev.johnoreilly.confetti.livery.SessionCard
 import dev.johnoreilly.confetti.livery.SessionHeaderCard
@@ -86,8 +89,8 @@ fun SessionDetails.toBreakCard(now: LocalDateTime?) = BreakCard(
     title = title,
     room = room?.name,
     time = "${startsAt.sessionTimeFormat()} – ${endsAt.sessionTimeFormat()}",
-    coffee = isBreak(),
-    social = !isBreak() && (title.contains("party", ignoreCase = true) || title.contains("reception", ignoreCase = true)),
+    coffee = isCoffeeBreak(),
+    social = isSocial(),
     live = now != null && now >= startsAt && now < endsAt,
 )
 
@@ -152,7 +155,7 @@ class LiveryComponents(
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) {
         val catalog = styling.catalog(conference)
-        catalog?.let { LaunchedEffect(it) { it.watchDesigns() } }
+        catalog?.let { LaunchedEffect(it, conference) { it.watchDesigns(conference) } }
         LiveryConferenceTheme(catalog, native, conference, themeColor, content)
     }
 
@@ -161,7 +164,7 @@ class LiveryComponents(
      * screens draw chosen and prepared, so their first frames are the conference's designs.
      */
     override suspend fun prepare(conference: String) {
-        styling.catalog(conference)?.awaitWarm()
+        styling.catalog(conference)?.awaitWarm(conference)
     }
 
     /** Whether the server has served [conference]'s catalog ([LiveryStyling.SeriesCatalog.served]). */
@@ -272,6 +275,7 @@ class LiveryComponents(
             conference = header.conference,
             data = speaker.toSpeakerHeaderCard(),
             identity = speaker.id,
+            specific = listOf(mapOf(ConferenceSeries.SPEAKER_TAG to speaker.id)),
             actions = mapOf(
                 SpeakerHeaderContract.openPhoto to { _ -> header.onPhotoClick() },
                 // Only one of this speaker's own links: a document can't send the app elsewhere.
@@ -346,6 +350,8 @@ fun SpeakerCardSlot(
         conference = conference,
         data = speaker.toSpeakerCard(),
         identity = speaker.id,
+        // A card made for this speaker, where the catalog has one (a design tagged speaker=<id>).
+        specific = listOf(mapOf(ConferenceSeries.SPEAKER_TAG to speaker.id)),
         // Apart, as Confetti's own cards are (each a Card with 8dp around it): the designs fill their cell.
         modifier = Modifier.fillMaxWidth().padding(4.dp),
         actions = mapOf(SpeakerContract.open to { _ -> onOpen() }),

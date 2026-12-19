@@ -2,6 +2,9 @@ name: Build and Publish
 
 on:
   pull_request:
+    # The web app doesn't use Livery: skip PRs that only change it.
+    paths-ignore:
+      - 'livery/**'
   push:
     branches: [main]
   workflow_dispatch:

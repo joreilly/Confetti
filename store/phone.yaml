@@ -1,0 +1,63 @@
+name: confetti-phone-screenshots
+# Each conference series draws its own Livery designs (server-driven Remote Compose templates):
+# the shots alternate KotlinConf and droidcon London so the listing shows each conference's look.
+# Build the APK with -Pconfetti.livery.arm=livery (see screenshots.yaml).
+matrix:
+  locale: [en-US]
+store:
+  layout: fastlane
+  out: ../fastlane/metadata/android
+  clean: true
+  frame: false
+  demoState: true
+steps:
+  - waitFor: { text: "Skip", timeoutMs: 15000 }
+  - tap: "Skip"
+  - waitFor: { text: "2026", timeoutMs: 30000 }
+  - wait: { until: still, ms: 2000 }
+  - storeShot: a_conferencesScreen
+  # droidcon London: Space Mono, green rule, bracketed labels.
+  - scrollTo: { text: "droidcon London 2026", maxSwipes: 10 }
+  - tap: "droidcon London 2026"
+  - waitFor: { text: "( 09:00 )", timeoutMs: 30000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: c_droidconScheduleScreen
+  - tap: "From Author to Architect: The New Shape of Software Engineering"
+  - waitFor: { text: "( WHERE? )", timeoutMs: 20000 }
+  - wait: { until: still, ms: 2500 }
+  - storeShot: e_droidconSessionScreen
+  - cmd: back
+  - wait: { until: still, ms: 2000 }
+  - tap: "Joe Birch"
+  - waitFor: { text: "( WHO? )", timeoutMs: 20000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: g_droidconSpeakerScreen
+  # KotlinConf 2026: the Kotlin gradient, keynote card, gradient-ring speakers.
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "https://confetti-app.dev/conference/kotlinconf2026"
+  - waitFor: { text: "21 May, 2026", timeoutMs: 30000 }
+  - tap: "21 May, 2026"
+  - waitFor: { text: "Opening Keynote", timeoutMs: 20000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: b_kotlinconfScheduleScreen
+  - tap: "Opening Keynote"
+  - waitFor: { text: "Speakers", timeoutMs: 20000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: d_kotlinconfKeynoteScreen
+  - cmd: back
+  - wait: { until: still, ms: 2000 }
+  - tap: "Speakers"
+  - wait: { until: still, ms: 3000 }
+  - storeShot: h_kotlinconfSpeakersScreen
+  # John O'Reilly's page, from his session (opened by deep link).
+  - cmd: startActivity
+    action: android.intent.action.VIEW
+    data: "https://confetti-app.dev/conference/kotlinconf2026/session/1074938"
+  - waitFor: { text: "May 22 14:00 - 14:45", timeoutMs: 30000 }
+  - wait: { until: still, ms: 3000 }
+  - scrollTo: { text: "John O'Reilly", maxSwipes: 10 }
+  - tap: "John O'Reilly"
+  - waitFor: { text: "Sessions", timeoutMs: 20000 }
+  - wait: { until: still, ms: 3000 }
+  - storeShot: f_kotlinconfSpeakerScreen

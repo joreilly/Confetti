@@ -10,6 +10,7 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
+import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.border
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
@@ -106,6 +107,13 @@ fun KotlinConfKeynoteSession() {
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(24.rdp))
             .background(kotlinGradient(c))
+            // An outline in the live colour while it's on.
+            .border(1.5f.rdp, liveOutline(inputBool(C.live), c.tertiary), RemoteRoundedCornerShape(24.rdp))
+            // A folded corner while it's bookmarked.
+            .drawWithContent {
+                drawContent()
+                dogEar(bookmarked, fold = onBrand, flap = c.primary.copy(alpha = 0.5f.rf), cornerDp = 24)
+            }
             .clickable(emit(C.open))
             .padding(18.rdp),
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
@@ -116,7 +124,7 @@ fun KotlinConfKeynoteSession() {
                 LivePill(inputBool(C.live), c.tertiary, onBrand, text = "Live")
                 Label(input(C.time), onBrand, size = 13, weight = FontWeight.SemiBold, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(input(C.title), onBrand, size = 22, weight = FontWeight.Black, maxLines = 2)
+            Label(input(C.title), onBrand, size = 22, weight = FontWeight.Black, maxLines = 6)
             SpeakerLinks(onBrand, size = 15, weight = FontWeight.SemiBold)
             Label(input(C.room), onBrand, size = 13, weight = FontWeight.Medium)
         }
@@ -225,7 +233,13 @@ fun KotlinConfSession(
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(20.rdp))
             .background(c.surface)
-            .border(1.5f.rdp, c.primary, RemoteRoundedCornerShape(20.rdp))
+            // The card's outline takes the live colour while the session is on.
+            .border(1.5f.rdp, liveOutline(inputBool(C.live), c.tertiary, otherwise = c.primary), RemoteRoundedCornerShape(20.rdp))
+            // A folded corner while it's bookmarked.
+            .drawWithContent {
+                drawContent()
+                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 20)
+            }
             .clickable(emit(C.open))
             .padding(16.rdp),
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
@@ -237,7 +251,7 @@ fun KotlinConfSession(
                 LivePill(inputBool(C.live), c.tertiary, c.onPrimary, text = "Live")
                 Label(input(C.room), c.muted, size = 13, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
             }
-            Label(input(C.title), c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 2)
+            Label(input(C.title), c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 6)
             SpeakerLinks(c.muted, size = 14)
             Label(input(C.tag), c.secondary, size = 12, weight = FontWeight.SemiBold)
         }
@@ -362,7 +376,7 @@ fun KotlinConfBreak() {
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
     ) {
-        BreakIcon(c.primary, size = 20)
+        AnimatedBreakIcon(c.primary, steam = c.muted)
         RemoteColumn(modifier = RemoteModifier.weight(1f.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
             Label(input(C.title), c.onSurface, size = 16, weight = FontWeight.SemiBold)
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {

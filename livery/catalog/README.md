@@ -9,6 +9,16 @@ tonal Material cards), which every conference without designs of its own draws; 
 (dark, terminal-flavoured, Android green); and **KotlinConf** (the Kotlin gradient, soft corners,
 a gradient that drifts on the player's clock).
 
+The base catalog also holds looks made for some conferences, picked by their designs' audience
+(Livery's `audience`, matched against the `conference` fact every slot sends):
+**Android Makers** (`conference=androidmakers*`: cream cards, a coral band, the time in a stub)
+and **DevFest** (`conference=devfest*`: outlined cards under the four-colour bar). A new
+conference's look is a design like these, with no app change; see AGENTS.md.
+
+Every query also carries the device's form factor (`form`: `phone`, `tablet`, `watch`, `tv` or
+`car`), so a design with an audience of `form=tablet` (or `conference=devfest*` and `form=tablet`
+together) draws only there.
+
 **The source is always Kotlin.** Every design is a `@RemoteComposable` function in
 `livery/catalog/src/main`; a `.rc` document is build output (`build/livery/captured/`, and the
 APK's bundled catalogs) or lives on the `livery-templates` branch the workflow publishes. Neither
@@ -100,7 +110,7 @@ livery/contracts/   Contracts.kt: the contracts, typed (KMP: Android, iOS, JVM, 
                               OkHttpClient. sduiModule rebinds ConferenceComponents to
                               SduiComponents (choosing per conference); the phone app's
                               Application loads it, and Remote Config's livery_enabled
-                              (off by default) decides whether Livery draws at all
+                              (on by default) decides whether Livery draws at all
 ```
 
 ```bash
@@ -234,7 +244,7 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 
 | Surface | Status here |
 | --- | --- |
-| Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn only where Remote Config's `livery_enabled` turns it on (see below); otherwise Confetti's own UI |
+| Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn unless Remote Config's `livery_enabled` turns it off (see below), then Confetti's own UI |
 | iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
 | Launcher widget | Templates authored (`launcher` target); next: a `LiveryLauncherWidgetProvider` for "next session" |
 | Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in every build, offered while Livery is on; otherwise the picker offers Confetti's own widgets (Now & Next, countdown, venue) |
@@ -268,8 +278,8 @@ packs and promotions in placements, not in the documents.
 ## In the apps: switched on by Remote Config, signed server templates, baked-in fallback
 
 Every variant of the phone and Wear apps (`debug`, `release`, `githubRelease`) links `:livery`
-and bundles the catalogs, but draws Confetti's own UI until Remote Config's `livery_enabled` is
-`true` (see the switch below). Every build refreshes the catalogs from the server; release builds
+and bundles the catalogs, and draws Livery unless Remote Config's `livery_enabled` is `false`
+(see the switch below). Every build refreshes the catalogs from the server; release builds
 accept only manifests signed with the workflow's key (see
 [`livery/android/README.md`](../android/README.md#signing-the-templates-channel)).
 
@@ -339,17 +349,28 @@ gradient; Sessionize marks a keynote only by its title) and lightning talks (`ta
 Each has a variant of its own, so the series' `default` design still wins for every other
 session (`SpecificDesignsTest`).
 
+The talks about Confetti itself (Android Makers 2023's and KotlinConf 2023's) draw as their
+conference's card, and every press sprinkles confetti over it: the press stores the document's
+animation time and each piece is drawn by expressions of the time since, so it needs no particle
+system for the app to allow (`ConfettiTalkDesigns.kt`). Their ids are Sessionize's, which are unique
+across conferences; the Android Makers one is also held to `conference=androidmakers2023`.
+
+**Designs made for a speaker.** A speaker's card and page header ask for `speaker=<id>` first, as a
+session's ask for `session=<id>`. John O'Reilly, who started Confetti, has a card of his own in every
+catalog (`speaker=<his Sessionize id>`): Confetti's garland, his photo in a ring of its colours, and
+a "Made Confetti" chip.
+
 | Opening keynote | Lightning talk |
 | --- | --- |
 | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-keynote-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-lightning-in-app.png) |
 
 **The switch: Livery against the composables, in Firebase.** One Remote Config parameter,
 `livery_enabled`, decides for every conference on the phone and the watch. The apps treat no
-value (first launch before a fetch, no Firebase, an unreadable value) as `false`: every
-conference draws Confetti's own composables (and the watch offers its own widgets), and Livery
-isn't built at all: no repository, bundled catalog or player. Set it to `true`, for everyone or a
-Remote Config condition's audience, to turn Livery on; setting it back to `false` is the kill
-switch. There's no per-conference setting: what a conference looks like is the server templates'
+value (first launch before a fetch, no Firebase, an unreadable value) as `true`: every
+conference draws Livery, from the catalogs bundled in the app until a refresh. Set it to `false`,
+for everyone or a Remote Config condition's audience, to draw Confetti's own composables (and
+the watch's own widgets) instead, with Livery not built at all: no repository, bundled catalog or
+player. That is the kill switch. There's no per-conference setting: what a conference looks like is the server templates'
 business, so change or remove its designs there. To measure it, run a Firebase A/B Testing
 experiment on `livery_enabled`: Firebase assigns users, counts exposures and reads the outcome
 from Analytics, where every event carries `exp_sdui`. It's read once per process, so a
@@ -394,7 +415,12 @@ analytics events (logcat in debug, Firebase in release):
 - `livery_impression`, `livery_viewable` and `livery_leave` with `duration_ms`;
 - `livery_action`, whose `action` is the contract action (`open`, `bookmark`, `tickets`, `cta`).
 
-Every event carries `exp_sdui` with the arm. In the native arm, Confetti's own session row
+Every event carries `exp_sdui` with the arm, and says what was served and where: `design_id`,
+`template` (the first 12 hex of the template's hash, so the exact build of the design),
+`livery_catalog` (the catalog it came from: `confetti` for the base, `droidcon`, `kotlinconf`),
+`catalog_serial` (that catalog's publish; 0 for the copy bundled in the APK) and, for a slot's
+events, `conference`. To report on them in Firebase, register them as event-scoped custom
+dimensions; DebugView shows them live from a test device. In the native arm, Confetti's own session row
 (in either arm, the livery arm's fallback rows included) reports its impression and taps under the same action names with `design_id=native`, through
 `SduiTracking`, which logs without loading Livery. So tap-through compares across arms.
 

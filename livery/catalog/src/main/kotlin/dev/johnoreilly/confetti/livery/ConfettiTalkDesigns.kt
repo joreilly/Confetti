@@ -77,7 +77,7 @@ val ConfettiTalkDesigns: List<DesignDef> = listOf(
     // Sessionize's id for him at every conference but one, which has its own.
     CREATOR_SPEAKER_IDS.mapIndexed { i, speakerId ->
         DesignDef(
-            "${brand.series}-speaker-creator" + if (i == 0) "" else "-$i", SpeakerContract, brand, "John O'Reilly's card", "default",
+            "${brand.series}-speaker-creator" + if (i == 0) "" else "-$i", SpeakerContract, brand, "John O'Reilly's card", "creator",
             templates = listOf(TemplateDef("in-app", IN_APP, 360, 215) { with(ContractScope(SpeakerContract, brand)) { CreatorSpeaker() } }),
             variant = "creator" + if (i == 0) "" else "-$i",
             tags = mapOf("speaker" to speakerId),

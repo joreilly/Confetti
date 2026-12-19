@@ -311,6 +311,8 @@ object SpeakerContract : ConfettiContract("confetti/speaker", 1, 0, "Speaker car
         "kotlinconf" to mapOf(name to "Alex Kotlin", tagline to "Kotlin team · JetBrains", sessions to "Keynote"),
         "devfest" to mapOf(name to "Sam Rivera", tagline to "GDE, Android · Studio Nord", sessions to "1 session"),
         "androidmakers" to mapOf(name to "Camille Martin", tagline to "Android engineer · Atelier", sessions to "2 sessions"),
+        // John O'Reilly, who started Confetti: his own card's example (the catalog's `*-speaker-creator`).
+        "creator" to mapOf(name to "John O'Reilly", tagline to "Creator of Confetti", sessions to "1 session"),
         // Every input at its limit: the renders check the card still fits.
         "long" to mapOf(name to "A speaker name that runs to sixty characters, just to check!", tagline to
             "A job title and a company name that wraps over two lines and keeps on going on.",

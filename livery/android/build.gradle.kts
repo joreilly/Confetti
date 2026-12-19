@@ -92,6 +92,8 @@ dependencies {
     implementation(libs.material3.core)
     implementation(libs.livery.compose.material3)
     implementation(libs.kotlinx.datetime)
+    // Drops Livery's crash markers written ahead of a card when the app leaves the foreground (ConfettiLivery.kt).
+    implementation(libs.androidx.lifecycle.process)
     // Livery's catalog and image fetches on the app's own OkHttpClient (ConfettiLivery.kt).
     implementation(libs.okhttp)
     implementation(platform(libs.ktor.bom))

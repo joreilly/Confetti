@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -113,7 +114,13 @@ class LiveryStyling(
     /** Whether an `open-url` may go to [url]: https only, by the host it really reaches (Livery's own parser). */
     fun allowsUrl(url: String): Boolean = urlAllowed(url, urlAllowlist)
 
-    /** One series' catalog and everything planned from it. */
+    /**
+     * One series' catalog and everything planned from it. One per series for the app's life, compared
+     * by identity; composables follow it through its flows. [Stable] so Compose decides that when it
+     * compiles: since Livery 0.37 (TemplateRepository.crashGuard) the compiler left this inner
+     * class without the `$stable` field it then read at run time (NoSuchFieldError).
+     */
+    @Stable
     inner class SeriesCatalog(val series: String, val repository: TemplateRepository) {
         /**
          * The catalog's experiments, assigned on the device (the same arm on every platform for the

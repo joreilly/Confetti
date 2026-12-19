@@ -4,8 +4,11 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.tv.ui.ConfettiTvApp
+import dev.johnoreilly.confetti.tv.ui.LocalTvComponents
+import dev.johnoreilly.confetti.tv.ui.TvComponents
 import kotlinx.datetime.LocalDateTime
 import org.koin.android.ext.android.get
 
@@ -22,9 +25,12 @@ class MainActivity : ComponentActivity() {
         val repository = TvRepository(get<ConfettiRepository>())
         val settings = KioskSettings(this)
         val clock = TvClock(simulatedNow)
+        val components = get<TvComponents>()
 
         setContent {
-            ConfettiTvApp(repository = repository, settings = settings, clock = clock)
+            CompositionLocalProvider(LocalTvComponents provides components) {
+                ConfettiTvApp(repository = repository, settings = settings, clock = clock)
+            }
         }
     }
 }

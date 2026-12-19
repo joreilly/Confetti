@@ -188,13 +188,13 @@ jobs:
       fail-fast: false
       matrix:
         series: [confetti, droidcon, kotlinconf]
-    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.37.0
+    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.38.0
     with:
       source: build/livery-review/${{ matrix.series }}
       source-artifact: catalog-${{ matrix.series }}
       base-artifact: catalog-${{ matrix.series }}-base
       name: ${{ matrix.series }}
-      livery-version: 0.37.0
+      livery-version: 0.38.0
       previews: true
       # Report-only checks on what the previews draw: text cut mid-line (error) or ended in "…"
       # (warning), each marked when the base drew it too. They never fail the review.
@@ -214,7 +214,7 @@ jobs:
   try-link:
     needs: review
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@v0.37.0
+    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@v0.38.0
     with:
       names: confetti droidcon kotlinconf
       preview-branch: livery-review

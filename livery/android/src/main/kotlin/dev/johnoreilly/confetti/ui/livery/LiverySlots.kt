@@ -416,8 +416,9 @@ class LiveryStyling(
 
     companion object {
         /**
-         * The app's own player: AndroidX's, at level 7, which plays Remote Compose particle systems
-         * (ParticlesCreate and the impulses that seed them) on every API level the app runs on.
+         * The app's own player: rc-players' Compose player (rc-player-compose, through Livery's
+         * LiverySlot), at level 7, which plays Remote Compose particle systems (ParticlesCreate and
+         * the impulses that seed them) on every API level the app runs on.
          */
         val InApp = PlayerCapabilities(Surfaces.IN_APP, maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf(PARTICLES))
 

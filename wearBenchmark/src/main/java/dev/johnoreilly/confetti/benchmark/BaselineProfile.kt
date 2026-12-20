@@ -49,32 +49,28 @@ class BaselineProfile {
             pressHome()
             startActivityAndWait()
 
-            // On first launch the app opens the conference picker; on later iterations the
-            // selected conference is already saved and it opens straight to HomeScreen (which
-            // always shows the Settings EdgeButton).
-            val homeSettings = By.desc("Settings")
-            if (!device.wait(Until.hasObject(homeSettings), 5_000)) {
-                val conferenceChip = device.wait(
-                    Until.findObject(By.clickable(true).enabled(true).text(Pattern.compile(".+"))),
-                    60_000,
-                ) ?: error("Conference list didn't load")
+            // On first launch the app opens ConferencesView; on later iterations the selected
+            // conference is already saved and it opens straight to HomeScreen.
+            val dayPattern = Pattern.compile(
+                "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
+            )
+            if (!device.waitUntil(5_000) { isOnHomeScreen(dayPattern) }) {
+                val conferenceChip = device.waitForConferenceChip(60_000)
+                    ?: error("Conference list didn't load; screen: ${device.describeScreen()}")
                 conferenceChip.click()
-                check(device.wait(Until.hasObject(homeSettings), 30_000)) {
-                    "Home screen didn't open after selecting a conference"
+                check(device.waitUntil(30_000) { isOnHomeScreen(dayPattern) }) {
+                    "Home screen didn't open after selecting a conference; screen: ${device.describeScreen()}"
                 }
             }
 
             // Day chips ("Monday", "Tuesday", ...) sit below Bookmarked Sessions on HomeScreen.
-            val dayPattern = Pattern.compile(
-                "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
-            )
             val dayChip = device.findByScrollingDown(dayPattern)
-                ?: error("Conference day chip didn't load")
+                ?: error("Conference day chip didn't load; screen: ${device.describeScreen()}")
             dayChip.click()
 
             // Wait for navigation away from HomeScreen and for real session cards (not disabled
             // PlaceholderButtons) to load on SessionsScreen.
-            device.wait(Until.gone(homeSettings), 10_000)
+            device.waitUntil(10_000) { !isOnHomeScreen(dayPattern) }
             device.wait(Until.hasObject(By.clickable(true).enabled(true)), 30_000)
 
             // Browse through the day's sessions.
@@ -87,6 +83,39 @@ class BaselineProfile {
                 device.scrollDownUp(swipes = 1)
             }
         }
+    }
+
+    private fun UiDevice.isOnHomeScreen(dayPattern: Pattern): Boolean =
+        hasObject(By.text("Bookmarked Sessions")) ||
+            hasObject(By.text("No upcoming sessions")) ||
+            hasObject(By.text("All Bookmarks")) ||
+            hasObject(By.text("Conference Days")) ||
+            hasObject(By.text(dayPattern))
+
+    private fun UiDevice.waitForConferenceChip(timeoutMs: Long): UiObject2? {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        val nonEmpty = Pattern.compile(".+")
+        while (System.currentTimeMillis() < deadline) {
+            // If an error occurred while the emulator network was still coming up, tap Retry.
+            findObject(By.desc("Retry"))?.click()
+
+            val list = findObject(By.scrollable(true))
+            val chip = list?.findObjects(By.clickable(true).enabled(true))?.firstOrNull { node ->
+                !node.text.isNullOrBlank() || node.hasObject(By.text(nonEmpty))
+            }
+            if (chip != null) return chip
+            Thread.sleep(500)
+        }
+        return null
+    }
+
+    private fun UiDevice.waitUntil(timeoutMs: Long, condition: UiDevice.() -> Boolean): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return true
+            Thread.sleep(250)
+        }
+        return condition()
     }
 
     private fun UiDevice.findByScrollingDown(textPattern: Pattern): UiObject2? {
@@ -113,5 +142,17 @@ class BaselineProfile {
     private fun UiDevice.swipeUp() {
         swipe(displayWidth / 2, displayHeight / 4, displayWidth / 2, displayHeight * 3 / 4, 20)
         waitForIdle()
+    }
+
+    private fun UiDevice.describeScreen(): String {
+        val texts = findObjects(By.text(Pattern.compile(".+")))
+            .mapNotNull { it.text }
+            .distinct()
+            .take(12)
+        val descs = findObjects(By.desc(Pattern.compile(".+")))
+            .mapNotNull { it.contentDescription }
+            .distinct()
+            .take(8)
+        return "texts=$texts descs=$descs"
     }
 }

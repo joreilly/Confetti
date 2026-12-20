@@ -355,8 +355,7 @@ fun SpeakerCardSlot(
         identity = speaker.id,
         // A card made for this speaker, where the catalog has one (a design tagged speaker=<id>).
         specific = listOf(mapOf(ConferenceSeries.SPEAKER_TAG to speaker.id)),
-        // Apart, as Confetti's own cards are (each a Card with 8dp around it): the designs fill their cell.
-        modifier = Modifier.fillMaxWidth().padding(4.dp),
+        modifier = Modifier.fillMaxWidth(),
         actions = mapOf(SpeakerContract.open to { _ -> onOpen() }),
         fallback = fallback,
     )

@@ -20,6 +20,9 @@ interface ConferenceComponent : BackHandlerOwner {
     val conference: String
     val conferenceThemeColor: String?
 
+    fun currentHomeTab(): HomeTab =
+        (stack.value.active.instance as? Child.Home)?.component?.currentTab() ?: HomeTab.Sessions
+
     fun onBackClicked()
     fun onBackClicked(toIndex: Int)
 
@@ -44,6 +47,7 @@ class DefaultConferenceComponent(
     private val onSignIn: () -> Unit,
     private val settingsComponent: SettingsComponent?,
     initialSessionId: String? = null,
+    private val initialTab: HomeTab = HomeTab.Sessions,
 ) : ConferenceComponent, ComponentContext by componentContext {
 
     private val navigation = StackNavigation<Config>()
@@ -81,6 +85,7 @@ class DefaultConferenceComponent(
                         onShowAgent = { navigation.push(Config.Agent) },
                         onVenueSelected = { navigation.push(Config.Venue) },
                         onShowSearch = { navigation.push(Config.Search) },
+                        initialTab = initialTab,
                     )
                 )
 

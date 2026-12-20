@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.ui.speakers
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -58,11 +59,13 @@ fun SpeakerGridView(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(components.speakerGridMinCellWidth(conference)),
         contentPadding = PaddingValues(
-            start = 12.dp,
-            top = 12.dp,
-            end = 12.dp,
-            bottom = 12.dp + LocalBottomNavigationPadding.current
+            start = 16.dp,
+            top = 16.dp,
+            end = 16.dp,
+            bottom = 16.dp + LocalBottomNavigationPadding.current
         ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         content = {
             items(speakers) { speaker ->
                 components.SpeakerCard(SpeakerCardModel(conference, speaker, navigateToSpeaker))
@@ -76,7 +79,6 @@ fun SpeakerGridView(
 fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> Unit) {
     Card(
         modifier = Modifier
-            .padding(8.dp)
             .fillMaxWidth()
             .clickable { navigateToSpeaker(speaker.id) },
         shape = MaterialTheme.shapes.medium,

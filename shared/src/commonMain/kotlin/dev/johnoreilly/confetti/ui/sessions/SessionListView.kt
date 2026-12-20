@@ -160,7 +160,7 @@ fun SessionListView(
                                     // lazy list skips a first item with no height, so the agenda
                                     // would keep the next one at the top and open scrolled past
                                     // the header once it draws.
-                                    Box(modifier = Modifier.heightIn(min = 1.dp).padding(horizontal = 16.dp)) {
+                                    Box(modifier = Modifier.heightIn(min = 1.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
                                         components.ConferenceHeader(uiState)
                                     }
                                 }
@@ -178,7 +178,7 @@ fun SessionListView(
                                     components.SectionHeader(uiState.conference, startTime, ConfettiIcons.AccessTime)
                                 }
 
-                                itemsIndexed(sessions) { index, session ->
+                                itemsIndexed(sessions) { _, session ->
                                     val card = SessionCardModel(
                                         conference = uiState.conference,
                                         session = session,
@@ -193,11 +193,8 @@ fun SessionListView(
                                         onNavigateToSignIn = onNavigateToSignIn,
                                         speakerSelected = speakerSelected,
                                     )
-                                    components.SessionCard(card)
-                                    val isCurrentBreak = session.isBreak() || session.isService()
-                                    val isNextBreak = index < sessions.lastIndex && (sessions[index + 1].isBreak() || sessions[index + 1].isService())
-                                    if (index < sessions.lastIndex && !isCurrentBreak && !isNextBreak) {
-                                        HorizontalDivider()
+                                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                                        components.SessionCard(card)
                                     }
                                 }
                             }

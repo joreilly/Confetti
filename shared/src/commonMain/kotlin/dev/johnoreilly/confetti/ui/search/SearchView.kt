@@ -203,27 +203,24 @@ private fun LazyListScope.sessionItems(
             components.SectionHeader(conference, stringResource(Res.string.sessions), Icons.Filled.Event)
         }
     }
-    itemsIndexed(sessions) { index, session ->
-        components.SessionCard(
-            SessionCardModel(
-                conference = conference,
-                session = session,
-                now = null,
-                isBookmarked = bookmarks.contains(session.id),
-                isLoggedIn = isLoggedIn,
-                trackColor = null,
-                tags = session.listTags(),
-                sessionSelected = navigateToSession,
-                addBookmark = addBookmark,
-                removeBookmark = removeBookmark,
-                onNavigateToSignIn = onSignIn,
-                speakerSelected = navigateToSpeaker,
+    itemsIndexed(sessions) { _, session ->
+        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+            components.SessionCard(
+                SessionCardModel(
+                    conference = conference,
+                    session = session,
+                    now = null,
+                    isBookmarked = bookmarks.contains(session.id),
+                    isLoggedIn = isLoggedIn,
+                    trackColor = null,
+                    tags = session.listTags(),
+                    sessionSelected = navigateToSession,
+                    addBookmark = addBookmark,
+                    removeBookmark = removeBookmark,
+                    onNavigateToSignIn = onSignIn,
+                    speakerSelected = navigateToSpeaker,
+                )
             )
-        )
-        val isCurrentBreak = session.isBreak() || session.isService()
-        val isNextBreak = index < sessions.lastIndex && (sessions[index + 1].isBreak() || sessions[index + 1].isService())
-        if (index < sessions.lastIndex && !isCurrentBreak && !isNextBreak) {
-            HorizontalDivider()
         }
     }
 }

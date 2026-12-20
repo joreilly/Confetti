@@ -650,6 +650,39 @@ class LiveryComponentsTest {
         assertEquals(base.labelSmall, type.labelSmall)
     }
 
+    @Test fun halloweenSeasonAppliesColoursShapesAndTypographyOnBaseConference() {
+        // 2026-10-31T00:00:00Z — inside halloween_2026 (2026-10-25..2026-11-02).
+        val halloweenStyling = confettiLiveryStyling(
+            context = ApplicationProvider.getApplicationContext(),
+            httpClient = liveryHttpClient(OkHttpClient()),
+            analytics = analytics,
+            clock = ee.schimke.livery.client.Clock { 1793404800000L },
+            refresh = false,
+        )
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY },
+            native = NativeComponents(),
+            livery = { LiveryComponents(halloweenStyling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        var scheme: androidx.compose.material3.ColorScheme? = null
+        var shapes: androidx.compose.material3.Shapes? = null
+        var type: Typography? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                components.ConferenceTheme("fosdem2025", null) {
+                    scheme = MaterialTheme.colorScheme
+                    shapes = MaterialTheme.shapes
+                    type = MaterialTheme.typography
+                }
+            }
+        }
+        compose.waitUntil(10_000) { type?.headlineMedium?.fontFamily == FontFamily.Serif }
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFDB4000), requireNotNull(scheme).primary)
+        assertEquals(androidx.compose.foundation.shape.RoundedCornerShape(androidx.compose.ui.unit.Dp(4f)), requireNotNull(shapes).medium)
+        assertEquals(FontFamily.Serif, requireNotNull(type).displayLarge.fontFamily)
+        assertEquals(FontFamily.SansSerif, requireNotNull(type).bodyLarge.fontFamily)
+    }
+
     /**
      * A card that appears after another like it has drawn (one scrolled in during a fling) draws
      * its design on its first frame, from the choice the first one made, never Confetti's row

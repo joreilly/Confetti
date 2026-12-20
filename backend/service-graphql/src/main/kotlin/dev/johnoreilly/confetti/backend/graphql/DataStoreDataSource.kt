@@ -110,7 +110,11 @@ class DataStoreDataSource(private val conf: String, private val uid: String? = n
     }
 
     override fun speaker(id: String): Speaker {
-        return datastore.readSpeaker(conf, id).toSpeaker()
+        return speakerOrNull(id) ?: throw NoSuchElementException("No speaker '$id' in conference '$conf'")
+    }
+
+    fun speakerOrNull(id: String): Speaker? {
+        return datastore.readSpeaker(conf, id)?.toSpeaker()
     }
 
     override fun deleteUserData() {

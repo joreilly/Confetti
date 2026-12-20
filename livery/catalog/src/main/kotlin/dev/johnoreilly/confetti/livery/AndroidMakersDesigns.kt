@@ -37,6 +37,7 @@ import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.ri
 import ee.schimke.composeai.rccreation.compose.state.rs
 import ee.schimke.composeai.rccreation.compose.state.max
+import ee.schimke.composeai.rccreation.compose.state.min
 import ee.schimke.composeai.rccreation.compose.state.sin
 import kotlin.math.sqrt
 
@@ -108,7 +109,7 @@ fun AndroidMakersHeader() {
                 ))
                 // Paris: the Eiffel Tower in the corner, behind the copy, sparkling on the hour after dark.
                 .drawWithContent {
-                    eiffelTower(c.primary.copy(alpha = 0.28f.rf))
+                    eiffelTower(c.primary.copy(alpha = 0.28f.rf), bright = c.primary.copy(alpha = 0.5f.rf))
                     drawContent()
                 }
                 .padding(start = 20.rdp, top = 16.rdp, end = 20.rdp, bottom = 20.rdp),
@@ -433,7 +434,7 @@ private val EiffelTowerPath = RemotePath(64).apply {
 
 /** Where the lights sit on the tower, in the same 60 × 100 dp box. */
 private val TowerLights: List<Pair<Float, Float>> = kotlin.random.Random(1889).let { r ->
-    List(26) {
+    List(40) {
         // Weighted to the wide base, like the real tower's 20,000 bulbs.
         val y = 6f + 92f * sqrt(r.nextFloat())
         val half = 1.5f + (y / 100f) * (y / 100f) * 22f
@@ -449,19 +450,28 @@ private fun towerSparkles(): RemoteBoolean {
     return afterDark and minute.isLessThan(5.ri)
 }
 
-/** The tower in [color] in the bottom-end corner, with twinkling lights while [towerSparkles]. */
-private fun RemoteDrawScope.eiffelTower(color: RemoteColor) {
+/**
+ * The tower in the bottom-end corner, in [color] ([bright] while [towerSparkles], with flashing
+ * golden lights). Sized to the header: 100 dp tall at most, less on a short one.
+ */
+private fun RemoteDrawScope.eiffelTower(color: RemoteColor, bright: RemoteColor) {
     val dp = 1.rdp.toPx()
     val t = RemoteTimeVariables.animationTime
-    val sparkling = towerSparkles().select(1f.rf, 0f.rf)
-    translate(width - dp * 72f, height - dp * 108f) {
-        scale(dp, RemoteOffset(0f.rf, 0f.rf)) {
-            drawPath(EiffelTowerPath, RemotePaint { this.color = color })
+    val on = towerSparkles()
+    val sparkling = on.select(1f.rf, 0f.rf)
+    // The tower's box is 100 dp tall: fit it to the header, less 16 dp of margin.
+    val fit = min((height / dp - 16f) / 100f, 1f)
+    val unit = dp * fit
+    translate(width - unit * 60f - dp * 12f, height - unit * 100f - dp * 8f) {
+        scale(unit, RemoteOffset(0f.rf, 0f.rf)) {
+            drawPath(EiffelTowerPath, RemotePaint { this.color = on.select(bright, color) })
             for ((i, light) in TowerLights.withIndex()) {
-                // Each bulb flashes on its own beat: only the top of its sine wave draws.
-                val flash = (sin(t * (9f + i % 5) + i * 2.3f) - 0.35f) * 1.6f
-                val r = max(flash, 0f) * 1.7f * sparkling
-                drawCircle(RemotePaint { this.color = tint(Color(0xFFFFD54F), 1f) }, r, RemoteOffset(light.first.rf, light.second.rf))
+                // Each bulb flashes on its own beat, lit for about a third of it.
+                val flash = (sin(t * (7f + i % 5) + i * 2.3f) - 0.15f) * 1.4f
+                val r = max(flash, 0f) * 2.2f * sparkling
+                // A soft glow, then the bulb.
+                drawCircle(RemotePaint { this.color = tint(Color(0xFFFFE082), 0.35f) }, r * 1.9f, RemoteOffset(light.first.rf, light.second.rf))
+                drawCircle(RemotePaint { this.color = tint(Color(0xFFFFF8E1), 1f) }, r, RemoteOffset(light.first.rf, light.second.rf))
             }
         }
     }

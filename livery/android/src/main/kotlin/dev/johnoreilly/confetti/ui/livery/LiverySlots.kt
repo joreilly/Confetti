@@ -36,6 +36,8 @@ import dev.johnoreilly.confetti.livery.SpeakerContract
 import dev.johnoreilly.confetti.livery.SpeakerHeaderContract
 import dev.johnoreilly.confetti.livery.TitleContract
 import dev.johnoreilly.confetti.ui.LocalDynamicColorInUse
+import ee.schimke.livery.compose.material3.ResolvedLiveryTheme
+import ee.schimke.livery.compose.material3.rememberLiveryTheme
 import ee.schimke.livery.compose.material3.toLiveryTheme
 import ee.schimke.livery.client.ActionRouter
 import ee.schimke.livery.client.Bindings
@@ -434,6 +436,26 @@ class LiveryStyling(
                 packs[dark] = value
             }
         }.value
+
+        /**
+         * Resolves the active Material 3 theme pack (colours, shapes, typography, and catalog
+         * fonts) for [dark] and [conference], including any active seasonal theme from
+         * [experiments] and reevaluating automatically at season schedule boundaries.
+         */
+        @Composable
+        fun rememberResolvedTheme(dark: Boolean, conference: String): ResolvedLiveryTheme? {
+            val host = remember(this) {
+                LiveryHost(
+                    repository = repository,
+                    actions = ActionRouter(handlers = emptyMap(), events = EventSink {}, clock = clock),
+                    events = EventSink {},
+                    clock = clock,
+                    resources = resources,
+                )
+            }
+            val facts = remember(deviceFacts, conference) { deviceFacts + ConferenceSeries.facts(conference) }
+            return rememberLiveryTheme(host = host, darkTheme = dark, experiments = experiments, facts = facts)
+        }
 
         /**
          * The series' design for [contract]; with [tags], only one tagged for them too (a keynote's).

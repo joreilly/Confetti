@@ -45,27 +45,55 @@ internal fun LiveryConferenceTheme(
     themeColor: String?,
     content: @Composable () -> Unit,
 ) {
-    if (catalog == null || catalog.series == ConferenceSeries.BASE) {
+    if (catalog == null) {
         return native.ConferenceTheme(conference, themeColor) {
             CompositionLocalProvider(LocalSlotsFollowMaterial provides true, content = content)
         }
     }
-    val light = catalog.rememberThemePack(dark = false)
-    val dark = catalog.rememberThemePack(dark = true)
-    val font = catalog.rememberBrandFont()
-    // The light pack's primary is the brand's hue in both modes: the scheme picks its tones.
-    native.ConferenceTheme(conference, light?.color(ThemeRoles.PRIMARY)?.toSeed() ?: themeColor) {
-        val scheme = MaterialTheme.colorScheme
-        val typography = MaterialTheme.typography
-        // The user's wallpaper colours win; the brand's face still applies.
-        val pack = when {
-            LocalDynamicColorInUse.current -> null
-            scheme.surface.luminance() < 0.5f -> dark
-            else -> light
+    val light = catalog.rememberResolvedTheme(dark = false, conference = conference)
+    val dark = catalog.rememberResolvedTheme(dark = true, conference = conference)
+    val isSeasonal = light?.experiments?.isNotEmpty() == true || dark?.experiments?.isNotEmpty() == true
+    if (catalog.series == ConferenceSeries.BASE && !isSeasonal) {
+        return native.ConferenceTheme(conference, themeColor) {
+            CompositionLocalProvider(LocalSlotsFollowMaterial provides true, content = content)
         }
-        val branded = remember(scheme, pack) { pack?.let(scheme::withThemePack) ?: scheme }
-        val type = remember(typography, font) { font?.let(typography::withHeadingFamily) ?: typography }
-        MaterialTheme(colorScheme = branded, typography = type, shapes = MaterialTheme.shapes, content = content)
+    }
+    val fallbackBrandFont = if (catalog.series != ConferenceSeries.BASE) catalog.rememberBrandFont() else null
+    // The light pack's primary is the brand's (or season's) hue in both modes: the scheme picks its tones.
+    native.ConferenceTheme(conference, light?.bindings?.color(ThemeRoles.PRIMARY)?.toSeed() ?: themeColor) {
+        val scheme = MaterialTheme.colorScheme
+        val shapes = MaterialTheme.shapes
+        val typography = MaterialTheme.typography
+        val resolved = if (scheme.surface.luminance() < 0.5f) dark else light
+        // The user's wallpaper colours win; shapes and typography still apply.
+        val branded = remember(scheme, resolved, LocalDynamicColorInUse.current) {
+            if (LocalDynamicColorInUse.current || resolved == null) scheme
+            else resolved.applyTo(scheme, surfaceIsCard = true)
+        }
+        val themedShapes = remember(shapes, resolved) {
+            resolved?.applyTo(shapes) ?: shapes
+        }
+        val themedTypography = remember(typography, resolved, fallbackBrandFont) {
+            val fromPack = resolved?.applyTo(typography)
+            when {
+                fromPack != null && fromPack != typography -> fromPack
+                fallbackBrandFont != null -> typography.withHeadingFamily(fallbackBrandFont)
+                else -> typography
+            }
+        }
+        val inner: @Composable () -> Unit = {
+            MaterialTheme(
+                colorScheme = branded,
+                shapes = themedShapes,
+                typography = themedTypography,
+                content = content,
+            )
+        }
+        if (isSeasonal && catalog.series == ConferenceSeries.BASE) {
+            CompositionLocalProvider(LocalSlotsFollowMaterial provides true, content = inner)
+        } else {
+            inner()
+        }
     }
 }
 

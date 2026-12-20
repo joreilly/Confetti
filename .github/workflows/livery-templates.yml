@@ -194,7 +194,7 @@ jobs:
       source-artifact: catalog-${{ matrix.series }}
       base-artifact: catalog-${{ matrix.series }}-base
       name: ${{ matrix.series }}
-      livery-version: 0.38.0
+      livery-version: 0.40.0
       previews: true
       # Report-only checks on what the previews draw: text cut mid-line (error) or ended in "…"
       # (warning), each marked when the base drew it too. They never fail the review.

@@ -26,11 +26,29 @@ class BaselineProfile {
     }
 
     @Test
-    fun profile() {
+    fun startup() {
         baselineRule.collect(
-            packageName = "dev.johnoreilly.confetti"
+            packageName = "dev.johnoreilly.confetti",
+            includeInStartupProfile = true,
         ) {
+            pressHome()
             startActivityAndWait()
+        }
+    }
+
+    @Test
+    fun browse() {
+        baselineRule.collect(
+            packageName = "dev.johnoreilly.confetti",
+        ) {
+            pressHome()
+            startActivityAndWait()
+            val width = device.displayWidth
+            val height = device.displayHeight
+            device.swipe(width / 2, height * 3 / 4, width / 2, height / 4, 20)
+            device.waitForIdle()
+            device.swipe(width / 2, height / 4, width / 2, height * 3 / 4, 20)
+            device.waitForIdle()
         }
     }
 }

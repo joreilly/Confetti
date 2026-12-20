@@ -19,22 +19,38 @@ class BaselineProfile {
     val baselineRule = BaselineProfileRule()
 
     @Test
+    fun startup() {
+        baselineRule.collect(
+            packageName = "dev.johnoreilly.confetti",
+            includeInStartupProfile = true,
+        ) {
+            pressHome()
+            startActivityAndWait()
+        }
+    }
+
+    @Test
     fun openAndScroll() {
         baselineRule.collect(
-            packageName = "dev.johnoreilly.confetti"
+            packageName = "dev.johnoreilly.confetti",
         ) {
             pressHome()
             startActivityAndWait()
 
-            // Only shown on first launch; later iterations go straight to the conference list
+            // Only shown on first launch; retry once in case the animated onboarding swallows the first tap.
             device.wait(Until.findObject(By.text("Skip")), 5_000)?.click()
+            if (device.wait(Until.hasObject(By.text("Welcome to Confetti")), 2_000)) {
+                device.findObject(By.text("Skip"))?.click()
+            }
 
-            val conferenceList = device.wait(Until.findObject(By.scrollable(true)), 30_000)
-                ?: error("Conference list didn't load")
-            conferenceList.children.first().click()
-
-            // The schedule's day tabs, e.g. "20 May, 2026"
-            device.wait(Until.hasObject(By.text(Pattern.compile("\\d{2} \\w+, \\d{4}"))), 30_000)
+            // On later iterations the selected conference is already saved and the app opens straight to Schedule.
+            val dayTabPattern = Pattern.compile("\\d{2} \\w+, \\d{4}")
+            if (!device.wait(Until.hasObject(By.text(dayTabPattern)), 5_000)) {
+                val conferenceList = device.wait(Until.findObject(By.scrollable(true)), 60_000)
+                    ?: error("Conference list didn't load")
+                conferenceList.children.first().click()
+                device.wait(Until.hasObject(By.text(dayTabPattern)), 30_000)
+            }
 
             device.wait(Until.findObject(By.scrollable(true)), 10_000)?.let { device.downUp(it) }
         }

@@ -73,6 +73,8 @@ fun DroidconHeader() {
                 Glow(c.primary.copy(alpha = 0.2f.rf), x = 320f, y = 30f, radius = 200f, periodSeconds = 32f),
                 Glow(c.tertiary.copy(alpha = 0.16f.rf), x = 40f, y = 240f, radius = 190f, periodSeconds = 24f, phase = 3f),
             ))
+            // Snow over the holidays (LiveryEffects.kt), in the terminal green.
+            .snowfall(c.primary.copy(alpha = 0.35f.rf))
             .border(1.rdp, c.primary, RemoteRoundedCornerShape(8.rdp))
             .padding(20.rdp),
         verticalArrangement = RemoteArrangement.spacedBy(6.rdp),

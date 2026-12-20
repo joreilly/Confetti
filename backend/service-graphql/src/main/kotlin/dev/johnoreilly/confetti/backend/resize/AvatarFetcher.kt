@@ -35,7 +35,8 @@ class AvatarFetcher(
     suspend fun resize(conference: String, speakerId: String, size: AvatarSize): ServerResponse {
         val dataSource = DataStoreDataSource(conference)
 
-        val speaker = dataSource.speaker(speakerId)
+        // Old speaker ids (from before a re-import) and crawlers guessing URLs are a 404, not a crash.
+        val speaker = dataSource.speakerOrNull(speakerId) ?: return notFound().buildAndAwait()
         val url = speaker.photoUrl ?: return notFound().buildAndAwait()
 
         return client.get().uri(URI.create(url)).exchangeToMono { response ->

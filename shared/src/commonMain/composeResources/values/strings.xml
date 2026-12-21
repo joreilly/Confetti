@@ -52,6 +52,14 @@
     <string name="agent_placeholder">Ask about sessions or speakers…</string>
     <string name="agent_send">Send</string>
     <string name="agent_restart">Restart chat</string>
+    <string name="agent_suggestions">Try</string>
+    <string name="agent_suggestion_topic">Any talks about Compose?</string>
+    <string name="agent_suggestion_day">What's on the first day?</string>
+    <string name="agent_suggestion_speaker">Who is speaking about AI?</string>
+    <plurals name="agent_tool_calls">
+        <item quantity="one">Called %1$d tool</item>
+        <item quantity="other">Called %1$d tools</item>
+    </plurals>
     <string name="install_wear">Install on Wear</string>
     <string name="choose_conference">Choose Conference</string>
     <string name="search_placeholder">What are you looking for?</string>

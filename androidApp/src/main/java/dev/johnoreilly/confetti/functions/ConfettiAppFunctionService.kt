@@ -20,6 +20,7 @@ import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -40,6 +41,9 @@ import java.time.LocalDateTime
 abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinComponent {
     private companion object {
         const val TAG = "ConfettiAppFunctions"
+        // Small: the on-device agent's model has a short context, and the user wants a few picks.
+        const val DEFAULT_RESULT_LIMIT = 5
+        const val MAX_RESULT_LIMIT = 20
     }
 
     private val repository: ConfettiRepository by inject()
@@ -128,23 +132,124 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinCompon
     @AppFunctionDeclaration(isDescribedByKDoc = true)
     suspend fun listSpeakers(conferenceId: String? = null): List<SpeakerProfileResponse> =
         logged("listSpeakers", "conferenceId" to conferenceId) {
+            speakerDetails(resolveConference(conferenceId)).map { it.toProfileResponse() }
+        }
+
+    /**
+     * Searches a conference's sessions by keywords, best matches first. Prefer this to
+     * [listSessions] when looking for sessions on a topic, by a speaker or on a day.
+     *
+     * @param query Keywords to look for in session titles, tags, speaker names and descriptions,
+     *   for example "Compose testing". Use an empty string to list sessions in time order.
+     * @param conferenceId ID of the conference, as returned in [ConferenceResponse.id].
+     *   Defaults to the conference selected in the app.
+     * @param day Only sessions on this date, as an ISO-8601 date from [ConferenceResponse.days]
+     *   (for example "2026-12-10"). Defaults to every day.
+     * @param limit Maximum number of sessions to return, from 1 to 20. Defaults to 5.
+     * @return The matching sessions, without their descriptions: use [getSession] for one's details.
+     */
+    @AppFunctionDeclaration(isDescribedByKDoc = true)
+    suspend fun searchSessions(
+        query: String,
+        conferenceId: String? = null,
+        day: String? = null,
+        limit: Int? = null,
+    ): List<SessionSummaryResponse> =
+        logged("searchSessions", "conferenceId" to conferenceId, "day" to day, "limit" to limit?.toString()) {
+            val sessions = sessionDetails(resolveConference(conferenceId))
+                .filter { day.isNullOrBlank() || it.startsAt.date.toString() == day.trim() }
+            sessions
+                .rankByQuery(query) { session ->
+                    listOf(
+                        session.title weighted 3,
+                        session.tags.joinToString(" ") weighted 3,
+                        session.speakers.joinToString(" ") { it.sessionSpeakerDetails.name } weighted 3,
+                        session.sessionDescription weighted 1,
+                    )
+                }
+                .take(limit.toResultLimit())
+                .map { it.toSummaryResponse() }
+        }
+
+    /**
+     * Gets the full details of one session, including its description.
+     *
+     * @param sessionId ID of the session, as returned in [SessionSummaryResponse.id].
+     * @param conferenceId ID of the conference the session is in, as returned in
+     *   [ConferenceResponse.id]. Defaults to the conference selected in the app.
+     * @return The session.
+     */
+    @AppFunctionDeclaration(isDescribedByKDoc = true)
+    suspend fun getSession(sessionId: String, conferenceId: String? = null): SessionResponse =
+        logged("getSession", "sessionId" to sessionId, "conferenceId" to conferenceId) {
             val conference = resolveConference(conferenceId)
-            repository.conferenceData(conference.id, conference.fetchPolicy)
-                .requireData("speakers")
-                .speakers.nodes.map {
-                val speaker = it.speakerDetails
-                SpeakerProfileResponse(
-                    id = speaker.id,
-                    name = speaker.name,
-                    company = speaker.company,
-                    tagline = speaker.tagline,
-                    city = speaker.city,
-                    bio = speaker.bio,
-                    photoUrl = speaker.photoUrl,
-                    sessionIds = speaker.sessions.map { session -> session.id },
-                    links = speaker.socials.map { social -> LinkResponse(name = social.name, url = social.url) },
+            val user = authentication.currentUser.value
+            val data = repository.sessions(conference.id, user?.uid, user, conference.fetchPolicy)
+                .requireData("sessions")
+            val session = data.sessions.nodes.firstOrNull { it.sessionDetails.id == sessionId }
+                ?: throw AppFunctionElementNotFoundException(
+                    "No session with ID '$sessionId'. Use searchSessions to find session IDs."
                 )
-            }
+            session.sessionDetails.toResponse(data.config.timezone)
+        }
+
+    /**
+     * Searches a conference's speakers by keywords, best matches first. Prefer this to
+     * [listSpeakers] when looking for a speaker by name, company or topic.
+     *
+     * @param query Keywords to look for in speaker names, companies, taglines and bios, for
+     *   example "Google" or "Kotlin".
+     * @param conferenceId ID of the conference, as returned in [ConferenceResponse.id].
+     *   Defaults to the conference selected in the app.
+     * @param limit Maximum number of speakers to return, from 1 to 20. Defaults to 5.
+     * @return The matching speakers, with the titles of their sessions but without their bios:
+     *   use [getSpeaker] for one's details.
+     */
+    @AppFunctionDeclaration(isDescribedByKDoc = true)
+    suspend fun searchSpeakers(
+        query: String,
+        conferenceId: String? = null,
+        limit: Int? = null,
+    ): List<SpeakerSummaryResponse> =
+        logged("searchSpeakers", "conferenceId" to conferenceId, "limit" to limit?.toString()) {
+            speakerDetails(resolveConference(conferenceId))
+                .rankByQuery(query) { speaker ->
+                    listOf(
+                        speaker.name weighted 3,
+                        speaker.company weighted 2,
+                        speaker.tagline weighted 1,
+                        speaker.bio weighted 1,
+                    )
+                }
+                .take(limit.toResultLimit())
+                .map { speaker ->
+                    SpeakerSummaryResponse(
+                        id = speaker.id,
+                        name = speaker.name,
+                        company = speaker.company,
+                        tagline = speaker.tagline,
+                        sessions = speaker.sessions.map { SessionTitleResponse(id = it.id, title = it.title) },
+                    )
+                }
+        }
+
+    /**
+     * Gets the full profile of one speaker, including their bio and links.
+     *
+     * @param speakerId ID of the speaker, as returned in [SpeakerSummaryResponse.id].
+     * @param conferenceId ID of the conference, as returned in [ConferenceResponse.id].
+     *   Defaults to the conference selected in the app.
+     * @return The speaker.
+     */
+    @AppFunctionDeclaration(isDescribedByKDoc = true)
+    suspend fun getSpeaker(speakerId: String, conferenceId: String? = null): SpeakerProfileResponse =
+        logged("getSpeaker", "speakerId" to speakerId, "conferenceId" to conferenceId) {
+            speakerDetails(resolveConference(conferenceId))
+                .firstOrNull { it.id == speakerId }
+                ?.toProfileResponse()
+                ?: throw AppFunctionElementNotFoundException(
+                    "No speaker with ID '$speakerId'. Use searchSpeakers to find speaker IDs."
+                )
         }
 
     /**
@@ -207,7 +312,12 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinCompon
         fun elapsed() = SystemClock.elapsedRealtime() - start
         return try {
             withContext(Dispatchers.IO) { block() }.also { result ->
-                val summary = if (result is Collection<*>) "${result.size} items" else result.toString()
+                val summary = when (result) {
+                    is Collection<*> -> "${result.size} items"
+                    is String, is Boolean -> result.toString()
+                    // A whole session or speaker: its type is enough, not its text.
+                    else -> result?.let { it::class.simpleName }
+                }
                 Log.i(TAG, "$call returned $summary in ${elapsed()}ms")
             }
         } catch (e: CancellationException) {
@@ -244,6 +354,20 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinCompon
         }
         return TargetConference(conferenceId, FetchPolicy.NetworkFirst)
     }
+
+    private suspend fun sessionDetails(conference: TargetConference): List<SessionDetails> {
+        val user = authentication.currentUser.value
+        return repository.sessions(conference.id, user?.uid, user, conference.fetchPolicy)
+            .requireData("sessions")
+            .sessions.nodes.map { it.sessionDetails }
+    }
+
+    private suspend fun speakerDetails(conference: TargetConference): List<SpeakerDetails> =
+        repository.conferenceData(conference.id, conference.fetchPolicy)
+            .requireData("speakers")
+            .speakers.nodes.map { it.speakerDetails }
+
+    private fun Int?.toResultLimit(): Int = (this ?: DEFAULT_RESULT_LIMIT).coerceIn(1, MAX_RESULT_LIMIT)
 
     private suspend fun conferences(): List<GetConferencesQuery.Conference> =
         repository.conferences(FetchPolicy.CacheFirst).requireData("the conference list").conferences
@@ -297,6 +421,30 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinCompon
         recordingUrl = recordingUrl,
     )
 
+    private fun SessionDetails.toSummaryResponse() = SessionSummaryResponse(
+        id = id,
+        title = title,
+        startsAt = startsAt.toJavaLocalDateTime(),
+        endsAt = endsAt.toJavaLocalDateTime(),
+        room = room?.name,
+        speakers = speakers.map {
+            SpeakerNameResponse(id = it.sessionSpeakerDetails.id, name = it.sessionSpeakerDetails.name)
+        },
+        tags = tags,
+    )
+
+    private fun SpeakerDetails.toProfileResponse() = SpeakerProfileResponse(
+        id = id,
+        name = name,
+        company = company,
+        tagline = tagline,
+        city = city,
+        bio = bio,
+        photoUrl = photoUrl,
+        sessionIds = sessions.map { it.id },
+        links = socials.map { LinkResponse(name = it.name, url = it.url) },
+    )
+
     private fun GetConferencesQuery.Conference.toResponse() = ConferenceResponse(
         id = id,
         name = name,
@@ -332,6 +480,58 @@ data class SessionResponse(
     val language: String?,
     /** Link to a recording of the session, once one is published. */
     val recordingUrl: String?,
+)
+
+/** A session found by a search, without its description. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class SessionSummaryResponse(
+    /** Unique ID of the session, passed to getSession or used to add or remove a bookmark. */
+    val id: String,
+    /** Title of the session. */
+    val title: String,
+    /** Start time, local to the conference. */
+    val startsAt: LocalDateTime,
+    /** End time, local to the conference. */
+    val endsAt: LocalDateTime,
+    /** Name of the room the session is in, if known. */
+    val room: String?,
+    /** The people presenting the session. */
+    val speakers: List<SpeakerNameResponse>,
+    /** Topic tags, for example "Kotlin" or "AI/ML". */
+    val tags: List<String>,
+)
+
+/** A speaker found by a search, without their bio. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class SpeakerSummaryResponse(
+    /** Unique ID of the speaker, passed to getSpeaker. */
+    val id: String,
+    /** Full name of the speaker. */
+    val name: String,
+    /** Company or organisation the speaker works for, if known. */
+    val company: String?,
+    /** Short description of the speaker, if provided. */
+    val tagline: String?,
+    /** The sessions the speaker presents. */
+    val sessions: List<SessionTitleResponse>,
+)
+
+/** A speaker's ID and name. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class SpeakerNameResponse(
+    /** Unique ID of the speaker, passed to getSpeaker. */
+    val id: String,
+    /** Full name of the speaker. */
+    val name: String,
+)
+
+/** A session's ID and title. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class SessionTitleResponse(
+    /** Unique ID of the session, passed to getSession. */
+    val id: String,
+    /** Title of the session. */
+    val title: String,
 )
 
 /** A person presenting a session. */

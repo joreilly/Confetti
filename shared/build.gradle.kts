@@ -1,6 +1,5 @@
 @file:Suppress("OPT_IN_USAGE")
 import com.codingfeline.buildkonfig.compiler.FieldSpec
-import java.util.Properties
 
 plugins {
     kotlin("multiplatform")
@@ -110,14 +109,6 @@ kotlin {
                 api("com.mikepenz:multiplatform-markdown-renderer-m3:0.46.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
 
-                implementation(libs.koog.agents)
-                implementation(libs.koog.prompt.executor.llms.all)
-                implementation(libs.koog.prompt.executor.google.client)
-                implementation(libs.koog.http.client.ktor)
-                implementation(libs.koog.embeddings.base)
-                implementation(libs.koog.rag.base)
-                implementation(libs.koog.rag.vector)
-                implementation(libs.okio)
 
                 api(libs.doistx.normalize)
             }
@@ -292,21 +283,7 @@ tasks.create("runJvmMain", JavaExec::class.java) {
 buildkonfig {
     packageName = "dev.johnoreilly.confetti"
 
-    val localPropsFile = rootProject.file("local.properties")
-    val localProperties = Properties()
-    if (localPropsFile.exists()) {
-        runCatching {
-            localProperties.load(localPropsFile.inputStream())
-        }.getOrElse {
-            it.printStackTrace()
-        }
-    }
     defaultConfigs {
-        buildConfigField(
-            FieldSpec.Type.STRING,
-            "GEMINI_API_KEY",
-            localProperties["gemini_api_key"]?.toString() ?: ""
-        )
         buildConfigField(
             FieldSpec.Type.STRING,
             "VERSION_NAME",

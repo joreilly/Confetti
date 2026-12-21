@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,6 +56,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.animation.core.*
 import dev.johnoreilly.confetti.ui.component.FullScreenPhotoDialog
 import dev.chrisbanes.haze.HazeState
@@ -81,11 +84,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.model.rememberMarkdownState
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.agent_placeholder
 import confetti.shared.generated.resources.agent_restart
 import confetti.shared.generated.resources.agent_send
+import confetti.shared.generated.resources.agent_suggestion_day
+import confetti.shared.generated.resources.agent_suggestion_speaker
+import confetti.shared.generated.resources.agent_suggestion_topic
+import confetti.shared.generated.resources.agent_suggestions
+import confetti.shared.generated.resources.agent_tool_calls
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -132,11 +142,19 @@ fun ConferenceAgentView(
 
     val targetIndex = if (state.isLoading) renderMessages.size else renderMessages.lastIndex
 
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val ask = { question: String ->
+        shouldAutoScroll = true
+        // Put the keyboard away once a question is asked: left open, it covers most of the
+        // answer.
+        keyboard?.hide()
+        focusManager.clearFocus()
+        component.updateInputText(question)
+        component.sendMessage()
+    }
     val onSend = {
-        if (state.inputText.isNotBlank()) {
-            shouldAutoScroll = true
-            component.sendMessage()
-        }
+        if (state.inputText.isNotBlank()) ask(state.inputText)
     }
 
     LaunchedEffect(Unit) {
@@ -146,6 +164,15 @@ fun ConferenceAgentView(
     LaunchedEffect(renderMessages.size, state.isLoading, inputBarHeightDp) {
         if (targetIndex >= 0 && shouldAutoScroll) {
             listState.animateScrollToItem(targetIndex)
+        }
+    }
+
+    // Follow a streaming answer as it grows, without animating: restarting an animation on
+    // every chunk of text made the list jitter.
+    val streamingAnswerLength = (state.messages.lastOrNull() as? ConferenceAgentComponent.Message.Agent)?.text?.length
+    LaunchedEffect(streamingAnswerLength) {
+        if (streamingAnswerLength != null && targetIndex >= 0 && shouldAutoScroll && !listState.isScrollInProgress) {
+            listState.scrollToItem(targetIndex)
         }
     }
 
@@ -170,10 +197,10 @@ fun ConferenceAgentView(
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center
             )
-            IconButton(onClick = { component.restartChat() }) {
+            IconButton(onClick = { component.restartChat() }, enabled = !state.isLoading) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
-                    contentDescription = "Clear Chat",
+                    contentDescription = stringResource(Res.string.agent_restart),
                 )
             }
         }
@@ -209,6 +236,15 @@ fun ConferenceAgentView(
                 if (state.isLoading) {
                     item {
                         TypingBubble()
+                    }
+                }
+
+                // Until the first question: a few to try, one per kind of tool.
+                if (state.isInputEnabled && !state.isLoading &&
+                    state.messages.none { it is ConferenceAgentComponent.Message.User }
+                ) {
+                    item {
+                        Suggestions(onPick = ask)
                     }
                 }
             }
@@ -250,8 +286,9 @@ fun ConferenceAgentView(
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,
                             keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Default,
+                            imeAction = ImeAction.Send,
                         ),
+                        keyboardActions = KeyboardActions(onSend = { onSend() }),
                         shape = ShapeDefaults.Large,
                         textStyle = MaterialTheme.typography.bodyLarge,
                         colors = TextFieldDefaults.colors(
@@ -379,7 +416,11 @@ private fun MessageBubble(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 when (message) {
-                    is ConferenceAgentComponent.Message.Agent -> Markdown(message.text)
+                    // The answer streams in and each change is re-parsed: retainState keeps the
+                    // last render on screen meanwhile, where the default blanks it to a loading
+                    // state, which made the answer flash.
+                    is ConferenceAgentComponent.Message.Agent ->
+                        Markdown(rememberMarkdownState(message.text, retainState = true))
                     is ConferenceAgentComponent.Message.Error ->
                         Text(message.text, color = MaterialTheme.colorScheme.onErrorContainer)
                     is ConferenceAgentComponent.Message.User -> Text(message.text)
@@ -444,7 +485,7 @@ private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             Text(
-                text = "🔧 Called ${group.toolCalls.size} tools",
+                text = "🔧 " + pluralStringResource(Res.plurals.agent_tool_calls, group.toolCalls.size, group.toolCalls.size),
                 color = MaterialTheme.colorScheme.outline,
                 style = MaterialTheme.typography.bodyMedium,
                 fontStyle = FontStyle.Italic,
@@ -480,6 +521,28 @@ private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun Suggestions(onPick: (String) -> Unit) {
+    Column(
+        modifier = Modifier.padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.agent_suggestions),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        listOf(
+            Res.string.agent_suggestion_topic,
+            Res.string.agent_suggestion_day,
+            Res.string.agent_suggestion_speaker,
+        ).forEach { resource ->
+            val suggestion = stringResource(resource)
+            SuggestionChip(onClick = { onPick(suggestion) }, label = { Text(suggestion) })
         }
     }
 }

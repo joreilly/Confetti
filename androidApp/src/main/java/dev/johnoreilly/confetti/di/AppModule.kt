@@ -8,6 +8,8 @@ import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.account.SignInProcess
+import dev.johnoreilly.confetti.agent.ConferenceAssistant
+import dev.johnoreilly.confetti.agent.MlKitConferenceAssistant
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
@@ -48,6 +50,8 @@ val appModule = module {
     single<WearSettingsSync> {
         WearSettingsSync(get(), get(), get())
     }
+
+    single<ConferenceAssistant> { MlKitConferenceAssistant(androidContext(), get()) }
 
     single<SignInProcess> {
         SignInProcess(

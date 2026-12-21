@@ -312,7 +312,12 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinCompon
         fun elapsed() = SystemClock.elapsedRealtime() - start
         return try {
             withContext(Dispatchers.IO) { block() }.also { result ->
-                val summary = if (result is Collection<*>) "${result.size} items" else result.toString()
+                val summary = when (result) {
+                    is Collection<*> -> "${result.size} items"
+                    is String, is Boolean -> result.toString()
+                    // A whole session or speaker: its type is enough, not its text.
+                    else -> result?.let { it::class.simpleName }
+                }
                 Log.i(TAG, "$call returned $summary in ${elapsed()}ms")
             }
         } catch (e: CancellationException) {
@@ -422,7 +427,9 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinCompon
         startsAt = startsAt.toJavaLocalDateTime(),
         endsAt = endsAt.toJavaLocalDateTime(),
         room = room?.name,
-        speakers = speakers.map { it.sessionSpeakerDetails.name },
+        speakers = speakers.map {
+            SpeakerNameResponse(id = it.sessionSpeakerDetails.id, name = it.sessionSpeakerDetails.name)
+        },
         tags = tags,
     )
 
@@ -488,8 +495,8 @@ data class SessionSummaryResponse(
     val endsAt: LocalDateTime,
     /** Name of the room the session is in, if known. */
     val room: String?,
-    /** Names of the people presenting the session. */
-    val speakers: List<String>,
+    /** The people presenting the session. */
+    val speakers: List<SpeakerNameResponse>,
     /** Topic tags, for example "Kotlin" or "AI/ML". */
     val tags: List<String>,
 )
@@ -507,6 +514,15 @@ data class SpeakerSummaryResponse(
     val tagline: String?,
     /** The sessions the speaker presents. */
     val sessions: List<SessionTitleResponse>,
+)
+
+/** A speaker's ID and name. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class SpeakerNameResponse(
+    /** Unique ID of the speaker, passed to getSpeaker. */
+    val id: String,
+    /** Full name of the speaker. */
+    val name: String,
 )
 
 /** A session's ID and title. */

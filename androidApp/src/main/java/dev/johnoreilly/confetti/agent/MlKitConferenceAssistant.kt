@@ -178,7 +178,8 @@ class MlKitConferenceAssistant(
             For a topic, a speaker's name or a day, call searchSessions with a few keywords as
             query (and day as an ISO date when the user names one). Try other keywords if it finds
             nothing. Call getSession for a session's description.
-            To find a speaker, call searchSpeakers; call getSpeaker for their bio.
+            For a speaker's bio, call getSpeaker with their ID from searchSessions or
+            searchSpeakers; never make up an ID. To find a speaker by name, call searchSpeakers.
             The user's bookmarks: listBookmarks, addBookmark and removeBookmark, with a session ID
             from searchSessions. They need the user to be signed in.
             Keep answers short. Name each session by its title, with its speakers, start time and

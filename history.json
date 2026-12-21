@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "da1e561d54c83bc1d74daeeea173ccc90de50caf",
+    "generatedFrom": "7f8caeec8c6266930502bd5f11326d9142deb3ba",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -3136,20 +3136,20 @@
             "path": "renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png",
             "versions": [
                 {
+                    "blob": "32523f331c9cf484f1e22f01e932777198e0b31a",
+                    "commit": "7f8caeec8c6266930502bd5f11326d9142deb3ba",
+                    "date": "2026-12-21T18:23:27Z",
+                    "sourceSha": "c4f9a6d8",
+                    "sinceCommit": "664821c0fff3d65e04ff5792786f8b16988190a4",
+                    "commits": 7,
+                    "occurrences": 7
+                },
+                {
                     "blob": "d6bb1c4e52c0ba12aba61c5659724afc94ddd7e4",
                     "commit": "da1e561d54c83bc1d74daeeea173ccc90de50caf",
                     "date": "2026-12-20T16:51:29Z",
                     "sourceSha": "7e86395f",
                     "sinceCommit": "757fd331e6c1257911362b041c26fca9166af404",
-                    "commits": 6,
-                    "occurrences": 6
-                },
-                {
-                    "blob": "32523f331c9cf484f1e22f01e932777198e0b31a",
-                    "commit": "11799db73db161d5ff1a1a54dc6f53d8763f6e55",
-                    "date": "2026-12-20T16:27:16Z",
-                    "sourceSha": "01ee5c9c",
-                    "sinceCommit": "664821c0fff3d65e04ff5792786f8b16988190a4",
                     "commits": 6,
                     "occurrences": 6
                 },
@@ -3218,9 +3218,9 @@
                     "commits": 1
                 }
             ],
-            "observations": 48,
+            "observations": 49,
             "unstable": true,
-            "flapCount": 38
+            "flapCount": 39
         },
         "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
             "path": "renders/livery:android/LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",

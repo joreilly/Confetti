@@ -38,6 +38,9 @@ class NextSessionProviderTest {
     private class Provider : NextSessionProvider() {
         suspend fun render(context: Context) = plan(context, WidgetSlot(7, 250, 120, capabilities(context)))
         fun tap(context: Context) = tapIntent(context, 7, 1, "open")
+        fun snapshotTap(context: Context) = snapshotTapIntent(context, 7, 1, "open", null, 0)
+        fun description(context: Context, result: PlanResult.Ready) =
+            snapshotDescription(context, WidgetSlot(7, 250, 120, capabilities(context)), result.plan)
     }
 
     @Before fun start() {
@@ -65,6 +68,18 @@ class NextSessionProviderTest {
             assertEquals(MainActivity::class.java.name, intent.component?.className)
             assertEquals("https://confetti-app.dev/conference/$conference/session/${sessionDetails.id}", intent.dataString)
         }
+    }
+
+    @Test
+    @Config(sdk = [35])
+    fun snapshotDescribesAndOpensTheDisplayedSession() = runBlocking {
+        next = NextSession.Session("fosdem2025", sessionDetails, LocalDateTime.parse("2023-04-13T14:10"))
+        val provider = Provider()
+        val result = provider.render(context) as PlanResult.Ready
+        assertTrue(provider.description(context, result).orEmpty().contains(sessionDetails.title))
+        val intent = shadowOf(provider.snapshotTap(context)).savedIntent
+        assertEquals(MainActivity::class.java.name, intent.component?.className)
+        assertEquals("https://confetti-app.dev/conference/fosdem2025/session/${sessionDetails.id}", intent.dataString)
     }
 
     @Test fun missingBookmarksSkipPlanning() = runBlocking {

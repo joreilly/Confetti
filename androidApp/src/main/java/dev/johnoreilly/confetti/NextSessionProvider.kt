@@ -14,8 +14,10 @@ import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.formFactor
 import dev.johnoreilly.confetti.livery.widgetPlan
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.ui.livery.toSessionCard
 import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
+import ee.schimke.livery.client.RenderPlan
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.launcher.LiveryLauncherWidgetProvider
 import ee.schimke.livery.widgets.launcher.WidgetSlot
@@ -31,8 +33,11 @@ open class NextSessionProvider : LiveryLauncherWidgetProvider(), KoinComponent {
     // session URI even after the receiver and the process are gone.
     private var destination: Uri? = null
 
+    private var description: String? = null
+
     override suspend fun plan(context: Context, slot: WidgetSlot): PlanResult {
         destination = null
+        description = null
         val next = when (val result = sessions.next()) {
             is NextSession.Nothing -> return PlanResult.Fallback(result.reason)
             is NextSession.Session -> result
@@ -41,8 +46,12 @@ open class NextSessionProvider : LiveryLauncherWidgetProvider(), KoinComponent {
         if (DevOptionArms(arms).arm(series) != SduiExperiment.LIVERY) return PlanResult.Fallback("disabled")
         destination = Uri.parse("https://confetti-app.dev/conference").buildUpon()
             .appendPath(next.conference).appendPath("session").appendPath(next.session.id).build()
+        val card = next.session.toSessionCard(next.now, isBookmarked = true)
+        description = listOfNotNull(card.time, card.title, card.room).joinToString(", ")
         return next.widgetPlan(styling, slot.caps, slot.widthDp, slot.heightDp, formFactor(context))
     }
+
+    override fun snapshotDescription(context: Context, slot: WidgetSlot, plan: RenderPlan) = description
 
     override fun images(context: Context): ImageResolver =
         styling.catalogs.values.firstNotNullOf { it.imageResolver }

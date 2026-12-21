@@ -233,6 +233,8 @@ dependencies {
     implementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.glance.wear.tooling.preview)
+    debugImplementation(platform(libs.rc.players.bom))
+    debugImplementation(libs.rc.widget.launcher.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

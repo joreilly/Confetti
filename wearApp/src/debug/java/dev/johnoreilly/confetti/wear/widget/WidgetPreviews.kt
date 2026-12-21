@@ -1,12 +1,15 @@
 package dev.johnoreilly.confetti.wear.widget
 
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.tooling.preview.RoundLargeWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.RoundSmallWidgetPreviewParams
@@ -16,6 +19,9 @@ import dev.johnoreilly.confetti.livery.widgetPreviewSession
 import dev.johnoreilly.confetti.livery.widgetPreviewStyling
 import dev.johnoreilly.confetti.wear.complication.Previews
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
+import ee.schimke.composeai.rcwidget.launcher.RcAdaptiveRemoteDocumentPlayer
+import ee.schimke.livery.widgets.wear.LiveryWearWidget
+import kotlinx.coroutines.runBlocking
 
 /** The widgets on the preview conference morning ([Previews]): 10:20 on day one, one bookmark. */
 private val fixture = ConferenceSnapshotSource { ConferenceSnapshotSource.Result.Ready(Previews.snapshot) }
@@ -85,11 +91,17 @@ fun NextSessionLargePreview(@PreviewParameter(RoundLargeWidgetPreviewParams::cla
 @Composable
 private fun NextSessionPreview(params: WearWidgetParams) {
     val context = LocalContext.current
-    val widget = remember(context) {
-        object : NextSessionWidget() {
+    val frame = LiveryWearWidget.frameOf(params)
+    val document = remember(context, params) {
+        val widget = object : NextSessionWidget() {
             override val styling = widgetPreviewStyling(context)
             override val sessions = NextSessionSource { widgetPreviewSession() }
         }
+        runBlocking {
+            widget.provideWidgetData(context, params).captureRawContent(context, params, true).rcDocument
+        }
     }
-    WearWidgetPreview(widget, params)
+    // Glance captures the inner dimensions in the header. Prime the player at the host's
+    // full size before the preview takes its first frame, including both curved ends.
+    RcAdaptiveRemoteDocumentPlayer(document, Modifier.size(frame.outerWidthDp.dp, frame.outerHeightDp.dp))
 }

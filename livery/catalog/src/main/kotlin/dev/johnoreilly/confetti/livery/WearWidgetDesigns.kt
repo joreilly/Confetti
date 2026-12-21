@@ -6,7 +6,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteValue
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
-import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
+import ee.schimke.composeai.rccreation.compose.layout.RemoteCanvas
 import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
@@ -44,7 +44,6 @@ import ee.schimke.composeai.rcwidget.creation.RcWearDecoratedContainer
 import ee.schimke.composeai.rcwidget.creation.RcWearEdge
 import ee.schimke.composeai.rcwidget.creation.RcWearGlow
 import ee.schimke.composeai.rcwidget.creation.RcSizeBreakpoint
-import ee.schimke.composeai.rcwidget.creation.RcWearTemplateContainer
 
 /*
  * The session card as a Wear widget (Glance Wear, `wear-widget` targets): the next session the
@@ -214,30 +213,24 @@ fun WearWidgetFrame(
     val frame = RemoteModifier
         .fillMaxSize()
         .clip(RemoteRoundedCornerShape(corner))
-        // The background's base, then the illustration, then the container's own layers, edge
-        // and content over them (its fill left clear, below).
-        .drawWithContent {
+    RemoteBox(modifier = onClick?.let { frame.clickable(it) } ?: frame) {
+        // AndroidX binds canvas operations to the last layout it decoded. Keep decoration
+        // on childless layers so a label cannot inherit the background or its clip.
+        RemoteCanvas(RemoteModifier.fillMaxSize()) {
             drawRect(RemotePaint { color = base })
             art(style.art, c)
-            drawContent()
         }
-    RemoteBox(modifier = onClick?.let { frame.clickable(it) } ?: frame) {
-        val layers = style.background.copy(base = Color.Transparent)
+        RcWearDecoratedContainer(
+            background = style.background.copy(base = Color.Transparent),
+            fill = RemoteColor.createNamedRemoteColor(RcWearContainer.COLOR, Color.Transparent.toArgb(), RemoteValue.Domain.User),
+            cornerRadius = corner,
+        ) {}
         if (fullBleed) {
-            RcWearDecoratedContainer(
-                background = layers,
-                fill = RemoteColor.createNamedRemoteColor(RcWearContainer.COLOR, Color.Transparent.toArgb(), RemoteValue.Domain.User),
-                cornerRadius = corner,
-                modifier = RemoteModifier.fillMaxSize(),
-                content = content,
-            )
+            content()
         } else {
-            RcWearTemplateContainer(
-                modifier = RemoteModifier.fillMaxSize(),
-                background = layers,
-                defaults = defaults,
-                content = content,
-            )
+            val side = RemoteDp.createNamedRemoteDp(RcWearContainer.HORIZONTAL_PADDING, defaults.horizontalPaddingDp, RemoteValue.Domain.User)
+            val vertical = RemoteDp.createNamedRemoteDp(RcWearContainer.VERTICAL_PADDING, defaults.verticalPaddingDp, RemoteValue.Domain.User)
+            RemoteBox(RemoteModifier.fillMaxSize().padding(side, vertical)) { content() }
         }
         overlay()
     }

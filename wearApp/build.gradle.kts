@@ -237,6 +237,7 @@ dependencies {
     debugImplementation(libs.androidx.remote.player.core)
     debugImplementation(libs.androidx.remote.player.view)
 
+    testImplementation(libs.androidx.remote.core)
     testImplementation(libs.androidx.glance.wear.tooling.preview)
     testImplementation(libs.compose.ui.tooling.preview)
     testImplementation(libs.junit)

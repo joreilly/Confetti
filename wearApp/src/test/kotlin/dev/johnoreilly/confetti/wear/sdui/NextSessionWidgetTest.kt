@@ -3,6 +3,10 @@ package dev.johnoreilly.confetti.wear.sdui
 import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
+import androidx.compose.remote.core.CoreDocument
+import androidx.compose.remote.core.RemoteComposeBuffer
+import androidx.compose.remote.creation.compose.capture.toCoreProfile
+import androidx.glance.wear.GlanceWearProfiles
 import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
@@ -122,6 +126,11 @@ class NextSessionWidgetTest {
                 val data = widget.provideWidgetData(context, params)
                 val content = data.captureRawContent(context, params, false)
                 assertTrue(case, content.rcDocument.isNotEmpty())
+                // Non-empty bytes can still contain operations the host rejects at decode time.
+                val profile = GlanceWearProfiles.createWearWidgetsProfile(params).toCoreProfile()
+                val buffer = RemoteComposeBuffer.fromInputStream(content.rcDocument.inputStream())
+                buffer.setVersion(profile.apiLevel, profile.operationsProfiles, profile.supportedOperations)
+                CoreDocument().initFromBuffer(buffer)
                 assertEquals(case, emptyList<String>(), widget.fallbacks)
             }
         }

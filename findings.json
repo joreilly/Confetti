@@ -1428,9 +1428,17 @@
       "variant": "wearos_large_round"
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "NextSessionLargePreview-994f6060.a11y.png",
       "cleanBasename": "NextSessionLargePreview-994f6060.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "0,0,300,240",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
+        }
+      ],
       "functionName": "NextSessionLargePreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NextSessionLargePreview",
@@ -1439,9 +1447,17 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "NextSessionSmallPreview-ea5df60d.a11y.png",
       "cleanBasename": "NextSessionSmallPreview-ea5df60d.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "0,0,364,108",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
+        }
+      ],
       "functionName": "NextSessionSmallPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NextSessionSmallPreview",

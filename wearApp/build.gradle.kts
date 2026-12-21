@@ -233,6 +233,9 @@ dependencies {
     implementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.glance.wear.tooling.preview)
+    debugImplementation(libs.androidx.remote.core)
+    debugImplementation(libs.androidx.remote.player.core)
+    debugImplementation(libs.androidx.remote.player.view)
 
     testImplementation(libs.androidx.glance.wear.tooling.preview)
     testImplementation(libs.compose.ui.tooling.preview)

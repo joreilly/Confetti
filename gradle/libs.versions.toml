@@ -49,6 +49,7 @@ scrimage = "4.6.11"
 tiles-tooling-preview = "1.6.2"
 # Wear Widgets: Glance Wear, drawn with Remote Compose. Livery's Wear widgets build on the same release.
 glance-wear = "1.0.0-alpha25"
+remote-compose = "1.0.0-alpha26"
 wear-remote-interactions = "1.1.0"
 wear = "1.4.0"
 wear-watchface = "1.3.0"
@@ -124,6 +125,9 @@ androidx-protolayout-material3 = { module = "androidx.wear.protolayout:protolayo
 androidx-protolayout-proto = { module = "androidx.wear.protolayout:protolayout-proto", version.ref = "protolayout" }
 androidx-tiles-tooling-preview = { module = "androidx.wear.tiles:tiles-tooling-preview", version.ref = "tiles-tooling-preview" }
 androidx-tiles-tooling = { module = "androidx.wear.tiles:tiles-tooling", version.ref = "tiles-tooling-preview" }
+androidx-remote-core = { module = "androidx.compose.remote:remote-core", version.ref = "remote-compose" }
+androidx-remote-player-core = { module = "androidx.compose.remote:remote-player-core", version.ref = "remote-compose" }
+androidx-remote-player-view = { module = "androidx.compose.remote:remote-player-view", version.ref = "remote-compose" }
 androidx-glance-wear = { module = "androidx.glance.wear:wear", version.ref = "glance-wear" }
 androidx-glance-wear-core = { module = "androidx.glance.wear:wear-core", version.ref = "glance-wear" }
 androidx-glance-wear-tooling-preview = { module = "androidx.glance.wear:wear-tooling-preview", version.ref = "glance-wear" }

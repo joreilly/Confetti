@@ -210,6 +210,7 @@ dependencies {
     implementation(libs.koin.compose)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.appfunctions)
+    implementation(libs.mlkit.genai.agent)
     ksp(libs.androidx.appfunctions.compiler)
 
     implementation(libs.horologist.datalayer)

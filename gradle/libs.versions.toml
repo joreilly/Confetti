@@ -68,13 +68,12 @@ screenshot = "0.0.1-alpha16"
 # at an annotations-only version (3.17.1) that the plugin was never published as.
 composeai-preview = "2.113.3"
 composeai-preview-annotations = "3.28.2"
-koogAgents = "1.3.0"
-koogPromptExecutorAll = "1.2.0-beta"
 livery = "0.41.0"
 rc-players = "4.19.0"
 
 
 androidx-appfunctions = "1.0.0"
+mlkit-genai-agent = "1.0.0-alpha2"
 
 [libraries]
 livery-bom = { module = "ee.schimke.composeai:livery-bom", version.ref = "livery" }
@@ -94,6 +93,7 @@ rc-creation-wear-material3 = { module = "ee.schimke.composeai:rc-creation-wear-m
 rc-widget-launcher-core = { module = "ee.schimke.composeai:rc-widget-launcher-core" }
 rc-widget-creation = { module = "ee.schimke.composeai:rc-widget-creation" }
 androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
+mlkit-genai-agent = { module = "com.google.mlkit:genai-agent", version.ref = "mlkit-genai-agent" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 coil-bom = { module = "io.coil-kt:coil-bom", version.ref = "io-coil-kt" }
@@ -292,13 +292,6 @@ roborazzi-rule = { group = "io.github.takahirom.roborazzi", name = "roborazzi-ju
 
 composeai-preview-annotations = { module = "ee.schimke.composeai:preview-annotations", version.ref = "composeai-preview-annotations" }
 
-koog-agents = { module = "ai.koog:koog-agents", version.ref = "koogAgents" }
-koog-prompt-executor-llms-all = { module = "ai.koog:prompt-executor-llms-all", version.ref = "koogPromptExecutorAll" }
-koog-prompt-executor-google-client = { module = "ai.koog:prompt-executor-google-client", version.ref = "koogPromptExecutorAll" }
-koog-http-client-ktor = { module = "ai.koog:http-client-ktor", version.ref = "koogAgents" }
-koog-embeddings-base = { module = "ai.koog:embeddings-base", version.ref = "koogAgents" }
-koog-rag-base = { module = "ai.koog:rag-base", version.ref = "koogAgents" }
-koog-rag-vector = { module = "ai.koog:rag-vector", version.ref = "koogPromptExecutorAll" }
 
 [bundles]
 multiplatform-settings = ["multiplatform-settings", "multiplatform-settings-coroutines", "multiplatform-settings-serialization", "multiplatform-settings-make-observable"]

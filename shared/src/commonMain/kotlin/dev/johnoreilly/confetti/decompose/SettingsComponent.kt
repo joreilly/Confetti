@@ -123,23 +123,21 @@ class DefaultSettingsComponent(
             coroutineScope.launch {
                 _liverySeasonalVariants.value = runCatching { components.availableSeasonalVariants() }.getOrDefault(emptyList())
             }
-            val base = combine(
+            combine(
                 authentication.currentUser.map { user -> user?.token(false) },
                 appSettings.forceEnableAssistantFlow,
-                appSettings.slowLiveryLoadingFlow,
-                appSettings.liveryEnabledOverrideFlow,
-                appSettings.liveryPreviewFlow,
-            ) { token, forceEnable, slowLivery, liveryOverride, preview ->
+                appSettings.liveryDevSettingsFlow,
+                _liverySeasonalVariants,
+            ) { token, forceEnable, livery, variants ->
                 DeveloperSettings(
                     token = token,
                     forceEnableAssistant = forceEnable,
-                    slowLiveryLoading = slowLivery,
-                    liveryEnabledOverride = liveryOverride,
-                    liveryPreview = preview?.takeIf { it.isActive(Clock.System.now().toEpochMilliseconds()) },
+                    slowLiveryLoading = livery.slowLoading,
+                    liveryEnabledOverride = livery.enabledOverride,
+                    liveryPreview = livery.preview?.takeIf { it.isActive(Clock.System.now().toEpochMilliseconds()) },
+                    liveryForcedSeason = livery.forcedSeason,
+                    liverySeasonalVariants = variants,
                 )
-            }
-            combine(base, appSettings.liveryForcedSeasonFlow, _liverySeasonalVariants) { dev, season, variants ->
-                dev.copy(liveryForcedSeason = season, liverySeasonalVariants = variants)
             }
         }
     }.stateIn(
@@ -248,10 +246,7 @@ class DefaultSettingsComponent(
             if (!enabled) {
                 appSettings.setExperimentalFeaturesEnabled(false)
                 appSettings.setForceEnableAssistant(false)
-                appSettings.setSlowLiveryLoading(false)
-                appSettings.setLiveryEnabledOverride(null)
-                appSettings.setLiveryPreview(null)
-                appSettings.setLiveryForcedSeason(null)
+                appSettings.clearLiveryDevSettings()
             }
         }
     }

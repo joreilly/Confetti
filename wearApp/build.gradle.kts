@@ -138,6 +138,7 @@ android {
 
 dependencies {
     baselineProfile(project(":wearBenchmark"))
+    implementation(libs.androidx.profileinstaller)
     implementation(platform(libs.firebase.bom))
 }
 
@@ -282,8 +283,12 @@ tasks.register<ReadmeScreenshotTask>("readmeScreenshot") {
 }
 
 baselineProfile {
-    // Write the generated profile to src/main/generated/baselineProfiles so every build type uses it
+    // Profiles are generated on an emulator (.github/workflows/baseline-profiles.yml) and checked in
+    // under src/main/generated/baselineProfiles so every build type uses them without needing a device.
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
     mergeIntoMain = true
+    dexLayoutOptimization = true
 }
 
 // The plugin's profiling builds copy release's signing config, whose keystore isn't checked in.

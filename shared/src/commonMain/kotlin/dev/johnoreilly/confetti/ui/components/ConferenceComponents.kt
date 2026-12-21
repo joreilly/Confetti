@@ -202,7 +202,7 @@ open class NativeComponents : ConferenceComponents {
 
     @Composable
     override fun TopBarTitle(conference: String, title: String) =
-        Text(modifier = Modifier.padding(horizontal = 8.dp), maxLines = 2, textAlign = TextAlign.Center, text = title)
+        Text(maxLines = 2, textAlign = TextAlign.Center, text = title)
 
     @Composable
     override fun SpeakerHeader(header: SpeakerHeaderModel) =

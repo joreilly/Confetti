@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -27,6 +29,7 @@ import dev.johnoreilly.confetti.livery.PromoContract
 import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.SectionContract
 import dev.johnoreilly.confetti.livery.SessionContract
+import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.livery.SessionHeaderContract
 import dev.johnoreilly.confetti.livery.SlotTracker
 import dev.johnoreilly.confetti.livery.SpeakerContract
@@ -48,6 +51,7 @@ import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.client.SlotPlanner
 import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.client.TemplateRepository
+import ee.schimke.livery.compose.CardFailurePolicy
 import ee.schimke.livery.compose.LiveryHost
 import ee.schimke.livery.compose.LiveryResources
 import ee.schimke.livery.compose.LiverySlot
@@ -58,6 +62,10 @@ import kotlin.coroutines.cancellation.CancellationException
 import ee.schimke.livery.client.RefreshResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
@@ -99,6 +107,11 @@ class LiveryStyling(
      * only there.
      */
     val deviceFacts: Map<String, String> = emptyMap(),
+    /**
+     * What a card does when its player can't draw its document ([CardFailurePolicy]): the app's
+     * builds pick it ([cardFailurePolicy]); [CardFailurePolicy.Crash], Livery's default, elsewhere.
+     */
+    val failurePolicy: CardFailurePolicy = CardFailurePolicy.Crash,
 ) {
     val catalogs: Map<String, SeriesCatalog> = catalogs.mapValues { (series, repo) -> SeriesCatalog(series, repo) }
 
@@ -110,10 +123,25 @@ class LiveryStyling(
         bucketingId = bucketingId, segments = segments + ConferenceSeries.segment(conference),
     )
 
+    /**
+     * Drops every crash-guard marker written ahead of a card that hasn't drawn yet
+     * ([SeriesCatalog.warmSessionHeader]), in every catalog: for when the app leaves the
+     * foreground, so a process ended there blocks no design that never drew.
+     */
+    suspend fun releaseWarmGuards() {
+        catalogs.values.forEach { it.resources.releaseWarmGuards() }
+    }
+
     /** Whether an `open-url` may go to [url]: https only, by the host it really reaches (Livery's own parser). */
     fun allowsUrl(url: String): Boolean = urlAllowed(url, urlAllowlist)
 
-    /** One series' catalog and everything planned from it. */
+    /**
+     * One series' catalog and everything planned from it. One per series for the app's life, compared
+     * by identity; composables follow it through its flows. [Stable] so Compose decides that when it
+     * compiles: since Livery 0.37 (TemplateRepository.crashGuard) the compiler left this inner
+     * class without the `$stable` field it then read at run time (NoSuchFieldError).
+     */
+    @Stable
     inner class SeriesCatalog(val series: String, val repository: TemplateRepository) {
         /**
          * The catalog's experiments, assigned on the device (the same arm on every platform for the
@@ -198,6 +226,7 @@ class LiveryStyling(
             if (warmed && revision > warmedRevision) {
                 warmedRevision = revision
                 warmedConference = conference
+                warmedRevisions.value = revision
             }
         }
 
@@ -221,6 +250,33 @@ class LiveryStyling(
 
         /** The latest catalog revision [warm] prepared every design of. */
         @Volatile private var warmedRevision = -1L
+
+        /** [warmedRevision], to wait on: [warmSessionHeader] plans only once a revision is warm. */
+        private val warmedRevisions = MutableStateFlow(-1L)
+
+        /**
+         * Readies the header [session]'s page draws, before the page opens: plans it from memory as
+         * the header's slot will ([planNow]), once the catalog is warm, and
+         * [preloads][LiveryResources.preload] it. Since Livery 0.38 the preload also writes the
+         * design's crash-guard marker, held for [LiveryResources.warmGuardMillis]: a page opened in
+         * that time draws the header's design on its first frame, instead of holding it a frame to
+         * write the marker (only a design no card has drawn yet in this process waits that frame).
+         * Nothing when the catalog has no header design here, or isn't warm within [WarmWaitMillis].
+         */
+        suspend fun warmSessionHeader(conference: String, session: SessionDetails, dark: Boolean, app: Bindings?) {
+            try {
+                withTimeoutOrNull(WarmWaitMillis) { warmedRevisions.first { it >= 0 && it == repository.revision.value } } ?: return
+                val planned = planNow(
+                    queries(SessionHeaderContract, session.designTags(), conference = conference),
+                    session.toSessionHeaderCard(roomLink = true).toJson(), dark, app,
+                ) ?: return
+                resources.preload(planned.plan)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Only a head start: the page's header plans and prepares itself as it would have.
+            }
+        }
 
         /** The series' theme pack per mode (dark → pack), as [warm] read it for one catalog revision. */
         @Volatile private var warmThemes = WarmThemes(revision = -1, packs = emptyMap())
@@ -625,9 +681,32 @@ private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCa
             clock = styling.clock,
             images = catalog.imageResolver,
             resources = catalog.resources,
+            failurePolicy = styling.failurePolicy,
         )
     }
 }
 
 /** The series' theme pack per mode (dark → pack), read at one catalog [revision]. */
 private class WarmThemes(val revision: Long, val packs: Map<Boolean, Bindings?>)
+
+/** How long [LiveryStyling.SeriesCatalog.warmSessionHeader] waits for the catalog to warm. */
+private const val WarmWaitMillis = 30_000L
+
+/**
+ * Readies [session]'s page header while its card is on screen ([LiveryStyling.SeriesCatalog.warmSessionHeader]),
+ * and returns a call to ready it again, for the card's tap: the head start the first opening of a
+ * session page needs to draw its header's design on its first frame.
+ */
+@Composable
+internal fun rememberSessionHeaderWarmer(styling: LiveryStyling, conference: String, session: SessionDetails): () -> Unit {
+    val catalog = styling.catalog(conference)
+    val colors = rememberSlotColors()
+    val scope = rememberCoroutineScope()
+    val current by rememberUpdatedState(session)
+    LaunchedEffect(catalog, conference, session.id, colors) {
+        catalog?.warmSessionHeader(conference, current, colors.dark, colors.app)
+    }
+    return remember(catalog, conference, colors, scope) {
+        { catalog?.let { scope.launch { it.warmSessionHeader(conference, current, colors.dark, colors.app) } }; Unit }
+    }
+}

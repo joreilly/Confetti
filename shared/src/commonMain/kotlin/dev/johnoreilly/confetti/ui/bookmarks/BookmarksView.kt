@@ -3,8 +3,10 @@
 package dev.johnoreilly.confetti.ui.bookmarks
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
@@ -12,7 +14,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -23,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.bookmarks_past
 import confetti.shared.generated.resources.bookmarks_upcoming
@@ -188,26 +190,23 @@ private fun BookmarksHorizontalPager(
                         components.SectionHeader(conference, dateTime.time.toString(), Icons.Filled.AccessTime)
                     }
 
-                    itemsIndexed(sessions) { index, session ->
-                        components.SessionCard(
-                            SessionCardModel(
-                                conference = conference,
-                                session = session,
-                                now = null,
-                                isBookmarked = bookmarks.contains(session.id),
-                                isLoggedIn = isLoggedIn,
-                                trackColor = null,
-                                tags = session.listTags(),
-                                sessionSelected = navigateToSession,
-                                addBookmark = addBookmark,
-                                removeBookmark = removeBookmark,
-                                onNavigateToSignIn = onSignIn,
+                    itemsIndexed(sessions) { _, session ->
+                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                            components.SessionCard(
+                                SessionCardModel(
+                                    conference = conference,
+                                    session = session,
+                                    now = null,
+                                    isBookmarked = bookmarks.contains(session.id),
+                                    isLoggedIn = isLoggedIn,
+                                    trackColor = null,
+                                    tags = session.listTags(),
+                                    sessionSelected = navigateToSession,
+                                    addBookmark = addBookmark,
+                                    removeBookmark = removeBookmark,
+                                    onNavigateToSignIn = onSignIn,
+                                )
                             )
-                        )
-                        val isCurrentBreak = session.isBreak() || session.isService()
-                        val isNextBreak = index < sessions.lastIndex && (sessions[index + 1].isBreak() || sessions[index + 1].isService())
-                        if (index < sessions.lastIndex && !isCurrentBreak && !isNextBreak) {
-                            HorizontalDivider()
                         }
                     }
                 }

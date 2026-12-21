@@ -211,6 +211,9 @@ class LiveryComponents(
         }
         // Signed out, the star asks first, as Confetti's own row does.
         var askToSignIn by remember { mutableStateOf(false) }
+        // Its page's header, readied while the card shows and again as it's tapped, so a page opened
+        // for the first time draws the header's design on its first frame (Livery 0.38's warm guard).
+        val warmHeader = rememberSessionHeaderWarmer(styling, card.conference, card.session)
         ConferenceSlot(
             styling = styling,
             conference = card.conference,
@@ -218,7 +221,7 @@ class LiveryComponents(
             identity = card.session.id,
             specific = card.session.designTags(),
             actions = mapOf(
-                SessionContract.open to { _ -> card.sessionSelected(card.session.id) },
+                SessionContract.open to { _ -> warmHeader(); card.sessionSelected(card.session.id) },
                 SessionContract.bookmark to { _ -> if (card.isLoggedIn) card.toggleBookmark() else askToSignIn = true },
                 // A speaker's name: their page where the screen can open one, else the session's.
                 SessionContract.openSpeaker to { args ->
@@ -352,8 +355,7 @@ fun SpeakerCardSlot(
         identity = speaker.id,
         // A card made for this speaker, where the catalog has one (a design tagged speaker=<id>).
         specific = listOf(mapOf(ConferenceSeries.SPEAKER_TAG to speaker.id)),
-        // Apart, as Confetti's own cards are (each a Card with 8dp around it): the designs fill their cell.
-        modifier = Modifier.fillMaxWidth().padding(4.dp),
+        modifier = Modifier.fillMaxWidth(),
         actions = mapOf(SpeakerContract.open to { _ -> onOpen() }),
         fallback = fallback,
     )

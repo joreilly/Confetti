@@ -33,13 +33,21 @@ class ContractsTest {
 
     @Test fun contractJsonDeclaresListsAndWhenTheyCame() {
         val json = SessionContract.toJson()
-        assertEquals(1, json["minor"].toString().toInt())
+        assertEquals(2, json["minor"].toString().toInt())
         val list = json["lists"].toString()
         assertTrue("\"speakerList\"" in list && "\"max\":4" in list && "\"since\":1" in list, list)
         val action = json["actions"].toString()
         assertTrue("\"openSpeaker\":{\"kind\":\"app:open-speaker\",\"args\":{\"id\"" in action, action)
         assertEquals("speakerList.2.name", SessionContract.speakerList.valueName(2, SessionContract.speakerName))
         assertFailsWith<IllegalArgumentException> { SessionContract.speakerList.valueName(4, SessionContract.speakerName) }
+    }
+
+    @Test fun bookmarkableIsOptionalSinceMinorTwoAndDefaultsOn() {
+        val input = SessionContract.toJson()["inputs"].toString()
+        assertTrue("\"bookmarkable\":{\"type\":\"bool\",\"default\":true," in input && "\"since\":2" in input, input)
+        // Sent only when off: older catalogs don't declare it, and the default covers true.
+        assertNull(SessionCard("Talk").toJson()["bookmarkable"])
+        assertEquals("false", SessionCard("Talk", bookmarkable = false).toJson()["bookmarkable"].toString())
     }
 
     @Test fun listItemsTakeOnlyTheirOwnFields() {

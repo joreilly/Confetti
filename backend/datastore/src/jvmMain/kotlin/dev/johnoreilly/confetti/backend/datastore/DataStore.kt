@@ -756,9 +756,10 @@ class DataStore {
         }
     }
 
-    fun readSpeaker(conf: String, id: String): DSpeaker {
+    /** Null when the conference has no speaker with this id, e.g. a stale id from before a re-import. */
+    fun readSpeaker(conf: String, id: String): DSpeaker? {
         return datastore.get(keyFactory.setKind(KIND_SPEAKER).addAncestor(PathElement.of(KIND_CONF, conf)).newKey(id))
-            .toSpeaker()
+            ?.toSpeaker()
     }
 
     fun removeBookmarks(uid: String?) {

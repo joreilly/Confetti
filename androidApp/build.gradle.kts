@@ -166,6 +166,7 @@ configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configu
 
 dependencies {
     baselineProfile(project(":androidBenchmark"))
+    implementation(libs.androidx.profileinstaller)
     implementation(enforcedPlatform(libs.compose.bom))
     implementation(platform(libs.coil.bom))
     implementation(platform(libs.coil3.bom))
@@ -243,8 +244,12 @@ dependencies {
 }
 
 baselineProfile {
-    // Write the generated profile to src/main/generated/baselineProfiles so every build type uses it
+    // Profiles are generated on an emulator (.github/workflows/baseline-profiles.yml) and checked in
+    // under src/main/generated/baselineProfiles so every build type uses them without needing a device.
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
     mergeIntoMain = true
+    dexLayoutOptimization = true
 }
 
 // The plugin's profiling builds copy release's signing config, whose keystore isn't checked in.

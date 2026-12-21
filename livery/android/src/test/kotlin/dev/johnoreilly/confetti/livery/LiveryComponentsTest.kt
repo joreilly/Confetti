@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.livery
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
@@ -685,7 +688,9 @@ class LiveryComponentsTest {
 
     /**
      * A session page opened for the first time draws its header's design on its first frame: the
-     * catalog prepared it, and chose it, while the agenda was open.
+     * catalog prepared it, and chose it, while the agenda was open, and the agenda's card readied
+     * it (Livery 0.38's warm guard: its crash-guard marker written ahead, so the header needs no
+     * frame to write one). The test readies it too, to know when it's done.
      */
     @Test fun aSessionPageOpenedForTheFirstTimeDrawsItsHeaderOnItsFirstFrame() {
         val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
@@ -712,6 +717,13 @@ class LiveryComponentsTest {
         compose.waitUntil(10_000) {
             styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags(), conference = conference), header, dark = false, app = null) } != null
         }
+        // What the card did as it showed, awaited here: the header readied, its marker written ahead.
+        var warmed = false
+        CoroutineScope(Dispatchers.IO).launch {
+            styling.catalog(conference)!!.warmSessionHeader(conference, sessionDetails, dark = false, app = null)
+            warmed = true
+        }
+        compose.waitUntil(10_000) { warmed }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         Snapshot.withMutableSnapshot { opened = true }

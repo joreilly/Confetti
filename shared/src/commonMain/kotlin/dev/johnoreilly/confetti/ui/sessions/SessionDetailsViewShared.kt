@@ -126,7 +126,7 @@ fun SessionDetailViewShared(
 
                     // A promotion under the talk: feedback, the next workshop...
                     if (components.hasPromo(SESSION_FOOTER, conference)) {
-                        components.Promo(SESSION_FOOTER, conference, Modifier.fillMaxWidth())
+                        components.Promo(SESSION_FOOTER, conference, Modifier.fillMaxWidth().padding(bottom = 16.dp))
                     }
                 }
 

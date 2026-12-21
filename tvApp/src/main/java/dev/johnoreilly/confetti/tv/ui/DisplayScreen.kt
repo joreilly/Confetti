@@ -104,9 +104,9 @@ fun DisplayScreen(config: KioskConfig, repository: TvRepository, clock: TvClock)
             when (state) {
                 is AgendaState.Live ->
                     if (config.room != null) {
-                        RoomDisplay(state.rooms.single(), current.sessions, now)
+                        RoomDisplay(config.conferenceId, state.rooms.single(), current.sessions, now)
                     } else {
-                        HallwayDisplay(state.rooms, now)
+                        HallwayDisplay(config.conferenceId, state.rooms, now)
                     }
 
                 is AgendaState.BeforeConference -> BigNotice(
@@ -153,7 +153,7 @@ private fun Header(title: String, subtitle: String, now: LocalDateTime, offline:
 
 /** Every room's now and next, in a grid sized to fit the screen without scrolling. */
 @Composable
-private fun HallwayDisplay(rooms: List<RoomStatus>, now: LocalDateTime) {
+internal fun HallwayDisplay(conference: String, rooms: List<RoomStatus>, now: LocalDateTime) {
     val columns = when {
         rooms.size <= 3 -> rooms.size
         rooms.size <= 8 -> ceil(rooms.size / 2.0).toInt()
@@ -163,7 +163,7 @@ private fun HallwayDisplay(rooms: List<RoomStatus>, now: LocalDateTime) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         rows.forEach { row ->
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                row.forEach { RoomCard(it, now, Modifier.weight(1f).fillMaxHeight()) }
+                row.forEach { RoomCard(conference, it, now, Modifier.weight(1f).fillMaxHeight()) }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -171,7 +171,7 @@ private fun HallwayDisplay(rooms: List<RoomStatus>, now: LocalDateTime) {
 }
 
 @Composable
-private fun RoomCard(status: RoomStatus, now: LocalDateTime, modifier: Modifier) {
+private fun RoomCard(conference: String, status: RoomStatus, now: LocalDateTime, modifier: Modifier) {
     Column(
         modifier
             .clip(RoundedCornerShape(16.dp))
@@ -188,12 +188,17 @@ private fun RoomCard(status: RoomStatus, now: LocalDateTime, modifier: Modifier)
         )
         val current = status.now
         if (current != null) {
-            Label(
-                listOf("NOW · ${formatTime(current.startsAt)}–${formatTime(current.endsAt)}", current.speakerNames())
-                    .filter { it.isNotEmpty() }
-                    .joinToString(" · "),
-            )
-            Text(current.title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // The conference's session design where Livery draws one; the TV's own lines otherwise.
+            LocalTvComponents.current.SessionCard(conference, current, live = true, Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Label(
+                        listOf("NOW · ${formatTime(current.startsAt)}–${formatTime(current.endsAt)}", current.speakerNames())
+                            .filter { it.isNotEmpty() }
+                            .joinToString(" · "),
+                    )
+                    Text(current.title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
             ProgressBar(progress(current, now))
         } else {
             Label("NOW")
@@ -209,7 +214,7 @@ private fun RoomCard(status: RoomStatus, now: LocalDateTime, modifier: Modifier)
 
 /** One room outside its door or on its projector between talks. */
 @Composable
-private fun RoomDisplay(status: RoomStatus, sessions: List<TvSession>, now: LocalDateTime) {
+private fun RoomDisplay(conference: String, status: RoomStatus, sessions: List<TvSession>, now: LocalDateTime) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
         Column(
             Modifier
@@ -238,8 +243,13 @@ private fun RoomDisplay(status: RoomStatus, sessions: List<TvSession>, now: Loca
             val next = status.next.takeIf { status.now != null }
             if (next != null) {
                 Label("NEXT · ${startsIn(next, now)}")
-                Text(next.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                SpeakerNames(next, MaterialTheme.typography.titleMedium)
+                // The conference's session design where Livery draws one; the TV's own lines otherwise.
+                LocalTvComponents.current.SessionCard(conference, next, live = false, Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text(next.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        SpeakerNames(next, MaterialTheme.typography.titleMedium)
+                    }
+                }
             }
             val shown = setOfNotNull(status.now?.id, status.next?.id)
             val later = laterToday(sessions, status.room, now, skip = shown)

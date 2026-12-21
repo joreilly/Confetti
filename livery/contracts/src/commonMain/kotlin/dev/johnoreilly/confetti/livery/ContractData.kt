@@ -70,6 +70,8 @@ data class SessionCard(
     val bookmarked: Boolean = false,
     /** Each its own tap target in a design (`openSpeaker`); [speakers] stays for older templates. */
     val speakerList: List<SessionSpeaker> = emptyList(),
+    /** False where the app has no bookmarks (a TV display): the designs hide their bookmark button. */
+    val bookmarkable: Boolean = true,
 ) : ContractData {
     override val contract get() = SessionContract
 
@@ -88,6 +90,9 @@ data class SessionCard(
         putText(c.tag, tag)
         put(c.live, live)
         put(c.bookmarked, bookmarked)
+        // Only when off: the default (true) binds where it's absent, and a catalog downloaded
+        // before minor 2 doesn't declare it, so sending it there would fail the binding.
+        if (!bookmarkable) put(c.bookmarkable, false)
     }
 }
 

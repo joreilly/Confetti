@@ -33,6 +33,10 @@ data class DeveloperSettings(
     val liveryEnabledOverride: Boolean? = null,
     /** A pull request's templates in place of the published ones, while active. */
     val liveryPreview: LiveryPreview? = null,
+    /** Forces a seasonal Livery variant/theme on (e.g. "halloween"), or null for the calendar. */
+    val liveryForcedSeason: String? = null,
+    /** Seasonal variants/themes discovered from the loaded Livery catalogs. */
+    val liverySeasonalVariants: List<String> = emptyList(),
 )
 
 /**
@@ -85,6 +89,7 @@ interface SettingsComponent {
     fun updateForceEnableAssistant(value: Boolean)
     fun updateSlowLiveryLoading(value: Boolean)
     fun updateLiveryEnabledOverride(value: Boolean?)
+    fun updateLiveryForcedSeason(season: String?)
     /** Fetches every conference's designs now; [liveryRefreshStatus] says what came of it. */
     fun refreshLiveryDesigns()
     /** What the last [refreshLiveryDesigns] did: null before one, "Refreshing…" while it runs. */
@@ -109,12 +114,16 @@ class DefaultSettingsComponent(
     private val coroutineScope = coroutineScope()
     private val settings = appSettings.settings
     override val applicationInfo: ApplicationInfo by inject()
+    private val _liverySeasonalVariants = MutableStateFlow<List<String>>(emptyList())
 
     override val developerSettings: StateFlow<DeveloperSettings?> = appSettings.developerModeFlow().flatMapLatest { devMode ->
         if (!devMode) {
             flowOf(null)
         } else {
-            combine(
+            coroutineScope.launch {
+                _liverySeasonalVariants.value = runCatching { components.availableSeasonalVariants() }.getOrDefault(emptyList())
+            }
+            val base = combine(
                 authentication.currentUser.map { user -> user?.token(false) },
                 appSettings.forceEnableAssistantFlow,
                 appSettings.slowLiveryLoadingFlow,
@@ -128,6 +137,9 @@ class DefaultSettingsComponent(
                     liveryEnabledOverride = liveryOverride,
                     liveryPreview = preview?.takeIf { it.isActive(Clock.System.now().toEpochMilliseconds()) },
                 )
+            }
+            combine(base, appSettings.liveryForcedSeasonFlow, _liverySeasonalVariants) { dev, season, variants ->
+                dev.copy(liveryForcedSeason = season, liverySeasonalVariants = variants)
             }
         }
     }.stateIn(
@@ -208,6 +220,7 @@ class DefaultSettingsComponent(
             _liveryRefreshStatus.value = "Refreshing…"
             _liveryRefreshStatus.value = runCatching { components.refreshDesigns() ?: "Livery isn't drawing: nothing to refresh" }
                 .getOrElse { "Failed: ${it.message}" }
+            _liverySeasonalVariants.value = runCatching { components.availableSeasonalVariants() }.getOrDefault(emptyList())
         }
     }
 
@@ -223,6 +236,12 @@ class DefaultSettingsComponent(
         }
     }
 
+    override fun updateLiveryForcedSeason(season: String?) {
+        coroutineScope.launch {
+            appSettings.setLiveryForcedSeason(season)
+        }
+    }
+
     override fun updateDeveloperMode(enabled: Boolean) {
         coroutineScope.launch {
             appSettings.setDeveloperMode(enabled)
@@ -232,6 +251,7 @@ class DefaultSettingsComponent(
                 appSettings.setSlowLiveryLoading(false)
                 appSettings.setLiveryEnabledOverride(null)
                 appSettings.setLiveryPreview(null)
+                appSettings.setLiveryForcedSeason(null)
             }
         }
     }

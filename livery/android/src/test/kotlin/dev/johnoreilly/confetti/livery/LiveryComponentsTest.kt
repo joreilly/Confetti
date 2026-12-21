@@ -27,6 +27,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -681,6 +682,46 @@ class LiveryComponentsTest {
         assertEquals(androidx.compose.foundation.shape.RoundedCornerShape(androidx.compose.ui.unit.Dp(4f)), requireNotNull(shapes).medium)
         assertEquals(FontFamily.Serif, requireNotNull(type).displayLarge.fontFamily)
         assertEquals(FontFamily.SansSerif, requireNotNull(type).bodyLarge.fontFamily)
+    }
+
+    @Test fun forcedSeasonActivatesHalloweenThemeAndSpookyCardsOutsideSeason() {
+        // 2026-12-21T00:00:00Z — outside Halloween, forced on via Developer Settings.
+        val devStyling = confettiLiveryStyling(
+            context = ApplicationProvider.getApplicationContext(),
+            httpClient = liveryHttpClient(OkHttpClient()),
+            analytics = analytics,
+            clock = ee.schimke.livery.client.Clock { 1797811200000L },
+            refresh = false,
+        )
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY },
+            native = NativeComponents(),
+            livery = { LiveryComponents(devStyling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        var type: Typography? = null
+        try {
+            dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions.forcedSeason = "halloween"
+            compose.setContent {
+                CompositionLocalProvider(LocalInspectionMode provides true) {
+                    components.ConferenceTheme("fosdem2025", null) {
+                        type = MaterialTheme.typography
+                        components.SessionCard(card("fosdem2025"))
+                    }
+                }
+            }
+            compose.waitUntil(10_000) {
+                type?.headlineMedium?.fontFamily == FontFamily.Serif &&
+                    compose.onAllNodesWithTag("livery:confetti/session@1:confetti-halloween-session").fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(FontFamily.Serif, requireNotNull(type).displayLarge.fontFamily)
+        } finally {
+            dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions.forcedSeason = null
+        }
+    }
+
+    @Test fun availableSeasonalVariantsDiscoversHalloweenFromCatalog() {
+        val discovered = kotlinx.coroutines.runBlocking { livery().availableSeasonalVariants() }
+        assertEquals(listOf("halloween"), discovered)
     }
 
     /**

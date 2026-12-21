@@ -264,6 +264,8 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
         dir.resolve("design.json").writeText(buildJsonObject {
             put("id", design.id); put("contract", design.contract.ref); put("title", design.title)
             put("author", "confetti"); put("variant", design.variant); put("install", design.install)
+            if (!design.automatic) put("automatic", false)
+            design.forkedFrom?.let { put("forkedFrom", it) }
             put("tags", buildJsonObject { put("series", design.brand.series); design.tags.forEach { (k, v) -> put(k, v) } })
             if (design.audience.isNotEmpty()) put("audience", buildJsonArray {
                 add(buildJsonObject { put("match", buildJsonObject { design.audience.forEach { (k, v) -> put(k, v) } }) })

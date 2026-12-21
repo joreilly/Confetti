@@ -2,5 +2,11 @@
   "id": "halloween_2026",
   "start": "2026-10-25",
   "end": "2026-11-02",
-  "theme": "halloween"
+  "theme": "halloween",
+  "variants": {
+    "confetti/conference@1": "halloween",
+    "confetti/session@1": "halloween",
+    "confetti/speaker@1": "halloween",
+    "confetti/break@1": "halloween"
+  }
 }

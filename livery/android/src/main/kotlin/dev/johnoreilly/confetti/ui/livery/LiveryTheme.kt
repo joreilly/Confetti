@@ -51,6 +51,10 @@ internal fun LiveryConferenceTheme(
             CompositionLocalProvider(LocalSlotsFollowMaterial provides true, content = content)
         }
     }
+    val forcedSeason = dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions.forcedSeason
+    androidx.compose.runtime.LaunchedEffect(catalog, forcedSeason) {
+        catalog.planner.invalidate()
+    }
     val facts = remember(catalog, conference) { catalog.conferenceFacts(conference) }
     val liveryTheme = rememberLiveryThemeState(
         repository = catalog.repository,

@@ -149,7 +149,18 @@ class LiveryStyling(
          * arm's exposure the first time it draws.
          */
         val experiments = Experiments(
-            manifest = { repository.current() },
+            manifest = {
+                val m = repository.current()
+                val forced = dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions.forcedSeason
+                if (m == null || forced == null) m else {
+                    val (matched, rest) = m.experiments.partition { e ->
+                        e.id.startsWith(forced, ignoreCase = true) ||
+                            e.arms.any { it.theme.equals(forced, ignoreCase = true) || it.variants.values.any { v -> v.equals(forced, ignoreCase = true) } }
+                    }
+                    if (matched.isEmpty()) m
+                    else m.copy(experiments = matched.map { it.copy(startEpochMs = null, endEpochMs = null) } + rest)
+                }
+            },
             context = { context(conference = series) },
             assigner = LocalBucketing,
             events = eventsFor(conference = null),

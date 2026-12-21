@@ -178,6 +178,18 @@ class LiveryComponents(
             .joinToString("\n")
     }
 
+    override suspend fun availableSeasonalVariants(): List<String> = buildSet {
+        for (catalog in styling.catalogs.values) {
+            val manifest = catalog.repository.current() ?: continue
+            for (experiment in manifest.experiments) {
+                for (arm in experiment.arms) {
+                    arm.theme?.takeIf(String::isNotBlank)?.let(::add)
+                    arm.variants.values.filter(String::isNotBlank).forEach(::add)
+                }
+            }
+        }
+    }.sorted()
+
     /** Only once the conference's catalog has a header design: the agenda adds no empty item. */
     override fun hasConferenceHeader(conference: String) =
         styling.catalog(conference)?.hasDesign(ConferenceContract) == true

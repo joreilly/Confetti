@@ -105,6 +105,15 @@ class AppSettings(val settings: FlowSettings) {
         settings.putString(LIVERY_PREVIEW, preview?.encode().orEmpty())
     }
 
+    /** Developer option: force a seasonal Livery variant/theme on (e.g. "halloween"), or null for the calendar. */
+    val liveryForcedSeasonFlow: Flow<String?> = settings
+        .getStringFlow(LIVERY_FORCED_SEASON, "")
+        .map { it.trim().takeIf(String::isNotEmpty) }
+
+    suspend fun setLiveryForcedSeason(season: String?) {
+        settings.putString(LIVERY_FORCED_SEASON, season?.trim().orEmpty())
+    }
+
     val onboardingCompletedFlow: Flow<Boolean> = settings
         .getBooleanFlow(ONBOARDING_COMPLETED, false)
 
@@ -140,6 +149,7 @@ class AppSettings(val settings: FlowSettings) {
         const val SLOW_LIVERY_LOADING = "slow_livery_loading"
         const val LIVERY_ENABLED_OVERRIDE = "livery_enabled_override"
         const val LIVERY_PREVIEW = "livery_preview"
+        const val LIVERY_FORCED_SEASON = "livery_forced_season"
         const val SELECTED_TRACKS_PREFIX = "selected_tracks_"
         private const val SELECTED_TRACKS_SEPARATOR = "\n"
     }

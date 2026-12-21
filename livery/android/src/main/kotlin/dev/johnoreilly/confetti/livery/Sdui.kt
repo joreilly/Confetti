@@ -145,6 +145,10 @@ class SduiComponents(
         if ((arms.arm(ConferenceSeries.BASE) ?: SduiExperiment.LIVERY) == SduiExperiment.LIVERY) liveryLazy.value.refreshDesigns()
         else null
 
+    override suspend fun availableSeasonalVariants(): List<String> =
+        if ((arms.arm(ConferenceSeries.BASE) ?: SduiExperiment.LIVERY) == SduiExperiment.LIVERY) liveryLazy.value.availableSeasonalVariants()
+        else emptyList()
+
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) =
         pick(conference).ConferenceTheme(conference, themeColor, content)

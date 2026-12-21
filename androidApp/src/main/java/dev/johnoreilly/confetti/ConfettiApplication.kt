@@ -93,6 +93,11 @@ class ConfettiApplication : Application() {
             get<AppSettings>().liveryEnabledOverrideFlow.collect { ConfettiLiveryDevOptions.armOverride = it }
         }
 
+        // Developer setting: force a seasonal Livery theme/variant on regardless of the calendar.
+        ProcessLifecycleOwner.get().lifecycleScope.launch {
+            get<AppSettings>().liveryForcedSeasonFlow.collect { ConfettiLiveryDevOptions.forcedSeason = it }
+        }
+
         // A pull request's Livery catalogs (the developer setting, or a confetti-app.dev/livery/pr/<n>
         // link), until its hour is up: then it is cleared, and the published catalogs draw again.
         ProcessLifecycleOwner.get().lifecycleScope.launch {

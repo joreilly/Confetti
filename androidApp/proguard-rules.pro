@@ -21,3 +21,9 @@
 
 -dontwarn okhttp3.internal.Util
 -dontwarn io.ktor.client.network.sockets.SocketTimeoutException
+
+# ML Kit (its bundled firebase-components) creates component registrars by reflection from
+# manifest metadata, so R8 can see their no-arg constructors as unused and remove them; ML Kit then
+# starts with no components and Generation.getClient() throws (BikeShare's release builds crashed
+# at launch on Android 16+). Firebase's own rules keep them here today; this keeps them regardless.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

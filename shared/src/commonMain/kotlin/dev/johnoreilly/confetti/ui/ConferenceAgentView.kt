@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -81,6 +83,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.model.rememberMarkdownState
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.agent_placeholder
 import confetti.shared.generated.resources.agent_restart
@@ -132,9 +135,15 @@ fun ConferenceAgentView(
 
     val targetIndex = if (state.isLoading) renderMessages.size else renderMessages.lastIndex
 
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val onSend = {
         if (state.inputText.isNotBlank()) {
             shouldAutoScroll = true
+            // Put the keyboard away once a question is asked: left open, it covers most of the
+            // answer.
+            keyboard?.hide()
+            focusManager.clearFocus()
             component.sendMessage()
         }
     }
@@ -146,6 +155,15 @@ fun ConferenceAgentView(
     LaunchedEffect(renderMessages.size, state.isLoading, inputBarHeightDp) {
         if (targetIndex >= 0 && shouldAutoScroll) {
             listState.animateScrollToItem(targetIndex)
+        }
+    }
+
+    // Follow a streaming answer as it grows, without animating: restarting an animation on
+    // every chunk of text made the list jitter.
+    val streamingAnswerLength = (state.messages.lastOrNull() as? ConferenceAgentComponent.Message.Agent)?.text?.length
+    LaunchedEffect(streamingAnswerLength) {
+        if (streamingAnswerLength != null && targetIndex >= 0 && shouldAutoScroll && !listState.isScrollInProgress) {
+            listState.scrollToItem(targetIndex)
         }
     }
 
@@ -379,7 +397,11 @@ private fun MessageBubble(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 when (message) {
-                    is ConferenceAgentComponent.Message.Agent -> Markdown(message.text)
+                    // The answer streams in and each change is re-parsed: retainState keeps the
+                    // last render on screen meanwhile, where the default blanks it to a loading
+                    // state, which made the answer flash.
+                    is ConferenceAgentComponent.Message.Agent ->
+                        Markdown(rememberMarkdownState(message.text, retainState = true))
                     is ConferenceAgentComponent.Message.Error ->
                         Text(message.text, color = MaterialTheme.colorScheme.onErrorContainer)
                     is ConferenceAgentComponent.Message.User -> Text(message.text)

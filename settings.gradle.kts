@@ -24,6 +24,10 @@ pluginManagement {
     resolutionStrategy {
         eachPlugin {
             when (requested.id.id) {
+                // CI intermittently fails to resolve the Livery marker. Use the same implementation directly.
+                "ee.schimke.composeai.livery.catalog" -> requested.version?.let {
+                    useModule("ee.schimke.composeai:livery-gradle-plugin:$it")
+                }
                 // Appengine plugin doesn't publish the marker
                 "com.google.cloud.tools.appengine" -> useModule("com.google.cloud.tools:appengine-gradle-plugin:${requested.version}")
             }

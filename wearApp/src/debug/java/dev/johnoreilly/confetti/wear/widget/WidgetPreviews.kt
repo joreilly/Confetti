@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.remote.core.CoreDocument
 import androidx.compose.remote.core.RemoteComposeBuffer
@@ -14,9 +16,11 @@ import androidx.compose.remote.player.core.RemoteDocument
 import androidx.compose.remote.player.view.RemoteComposePlayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -162,7 +166,11 @@ private fun NextSessionPreview(params: WearWidgetParams) {
         System.err.println("Session frame ${width}x$height " + document.displayHierarchy())
         result.asImageBitmap()
     }
-    Image(bitmap, contentDescription = null, modifier = Modifier.size(params.widthDp.dp, params.heightDp.dp))
+    // Keep tooling renders at the widget size. On a watch, centre the preview clear of the round corners.
+    val frame = if (LocalInspectionMode.current) Modifier else Modifier.fillMaxSize()
+    Box(frame, contentAlignment = Alignment.Center) {
+        Image(bitmap, contentDescription = null, modifier = Modifier.size(params.widthDp.dp, params.heightDp.dp))
+    }
 }
 
 private fun View.forcePreviewLayout() {

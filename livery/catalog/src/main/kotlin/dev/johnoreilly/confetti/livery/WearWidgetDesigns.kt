@@ -1,12 +1,11 @@
 package dev.johnoreilly.confetti.livery
 
-import ee.schimke.composeai.rcwidget.creation.RcBreakpointAxis
 import ee.schimke.composeai.rcwidget.RcWearContainer
 import ee.schimke.composeai.rccreation.compose.state.RemoteValue
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
-import ee.schimke.composeai.rccreation.compose.layout.RemoteCanvas
+import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
@@ -21,6 +20,7 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
+import ee.schimke.composeai.rccreation.compose.layout.remoteComponent
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
@@ -43,7 +43,6 @@ import ee.schimke.composeai.rcwidget.creation.RcWearBand
 import ee.schimke.composeai.rcwidget.creation.RcWearDecoratedContainer
 import ee.schimke.composeai.rcwidget.creation.RcWearEdge
 import ee.schimke.composeai.rcwidget.creation.RcWearGlow
-import ee.schimke.composeai.rcwidget.creation.RcSizeBreakpoint
 
 /*
  * The session card as a Wear widget (Glance Wear, `wear-widget` targets): the next session the
@@ -146,23 +145,34 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     WearWidgetFrame(style, size, onClick = emit(C.open), fullBleed = size == WearWidgetSize.Large) {
         when (size) {
             // Measure after the host insets. Short slots may have only 24 dp left.
-            WearWidgetSize.Small -> RcSizeBreakpoint(
-                intArrayOf(34), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height,
-            ) { tall ->
+            WearWidgetSize.Small -> WidgetBreakpoint(34, height = true) { tall ->
                 RemoteColumn(
                     modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
                     verticalArrangement = RemoteArrangement.Center,
                 ) {
-                    if (tall == 0) {
+                    if (!tall) {
                         Label(input(C.time) + " · ".rs + input(C.title), c.onSurface, size = 12, modifier = RemoteModifier.fillMaxWidth())
                     } else {
                         Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
-                        Label(input(C.title), c.onSurface, size = 14, modifier = RemoteModifier.fillMaxWidth())
+                        SessionTitle(c.onSurface, size = 14, maxLines = 1, modifier = RemoteModifier.fillMaxWidth())
                     }
                 }
             }
             WearWidgetSize.Large -> LargeSession(style, c)
         }
+    }
+}
+
+// Wear OS 7 can paint a blank document for a StateLayout, even with just one active
+// branch. Select the same layouts with visibility so the host only measures the one it shows.
+@Composable
+private fun WidgetBreakpoint(threshold: Int, height: Boolean = false, content: @Composable (Boolean) -> Unit) {
+    RemoteBox(RemoteModifier.fillMaxSize()) {
+        val component = remoteComponent()
+        val dimension = if (height) component.height else component.width
+        val large = dimension.isGreaterThanOrEqualTo(threshold.rdp.toPx())
+        RemoteBox(RemoteModifier.fillMaxSize().visibility(large.visibleIf())) { content(true) }
+        RemoteBox(RemoteModifier.fillMaxSize().visibility((!large).visibleIf())) { content(false) }
     }
 }
 
@@ -175,14 +185,14 @@ private fun LargeSession(style: WearWidgetStyle, c: BrandColors) {
     // Leave room for the lower corners at the third title line. A squircle keeps its 8 dp inset.
     val middle = min(side, 14.rdp)
     RemoteBox(RemoteModifier.fillMaxSize().padding(middle, vertical)) {
-        RcSizeBreakpoint(intArrayOf(NARROW_DP), RemoteModifier.fillMaxSize()) { wide ->
-            if (wide == 0) {
-                RcSizeBreakpoint(intArrayOf(NARROW_TALL_DP), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height) { tall ->
-                    NarrowLarge(style, c, endInset = side - middle, tall = tall == 1)
+        WidgetBreakpoint(NARROW_DP) { wide ->
+            if (!wide) {
+                WidgetBreakpoint(NARROW_TALL_DP, height = true) { tall ->
+                    NarrowLarge(style, c, endInset = side - middle, tall = tall)
                 }
             } else {
-                RcSizeBreakpoint(intArrayOf(WIDE_TALL_DP), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height) { tall ->
-                    WideLarge(style, c, speakers = tall == 1)
+                WidgetBreakpoint(WIDE_TALL_DP, height = true) { tall ->
+                    WideLarge(style, c, speakers = tall)
                 }
             }
         }
@@ -216,10 +226,13 @@ fun WearWidgetFrame(
     RemoteBox(modifier = onClick?.let { frame.clickable(it) } ?: frame) {
         // AndroidX binds canvas operations to the last layout it decoded. Keep decoration
         // on childless layers so a label cannot inherit the background or its clip.
-        RemoteCanvas(RemoteModifier.fillMaxSize()) {
+        // A standalone RemoteCanvas shifts successive rotations on Wear OS 7. Draw the
+        // illustration in the background box so both garlands stay outside the text.
+        RemoteBox(RemoteModifier.fillMaxSize().drawWithContent {
             drawRect(RemotePaint { color = base })
             art(style.art, c)
-        }
+            drawContent()
+        }) {}
         RcWearDecoratedContainer(
             background = style.background.copy(base = Color.Transparent),
             fill = RemoteColor.createNamedRemoteColor(RcWearContainer.COLOR, Color.Transparent.toArgb(), RemoteValue.Domain.User),
@@ -239,6 +252,10 @@ fun WearWidgetFrame(
 internal fun wearDefaults(size: WearWidgetSize) =
     if (size == WearWidgetSize.Large) RcWearHost.Default.large else RcWearHost.Default.small
 
+// Leave room for the final glyphs and ellipsis when the Wear renderer draws bold text
+// wider than it measured. The centred layout already has insets on both sides.
+private const val TITLE_END_INSET_DP = 16
+
 /** Below this content width a large container gets the narrow layout. */
 private const val NARROW_DP = 150
 
@@ -253,7 +270,7 @@ private const val NARROW_TALL_DP = 100
 private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean) {
     val C = SessionContract
     RemoteColumn(
-        modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
+        modifier = RemoteModifier.fillMaxSize().padding(start = 2.rdp, end = TITLE_END_INSET_DP.rdp),
         verticalArrangement = RemoteArrangement.spacedBy(1.rdp, RemoteAlignment.CenterVertically),
     ) {
         RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(6.rdp)) {
@@ -262,7 +279,7 @@ private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean)
             // "Now" stands in for the series' prefix, so the time keeps its line at 150 dp.
             Label(live.select("".rs, style.timePrefix.rs) + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
         }
-        SessionTitle(c.onSurface, size = 15)
+        SessionTitle(c.onSurface, size = 15, modifier = RemoteModifier.fillMaxWidth())
         SessionRoom(c.muted)
         if (speakers) Label(input(C.speakers), c.muted, size = 12, weight = FontWeight.Normal)
     }
@@ -287,7 +304,7 @@ private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, endInset: Remote
         }
         SessionTitle(
             c.onSurface, size = if (tall) 14 else 12,
-            maxLines = if (tall) 3 else 2, align = RemoteTextAlign.Center,
+            maxLines = if (tall) 3 else 2, align = RemoteTextAlign.Center, modifier = RemoteModifier.fillMaxWidth(),
         )
         SessionRoom(c.muted, ends, size = 11)
     }

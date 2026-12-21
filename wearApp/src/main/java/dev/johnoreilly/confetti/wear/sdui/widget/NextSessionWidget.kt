@@ -63,7 +63,10 @@ abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
             is NextSession.Nothing -> return PlanResult.Fallback(n.reason)
         }
         shown[slot.instanceId] = next.conference to next.session.id
-        return next.fitSmallTitle(context, slot.frame).widgetPlan(
+        val frame = if (slot.caps.container == WearWidgetSlot.CONTAINER_SMALL) {
+            slot.frame.copy(type = RcWearContainerType.SMALL)
+        } else slot.frame
+        return next.fitSmallTitle(context, frame).widgetPlan(
             styling, slot.caps, slot.frame.widthDp.toInt(), slot.frame.heightDp.toInt(), ConferenceSeries.WATCH,
         )
     }
@@ -130,7 +133,11 @@ internal fun NextSession.Session.fitSmallTitle(context: Context, frame: RcWearFr
     return copy(session = session.copy(title = title.toString()))
 }
 
-class NextSessionSmallWidget : NextSessionWidget()
+class NextSessionSmallWidget : NextSessionWidget() {
+    // The tile picker requests TILE_COMPAT for both services, which Livery maps to large.
+    override fun capabilities(context: Context, container: String) =
+        super.capabilities(context, WearWidgetSlot.CONTAINER_SMALL)
+}
 
 class NextSessionLargeWidget : NextSessionWidget()
 

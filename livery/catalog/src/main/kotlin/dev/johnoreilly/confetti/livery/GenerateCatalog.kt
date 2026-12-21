@@ -254,6 +254,9 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
             dir.resolve("${t.template.name}.rc").writeBytes(t.bytes)
             dir.resolve("${t.template.name}.json").writeText(buildJsonObject {
                 put("target", json.parseToJsonElement(t.template.target))
+                // Preserve unset animation IDs. The publisher otherwise emits a disabled animation
+                // spec with ID 0 on every component, which breaks the Wear OS 7 renderer.
+                if (t.template.isWearWidget) put("defaultAnimations", true)
                 put("reads", buildJsonArray { t.reads.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("emits", buildJsonArray { t.emits.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 if (t.fonts.isNotEmpty()) put("fonts", buildJsonArray { t.fonts.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })

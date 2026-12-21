@@ -13,6 +13,7 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteDrawScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
@@ -32,12 +33,14 @@ import ee.schimke.composeai.rccreation.compose.shapes.RemoteRoundedCornerShape
 import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.state.RemoteColor
 import ee.schimke.composeai.rccreation.compose.state.RemoteString
+import ee.schimke.composeai.rccreation.compose.state.min
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.rs
 import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.composeai.rcwidget.creation.RcWearBackground
 import ee.schimke.composeai.rcwidget.creation.RcWearBand
+import ee.schimke.composeai.rcwidget.creation.RcWearDecoratedContainer
 import ee.schimke.composeai.rcwidget.creation.RcWearEdge
 import ee.schimke.composeai.rcwidget.creation.RcWearGlow
 import ee.schimke.composeai.rcwidget.creation.RcSizeBreakpoint
@@ -48,7 +51,7 @@ import ee.schimke.composeai.rcwidget.creation.RcWearTemplateContainer
  * user bookmarked, in each series' look. One design per container: a small one (the time and the
  * title) and a large one (with the room and the speakers).
  *
- * The container is the watch's: RcWearTemplateContainer reads its padding, corner radius and fill
+ * The container is the watch's: the template reads its padding, corner radius and fill
  * from named values the watch writes in, so one capture fits a Pixel's squircle and a Galaxy's
  * stadium. What tells one conference from another at a glance is the container's background,
  * drawn inside the watch's own shape: Confetti's three accents as glows, droidcon's green rule and
@@ -141,7 +144,7 @@ val KotlinConfWearWidget = WearWidgetStyle(
 fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val C = SessionContract
     val c = brandColors(style.brand)
-    WearWidgetFrame(style, size, onClick = emit(C.open)) {
+    WearWidgetFrame(style, size, onClick = emit(C.open), fullBleed = size == WearWidgetSize.Large) {
         when (size) {
             // 60 dp tall: the time over the title, one line each.
             WearWidgetSize.Small -> RemoteColumn(
@@ -149,22 +152,30 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
                 verticalArrangement = RemoteArrangement.Center,
             ) {
                 Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
-                Label(input(C.title), c.onSurface, size = 14, weight = FontWeight.Bold)
+                SessionTitle(c.onSurface, size = 14, maxLines = 1)
             }
-            // The content's size inside the container's padding is the watch's, and Glance Wear's own
-            // frames (wear-tooling-preview) run from a squircle's 184×92 dp (240 dp screen) and
-            // 150×80 (204 dp) to a Samsung stadium's 90×104 (240 dp) and 92×88 (216 dp). Narrower
-            // than 150 dp, "Now" and the time can't share a line and the title wants a third; shorter
-            // than the four lines need, the speakers (wide) or the title's third line (narrow) go.
-            WearWidgetSize.Large -> RcSizeBreakpoint(intArrayOf(NARROW_DP), RemoteModifier.fillMaxSize()) { wide ->
-                if (wide == 0) {
-                    RcSizeBreakpoint(intArrayOf(NARROW_TALL_DP), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height) { tall ->
-                        NarrowLarge(style, c, titleLines = if (tall == 0) 2 else 3)
-                    }
-                } else {
-                    RcSizeBreakpoint(intArrayOf(WIDE_TALL_DP), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height) { tall ->
-                        WideLarge(style, c, speakers = tall == 1)
-                    }
+            WearWidgetSize.Large -> LargeSession(style, c)
+        }
+    }
+}
+
+/** The middle of a stadium is wider than the safe area at its curved ends. */
+@Composable
+private fun LargeSession(style: WearWidgetStyle, c: BrandColors) {
+    val defaults = RcWearHost.Default.large
+    val side = RemoteDp.createNamedRemoteDp(RcWearContainer.HORIZONTAL_PADDING, defaults.horizontalPaddingDp, RemoteValue.Domain.User)
+    val vertical = RemoteDp.createNamedRemoteDp(RcWearContainer.VERTICAL_PADDING, defaults.verticalPaddingDp, RemoteValue.Domain.User)
+    // Leave room for the lower corners at the third title line. A squircle keeps its 8 dp inset.
+    val middle = min(side, 14.rdp)
+    RemoteBox(RemoteModifier.fillMaxSize().padding(middle, vertical)) {
+        RcSizeBreakpoint(intArrayOf(NARROW_DP), RemoteModifier.fillMaxSize()) { wide ->
+            if (wide == 0) {
+                RcSizeBreakpoint(intArrayOf(NARROW_TALL_DP), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height) { tall ->
+                    NarrowLarge(style, c, endInset = side - middle, tall = tall == 1)
+                }
+            } else {
+                RcSizeBreakpoint(intArrayOf(WIDE_TALL_DP), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height) { tall ->
+                    WideLarge(style, c, speakers = tall == 1)
                 }
             }
         }
@@ -174,8 +185,8 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
 /**
  * A series' Wear widget container: the watch's own shape (its corner radius, read from the named
  * value the container reads too), filled with [style]'s background and illustration, and
- * RcWearTemplateContainer's padding round [content]. [overlay] is drawn over the whole container,
- * padding included: what sits out at the edges, such as Now & Next's step chevrons.
+ * host padding around [content] unless [fullBleed] lets the layout set its own insets.
+ * [overlay] spans the entire container for controls such as Now & Next's step chevrons.
  */
 @Composable
 fun WearWidgetFrame(
@@ -183,6 +194,7 @@ fun WearWidgetFrame(
     size: WearWidgetSize,
     onClick: RemoteAction? = null,
     overlay: @Composable () -> Unit = {},
+    fullBleed: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val c = brandColors(style.brand)
@@ -202,12 +214,22 @@ fun WearWidgetFrame(
             drawContent()
         }
     RemoteBox(modifier = onClick?.let { frame.clickable(it) } ?: frame) {
-        RcWearTemplateContainer(
-            modifier = RemoteModifier.fillMaxSize(),
-            background = style.background.copy(base = Color.Transparent),
-            defaults = defaults,
-        ) {
-            content()
+        val layers = style.background.copy(base = Color.Transparent)
+        if (fullBleed) {
+            RcWearDecoratedContainer(
+                background = layers,
+                fill = RemoteColor.createNamedRemoteColor(RcWearContainer.COLOR, Color.Transparent.toArgb(), RemoteValue.Domain.User),
+                cornerRadius = corner,
+                modifier = RemoteModifier.fillMaxSize(),
+                content = content,
+            )
+        } else {
+            RcWearTemplateContainer(
+                modifier = RemoteModifier.fillMaxSize(),
+                background = layers,
+                defaults = defaults,
+                content = content,
+            )
         }
         overlay()
     }
@@ -239,28 +261,34 @@ private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean)
             // "Now" stands in for the series' prefix, so the time keeps its line at 150 dp.
             Label(live.select("".rs, style.timePrefix.rs) + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
         }
-        Label(input(C.title), c.onSurface, size = 15, weight = FontWeight.Bold, maxLines = 2)
-        Label(input(C.room), c.muted, size = 12, weight = FontWeight.Medium)
+        SessionTitle(c.onSurface, size = 15)
+        SessionRoom(c.muted)
         if (speakers) Label(input(C.speakers), c.muted, size = 12, weight = FontWeight.Normal)
     }
 }
 
 /**
- * A narrow large container (a Samsung's): centred, "Now" over the time, the title on up to
- * [titleLines] lines, then the room. The time drops the series' prefix to fit on its line.
+ * Centre the time and room inside the watch's original insets. Only the title extends
+ * into the side padding, with a smaller two-line style on short containers.
  */
 @Composable
-private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, titleLines: Int) {
+private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, endInset: RemoteDp, tall: Boolean) {
     val C = SessionContract
     RemoteColumn(
         modifier = RemoteModifier.fillMaxSize(),
         horizontalAlignment = RemoteAlignment.CenterHorizontally,
         verticalArrangement = RemoteArrangement.Center,
     ) {
-        NowPill(inputBool(C.live), c.primary, c.onPrimary)
-        Label(input(C.time), style.timeColor(c), size = 11, weight = FontWeight.SemiBold)
-        Label(input(C.title), c.onSurface, size = 14, weight = FontWeight.Bold, maxLines = titleLines, align = RemoteTextAlign.Center)
-        Label(input(C.room), c.muted, size = 11, weight = FontWeight.Medium)
+        val ends = RemoteModifier.padding(horizontal = endInset)
+        RemoteColumn(modifier = ends, horizontalAlignment = RemoteAlignment.CenterHorizontally) {
+            NowPill(inputBool(C.live), c.primary, c.onPrimary)
+            Label(input(C.time), style.timeColor(c), size = 11, weight = FontWeight.SemiBold)
+        }
+        SessionTitle(
+            c.onSurface, size = if (tall) 14 else 12,
+            maxLines = if (tall) 3 else 2, align = RemoteTextAlign.Center,
+        )
+        SessionRoom(c.muted, ends, size = 11)
     }
 }
 

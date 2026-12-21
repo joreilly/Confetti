@@ -4,16 +4,16 @@ import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
 import androidx.glance.wear.WearWidgetData
-import androidx.glance.wear.core.WidgetInstanceId
-import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.core.ContainerInfo
+import androidx.glance.wear.core.WearWidgetParams
+import androidx.glance.wear.core.WidgetInstanceId
 import androidx.test.core.app.ApplicationProvider
+import dev.johnoreilly.confetti.livery.NextSession
+import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import dev.johnoreilly.confetti.wear.sdui.widget.NextSession
-import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionSource
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
 import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.livery.client.PlanResult
@@ -109,13 +109,16 @@ class NextSessionWidgetTest {
 
     /** The planned template is written into a Glance Wear document for the watch, not its fallback. */
     @Test fun theTemplateIsInstantiatedForTheWatch() = runBlocking {
-        for (small in listOf(true, false)) {
-            val widget = Widget()
-            val params = params(small)
-            val data = widget.provideWidgetData(context, params)
-            val content = data.captureRawContent(context, params, false)
-            assertTrue("a document", content.rcDocument.isNotEmpty())
-            assertEquals("no fallback", emptyList<String>(), widget.fallbacks)
+        for (conference in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+            next = NextSession.Session(conference, sessionDetails, now)
+            for (small in listOf(true, false)) {
+                val widget = Widget()
+                val params = params(small)
+                val data = widget.provideWidgetData(context, params)
+                val content = data.captureRawContent(context, params, false)
+                assertTrue("$conference small=$small", content.rcDocument.isNotEmpty())
+                assertEquals("$conference small=$small", emptyList<String>(), widget.fallbacks)
+            }
         }
     }
 

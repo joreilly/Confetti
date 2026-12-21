@@ -56,6 +56,14 @@ class CatalogTest {
         }
     }
 
+    @Test fun eachSeriesOffersNextSessionOnLauncherAndBothWatchSizes() {
+        AllBrands.forEach { brand ->
+            val widgets = captured.filter { it.design.id == "${brand.series}-session" && it.template.isWidget }
+            widgets.forEach { assertEquals(setOf("open"), it.emits, it.template.name) }
+            assertEquals(listOf("launcher", "wear-large", "wear-small"), widgets.map { it.template.name }.sorted(), brand.series)
+        }
+    }
+
     @Test fun aWearWidgetNamesNoFont() {
         val wear = captured.filter { it.template.isWearWidget }
         // Per series: the session, Now & Next and venue designs' small and large Wear widgets, and

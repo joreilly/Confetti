@@ -178,6 +178,12 @@ dependencies {
     // launch (livery_enabled, off by default): otherwise the app draws its own composables and
     // never builds Livery. See livery/android/README.md.
     implementation(projects.livery.android)
+    implementation(projects.livery.contracts)
+    implementation(platform(libs.livery.bom))
+    implementation(libs.livery.launcher.widgets)
+    debugImplementation(platform(libs.rc.players.bom))
+    debugImplementation(libs.rc.widget.launcher.core)
+    implementation(libs.livery.client)
 
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling)

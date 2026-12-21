@@ -84,12 +84,14 @@ livery-client = { module = "ee.schimke.composeai:livery-client" }
 livery-render = { module = "ee.schimke.composeai:livery-render" }
 livery-publish = { module = "ee.schimke.composeai:livery-publish" }
 livery-capture-core = { module = "ee.schimke.composeai:livery-capture-core" }
+livery-launcher-widgets = { module = "ee.schimke.composeai:livery-launcher-widgets" }
 livery-wear-widgets = { module = "ee.schimke.composeai:livery-wear-widgets" }
 rc-players-bom = { module = "ee.schimke.composeai:rc-players-bom", version.ref = "rc-players" }
 rc-player-compose = { module = "ee.schimke.composeai:rc-player-compose" }
 rc-remote-creation-compose = { module = "ee.schimke.composeai:rc-creation-compose" }
 rc-creation-wear-material3 = { module = "ee.schimke.composeai:rc-creation-wear-material3" }
 # Wear widget containers (the watch's padding, corners and fill as named values) and per-target capture profiles.
+rc-widget-launcher-core = { module = "ee.schimke.composeai:rc-widget-launcher-core" }
 rc-widget-creation = { module = "ee.schimke.composeai:rc-widget-creation" }
 androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }

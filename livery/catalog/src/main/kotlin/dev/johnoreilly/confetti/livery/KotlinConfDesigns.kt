@@ -249,9 +249,9 @@ fun KotlinConfSession(
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Chip(input(C.time), c.primary, c.onPrimary)
                 LivePill(inputBool(C.live), c.tertiary, c.onPrimary, text = "Live")
-                Label(input(C.room), c.muted, size = 13, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
+                SessionRoom(c.muted, RemoteModifier.weight(1f.rf), size = 13)
             }
-            Label(input(C.title), c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 6)
+            SessionTitle(c.onSurface, size = 18, maxLines = 6)
             SpeakerLinks(c.muted, size = 14)
             Label(input(C.tag), c.secondary, size = 12, weight = FontWeight.SemiBold)
         }
@@ -338,23 +338,12 @@ fun KotlinConfPromo() {
 
 @Composable
 fun KotlinConfSessionWidget() {
-    val C = SessionContract
     val c = brandColors(KotlinConf)
-    val onBrand = c.onPrimary
-    RemoteColumn(
-        modifier = RemoteModifier
-            .fillMaxSize()
-            .clip(RemoteRoundedCornerShape(24.rdp))
-            .background(kotlinGradient(c, drift = false))
-            .clickable(emit(C.open))
-            .padding(horizontal = 16.rdp, vertical = 12.rdp),
-        verticalArrangement = RemoteArrangement.spacedBy(2.rdp),
-    ) {
-        Label("Next · ".rs + input(C.time), onBrand, size = 12, weight = FontWeight.SemiBold)
-        // Two lines at most: at the launcher's nominal 120dp, a third pushes the room out.
-        Label(input(C.title), onBrand, size = 16, weight = FontWeight.Black, maxLines = 2)
-        Label(input(C.room), onBrand, size = 12, weight = FontWeight.Medium)
-    }
+    LauncherSession(
+        RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(24.rdp)).background(kotlinGradient(c, drift = false)),
+        c.onPrimary, c.onPrimary, c.onPrimary,
+        prefix = "Next · ", titleWeight = FontWeight.Black, horizontalPadding = 16, gap = 2,
+    )
 }
 
 

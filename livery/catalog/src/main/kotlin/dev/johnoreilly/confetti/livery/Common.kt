@@ -158,6 +158,53 @@ fun Label(
     )
 }
 
+/** Shared by agenda rows and widgets. The host decides how many lines fit. */
+@Composable
+internal fun SessionTitle(
+    color: RemoteColor,
+    size: Int = 16,
+    weight: FontWeight = FontWeight.Bold,
+    maxLines: Int = 2,
+    align: RemoteTextAlign? = null,
+) = Label(input(SessionContract.title), color, size, weight, maxLines = maxLines, align = align)
+
+@Composable
+internal fun SessionRoom(
+    color: RemoteColor,
+    modifier: RemoteModifier = RemoteModifier,
+    size: Int = 12,
+    prefix: String = "",
+) {
+    val room = input(SessionContract.room)
+    Label(if (prefix.isEmpty()) room else prefix.rs + room, color, size, FontWeight.Medium, modifier)
+}
+
+/** Keep the time, two-line title and room together at the launcher's nominal 120 dp height. */
+@Composable
+internal fun LauncherSession(
+    surface: RemoteModifier,
+    timeColor: RemoteColor,
+    titleColor: RemoteColor,
+    roomColor: RemoteColor,
+    prefix: String = "",
+    timeWeight: FontWeight = FontWeight.SemiBold,
+    titleWeight: FontWeight = FontWeight.Bold,
+    horizontalPadding: Int = 12,
+    verticalPadding: Int = 12,
+    gap: Int = 4,
+) {
+    RemoteColumn(
+        modifier = surface.clickable(emit(SessionContract.open))
+            .padding(horizontal = horizontalPadding.rdp, vertical = verticalPadding.rdp),
+        verticalArrangement = RemoteArrangement.spacedBy(gap.rdp),
+    ) {
+        val time = input(SessionContract.time)
+        Label(if (prefix.isEmpty()) time else prefix.rs + time, timeColor, size = 12, weight = timeWeight)
+        SessionTitle(titleColor, weight = titleWeight)
+        SessionRoom(roomColor)
+    }
+}
+
 /**
  * A session's speakers, each its own tap target: `openSpeaker` with that speaker's `id`, so tapping
  * one of two speakers opens that one (the card's own tap still opens the session). Unrolled up to

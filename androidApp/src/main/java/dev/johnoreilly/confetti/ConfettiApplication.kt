@@ -1,6 +1,15 @@
 package dev.johnoreilly.confetti
 
 import android.app.Application
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.apollographql.cache.normalized.FetchPolicy
+import com.apollographql.cache.normalized.watch
+import dev.johnoreilly.confetti.auth.Authentication
+import ee.schimke.livery.widgets.launcher.LiveryLauncherWidgetProvider
+import kotlinx.coroutines.flow.combine
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.work.WorkManager
@@ -63,6 +72,15 @@ class ConfettiApplication : Application() {
             get<SessionNotificationSender>().updateSchedule()
         }
 
+        // While the user edits bookmarks, refresh placed widgets from the same Apollo cache.
+        // The launcher handles placement, resize and periodic updates outside the app.
+        val process = ProcessLifecycleOwner.get()
+        process.lifecycleScope.launch {
+            process.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                observeWidgetBookmarks()
+            }
+        }
+
         // Developer option: slow Livery's background loading, so frames that wait on it are visible.
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             get<AppSettings>().slowLiveryLoadingFlow.collect { slow ->
@@ -86,6 +104,23 @@ class ConfettiApplication : Application() {
                     delay(remaining.coerceAtLeast(0L))
                     settings.setLiveryPreview(null)
                 }
+            }
+        }
+    }
+
+    private suspend fun observeWidgetBookmarks() {
+        val provider = NextSessionProvider::class.java
+        val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, provider))
+        if (ids.isEmpty()) return
+        val repository = get<ConfettiRepository>()
+        combine(get<Authentication>().currentUser, repository.getConferenceFlow()) { user, conference ->
+            user to conference
+        }.collectLatest { (user, conference) ->
+            fun refresh() = LiveryLauncherWidgetProvider.updateAll(this@ConfettiApplication, provider)
+            refresh()
+            if (user != null && conference.isNotBlank()) {
+                repository.bookmarkedSessionsQuery(conference, user.uid, user, FetchPolicy.CacheOnly)
+                    .watch(null).collect { refresh() }
             }
         }
     }

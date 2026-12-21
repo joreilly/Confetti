@@ -18,30 +18,20 @@ import androidx.glance.wear.WearWidgetBrush
 import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.WearWidgetDocument
 import androidx.glance.wear.color
-import com.apollographql.cache.normalized.FetchPolicy
-import dev.johnoreilly.confetti.ConfettiRepository
-import dev.johnoreilly.confetti.auth.Authentication
-import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.livery.BookmarkedNextSession
 import dev.johnoreilly.confetti.livery.ConferenceSeries
-import dev.johnoreilly.confetti.livery.SessionContract
-import dev.johnoreilly.confetti.toTimeZone
+import dev.johnoreilly.confetti.livery.NextSession
+import dev.johnoreilly.confetti.livery.NextSessionSource
+import dev.johnoreilly.confetti.livery.widgetPlan
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import dev.johnoreilly.confetti.ui.livery.toSessionCard
-import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
-import ee.schimke.livery.client.Bindings
 import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
-import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.LiveryWearWidget
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
-import kotlinx.coroutines.flow.first
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toLocalDateTime
+import java.util.concurrent.ConcurrentHashMap
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Clock
 
 /**
  * The next session the user bookmarked (or the one on now), as a Glance Wear widget drawn from its
@@ -58,28 +48,17 @@ import kotlin.time.Clock
  * chosen per render from the container the watch reports.
  */
 abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
-    private val styling: LiveryStyling by inject()
-    private val sessions: NextSessionSource by inject()
+    protected open val styling: LiveryStyling by inject()
+    protected open val sessions: NextSessionSource by inject()
 
     override suspend fun plan(context: Context, slot: WearWidgetSlot): PlanResult {
         val next = when (val n = sessions.next()) {
             is NextSession.Session -> n
             is NextSession.Nothing -> return PlanResult.Fallback(n.reason)
         }
-        val catalog = styling.catalog(next.conference) ?: return PlanResult.Fallback("no catalog for ${next.conference}")
         shown[slot.instanceId] = next.conference to next.session.id
-        // The series' session design for this container, as the app's own slots ask (by series tag).
-        val query = TemplateQuery(
-            SessionContract.ref, slot.caps,
-            widthDp = slot.frame.widthDp.toInt(), heightDp = slot.frame.heightDp.toInt(),
-            tags = mapOf(ConferenceSeries.TAG to catalog.series), minor = SessionContract.minor,
-            facts = ConferenceSeries.facts(next.conference, ConferenceSeries.WATCH),
-        )
-        return catalog.planner.forAppData(
-            query,
-            next.session.toSessionCard(next.now, isBookmarked = true).toJson(),
-            // A widget's theme is baked in: the series' dark pack, as a watch is dark.
-            extra = catalog.theme(dark = true)() ?: Bindings.EMPTY,
+        return next.widgetPlan(
+            styling, slot.caps, slot.frame.widthDp.toInt(), slot.frame.heightDp.toInt(), ConferenceSeries.WATCH,
         )
     }
 
@@ -122,46 +101,6 @@ abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
             NextSessionSmallWidget().triggerUpdateAll(context)
             NextSessionLargeWidget().triggerUpdateAll(context)
         }
-    }
-}
-
-/** What the widget shows: the user's next session, or why there is none. */
-sealed interface NextSession {
-    data class Session(val conference: String, val session: SessionDetails, val now: LocalDateTime) : NextSession
-    data class Nothing(val reason: String) : NextSession
-
-    companion object {
-        const val NO_CONFERENCE = "no conference"
-        const val SIGNED_OUT = "signed out"
-        const val NOTHING_AHEAD = "no upcoming bookmark"
-    }
-}
-
-/** Where the widget's session comes from (the user's bookmarks; a test's fixture). */
-fun interface NextSessionSource {
-    suspend fun next(): NextSession
-}
-
-/**
- * The bookmarked session on now, else the next to start, from Apollo's cache: a widget
- * never waits on the network.
- */
-class BookmarkedNextSession(
-    private val repository: ConfettiRepository,
-    private val settings: PhoneSettingsSync,
-    private val authentication: Authentication,
-) : NextSessionSource {
-    override suspend fun next(): NextSession {
-        val conference = settings.conferenceFlow.first().conference
-        if (conference.isBlank()) return NextSession.Nothing(NextSession.NO_CONFERENCE)
-        val user = authentication.currentUser.value ?: return NextSession.Nothing(NextSession.SIGNED_OUT)
-        val data = repository.bookmarkedSessionsQuery(conference, user.uid, user, FetchPolicy.CacheOnly).execute().data
-            ?: return NextSession.Nothing(NextSession.NOTHING_AHEAD)
-        val now = Clock.System.now().toLocalDateTime(data.config.timezone.toTimeZone())
-        val session = data.bookmarkConnection?.nodes?.map { it.sessionDetails }
-            ?.filter { it.endsAt > now }?.minByOrNull { it.startsAt }
-            ?: return NextSession.Nothing(NextSession.NOTHING_AHEAD)
-        return NextSession.Session(conference, session, now)
     }
 }
 

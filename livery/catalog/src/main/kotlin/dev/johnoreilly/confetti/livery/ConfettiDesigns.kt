@@ -48,6 +48,7 @@ val ConfettiDesigns: List<DesignDef> = designs(
     speakerHeader = { with(ContractScope(SpeakerHeaderContract, Confetti)) { ConfettiSpeakerHeader() } },
     sessionHeader = { with(ContractScope(SessionHeaderContract, Confetti)) { ConfettiSessionHeader() } },
     section = { with(ContractScope(SectionContract, Confetti)) { ConfettiSection() } },
+    sessionWidget = { ConfettiSessionWidget() },
     sessionWear = { SessionWearWidget(ConfettiWearWidget, it) },
     // At the contracts' limits: a two-line name and tagline leave the tickets button no room at
     // 210dp, and a two-line headline and three-line body the promo's CTA none at 200dp.
@@ -124,9 +125,9 @@ fun ConfettiSession() {
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Label(text { time }, c.primary, size = 12, weight = FontWeight.SemiBold)
                 OnAirPill(live)
-                Label(text { room }, c.muted, size = 12, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
+                SessionRoom(c.muted, RemoteModifier.weight(1f.rf))
             }
-            Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 6)
+            SessionTitle(c.onSurface, weight = FontWeight.SemiBold, maxLines = 6)
             SpeakerLinks(c.muted, size = 13)
             Chip(text { tag }, c.tertiary.copy(alpha = 0.15f.rf), c.tertiary, corner = 8)
         }
@@ -360,4 +361,14 @@ fun ConfettiSection() {
         RemoteBox(modifier = RemoteModifier.size(4.rdp, 16.rdp).clip(RemoteRoundedCornerShape(2.rdp)).background(c.primary)) {}
         Label(text { title }, c.onSurface, size = 14, weight = FontWeight.Bold)
     }
+}
+
+@Composable
+private fun ConfettiSessionWidget() {
+    val c = brandColors(Confetti)
+    LauncherSession(
+        RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(16.rdp)).background(c.surface),
+        c.primary, c.onSurface, c.muted,
+        titleWeight = FontWeight.SemiBold,
+    )
 }

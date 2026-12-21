@@ -2,14 +2,20 @@ package dev.johnoreilly.confetti.wear.widget
 
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.tooling.preview.RoundLargeWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.RoundSmallWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.WearWidgetPreview
+import dev.johnoreilly.confetti.livery.NextSessionSource
+import dev.johnoreilly.confetti.livery.widgetPreviewSession
+import dev.johnoreilly.confetti.livery.widgetPreviewStyling
 import dev.johnoreilly.confetti.wear.complication.Previews
+import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
 
 /** The widgets on the preview conference morning ([Previews]): 10:20 on day one, one bookmark. */
 private val fixture = ConferenceSnapshotSource { ConferenceSnapshotSource.Result.Ready(Previews.snapshot) }
@@ -65,3 +71,25 @@ fun NowNextNoConferencePreview(@PreviewParameter(RoundSmallWidgetPreviewParams::
         NowNextSmallWidget(fixed = { ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference) }),
         params,
     )
+
+@Preview
+@Composable
+fun NextSessionSmallPreview(@PreviewParameter(RoundSmallWidgetPreviewParams::class) params: WearWidgetParams) =
+    NextSessionPreview(params)
+
+@Preview
+@Composable
+fun NextSessionLargePreview(@PreviewParameter(RoundLargeWidgetPreviewParams::class) params: WearWidgetParams) =
+    NextSessionPreview(params)
+
+@Composable
+private fun NextSessionPreview(params: WearWidgetParams) {
+    val context = LocalContext.current
+    val widget = remember(context) {
+        object : NextSessionWidget() {
+            override val styling = widgetPreviewStyling(context)
+            override val sessions = NextSessionSource { widgetPreviewSession() }
+        }
+    }
+    WearWidgetPreview(widget, params)
+}

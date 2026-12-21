@@ -129,9 +129,9 @@ fun DroidconSession() {
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Label(input(C.time), c.primary, size = 12)
                 LivePill(inputBool(C.live), c.primary, c.onPrimary)
-                Label("@ ".rs + input(C.room), c.muted, size = 12, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
+                SessionRoom(c.muted, RemoteModifier.weight(1f.rf), prefix = "@ ")
             }
-            Label(input(C.title), c.onSurface, size = 17, weight = FontWeight.Bold, maxLines = 6)
+            SessionTitle(c.onSurface, size = 17, maxLines = 6)
             SpeakerLinks(c.muted, size = 13)
             Chip("#".rs + input(C.tag), c.tertiary.copy(alpha = 0.18f.rf), c.tertiary, corner = 4)
         }
@@ -214,22 +214,12 @@ fun DroidconPromo() {
 /** The next session, on a launcher widget: as much as fits, nothing that needs a scroll. */
 @Composable
 fun DroidconSessionWidget() {
-    val C = SessionContract
     val c = brandColors(Droidcon)
-    RemoteColumn(
-        modifier = RemoteModifier
-            .fillMaxSize()
-            .clip(RemoteRoundedCornerShape(16.rdp))
-            .background(c.surface)
-            .clickable(emit(C.open))
-            .padding(14.rdp),
-        verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
-    ) {
-        Label("> NEXT UP · ".rs + input(C.time), c.primary, size = 12)
-        // Two lines at most: at the launcher's nominal 120dp, a third leaves no room for the time.
-        Label(input(C.title), c.onSurface, size = 16, weight = FontWeight.Bold, maxLines = 2)
-        Label(input(C.room), c.muted, size = 12, weight = FontWeight.Medium)
-    }
+    LauncherSession(
+        RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(16.rdp)).background(c.surface),
+        c.primary, c.onSurface, c.muted,
+        prefix = "> NEXT UP · ", timeWeight = FontWeight.Bold, horizontalPadding = 14, verticalPadding = 14,
+    )
 }
 
 

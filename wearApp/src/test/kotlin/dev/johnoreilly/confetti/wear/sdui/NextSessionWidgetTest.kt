@@ -31,6 +31,7 @@ import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -130,7 +131,10 @@ class NextSessionWidgetTest {
                 val profile = GlanceWearProfiles.createWearWidgetsProfile(params).toCoreProfile()
                 val buffer = RemoteComposeBuffer.fromInputStream(content.rcDocument.inputStream())
                 buffer.setVersion(profile.apiLevel, profile.operationsProfiles, profile.supportedOperations)
-                CoreDocument().initFromBuffer(buffer)
+                val document = CoreDocument().apply { initFromBuffer(buffer) }
+                assertTrue(case, document.rootLayoutComponent != null)
+                // The native Wear OS 7 player can leave the entire card blank for these layouts.
+                assertFalse(case, document.displayHierarchy().contains("STATE_LAYOUT"))
                 assertEquals(case, emptyList<String>(), widget.fallbacks)
             }
         }

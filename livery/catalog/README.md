@@ -203,15 +203,17 @@ periodic updates every 30 minutes, so a session change can take time to appear.
 container: the session the user bookmarked that is on now, or next, drawn from the series' session
 design (`<series>-session`), whose `wear-small` and `wear-large` templates are captured here
 (`WearWidgetDesigns.kt`). Both sizes read the watch's padding, corners and fill from the
-`wear.container.*` named values. The small widget uses `RcWearTemplateContainer`. The large one
-uses `RcWearDecoratedContainer` so the title can use the wider middle of a round container.
+`wear.container.*` named values. The small widget applies the host padding directly. The large one
+uses separate insets so the title can use the wider middle of a round container.
 It caps the title's side padding at 14 dp and keeps the host's full insets for the time and room
 on round watches. The 240 dp round preview gives the title 132 dp and the other rows 90 dp.
 When the small widget has less than 34 dp of height after padding, it puts the time and
 title on one line. Taller slots stack them on separate lines.
 
-The large widget uses `RcSizeBreakpoint` to choose the layout on the watch. Below 150 dp of
-title width, it centres “Now” above the time. The 240 dp round preview has 104 dp of usable
+The widgets use visibility based on the available space. Wear OS 7 can render a blank
+widget with a `StateLayout` breakpoint. The Wear capture profile uses `TextLayout` because
+the baseline Glance renderer cannot decode `CoreText` (operation 239). Below 150 dp of
+title width, the large widget centres “Now” above the time. The 240 dp round preview has 104 dp of usable
 height, enough for three 14 sp title lines. The 216 dp round preview has 122×88 dp of usable
 space and fits two 12 sp lines. Wider layouts show the speakers when the content is at least
 90 dp tall. The renders cover round, squircle and rectangular frames from Glance Wear alpha25 plus

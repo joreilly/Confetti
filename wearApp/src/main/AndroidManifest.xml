@@ -223,40 +223,41 @@
         </service>
 
         <!--
-          Livery's widgets: the next-session widget, and the conference widgets drawn from the
-          series' Livery catalog (ConferenceLiveryWidgets.kt) in place of the app's own above, with
-          the same names and containers. Disabled here: at launch, LiveryWidgetComponents enables
-          them and disables the app's own when Remote Config's livery_enabled is true, and the
-          reverse when it isn't, so the picker offers each widget once.
+          Next session has no native counterpart. Offer both sizes at install time. Wear OS 7
+          discovers them through the tile action and crops tile previews to a circle. Glance
+          hosts use the rectangular previews in the provider XML. LiveryWidgetComponents
+          applies the Remote Config switch to all services at launch.
         -->
         <service
             android:name=".wear.sdui.widget.NextSessionSmallWidgetService"
-            android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_round"
             android:label="@string/next_session_widget_label"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
             </intent-filter>
             <meta-data
                 android:name="androidx.glance.wear.widget.provider"
                 android:resource="@xml/next_session_widget_small" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/next_session_widget_small_tile" />
         </service>
 
         <service
             android:name=".wear.sdui.widget.NextSessionLargeWidgetService"
-            android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_round"
             android:label="@string/next_session_widget_label"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
             </intent-filter>
             <meta-data
                 android:name="androidx.glance.wear.widget.provider"
                 android:resource="@xml/next_session_widget_large" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/next_session_widget_large_tile" />
         </service>
 
         <service

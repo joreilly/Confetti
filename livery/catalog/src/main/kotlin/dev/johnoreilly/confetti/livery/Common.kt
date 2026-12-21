@@ -166,7 +166,8 @@ internal fun SessionTitle(
     weight: FontWeight = FontWeight.Bold,
     maxLines: Int = 2,
     align: RemoteTextAlign? = null,
-) = Label(input(SessionContract.title), color, size, weight, maxLines = maxLines, align = align)
+    modifier: RemoteModifier = RemoteModifier,
+) = Label(input(SessionContract.title), color, size, weight, modifier, maxLines = maxLines, align = align)
 
 @Composable
 internal fun SessionRoom(

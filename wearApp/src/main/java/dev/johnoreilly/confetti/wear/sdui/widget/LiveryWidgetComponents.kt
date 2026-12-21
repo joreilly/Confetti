@@ -12,7 +12,7 @@ import dev.johnoreilly.confetti.wear.widget.VenueSmallWidgetService
 /**
  * Which widgets the watch's picker offers: Livery's (the next-session widget, and the conference
  * widgets drawn from the series' catalog) while Remote Config's `livery_enabled` is on, else the
- * app's own. The manifest declares both sets, Livery's disabled; this sets each service's enabled
+ * app's own. Only next session defaults on among Livery services. This sets each service's enabled
  * state at launch so the picker offers each conference widget once. A widget already on the watch
  * from the set that's turned off is dropped by the host.
  */

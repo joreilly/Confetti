@@ -104,7 +104,11 @@ abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
     }
 }
 
-class NextSessionSmallWidget : NextSessionWidget()
+class NextSessionSmallWidget : NextSessionWidget() {
+    // The tile picker requests TILE_COMPAT for both services, which Livery maps to large.
+    override fun capabilities(context: Context, container: String) =
+        super.capabilities(context, WearWidgetSlot.CONTAINER_SMALL)
+}
 
 class NextSessionLargeWidget : NextSessionWidget()
 

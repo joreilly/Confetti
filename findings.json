@@ -149,6 +149,25 @@
       "variant": ""
     },
     {
+      "annotatedBasename": "DroidconLauncherPreview_Next_session_droidcon-2d28a387.a11y.png",
+      "cleanBasename": "DroidconLauncherPreview_Next_session_droidcon-2d28a387.png",
+      "findings": [
+        {
+          "boundsInScreen": "0,0,653,315",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
+        }
+      ],
+      "functionName": "DroidconLauncherPreview",
+      "module": "androidApp",
+      "previewId": "dev.johnoreilly.confetti.NextSessionPreviewsKt.DroidconLauncherPreview_Next session \u00b7 droidcon",
+      "rendersDir": "androidApp",
+      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/NextSessionPreviews.kt",
+      "variant": ""
+    },
+    {
       "annotatedBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.a11y.png",
       "cleanBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.png",
       "findings": [],
@@ -176,6 +195,44 @@
       "previewId": "dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.HazeBottomNavigationPreview_Dark",
       "rendersDir": "androidApp",
       "sourceFile": "src/main/java/dev/johnoreilly/confetti/ui/RecentMobileUiPreviews.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "KotlinConfLauncherPreview_Next_session_KotlinConf-3d978361.a11y.png",
+      "cleanBasename": "KotlinConfLauncherPreview_Next_session_KotlinConf-3d978361.png",
+      "findings": [
+        {
+          "boundsInScreen": "0,0,653,315",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
+        }
+      ],
+      "functionName": "KotlinConfLauncherPreview",
+      "module": "androidApp",
+      "previewId": "dev.johnoreilly.confetti.NextSessionPreviewsKt.KotlinConfLauncherPreview_Next session \u00b7 KotlinConf",
+      "rendersDir": "androidApp",
+      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/NextSessionPreviews.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "NextSessionLauncherPreview_Next_session-7a29349b.a11y.png",
+      "cleanBasename": "NextSessionLauncherPreview_Next_session-7a29349b.png",
+      "findings": [
+        {
+          "boundsInScreen": "0,0,653,315",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
+        }
+      ],
+      "functionName": "NextSessionLauncherPreview",
+      "module": "androidApp",
+      "previewId": "dev.johnoreilly.confetti.NextSessionPreviewsKt.NextSessionLauncherPreview_Next session",
+      "rendersDir": "androidApp",
+      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/NextSessionPreviews.kt",
       "variant": ""
     },
     {
@@ -1369,6 +1426,28 @@
       "rendersDir": "wearApp",
       "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/home/HomeScreen.kt",
       "variant": "wearos_large_round"
+    },
+    {
+      "annotatedBasename": "",
+      "cleanBasename": "NextSessionLargePreview-994f6060.png",
+      "findings": [],
+      "functionName": "NextSessionLargePreview",
+      "module": "wearApp",
+      "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NextSessionLargePreview",
+      "rendersDir": "wearApp",
+      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "",
+      "cleanBasename": "NextSessionSmallPreview-ea5df60d.png",
+      "findings": [],
+      "functionName": "NextSessionSmallPreview",
+      "module": "wearApp",
+      "previewId": "dev.johnoreilly.confetti.wear.widget.WidgetPreviewsKt.NextSessionSmallPreview",
+      "rendersDir": "wearApp",
+      "sourceFile": "src/debug/java/dev/johnoreilly/confetti/wear/widget/WidgetPreviews.kt",
+      "variant": ""
     },
     {
       "annotatedBasename": "",

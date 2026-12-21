@@ -351,10 +351,17 @@ data class GlanceWearFrame(
 val GlanceWearFrames = listOf(
     GlanceWearFrame("squircle-204", small = true, 166, 60, 8f, 8f, 26f),
     GlanceWearFrame("squircle-240", small = true, 200, 60, 8f, 8f, 26f),
+    // Alpha25 changed the squircle insets. Keep older hosts above as regression cases.
+    GlanceWearFrame("compact-204", small = true, 163, 44, 10f, 10f, 32f),
+    GlanceWearFrame("compact-240", small = true, 195, 44, 10f, 10f, 32f),
+    GlanceWearFrame("rectangle", small = true, 192, 60, 16f, 12f, 0f),
     GlanceWearFrame("round-216", small = true, 182, 54, 13f, 8f, 999f),
     GlanceWearFrame("round-240", small = true, 200, 60, 15f, 8f, 999f),
     GlanceWearFrame("squircle-204", small = false, 166, 96, 8f, 8f, 26f),
     GlanceWearFrame("squircle-240", small = false, 200, 108, 8f, 8f, 26f),
+    GlanceWearFrame("compact-204", small = false, 163, 104, 10f, 10f, 32f),
+    GlanceWearFrame("compact-240", small = false, 195, 104, 10f, 10f, 32f),
+    GlanceWearFrame("rectangle", small = false, 168, 112, 32f, 16f, 0f),
     GlanceWearFrame("round-216", small = false, 150, 120, 29f, 16f, 999f),
     GlanceWearFrame("round-240", small = false, 160, 136, 35f, 16f, 999f),
 )

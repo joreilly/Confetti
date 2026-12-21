@@ -7,6 +7,9 @@ import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.core.WidgetInstanceId
+import androidx.glance.wear.tooling.preview.RectangularAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.RoundAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.SquircleAllWidgetPreviewParams
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.livery.NextSession
 import dev.johnoreilly.confetti.livery.NextSessionSource
@@ -111,13 +114,15 @@ class NextSessionWidgetTest {
     @Test fun theTemplateIsInstantiatedForTheWatch() = runBlocking {
         for (conference in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
             next = NextSession.Session(conference, sessionDetails, now)
-            for (small in listOf(true, false)) {
+            val frames = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values +
+                RectangularAllWidgetPreviewParams().values
+            for (params in frames) {
                 val widget = Widget()
-                val params = params(small)
+                val case = "$conference ${params.widthDp} x ${params.heightDp}"
                 val data = widget.provideWidgetData(context, params)
                 val content = data.captureRawContent(context, params, false)
-                assertTrue("$conference small=$small", content.rcDocument.isNotEmpty())
-                assertEquals("$conference small=$small", emptyList<String>(), widget.fallbacks)
+                assertTrue(case, content.rcDocument.isNotEmpty())
+                assertEquals(case, emptyList<String>(), widget.fallbacks)
             }
         }
     }

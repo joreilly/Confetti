@@ -146,13 +146,21 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val c = brandColors(style.brand)
     WearWidgetFrame(style, size, onClick = emit(C.open), fullBleed = size == WearWidgetSize.Large) {
         when (size) {
-            // 60 dp tall: the time over the title, one line each.
-            WearWidgetSize.Small -> RemoteColumn(
-                modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
-                verticalArrangement = RemoteArrangement.Center,
-            ) {
-                Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
-                SessionTitle(c.onSurface, size = 14, maxLines = 1)
+            // Measure after the host insets. Short slots may have only 24 dp left.
+            WearWidgetSize.Small -> RcSizeBreakpoint(
+                intArrayOf(34), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height,
+            ) { tall ->
+                RemoteColumn(
+                    modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
+                    verticalArrangement = RemoteArrangement.Center,
+                ) {
+                    if (tall == 0) {
+                        Label(input(C.time) + " · ".rs + input(C.title), c.onSurface, size = 12)
+                    } else {
+                        Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
+                        SessionTitle(c.onSurface, size = 14, maxLines = 1)
+                    }
+                }
             }
             WearWidgetSize.Large -> LargeSession(style, c)
         }

@@ -207,13 +207,15 @@ design (`<series>-session`), whose `wear-small` and `wear-large` templates are c
 uses `RcWearDecoratedContainer` so the title can use the wider middle of a round container.
 It caps the title's side padding at 14 dp and keeps the host's full insets for the time and room
 on round watches. The 240 dp round preview gives the title 132 dp and the other rows 90 dp.
-The rectangular previews keep their 8 dp side padding.
+When the small widget has less than 34 dp of height after padding, it puts the time and
+title on one line. Taller slots stack them on separate lines.
 
 The large widget uses `RcSizeBreakpoint` to choose the layout on the watch. Below 150 dp of
 title width, it centres “Now” above the time. The 240 dp round preview has 104 dp of usable
 height, enough for three 14 sp title lines. The 216 dp round preview has 122×88 dp of usable
 space and fits two 12 sp lines. Wider layouts show the speakers when the content is at least
-90 dp tall. The renders cover all eight Glance Wear preview frames (`GlanceWearFrames`).
+90 dp tall. The renders cover round, squircle and rectangular frames from Glance Wear alpha25 plus
+the earlier squircle sizes (`GlanceWearFrames`).
 
 Each series uses `RcWearBackground` with its own illustration. Confetti has coloured glows and a
 garland of confetti along the top and bottom edges. Droidcon has a green rule, outline and dot row.

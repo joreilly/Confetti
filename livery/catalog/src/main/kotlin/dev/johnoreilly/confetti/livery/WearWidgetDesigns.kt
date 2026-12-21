@@ -5,7 +5,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteValue
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
-import ee.schimke.composeai.rccreation.compose.layout.RemoteCanvas
+import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
@@ -226,10 +226,13 @@ fun WearWidgetFrame(
     RemoteBox(modifier = onClick?.let { frame.clickable(it) } ?: frame) {
         // AndroidX binds canvas operations to the last layout it decoded. Keep decoration
         // on childless layers so a label cannot inherit the background or its clip.
-        RemoteCanvas(RemoteModifier.fillMaxSize()) {
+        // A standalone RemoteCanvas shifts successive rotations on Wear OS 7. Draw the
+        // illustration in the background box so both garlands stay outside the text.
+        RemoteBox(RemoteModifier.fillMaxSize().drawWithContent {
             drawRect(RemotePaint { color = base })
             art(style.art, c)
-        }
+            drawContent()
+        }) {}
         RcWearDecoratedContainer(
             background = style.background.copy(base = Color.Transparent),
             fill = RemoteColor.createNamedRemoteColor(RcWearContainer.COLOR, Color.Transparent.toArgb(), RemoteValue.Domain.User),

@@ -147,7 +147,13 @@ private fun NextSessionPreview(params: WearWidgetParams) {
                 View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
             )
             player.layout(0, 0, width, height)
-            player.draw(Canvas(result))
+            player.draw(object : Canvas(result) {
+                @Suppress("DEPRECATION")
+                override fun drawText(text: String, x: Float, y: Float, paint: android.graphics.Paint) {
+                    System.err.println("Session label $text $x $y $matrix $clipBounds")
+                    super.drawText(text, x, y, paint)
+                }
+            })
         }
 
         // RemoteComposeView creates its paint context on first draw. A detached preview
@@ -157,6 +163,7 @@ private fun NextSessionPreview(params: WearWidgetParams) {
         document.invalidateMeasure()
         player.forcePreviewLayout()
         drawFrame()
+        System.err.println("Session frame ${width}x$height " + document.displayHierarchy())
         result.asImageBitmap()
     }
     // Keep tooling renders at the widget size. On a watch, centre the preview clear of the round corners.

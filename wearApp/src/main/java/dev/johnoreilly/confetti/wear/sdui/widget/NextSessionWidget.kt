@@ -3,6 +3,9 @@ package dev.johnoreilly.confetti.wear.sdui.widget
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
 import androidx.compose.remote.creation.compose.layout.RemoteBox
 import androidx.compose.remote.creation.compose.layout.RemoteText
@@ -24,6 +27,9 @@ import dev.johnoreilly.confetti.livery.NextSession
 import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.widgetPlan
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.ui.livery.toSessionCard
+import ee.schimke.composeai.rcwidget.RcWearContainerType
+import ee.schimke.composeai.rcwidget.RcWearFrame
 import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
@@ -57,7 +63,10 @@ abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
             is NextSession.Nothing -> return PlanResult.Fallback(n.reason)
         }
         shown[slot.instanceId] = next.conference to next.session.id
-        return next.widgetPlan(
+        val frame = if (slot.caps.container == WearWidgetSlot.CONTAINER_SMALL) {
+            slot.frame.copy(type = RcWearContainerType.SMALL)
+        } else slot.frame
+        return next.fitSmallTitle(context, frame).widgetPlan(
             styling, slot.caps, slot.frame.widthDp.toInt(), slot.frame.heightDp.toInt(), ConferenceSeries.WATCH,
         )
     }
@@ -102,6 +111,26 @@ abstract class NextSessionWidget : LiveryWearWidget(), KoinComponent {
             NextSessionLargeWidget().triggerUpdateAll(context)
         }
     }
+}
+
+// Glance's baseline TextLayout clips single-line overflow even with Ellipsis set.
+// Fit only the Wear binding, leaving the session, launcher and multiline titles intact.
+internal fun NextSession.Session.fitSmallTitle(context: Context, frame: RcWearFrame): NextSession.Session {
+    if (frame.type != RcWearContainerType.SMALL) return this
+    val compact = frame.heightDp - 2 * frame.verticalPaddingDp < 34f
+    val metrics = context.resources.displayMetrics
+    val paint = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.DEFAULT_BOLD
+        textSize = android.util.TypedValue.applyDimension(
+            android.util.TypedValue.COMPLEX_UNIT_SP, if (compact) 12f else 14f, metrics,
+        )
+    }
+    val prefix = if (compact) session.toSessionCard(now, isBookmarked = true).time + " · " else ""
+    val width = (frame.widthDp - 2 * frame.horizontalPaddingDp - 4f) * metrics.density
+    val title = TextUtils.ellipsize(
+        session.title, paint, (width - paint.measureText(prefix)).coerceAtLeast(0f), TextUtils.TruncateAt.END,
+    )
+    return copy(session = session.copy(title = title.toString()))
 }
 
 class NextSessionSmallWidget : NextSessionWidget() {

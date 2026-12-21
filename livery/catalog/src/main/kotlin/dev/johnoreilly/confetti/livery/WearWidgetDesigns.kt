@@ -147,11 +147,11 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
             // Measure after the host insets. Short slots may have only 24 dp left.
             WearWidgetSize.Small -> WidgetBreakpoint(34, height = true) { tall ->
                 RemoteColumn(
-                    modifier = RemoteModifier.fillMaxSize().padding(start = 2.rdp, end = TITLE_END_INSET_DP.rdp),
+                    modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
                     verticalArrangement = RemoteArrangement.Center,
                 ) {
                     if (!tall) {
-                        Label(input(C.time) + " · ".rs + input(C.title), c.onSurface, size = 12)
+                        Label(input(C.time) + " · ".rs + input(C.title), c.onSurface, size = 12, modifier = RemoteModifier.fillMaxWidth())
                     } else {
                         Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
                         SessionTitle(c.onSurface, size = 14, maxLines = 1, modifier = RemoteModifier.fillMaxWidth())

@@ -188,7 +188,7 @@ jobs:
       fail-fast: false
       matrix:
         series: [confetti, droidcon, kotlinconf]
-    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.38.0
+    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.40.0
     with:
       source: build/livery-review/${{ matrix.series }}
       source-artifact: catalog-${{ matrix.series }}
@@ -214,7 +214,7 @@ jobs:
   try-link:
     needs: review
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@v0.38.0
+    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@v0.40.0
     with:
       names: confetti droidcon kotlinconf
       preview-branch: livery-review

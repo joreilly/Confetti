@@ -154,10 +154,10 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
                     verticalArrangement = RemoteArrangement.Center,
                 ) {
                     if (tall == 0) {
-                        Label(input(C.time) + " · ".rs + input(C.title), c.onSurface, size = 12)
+                        Label(input(C.time) + " · ".rs + input(C.title), c.onSurface, size = 12, modifier = RemoteModifier.fillMaxWidth())
                     } else {
                         Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
-                        SessionTitle(c.onSurface, size = 14, maxLines = 1)
+                        Label(input(C.title), c.onSurface, size = 14, modifier = RemoteModifier.fillMaxWidth())
                     }
                 }
             }

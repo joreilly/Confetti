@@ -262,7 +262,7 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 | --- | --- |
 | Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn unless Remote Config's `livery_enabled` turns it off (see below), then Confetti's own UI |
 | iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
-| Launcher widget | Next bookmarked session on Android 16+ through `NextSessionProvider` for all three catalogs. Earlier versions show a link to Confetti. |
+| Launcher widget | Next bookmarked session on Android 16+ through `NextSessionProvider` for all three catalogs. Earlier versions show a rendered snapshot that opens the session on tap, with a link to Confetti if rendering fails. |
 | Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in every build, offered while Livery is on; otherwise the picker offers Confetti's own widgets (Now & Next, countdown, venue) |
 
 ## An admin changing a design from the app

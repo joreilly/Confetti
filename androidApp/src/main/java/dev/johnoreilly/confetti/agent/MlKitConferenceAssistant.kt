@@ -45,6 +45,10 @@ class MlKitConferenceAssistant(
     private val repository: ConfettiRepository,
 ) : ConferenceAssistant {
 
+    override val description: String =
+        "Hi, I'm a conference assistant. I run on this device with Gemini Nano, using Confetti's " +
+            "own session and speaker data. Ask me about sessions, speakers and topics at this conference."
+
     // App-wide, so a download started from one screen isn't cancelled by leaving it.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val availability = scope.async(start = CoroutineStart.LAZY) { checkAvailability() }

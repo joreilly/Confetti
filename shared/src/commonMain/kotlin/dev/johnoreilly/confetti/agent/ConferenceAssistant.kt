@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.Flow
  */
 interface ConferenceAssistant {
 
+    /** The assistant's greeting: what it can help with, and how it works. */
+    val description: String
+
     /**
      * Whether the assistant can run on this device. May take a while the first time: it can wait
      * for the on-device model to download.

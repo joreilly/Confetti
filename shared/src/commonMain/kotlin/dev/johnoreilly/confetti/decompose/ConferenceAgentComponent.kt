@@ -134,7 +134,7 @@ class DefaultConferenceAgentComponent(
 
     private fun initialState(userPhotoUrl: String?) = ConferenceAgentComponent.UiState(
         userPhotoUrl = userPhotoUrl,
-        messages = listOf(ConferenceAgentComponent.Message.System(DESCRIPTION)),
+        messages = listOf(ConferenceAgentComponent.Message.System(assistant?.description ?: DESCRIPTION)),
     )
 
     private companion object {

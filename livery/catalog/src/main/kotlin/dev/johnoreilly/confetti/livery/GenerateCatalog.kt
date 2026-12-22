@@ -158,13 +158,16 @@ private fun readFonts(file: File): List<FontFileJson> =
     }
 
 /** Every image a preview asks for is the same placeholder avatar: renders never touch the network. */
-private object PreviewImages : RcImageLoader {
+internal object PreviewImages : RcImageLoader {
+    const val BACKGROUND = 0xFF5B6B7F
+    const val FOREGROUND = 0xFFE8EDF3
+
     private val avatar by lazy {
         val bitmap = ImageBitmap(160, 160)
         Canvas(bitmap).apply {
-            drawRect(0f, 0f, 160f, 160f, Paint().apply { color = Color(0xFF5B6B7F) })
-            drawCircle(Offset(80f, 62f), 30f, Paint().apply { color = Color(0xFFE8EDF3) })
-            drawCircle(Offset(80f, 160f), 58f, Paint().apply { color = Color(0xFFE8EDF3) })
+            drawRect(0f, 0f, 160f, 160f, Paint().apply { color = Color(BACKGROUND) })
+            drawCircle(Offset(80f, 62f), 30f, Paint().apply { color = Color(FOREGROUND) })
+            drawCircle(Offset(80f, 160f), 58f, Paint().apply { color = Color(FOREGROUND) })
         }
         bitmap
     }
@@ -303,11 +306,7 @@ private fun renderSeries(brand: ConferenceBrand, captured: List<CapturedTemplate
         if (t.template.isWearWidget) {
             val small = t.template.name == "wear-small"
             for (frame in GlanceWearFrames.filter { it.small == small }) {
-                val values = Bindings(mapOf(
-                    RcWearContainer.HORIZONTAL_PADDING to NamedValue.F(frame.horizontalPaddingDp),
-                    RcWearContainer.VERTICAL_PADDING to NamedValue.F(frame.verticalPaddingDp),
-                    RcWearContainer.CORNER_RADIUS to NamedValue.F(frame.cornerRadiusDp),
-                ))
+                val values = frame.bindings()
                 for ((suffix, example) in listOf("" to t.design.example, "-long" to "long")) {
                     val data = c.examples[example] ?: continue
                     out.resolve("${t.design.id}-${t.template.name}-${frame.name}$suffix.png").writeBytes(
@@ -361,7 +360,13 @@ data class GlanceWearFrame(
     val horizontalPaddingDp: Float,
     val verticalPaddingDp: Float,
     val cornerRadiusDp: Float,
-)
+) {
+    fun bindings() = Bindings(mapOf(
+        RcWearContainer.HORIZONTAL_PADDING to NamedValue.F(horizontalPaddingDp),
+        RcWearContainer.VERTICAL_PADDING to NamedValue.F(verticalPaddingDp),
+        RcWearContainer.CORNER_RADIUS to NamedValue.F(cornerRadiusDp),
+    ))
+}
 
 /**
  * Glance Wear's own preview frames (`androidx.glance.wear:wear-tooling-preview` 1.0.0-alpha22,

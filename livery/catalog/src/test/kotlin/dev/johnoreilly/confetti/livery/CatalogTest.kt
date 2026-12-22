@@ -1,8 +1,10 @@
 package dev.johnoreilly.confetti.livery
 
+import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
 import javax.imageio.ImageIO
+import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -100,6 +102,58 @@ class CatalogTest {
                 assertTrue(lastRow != null && lastRow < a.height - bottomInset, "${t.design.id} at ${height}dp, row $lastRow")
             }
         }
+    }
+
+    @Test fun roundAgendaKeepsEveryRoomAndAvatarInsideTheCard() {
+        val c = NowNextContract
+        val agendas = captured.filter { it.template.name == "wear-large" && it.design.contract == c }
+        assertEquals(AllBrands.size, agendas.size)
+        val frames = GlanceWearFrames.filter { !it.small && it.name.startsWith("round-") }
+        assertEquals(2, frames.size)
+        for (t in agendas) for (frame in frames) {
+            val case = "${t.design.id} ${frame.name}"
+            val count = if (frame.name == "round-240") 3 else 2
+            fun draw(room: String): BufferedImage {
+                val sessions = List(c.MAX_SESSIONS) { mapOf(c.sessionTitle to "Building adaptive apps with Compose", c.sessionRoom to room) }
+                val data = c.data(c.examples.getValue("default") + (c.sessions to sessions))
+                return ImageIO.read(render(t, data, widthDp = frame.widthDp, heightDp = frame.heightDp,
+                    host = frame.bindings()).inputStream())
+            }
+            // Vary only room text. A clipped label can have plenty of blank space below it
+            // when it was cut by its parent column, so compare its ink with the first row.
+            val a = draw("Hall 1")
+            val b = draw("Room 3")
+            val ink = (0 until a.height).filter { y ->
+                (0 until a.width).any { x -> a.getRGB(x, y) != b.getRGB(x, y) }
+            }
+            val bands = mutableListOf<IntRange>()
+            for (y in ink) {
+                val previous = bands.lastOrNull()
+                if (previous == null || y > previous.last + 2) bands.add(y..y)
+                else bands[bands.lastIndex] = previous.first..y
+            }
+            assertEquals(count, bands.size, "$case room rows $bands")
+            assertTrue(bands.all { it.count() >= bands.first().count() - 1 }, "$case clipped room $bands")
+
+            checkAvatars(a, frame, count, case)
+        }
+    }
+
+    private fun checkAvatars(image: BufferedImage, frame: GlanceWearFrame, count: Int, case: String) {
+        // Scan the left edge of the two-colour fixture. Leave 4 dp for the decorative rail
+        // and clearance. The left cap of a round host is a semicircle centred at (r, r).
+        val scale = image.width / frame.widthDp
+        val radius = image.height / 2.0
+        val colors = setOf(PreviewImages.BACKGROUND.toInt(), PreviewImages.FOREGROUND.toInt())
+        var rows = 0
+        for (y in 0 until image.height) {
+            val x = (0 until image.width / 3).firstOrNull { image.getRGB(it, y) in colors } ?: continue
+            rows++
+            assertTrue(hypot(radius - x, radius - y) < radius - 4 * scale,
+                "$case avatar too close to curve at ($x, $y)")
+        }
+        // A 16 dp avatar may lose an antialiased pixel at either end.
+        assertTrue(rows >= count * (16 * scale - 2), "$case missing or clipped avatars ($rows rows)")
     }
 
     @Test fun eachWearWidgetDeclaresItsCatalogFonts() {

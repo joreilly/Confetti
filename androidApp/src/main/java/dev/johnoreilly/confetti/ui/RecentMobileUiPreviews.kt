@@ -168,6 +168,11 @@ private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
                 ),
             ),
             inputText = "Show me another option",
+            followUps = listOf(
+                "Tell me more about \"Kotlin Multiplatform in Production: Lessons from Three Years\"",
+                "Which sessions is Jane Doe giving?",
+                "Which sessions are about Kotlin?",
+            ),
         ),
     )
 

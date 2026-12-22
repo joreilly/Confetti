@@ -37,6 +37,18 @@ interface ConferenceAssistant {
 
         /** The answer so far. [text] replaces any earlier [Answer] of the same reply. */
         data class Answer(val text: String) : Event
+
+        /** What a tool call found; both empty when it found nothing. */
+        data class ToolResult(
+            val sessions: List<Session> = emptyList(),
+            val speakers: List<Speaker> = emptyList(),
+        ) : Event
+
+        /** A session a tool found. [speakers] are names. */
+        data class Session(val title: String, val speakers: List<String>, val tags: List<String>)
+
+        /** A speaker a tool found. [sessions] are titles, empty when the tool doesn't give them. */
+        data class Speaker(val name: String, val sessions: List<String>)
     }
 
     sealed interface Availability {

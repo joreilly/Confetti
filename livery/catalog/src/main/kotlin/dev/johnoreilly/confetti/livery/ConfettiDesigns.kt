@@ -72,6 +72,8 @@ fun ConfettiHeader() {
                 Glow(c.tertiary.copy(alpha = 0.4f.rf), x = 30f, y = 200f, radius = 180f, periodSeconds = 26f, phase = 2f),
                 Glow(c.onPrimary.copy(alpha = 0.08f.rf), x = 180f, y = 100f, radius = 130f, drift = 60f, periodSeconds = 40f, phase = 4f),
             ))
+            // Snow over the holidays (LiveryEffects.kt).
+            .snowfall(c.onPrimary.copy(alpha = 0.7f.rf))
             .padding(20.rdp),
         verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
     ) {

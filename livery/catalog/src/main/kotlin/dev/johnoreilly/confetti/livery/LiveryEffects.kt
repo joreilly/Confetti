@@ -24,6 +24,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteTimeVariables
 import ee.schimke.composeai.rccreation.compose.state.cos
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
+import ee.schimke.composeai.rccreation.compose.state.ri
 import ee.schimke.composeai.rccreation.compose.state.rs
 import ee.schimke.composeai.rccreation.compose.state.sin
 import kotlin.math.PI
@@ -37,9 +38,11 @@ import kotlin.math.sqrt
  *   "ON AIR" light ([OnAirPill], [onAirOutline]).
  * - Breaks: steam rising from a coffee break's cup, party lights circling a social's 🎉
  *   ([breakEffects], [AnimatedBreakIcon]).
+ * - Conference headers: snow falling from 1 December to 6 January ([snowfall]).
  *
- * The dog-ear and outlines are static. Only the break effects read the document's animation clock,
- * like the base header's mesh, and they draw on break rows only.
+ * The dog-ear and outlines are static. The break effects and snow read the document's animation
+ * clock, like the base header's mesh; the snow also reads the device's date, so it starts and
+ * stops by itself each year.
  */
 
 private val OnAirRed = Color(0xFFE53935)
@@ -148,4 +151,52 @@ fun AnimatedBreakIcon(color: RemoteColor, steam: RemoteColor, size: Int = 20, bo
             },
         contentAlignment = RemoteAlignment.Center,
     ) { BreakIcon(color, size = size) }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Conference headers: festive snow
+// ---------------------------------------------------------------------------------------------
+
+/** From 1 December to 6 January on the device's clock (the player's month runs 1-12). */
+fun festiveSeason(): RemoteBoolean {
+    val month = RemoteTimeVariables.month
+    val day = RemoteTimeVariables.dayOfMonth
+    return month.isEqualTo(12.ri) or (month.isEqualTo(1.ri) and day.isLessThanOrEqualTo(6.ri))
+}
+
+/** One flake's fixed character: where it starts, how fast it falls and sways, and its size. */
+private class Flake(val x: Float, val phase: Float, val fallsPerSecond: Float, val radiusDp: Float, val swayDp: Float, val swaySpeed: Float)
+
+/** Spread out with a fixed seed, so every capture of a design draws the same snow. */
+private val Flakes: List<Flake> = kotlin.random.Random(2026).let { r ->
+    List(22) {
+        Flake(
+            x = r.nextFloat(),
+            phase = r.nextFloat(),
+            // 9-20 s from top to bottom: drifting, not falling.
+            fallsPerSecond = 0.05f + r.nextFloat() * 0.06f,
+            radiusDp = 1.2f + r.nextFloat() * 1.6f,
+            swayDp = 4f + r.nextFloat() * 8f,
+            swaySpeed = 0.6f + r.nextFloat() * 0.8f,
+        )
+    }
+}
+
+/**
+ * Snow drifting down over a header, in [flake], during the [festiveSeason] only: outside it every
+ * flake has no size, so nothing draws. Put it after the header's clip so flakes stay inside.
+ */
+fun RemoteModifier.snowfall(flake: RemoteColor): RemoteModifier = drawWithContent {
+    drawContent()
+    val t = RemoteTimeVariables.animationTime
+    val dp = 1.rdp.toPx()
+    val on = festiveSeason().asFloat()
+    val paint = RemotePaint { color = flake }
+    val margin = dp * 6f
+    for (f in Flakes) {
+        val fall = (t * f.fallsPerSecond + f.phase) % 1f
+        val y = fall * (height + margin * 2f) - margin
+        val x = width * f.x + sin(t * f.swaySpeed + f.phase * 6f) * (dp * f.swayDp)
+        drawCircle(paint, dp * f.radiusDp * on, RemoteOffset(x, y))
+    }
 }

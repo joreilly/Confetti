@@ -176,7 +176,9 @@ fun KotlinConfHeader(shader: Boolean = false) {
                     Glow(c.tertiary.copy(alpha = 0.75f.rf), x = 50f, y = 180f, radius = 200f, drift = 50f, periodSeconds = 36f, phase = 2.5f),
                     Glow(c.secondary.copy(alpha = 0.35f.rf), x = 120f, y = 0f, radius = 160f, drift = 60f, periodSeconds = 22f, phase = 5f),
                 ))
-            },
+            }
+            // Snow over the holidays (LiveryEffects.kt).
+            .snowfall(onBrand.copy(alpha = 0.75f.rf)),
     ) {
         // A slowly turning "K" diamond in the corner: decoration, on the player's clock.
         RemoteBox(RemoteModifier.fillMaxWidth().padding(top = 14.rdp, end = 18.rdp), contentAlignment = RemoteAlignment.TopEnd) {

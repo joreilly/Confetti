@@ -85,6 +85,8 @@ fun AndroidMakersHeader() {
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(20.rdp))
             .background(c.surface)
+            // Snow over the holidays (LiveryEffects.kt).
+            .snowfall(c.muted.copy(alpha = 0.35f.rf))
             .border(1.rdp, c.onSurface.copy(alpha = 0.12f.rf), RemoteRoundedCornerShape(20.rdp)),
     ) {
         Band(c)

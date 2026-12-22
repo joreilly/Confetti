@@ -97,8 +97,9 @@ fun render(
     captured: CapturedTemplate, data: JsonObject, theme: Bindings = Bindings.EMPTY, dark: Boolean = true,
     /** Another size than the capture's (a watch's container), with the values its host writes in. */
     widthDp: Int = captured.template.widthDp, heightDp: Int = captured.template.heightDp, host: Bindings = Bindings.EMPTY,
+    fontScale: Float = 1f,
 ): ByteArray {
-    val spec = RenderSpec(widthDp, heightDp, density = 2f, dark = dark)
+    val spec = RenderSpec(widthDp, heightDp, density = 2f, dark = dark, fontScale = fontScale)
     val bytes = if (captured.template.isWearWidget) {
         // Glance supplies a header with the actual host dimensions in pixels. Match it here
         // so the window size seen by the player agrees with the preview canvas.

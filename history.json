@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "2b113860fb858b6caaeb297ec06354f9ff4a477a",
+    "generatedFrom": "6331c2a145d22e6f954d49df057a45ecf3c25c51",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -1415,6 +1415,13 @@
             "path": "renders/androidApp/AssistantConversationPreview_Dark-b38b7f49.png",
             "versions": [
                 {
+                    "blob": "97c1bd350313fda490297245eb4b02ca7addb4cc",
+                    "commit": "6331c2a145d22e6f954d49df057a45ecf3c25c51",
+                    "date": "2026-12-22T17:01:59Z",
+                    "sourceSha": "5464d263",
+                    "commits": 1
+                },
+                {
                     "blob": "eeceb8eee3b2f8025cabdf91a73f3728865ea675",
                     "commit": "6da0be559a37fcfaa726c56c4cc1e2d4d9c6e2f3",
                     "date": "2026-11-07T17:41:28Z",
@@ -1457,13 +1464,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 6,
+            "observations": 7,
             "unstable": false,
             "flapCount": 0
         },
         "androidApp/dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.AssistantConversationPreview_Light": {
             "path": "renders/androidApp/AssistantConversationPreview_Light-0a5ca29b.png",
             "versions": [
+                {
+                    "blob": "a8bba4f44f352c75185148daf079301e112d92c8",
+                    "commit": "6331c2a145d22e6f954d49df057a45ecf3c25c51",
+                    "date": "2026-12-22T17:01:59Z",
+                    "sourceSha": "5464d263",
+                    "commits": 1
+                },
                 {
                     "blob": "97644a7e41ebe80a30b48fdcfcde7bc3213592ec",
                     "commit": "6da0be559a37fcfaa726c56c4cc1e2d4d9c6e2f3",
@@ -1507,7 +1521,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 6,
+            "observations": 7,
             "unstable": false,
             "flapCount": 0
         },
@@ -5267,6 +5281,15 @@
             "path": "renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
             "versions": [
                 {
+                    "blob": "9ff3f4c3ee76bc0ddb698d9c470526c6490234e9",
+                    "commit": "6331c2a145d22e6f954d49df057a45ecf3c25c51",
+                    "date": "2026-12-22T17:01:59Z",
+                    "sourceSha": "5464d263",
+                    "sinceCommit": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
+                    "commits": 3,
+                    "occurrences": 3
+                },
+                {
                     "blob": "dab60aca8fb22b8d51a1e75e3835bc73a29179c9",
                     "commit": "c1d427669b7acadc1f055d181640e570ac5e6c63",
                     "date": "2026-12-22T11:50:18Z",
@@ -5285,15 +5308,6 @@
                     "occurrences": 2
                 },
                 {
-                    "blob": "9ff3f4c3ee76bc0ddb698d9c470526c6490234e9",
-                    "commit": "b5eb677cbabd2082640f483c72e1b274776cdf78",
-                    "date": "2026-12-20T14:44:32Z",
-                    "sourceSha": "d542bf8b",
-                    "sinceCommit": "c051c96ffe5623c7daaf84a87faf592843a1c8fe",
-                    "commits": 2,
-                    "occurrences": 2
-                },
-                {
                     "blob": "f92bc21e396ca82426cd2c19134a0f1972b407b2",
                     "commit": "aadea9a632da8970c8cbc23c89a4705cbc9313a4",
                     "date": "2026-12-19T19:51:23Z",
@@ -5301,9 +5315,9 @@
                     "commits": 1
                 }
             ],
-            "observations": 8,
+            "observations": 9,
             "unstable": true,
-            "flapCount": 4
+            "flapCount": 5
         },
         "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {
             "path": "renders/tvApp/HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png",

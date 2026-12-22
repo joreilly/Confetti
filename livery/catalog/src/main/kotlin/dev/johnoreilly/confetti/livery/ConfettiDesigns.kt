@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
@@ -97,6 +98,19 @@ fun ConfettiHeader() {
     }
 }
 
+private fun RemoteModifier.confettiSessionSurface(
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean,
+): RemoteModifier = this
+    .clip(RemoteRoundedCornerShape(12.rdp))
+    .background(c.surface)
+    // A red outline while the talk is on air (clear otherwise).
+    .border(1.5f.rdp, onAirOutline(live), RemoteRoundedCornerShape(12.rdp))
+    // A folded corner while it's bookmarked.
+    .drawWithContent {
+        drawContent()
+        dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 12)
+    }
+
 @Composable
 context(_: ContractScope<SessionContract>)
 fun ConfettiSession() {
@@ -106,15 +120,7 @@ fun ConfettiSession() {
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
-            .clip(RemoteRoundedCornerShape(12.rdp))
-            .background(c.surface)
-            // A red outline while the talk is on air (clear otherwise).
-            .border(1.5f.rdp, onAirOutline(live), RemoteRoundedCornerShape(12.rdp))
-            // A folded corner while it's bookmarked.
-            .drawWithContent {
-                drawContent()
-                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 12)
-            }
+            .confettiSessionSurface(c, live, bookmarked)
             .clickable(action { open }),
         verticalAlignment = RemoteAlignment.CenterVertically,
     ) {
@@ -367,8 +373,7 @@ fun ConfettiSection() {
 private fun ConfettiSessionWidget() {
     val c = brandColors(Confetti)
     LauncherSession(
-        RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(16.rdp)).background(c.surface),
-        c.primary, c.onSurface, c.muted,
-        titleWeight = FontWeight.SemiBold,
+        RemoteModifier.fillMaxSize().confettiSessionSurface(c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked)),
+        c, titleWeight = FontWeight.SemiBold,
     )
 }

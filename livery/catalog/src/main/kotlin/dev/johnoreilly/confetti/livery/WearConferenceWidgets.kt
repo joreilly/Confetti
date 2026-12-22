@@ -136,7 +136,7 @@ private fun SlotHeading(style: WearWidgetStyle, c: BrandColors) {
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
     ) {
-        WearPill(input(C.label), c.primary, c.onPrimary)
+        WidgetPill(input(C.label), c.primary, c.onPrimary)
         Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
         // "in 12 min", counted down by the watch from its own clock while the slot is ahead today;
         // gone once it starts (the widget is redrawn then anyway).

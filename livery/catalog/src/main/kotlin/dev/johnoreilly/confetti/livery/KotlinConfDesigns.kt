@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
@@ -220,6 +221,19 @@ fun KotlinConfHeader(shader: Boolean = false) {
     }
 }
 
+private fun RemoteModifier.kotlinConfSessionSurface(
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean,
+): RemoteModifier = this
+    .clip(RemoteRoundedCornerShape(20.rdp))
+    .background(c.surface)
+    // The card's outline takes the live colour while the session is on.
+    .border(1.5f.rdp, liveOutline(live, c.tertiary, otherwise = c.primary), RemoteRoundedCornerShape(20.rdp))
+    // A folded corner while it's bookmarked.
+    .drawWithContent {
+        drawContent()
+        dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 20)
+    }
+
 @Composable
 fun KotlinConfSession(
     /** A label above the title, for a design made for some sessions only. */
@@ -231,15 +245,7 @@ fun KotlinConfSession(
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
-            .clip(RemoteRoundedCornerShape(20.rdp))
-            .background(c.surface)
-            // The card's outline takes the live colour while the session is on.
-            .border(1.5f.rdp, liveOutline(inputBool(C.live), c.tertiary, otherwise = c.primary), RemoteRoundedCornerShape(20.rdp))
-            // A folded corner while it's bookmarked.
-            .drawWithContent {
-                drawContent()
-                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 20)
-            }
+            .kotlinConfSessionSurface(c, inputBool(C.live), bookmarked)
             .clickable(emit(C.open))
             .padding(16.rdp),
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
@@ -340,9 +346,8 @@ fun KotlinConfPromo() {
 fun KotlinConfSessionWidget() {
     val c = brandColors(KotlinConf)
     LauncherSession(
-        RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(24.rdp)).background(kotlinGradient(c, drift = false)),
-        c.onPrimary, c.onPrimary, c.onPrimary,
-        prefix = "Next · ", titleWeight = FontWeight.Black, horizontalPadding = 16, gap = 2,
+        RemoteModifier.fillMaxSize().kotlinConfSessionSurface(c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked)),
+        c, titleWeight = FontWeight.Black,
     )
 }
 

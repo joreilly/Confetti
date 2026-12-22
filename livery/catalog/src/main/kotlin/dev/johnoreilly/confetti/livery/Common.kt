@@ -192,30 +192,53 @@ internal fun RemoteModifier.widgetAction(action: RemoteAction, label: RemoteStri
         contentDescription = label
     }
 
-/** Keep the time, two-line title and room together at the launcher's nominal 120 dp height. */
+/** Share the agenda card surface, with a static status and one tap for the whole widget. */
 @Composable
 internal fun LauncherSession(
     surface: RemoteModifier,
-    timeColor: RemoteColor,
-    titleColor: RemoteColor,
-    roomColor: RemoteColor,
-    prefix: String = "",
-    timeWeight: FontWeight = FontWeight.SemiBold,
+    c: BrandColors,
     titleWeight: FontWeight = FontWeight.Bold,
     horizontalPadding: Int = 12,
-    verticalPadding: Int = 12,
-    gap: Int = 4,
 ) {
-    val time = input(SessionContract.time)
-    val summary = time + ", ".rs + input(SessionContract.title) + ", ".rs + input(SessionContract.room)
+    val C = SessionContract
+    val live = inputBool(C.live)
+    val status = live.select("Now".rs, "Next".rs)
+    val time = input(C.time)
+    val room = input(C.room)
+    val speakers = input(C.speakers)
+    val summary = status + ", ".rs + time + ", ".rs + input(C.title) +
+        room.isNotEmpty.select(", ".rs + room, "".rs) + speakers.isNotEmpty.select(", ".rs + speakers, "".rs)
     RemoteColumn(
-        modifier = surface.widgetAction(emit(SessionContract.open), summary)
-            .padding(horizontal = horizontalPadding.rdp, vertical = verticalPadding.rdp),
-        verticalArrangement = RemoteArrangement.spacedBy(gap.rdp),
+        modifier = surface.widgetAction(emit(C.open), summary)
+            .padding(horizontal = horizontalPadding.rdp, vertical = 8.rdp),
+        verticalArrangement = RemoteArrangement.spacedBy(2.rdp, RemoteAlignment.CenterVertically),
     ) {
-        Label(if (prefix.isEmpty()) time else prefix.rs + time, timeColor, size = 12, weight = timeWeight)
-        SessionTitle(titleColor, weight = titleWeight)
-        SessionRoom(roomColor)
+        Label(time, c.primary, size = 11, weight = FontWeight.SemiBold)
+        SessionTitle(c.onSurface, size = 14, weight = titleWeight)
+        RemoteRow(
+            verticalAlignment = RemoteAlignment.CenterVertically,
+            horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
+        ) {
+            WidgetPill(status, c.primary, c.onPrimary)
+            val separator = (room.isNotEmpty and speakers.isNotEmpty).select(" · ".rs, "".rs)
+            Label(
+                room + separator + speakers, c.muted, size = 11, weight = FontWeight.Medium,
+                modifier = RemoteModifier.weight(1f.rf), maxLines = 2,
+            )
+        }
+    }
+}
+
+/** A small filled pill of [text]: a session status or an agenda slot. */
+@Composable
+internal fun WidgetPill(text: RemoteString, background: RemoteColor, content: RemoteColor, modifier: RemoteModifier = RemoteModifier) {
+    RemoteBox(
+        modifier = modifier
+            .clip(RemoteRoundedCornerShape(50.rdp))
+            .background(background)
+            .padding(horizontal = 6.rdp, vertical = 1.rdp),
+    ) {
+        Label(text, content, size = 10)
     }
 }
 

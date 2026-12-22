@@ -26,7 +26,8 @@ import org.koin.core.component.inject
 
 internal fun NextSession.Session.launcherDescription(): String {
     val card = session.toSessionCard(now, isBookmarked = true)
-    return listOfNotNull(card.time, card.title, card.room).joinToString(", ")
+    val status = if (card.live) "Now" else "Next"
+    return listOfNotNull(status, card.time, card.title, card.room, card.speakers).filter { it.isNotBlank() }.joinToString(", ")
 }
 
 open class NextSessionProvider : LiveryLauncherWidgetProvider(), KoinComponent {

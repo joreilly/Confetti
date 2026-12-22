@@ -186,9 +186,10 @@ a tagged design needs a variant of its own. `assembleLiveryCatalogs` puts both c
 series' catalog (`build/livery/catalogs/<series>`), which the channels, the bundled copies and the
 pull request review build from.
 
-**Session previews.** The agenda, launcher and Wear session templates share `SessionTitle`
-and `SessionRoom`. All three launcher designs use `LauncherSession` with their own surfaces and
-typography. The debug Compose previews use the bundled catalogs and a fixed bookmark. Look in
+**Session previews.** The agenda, launcher and Wear session templates share `SessionTitle`.
+Each launcher design uses its agenda card’s surface, live outline and bookmark fold. The launcher
+keeps a single action and shows the time, title, Now or Next badge, room and speakers.
+The debug Compose previews use the bundled catalogs and a fixed bookmark. Look in
 `NextSessionPreviews.kt` for the three phone designs and `WidgetPreviews.kt` for Glance Wear.
 The Livery PR comment picks one template per design. For every watch frame and the long examples,
 open the workflow's `livery-renders` artifact or run `./gradlew :livery:catalog:renderLiveryCatalog`.
@@ -210,8 +211,9 @@ on round watches. The 240 dp round preview gives the title 132 dp and the other 
 When the small widget has less than 34 dp of height after padding, it puts the time and
 title on one line. Taller slots stack them on separate lines.
 
-The widgets use visibility based on the available space. Wear OS 7 can render a blank
-widget with a `StateLayout` breakpoint. The Wear capture profile uses `TextLayout` because
+The session layouts choose their breakpoints from the widget window and insets before the first
+draw. The catalog renderer writes the preview size into the Wear document header as Glance does.
+Wear OS 7 can render a blank widget with a `StateLayout` breakpoint. The Wear capture profile uses `TextLayout` because
 the baseline Glance renderer cannot decode `CoreText` (operation 239). Below 150 dp of
 title width, the large widget centres “Now” above the time. The 240 dp round preview has 104 dp of usable
 height, enough for three 14 sp title lines. The 216 dp round preview has 122×88 dp of usable

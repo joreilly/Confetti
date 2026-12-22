@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
@@ -99,6 +100,22 @@ fun DroidconHeader() {
     }
 }
 
+private fun RemoteModifier.droidconSessionSurface(
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean,
+): RemoteModifier = this
+    .clip(RemoteRoundedCornerShape(6.rdp))
+    // A folded corner while it's bookmarked.
+    .drawWithContent {
+        drawContent()
+        dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 6)
+    }
+    // An outline in the live colour while it's on.
+    .border(1.5f.rdp, liveOutline(live, c.primary), RemoteRoundedCornerShape(6.rdp))
+    // The green rule down the left edge: the row's own background, 4dp of it left showing.
+    .background(c.primary)
+    .padding(start = 4.rdp)
+    .background(c.surface)
+
 @Composable
 fun DroidconSession() {
     val C = SessionContract
@@ -108,18 +125,7 @@ fun DroidconSession() {
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
-            .clip(RemoteRoundedCornerShape(6.rdp))
-            // A folded corner while it's bookmarked.
-            .drawWithContent {
-                drawContent()
-                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 6)
-            }
-            // An outline in the live colour while it's on.
-            .border(1.5f.rdp, liveOutline(live, c.primary), RemoteRoundedCornerShape(6.rdp))
-            // The green rule down the left edge: the row's own background, 4dp of it left showing.
-            .background(c.primary)
-            .padding(start = 4.rdp)
-            .background(c.surface)
+            .droidconSessionSurface(c, live, bookmarked)
             .clickable(emit(C.open)),
     ) {
         RemoteColumn(
@@ -216,9 +222,8 @@ fun DroidconPromo() {
 fun DroidconSessionWidget() {
     val c = brandColors(Droidcon)
     LauncherSession(
-        RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(16.rdp)).background(c.surface),
-        c.primary, c.onSurface, c.muted,
-        prefix = "> NEXT UP · ", timeWeight = FontWeight.Bold, horizontalPadding = 14, verticalPadding = 14,
+        RemoteModifier.fillMaxSize().droidconSessionSurface(c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked)),
+        c, horizontalPadding = 9,
     )
 }
 

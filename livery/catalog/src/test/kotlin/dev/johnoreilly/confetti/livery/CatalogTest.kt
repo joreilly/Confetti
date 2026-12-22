@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.livery
 
 import java.io.File
 import java.nio.file.Files
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -60,6 +61,29 @@ class CatalogTest {
             val widgets = captured.filter { it.design.id == "${brand.series}-session" && it.template.isWidget }
             widgets.forEach { assertEquals(setOf("open"), it.emits, it.template.name) }
             assertEquals(listOf("launcher", "wear-large", "wear-small"), widgets.map { it.template.name }.sorted(), brand.series)
+        }
+    }
+
+    @Test fun largeWearSessionKeepsSpeakersInsideTheBottomInset() {
+        val card = SessionCard(
+            title = "Building adaptive apps with Compose", time = "10:30 – 11:10", room = "Hall 1", live = true,
+        )
+        val sessions = captured.filter { it.template.name == "wear-large" && it.design.contract == SessionContract }
+        assertEquals(3, sessions.size)
+        for (t in sessions) {
+            // Changing only the speaker isolates the ink from the card's background and edge.
+            for (height in listOf(108, 112)) {
+                fun draw(name: String) = ImageIO.read(
+                    render(t, card.copy(speakers = name).toJson(), heightDp = height).inputStream(),
+                )
+                val a = draw("Alex Kotlin")
+                val b = draw("Gregory Young")
+                val lastRow = (0 until a.height).lastOrNull { y ->
+                    (0 until a.width).any { x -> a.getRGB(x, y) != b.getRGB(x, y) }
+                }
+                val bottomInset = 8 * a.height / height
+                assertTrue(lastRow != null && lastRow < a.height - bottomInset, "${t.design.id} at ${height}dp, row $lastRow")
+            }
         }
     }
 

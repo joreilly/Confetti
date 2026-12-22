@@ -21,7 +21,6 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
-import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.clip
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxSize
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxWidth
@@ -30,7 +29,6 @@ import ee.schimke.composeai.rccreation.compose.modifier.visibility
 import ee.schimke.composeai.rccreation.compose.shapes.RemoteRoundedCornerShape
 import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.state.RemoteColor
-import ee.schimke.composeai.rccreation.compose.state.RemoteString
 import ee.schimke.composeai.rccreation.compose.state.min
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
@@ -282,7 +280,7 @@ private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean)
     val C = SessionContract
     RemoteColumn(
         modifier = RemoteModifier.fillMaxSize().padding(start = 2.rdp, end = TITLE_END_INSET_DP.rdp),
-        verticalArrangement = RemoteArrangement.spacedBy(1.rdp, RemoteAlignment.CenterVertically),
+        verticalArrangement = RemoteArrangement.Center,
     ) {
         RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(6.rdp)) {
             val live = inputBool(C.live)
@@ -290,9 +288,9 @@ private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean)
             // "Now" stands in for the series' prefix, so the time keeps its line at 150 dp.
             Label(live.select("".rs, style.timePrefix.rs) + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
         }
-        SessionTitle(c.onSurface, size = 15, modifier = RemoteModifier.fillMaxWidth())
-        SessionRoom(c.muted)
-        if (speakers) Label(input(C.speakers), c.muted, size = 12, weight = FontWeight.Normal)
+        SessionTitle(c.onSurface, size = if (speakers) 13 else 14, modifier = RemoteModifier.fillMaxWidth())
+        SessionRoom(c.muted, size = 11)
+        if (speakers) Label(input(C.speakers), c.muted, size = 11, weight = FontWeight.Normal)
     }
 }
 
@@ -324,20 +322,7 @@ private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, endInset: Remote
 /** "Now", while the session runs: still, as a widget has no clock to pulse with. */
 @Composable
 private fun NowPill(live: RemoteBoolean, background: RemoteColor, content: RemoteColor) {
-    WearPill("Now".rs, background, content, RemoteModifier.visibility(live.visibleIf()))
-}
-
-/** A small filled pill of [text]: the session's "Now", Now & Next's slot. */
-@Composable
-internal fun WearPill(text: RemoteString, background: RemoteColor, content: RemoteColor, modifier: RemoteModifier = RemoteModifier) {
-    RemoteBox(
-        modifier = modifier
-            .clip(RemoteRoundedCornerShape(50.rdp))
-            .background(background)
-            .padding(horizontal = 6.rdp, vertical = 1.rdp),
-    ) {
-        Label(text, content, size = 10)
-    }
+    WidgetPill("Now".rs, background, content, RemoteModifier.visibility(live.visibleIf()))
 }
 
 /** [art] across the whole container, in the theme's accents. */

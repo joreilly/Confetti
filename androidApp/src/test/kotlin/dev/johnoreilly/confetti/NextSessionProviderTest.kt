@@ -11,7 +11,12 @@ import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcTextData
+import ee.schimke.composeai.rcplayer.protocol.RcTextLayout
 import ee.schimke.livery.client.PlanResult
+import ee.schimke.livery.instantiate.InstantiateResult
+import ee.schimke.livery.instantiate.TemplateInstantiator
 import ee.schimke.livery.widgets.launcher.WidgetSlot
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
@@ -68,6 +73,28 @@ class NextSessionProviderTest {
             val intent = shadowOf(provider.tap(context)).savedIntent
             assertEquals(MainActivity::class.java.name, intent.component?.className)
             assertEquals("https://confetti-app.dev/conference/$conference/session/${sessionDetails.id}", intent.dataString)
+        }
+    }
+
+    @Test fun launcherStatusMatchesTheSessionOnEverySeries() = runBlocking {
+        val provider = Provider()
+        val instantiator = TemplateInstantiator { _, _, _ -> null }
+        for (conference in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+            for ((time, status) in listOf("13:59" to "Next", "14:00" to "Now")) {
+                next = NextSession.Session(conference, sessionDetails, LocalDateTime.parse("2023-04-13T$time"))
+                val result = provider.render(context) as PlanResult.Ready
+                val description = provider.description(context, result).orEmpty()
+                assertTrue(description.startsWith("$status, "))
+                assertTrue(description.contains(sessionDetails.title))
+                val plan = result.plan
+                val widget = instantiator.instantiate(
+                    plan.template.bytes, plan.bindings, 250, 120, maxBytes = 50_000, numericActions = true,
+                ) as InstantiateResult.Ok
+                val operations = RcDocumentCodec.decode(widget.bytes.toByteArray()).operations
+                val texts = operations.filterIsInstance<RcTextData>().associate { it.id to it.text }
+                val labels = operations.filterIsInstance<RcTextLayout>().map { texts[it.textId] }
+                assertEquals("$conference at $time", listOf(status), labels.filter { it == "Now" || it == "Next" })
+            }
         }
     }
 

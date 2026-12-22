@@ -149,7 +149,7 @@ private object PreviewImages : RcImageLoader {
         }
         bitmap
     }
-    override suspend fun load(data: RcBitmapData): ImageBitmap = avatar
+    override suspend fun load(bitmap: RcBitmapData): ImageBitmap = avatar
 }
 
 /** The contract checks Livery's publisher doesn't do because it can't see Kotlin. */

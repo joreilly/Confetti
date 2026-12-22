@@ -159,7 +159,7 @@ class ConferenceLiveryWidgetsTest {
         // 10:20: the 10:15 slot, its bookmark (a1) first, then by room.
         assertEquals("confetti://confetti/session/kotlinconf2026/b1", shadowOf(widget.tap(context, 7, "open1")).savedIntent.data.toString())
         assertEquals("confetti://confetti/sessions/kotlinconf2026/2026-05-21", shadowOf(widget.tap(context, 7, "agenda")).savedIntent.data.toString())
-        assertTrue(shadowOf(widget.tap(context, 7, "next")).isBroadcastIntent)
+        assertTrue(widget.tap(context, 7, "next").isBroadcast)
     }
 
     @Test fun venueTapsOpenDirections() = runBlocking {

@@ -233,6 +233,8 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
 
     testImplementation(libs.junit)
+    // NextSessionProviderTest calls confettiLiveryStyling, whose signature includes CardFailurePolicy.
+    testCompileOnly(libs.livery.compose)
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.koin.test)

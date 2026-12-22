@@ -67,6 +67,8 @@ class WearWidgetStyle(
     val timeColor: (BrandColors) -> RemoteColor = { it.primary },
     /** What the series draws in the container beside its background's layers. */
     val art: WearWidgetArt = WearWidgetArt.None,
+    /** A line of the series' face, in font sizes. The platform's default is the shortest of them. */
+    val lineHeight: Float = 1.2f,
 )
 
 /**
@@ -114,6 +116,7 @@ val DroidconWearWidget = WearWidgetStyle(
         edge = RcWearEdge(listOf(Color(0xFF247347)), widthDp = 1f),
     ),
     timePrefix = "> ",
+    lineHeight = 1.49f,
 )
 
 /** KotlinConf: the brand gradient (purple, magenta, coral) as glows, and round the edge. */
@@ -130,6 +133,7 @@ val KotlinConfWearWidget = WearWidgetStyle(
     ),
     // The purple glow is the primary: the time is the pack's lavender over it.
     timeColor = { it.muted },
+    lineHeight = 1.5f,
 )
 
 /**
@@ -200,12 +204,10 @@ private fun LargeSession(style: WearWidgetStyle, c: BrandColors) {
         val height = contentHeight(vertical)
         WidgetBreakpoint(RemoteConfiguration.windowWidth - middle - middle, NARROW_DP) { wide ->
             if (!wide) {
-                WidgetBreakpoint(height, NARROW_TALL_DP) { tall ->
-                    NarrowLarge(style, c, endInset = side - middle, tall = tall)
-                }
+                NarrowLarge(style, c, endInset = side - middle, height = height)
             } else {
                 WidgetBreakpoint(height, WIDE_TALL_DP) { tall ->
-                    WideLarge(style, c, speakers = tall)
+                    WideLarge(style, c, speakers = tall, height = height)
                 }
             }
         }
@@ -278,9 +280,33 @@ private const val WIDE_TALL_DP = 90
 /** The content height a narrow layout needs for a three-line title (a stadium's 104 dp, not 88). */
 private const val NARROW_TALL_DP = 100
 
+/** A title [lines] long at [size] sp, for a content height of [heightDp] or more. */
+private class TitleFit(val lines: Int, val size: Int, val heightDp: Float)
+
+/**
+ * The first of [fits] that [height] has room for (the last, when none does), each drawn only when
+ * it is that one. A title is measured before what follows it, so one too long for a tall face or a
+ * large system font would cut the room off instead of shortening itself.
+ */
+@Composable
+private fun FittedTitle(height: RemoteFloat, fits: List<TitleFit>, title: @Composable (TitleFit, RemoteModifier) -> Unit) {
+    var taken: RemoteBoolean? = null
+    fits.forEachIndexed { i, fit ->
+        val room = height.isGreaterThanOrEqualTo(fit.heightDp.rdp.toPx())
+        val free = taken?.not()
+        val shown = when {
+            free == null -> room
+            i == fits.lastIndex -> free
+            else -> room and free
+        }
+        title(fit, RemoteModifier.fillMaxWidth().visibility(shown.visibleIf()))
+        taken = taken?.or(room) ?: room
+    }
+}
+
 /** The time (and whether it's on now), the title on up to two lines, the room, and the [speakers]. */
 @Composable
-private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean) {
+private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean, height: RemoteDp) {
     val C = SessionContract
     RemoteColumn(
         modifier = RemoteModifier.fillMaxSize().padding(start = 2.rdp, end = TITLE_END_INSET_DP.rdp),
@@ -292,7 +318,15 @@ private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean)
             // "Now" stands in for the series' prefix, so the time keeps its line at 150 dp.
             Label(live.select("".rs, style.timePrefix.rs) + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
         }
-        SessionTitle(c.onSurface, size = if (speakers) 13 else 14, modifier = RemoteModifier.fillMaxWidth())
+        if (speakers) {
+            SessionTitle(c.onSurface, size = 13, modifier = RemoteModifier.fillMaxWidth())
+        } else {
+            // Beside the title: the time at 12 sp and the room at 11.
+            fun fit(lines: Int, size: Int) = TitleFit(lines, size, (12 + lines * size + 11) * style.lineHeight)
+            FittedTitle(height.toPx(), listOf(fit(2, 14), fit(2, 12), fit(1, 14))) { t, shown ->
+                SessionTitle(c.onSurface, size = t.size, maxLines = t.lines, modifier = shown)
+            }
+        }
         SessionRoom(c.muted, size = 11)
         if (speakers) Label(input(C.speakers), c.muted, size = 11, weight = FontWeight.Normal)
     }
@@ -300,11 +334,18 @@ private fun WideLarge(style: WearWidgetStyle, c: BrandColors, speakers: Boolean)
 
 /**
  * Centre the time and room inside the watch's original insets. Only the title extends
- * into the side padding, with a smaller two-line style on short containers.
+ * into the side padding, in fewer and smaller lines the less [height] there is.
  */
 @Composable
-private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, endInset: RemoteDp, tall: Boolean) {
+private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, endInset: RemoteDp, height: RemoteDp) {
     val C = SessionContract
+    val live = inputBool(C.live)
+    // Beside the title: the time and the room at 11 sp, and "Now" (10 sp in a pill) while it's on.
+    val pill = 10 * style.lineHeight + 2
+    val available = height.toPx() - live.select(pill.rdp.toPx(), 0.rdp.toPx())
+    fun fit(lines: Int, size: Int, atLeast: Int = 0) =
+        TitleFit(lines, size, maxOf((11 + lines * size + 11) * style.lineHeight, atLeast - pill))
+    val fits = listOf(fit(3, 14, NARROW_TALL_DP), fit(3, 12, NARROW_TALL_DP), fit(2, 12), fit(2, 11), fit(1, 12))
     RemoteColumn(
         modifier = RemoteModifier.fillMaxSize(),
         horizontalAlignment = RemoteAlignment.CenterHorizontally,
@@ -312,13 +353,13 @@ private fun NarrowLarge(style: WearWidgetStyle, c: BrandColors, endInset: Remote
     ) {
         val ends = RemoteModifier.padding(horizontal = endInset)
         RemoteColumn(modifier = ends, horizontalAlignment = RemoteAlignment.CenterHorizontally) {
-            NowPill(inputBool(C.live), c.primary, c.onPrimary)
+            // The time says enough where even one line of title leaves no room for it.
+            NowPill(live and available.isGreaterThanOrEqualTo(fits.last().heightDp.rdp.toPx()), c.primary, c.onPrimary)
             Label(input(C.time), style.timeColor(c), size = 11, weight = FontWeight.SemiBold)
         }
-        SessionTitle(
-            c.onSurface, size = if (tall) 14 else 12,
-            maxLines = if (tall) 3 else 2, align = RemoteTextAlign.Center, modifier = RemoteModifier.fillMaxWidth(),
-        )
+        FittedTitle(available, fits) { t, shown ->
+            SessionTitle(c.onSurface, size = t.size, maxLines = t.lines, align = RemoteTextAlign.Center, modifier = shown)
+        }
         SessionRoom(c.muted, ends, size = 11)
     }
 }

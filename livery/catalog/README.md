@@ -229,9 +229,11 @@ The session layouts choose their breakpoints from the widget window and insets b
 draw. The catalog renderer writes the preview size into the Wear document header as Glance does.
 Wear OS 7 can render a blank widget with a `StateLayout` breakpoint. The Wear capture profile uses `TextLayout` because
 the baseline Glance renderer cannot decode `CoreText` (operation 239). Below 150 dp of
-title width, the large widget centres “Now” above the time. The 240 dp round preview has 104 dp of usable
-height, enough for three 14 sp title lines. The 216 dp round preview has 122×88 dp of usable
-space and fits two 12 sp lines. Wider layouts show the speakers when the content is at least
+title width, the large widget centres “Now” above the time. The title takes the most lines that leave room for the
+time and the room, counted in the lines of the series' own face (`WearWidgetStyle.lineHeight`:
+Space Mono and Poppins are taller than the platform's), so a larger system font shortens the title
+and never cuts the room. The 240 dp round preview has 104 dp of usable height: three 14 sp title
+lines in Confetti's face, 12 sp ones in the others while the session is on. Wider layouts show the speakers when the content is at least
 90 dp tall. The renders cover round, squircle and rectangular frames from Glance Wear alpha25 plus
 the earlier squircle sizes (`GlanceWearFrames`).
 

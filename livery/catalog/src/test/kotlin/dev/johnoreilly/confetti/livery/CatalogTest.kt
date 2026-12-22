@@ -104,6 +104,31 @@ class CatalogTest {
         }
     }
 
+    @Test fun largeWearSessionNeverCutsTheRoom() {
+        val sessions = captured.filter { it.template.name == "wear-large" && it.design.contract == SessionContract }
+        assertEquals(AllBrands.size, sessions.size)
+        for (t in sessions) for (fontScale in listOf(1f, 1.3f)) for (live in listOf(true, false)) {
+            // Changing only the room isolates its ink from the card's background and the title.
+            fun ink(heightDp: Int, frame: GlanceWearFrame): Int {
+                fun draw(room: String): BufferedImage {
+                    val card = SessionCard(title = "Building adaptive apps with Compose", time = "10:30 – 11:10", room = room, live = live)
+                    return ImageIO.read(render(t, card.toJson(), widthDp = frame.widthDp, heightDp = heightDp,
+                        host = frame.bindings(), fontScale = fontScale).inputStream())
+                }
+                val a = draw("Hall 1")
+                val b = draw("Room 3")
+                return (0 until a.height).count { y -> (0 until a.width).any { x -> a.getRGB(x, y) != b.getRGB(x, y) } }
+            }
+            for (frame in GlanceWearFrames.filter { !it.small }) {
+                // The same card with height to spare shows how tall the whole room is.
+                val whole = ink(frame.heightDp + 100, frame)
+                val shown = ink(frame.heightDp, frame)
+                assertTrue(whole > 0 && shown >= whole - 1,
+                    "${t.design.id} ${frame.name} at $fontScale, live $live: $shown of $whole rows of the room")
+            }
+        }
+    }
+
     @Test fun roundAgendaKeepsEveryRoomAndAvatarInsideTheCard() {
         val c = NowNextContract
         val agendas = captured.filter { it.template.name == "wear-large" && it.design.contract == c }

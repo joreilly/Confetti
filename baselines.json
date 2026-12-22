@@ -300,7 +300,7 @@
     "functionName": "AssistantConversationPreview",
     "module": "androidApp",
     "renderBasename": "AssistantConversationPreview_Dark-b38b7f49.png",
-    "sha256": "a824eca5f0c23f6f1705251a851ca79395ed36a76e1b9da34da6fe92c0e79d98",
+    "sha256": "c1c54f27cb37e45ae47001b19e2b2ae46a51c3d394e67d64035e3426a6cf8dea",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/ui/RecentMobileUiPreviews.kt"
   },
   "androidApp/dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.AssistantConversationPreview_Light": {
@@ -308,7 +308,7 @@
     "functionName": "AssistantConversationPreview",
     "module": "androidApp",
     "renderBasename": "AssistantConversationPreview_Light-0a5ca29b.png",
-    "sha256": "49f70945191069239b17e59d6b4066acfe43f7763f222306dad2e12b243586bb",
+    "sha256": "3a6110ebe8a65705867e2bf381d340b8c584ad93c23cccf18a83cbd8941d22e5",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/ui/RecentMobileUiPreviews.kt"
   },
   "androidApp/dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.ConferenceSelectionPreview_Dark": {
@@ -1204,7 +1204,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "b4d9fe3257803f84efbd081890ec07eb838ccaba61524456695da68ef9ebc97b",
+    "sha256": "9f6dfd03625c5699cd47459bed5fa90688711e4bb1eceb25c64c8ae0feae0f35",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {

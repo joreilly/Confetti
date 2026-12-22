@@ -1,6 +1,7 @@
 version:0
 plurals|agent_tool_calls|ONE:Q2FsbGVkICUxJGQgdG9vbA==,OTHER:Q2FsbGVkICUxJGQgdG9vbHM=
 string|agent_assistant|QXNzaXN0YW50
+string|agent_follow_ups|QXNrIG5leHQ=
 string|agent_placeholder|QXNrIGFib3V0IHNlc3Npb25zIG9yIHNwZWFrZXJz4oCm
 string|agent_restart|UmVzdGFydCBjaGF0
 string|agent_send|U2VuZA==

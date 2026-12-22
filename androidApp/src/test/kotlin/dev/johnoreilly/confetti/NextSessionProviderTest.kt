@@ -64,6 +64,7 @@ class NextSessionProviderTest {
             val result = provider.render(context)
             assertTrue("$conference: $result", result is PlanResult.Ready)
             assertEquals("$series-session", (result as PlanResult.Ready).plan.template.design?.id)
+            assertEquals((next as NextSession.Session).launcherDescription(), provider.description(context, result))
             val intent = shadowOf(provider.tap(context)).savedIntent
             assertEquals(MainActivity::class.java.name, intent.component?.className)
             assertEquals("https://confetti-app.dev/conference/$conference/session/${sessionDetails.id}", intent.dataString)

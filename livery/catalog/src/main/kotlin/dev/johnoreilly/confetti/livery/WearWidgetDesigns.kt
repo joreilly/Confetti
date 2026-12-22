@@ -6,7 +6,6 @@ import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
 import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
-import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteDrawScope
@@ -23,11 +22,6 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.layout.remoteComponent
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
-import ee.schimke.composeai.rccreation.compose.modifier.RemoteRole
-import ee.schimke.composeai.rccreation.compose.modifier.clearAndSetSemantics
-import ee.schimke.composeai.rccreation.compose.modifier.clickable
-import ee.schimke.composeai.rccreation.compose.modifier.contentDescription
-import ee.schimke.composeai.rccreation.compose.modifier.role
 import ee.schimke.composeai.rccreation.compose.modifier.clip
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxSize
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxWidth
@@ -208,13 +202,6 @@ private fun LargeSession(style: WearWidgetStyle, c: BrandColors) {
         }
     }
 }
-
-// A single accessible action, independent of the visible breakpoint, ellipsis and image labels.
-internal fun RemoteModifier.widgetAction(action: RemoteAction, label: RemoteString): RemoteModifier =
-    clickable(action).clearAndSetSemantics {
-        role = RemoteRole.Button
-        contentDescription = label
-    }
 
 /**
  * A series' Wear widget container: the watch's own shape (its corner radius, read from the named

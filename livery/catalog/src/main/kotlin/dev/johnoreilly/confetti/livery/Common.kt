@@ -1,5 +1,10 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.modifier.role
+import ee.schimke.composeai.rccreation.compose.modifier.contentDescription
+import ee.schimke.composeai.rccreation.compose.modifier.clearAndSetSemantics
+import ee.schimke.composeai.rccreation.compose.modifier.RemoteRole
+import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextOverflow
 import ee.schimke.composeai.rccreation.compose.text.RemoteFontWeight
@@ -180,6 +185,13 @@ internal fun SessionRoom(
     Label(if (prefix.isEmpty()) room else prefix.rs + room, color, size, FontWeight.Medium, modifier)
 }
 
+// A single accessible action, independent of the visible breakpoint, ellipsis and image labels.
+internal fun RemoteModifier.widgetAction(action: RemoteAction, label: RemoteString): RemoteModifier =
+    clickable(action).clearAndSetSemantics {
+        role = RemoteRole.Button
+        contentDescription = label
+    }
+
 /** Keep the time, two-line title and room together at the launcher's nominal 120 dp height. */
 @Composable
 internal fun LauncherSession(
@@ -194,12 +206,13 @@ internal fun LauncherSession(
     verticalPadding: Int = 12,
     gap: Int = 4,
 ) {
+    val time = input(SessionContract.time)
+    val summary = time + ", ".rs + input(SessionContract.title) + ", ".rs + input(SessionContract.room)
     RemoteColumn(
-        modifier = surface.clickable(emit(SessionContract.open))
+        modifier = surface.widgetAction(emit(SessionContract.open), summary)
             .padding(horizontal = horizontalPadding.rdp, vertical = verticalPadding.rdp),
         verticalArrangement = RemoteArrangement.spacedBy(gap.rdp),
     ) {
-        val time = input(SessionContract.time)
         Label(if (prefix.isEmpty()) time else prefix.rs + time, timeColor, size = 12, weight = timeWeight)
         SessionTitle(titleColor, weight = titleWeight)
         SessionRoom(roomColor)

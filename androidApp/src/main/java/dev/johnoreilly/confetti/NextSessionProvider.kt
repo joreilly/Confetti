@@ -24,6 +24,11 @@ import ee.schimke.livery.widgets.launcher.WidgetSlot
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
+internal fun NextSession.Session.launcherDescription(): String {
+    val card = session.toSessionCard(now, isBookmarked = true)
+    return listOfNotNull(card.time, card.title, card.room).joinToString(", ")
+}
+
 open class NextSessionProvider : LiveryLauncherWidgetProvider(), KoinComponent {
     private val styling: LiveryStyling by inject()
     private val arms: FirebaseSduiArms by inject()
@@ -46,8 +51,7 @@ open class NextSessionProvider : LiveryLauncherWidgetProvider(), KoinComponent {
         if (DevOptionArms(arms).arm(series) != SduiExperiment.LIVERY) return PlanResult.Fallback("disabled")
         destination = Uri.parse("https://confetti-app.dev/conference").buildUpon()
             .appendPath(next.conference).appendPath("session").appendPath(next.session.id).build()
-        val card = next.session.toSessionCard(next.now, isBookmarked = true)
-        description = listOfNotNull(card.time, card.title, card.room).joinToString(", ")
+        description = next.launcherDescription()
         return next.widgetPlan(styling, slot.caps, slot.widthDp, slot.heightDp, formFactor(context))
     }
 

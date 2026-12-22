@@ -32,10 +32,11 @@ fun KotlinConfLauncherPreview() = LauncherPreview("kotlinconf2026")
 @Composable
 private fun LauncherPreview(conference: String) {
     val context = LocalContext.current
-    val document = remember(context, conference) {
+    val next = remember(conference) { widgetPreviewSession(conference) }
+    val document = remember(context, next) {
         // Resolve synchronously for the first preview frame. Session templates use no images.
         runBlocking {
-            val result = widgetPreviewSession(conference).widgetPlan(
+            val result = next.widgetPlan(
                 widgetPreviewStyling(context), launcherCapabilities, 250, 120, ConferenceSeries.PHONE,
             )
             val plan = (result as PlanResult.Ready).plan
@@ -45,5 +46,5 @@ private fun LauncherPreview(conference: String) {
             (widget as InstantiateResult.Ok).bytes.toByteArray()
         }
     }
-    RcAdaptiveRemoteDocumentPlayer(document, Modifier.fillMaxSize())
+    RcAdaptiveRemoteDocumentPlayer(document, Modifier.fillMaxSize(), contentDescription = next.launcherDescription())
 }

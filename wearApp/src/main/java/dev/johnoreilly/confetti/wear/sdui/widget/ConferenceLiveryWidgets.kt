@@ -13,7 +13,7 @@ import androidx.glance.wear.GlanceWearWidgetService
 import androidx.glance.wear.WearWidgetData
 import dev.johnoreilly.confetti.livery.ConfettiContract
 import dev.johnoreilly.confetti.livery.ConferenceSeries
-import dev.johnoreilly.confetti.livery.ContractData
+import kotlinx.serialization.json.JsonObject
 import dev.johnoreilly.confetti.livery.CountdownCard
 import dev.johnoreilly.confetti.livery.CountdownContract
 import dev.johnoreilly.confetti.livery.NowNextCard
@@ -24,11 +24,10 @@ import dev.johnoreilly.confetti.livery.VenueContract
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshot
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
-import dev.johnoreilly.confetti.wear.widget.CountdownWidget
+import dev.johnoreilly.confetti.wear.widget.countdownText
 import dev.johnoreilly.confetti.wear.widget.DirectionsActivity
 import dev.johnoreilly.confetti.wear.widget.SlotOffsets
 import dev.johnoreilly.confetti.wear.widget.SlotStepReceiver
-import dev.johnoreilly.confetti.wear.widget.WidgetColors
 import dev.johnoreilly.confetti.wear.widget.WidgetRefreshWorker
 import dev.johnoreilly.confetti.wear.widget.deviceMinuteOfDay
 import dev.johnoreilly.confetti.wear.widget.hhmm
@@ -52,9 +51,8 @@ private const val SPEAKER_PHOTO = "speaker-photo/"
 fun speakerPhotoRef(url: String): String = "app:$SPEAKER_PHOTO$url"
 
 /**
- * The Livery app image loader for [speakerPhotoRef]s: the watch's own [SpeakerPhotos] crop
- * (small and round, as the app's widget draws it), as a PNG. A photo it can't get draws clear, so
- * the design's placeholder shows rather than the widget falling back.
+ * Load a small circular PNG from [SpeakerPhotos]. A missing photo draws clear so the
+ * design's placeholder remains visible and the rest of the session still renders.
  */
 fun speakerPhotoImages(context: Context, photos: SpeakerPhotos): suspend (String, Int, Int) -> ByteString? = { key, _, _ ->
     key.removePrefix(SPEAKER_PHOTO).takeIf { key.startsWith(SPEAKER_PHOTO) }?.let { url ->
@@ -72,18 +70,16 @@ private val CLEAR_PNG = android.util.Base64.decode(
 )
 
 /**
- * The app's conference widgets (Now & Next, the countdown, the venue) drawn from the conference
- * series' Livery catalog instead of the app's own documents: the same data, from the same
- * snapshot of the watch's cache, bound to the series' design for the contract (Confetti's base
- * design, or droidcon's or KotlinConf's override), in its dark pack.
- *
- * Offered in place of the app's while Livery is on ([LiveryWidgetComponents]).
- * What a tap does is the app's, as in its own widgets: each contract action maps to the same
- * intent, keyed by what this instance last drew.
+ * Bind a snapshot of the watch cache to the conference catalog's dark widget design.
+ * Taps open the session, agenda or venue that this instance last drew.
  */
-abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : StyledWearWidget(), KoinComponent {
-    private val styling: LiveryStyling by inject()
-    private val source: ConferenceSnapshotSource by inject()
+abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, private val small: Boolean) : StyledWearWidget(), KoinComponent {
+    protected open val styling: LiveryStyling by inject()
+    protected open val source: ConferenceSnapshotSource by inject()
+
+    // A tile host requests TILE_COMPAT, which otherwise selects large even for a small service.
+    override fun capabilities(context: Context, container: String) =
+        super.capabilities(context, if (small) WearWidgetSlot.CONTAINER_SMALL else WearWidgetSlot.CONTAINER_LARGE)
 
     /** What this widget binds for [snapshot], or why it has nothing (a line for its fallback). */
     protected abstract suspend fun data(context: Context, slot: WearWidgetSlot, snapshot: ConferenceSnapshot): Bound
@@ -92,7 +88,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : 
     protected abstract fun tap(context: Context, instanceId: Int, drawn: Drawn?, action: String): PendingIntent?
 
     sealed interface Bound {
-        data class Card(val data: ContractData, val drawn: Drawn) : Bound
+        data class Card(val data: JsonObject, val drawn: Drawn) : Bound
         data class Message(val text: String) : Bound
     }
 
@@ -105,7 +101,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : 
             is ConferenceSnapshotSource.Result.Missing -> return PlanResult.Fallback(message(result.reason.message))
         }
         val bound = when (val b = data(context, slot, snapshot)) {
-            is Bound.Message -> return PlanResult.Fallback(message(b.text))
+            is Bound.Message -> return PlanResult.Fallback("$HOME${snapshot.id}:${b.text}")
             is Bound.Card -> b
         }
         val catalog = styling.catalog(snapshot.id) ?: return PlanResult.Fallback("no catalog for ${snapshot.id}")
@@ -118,7 +114,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : 
             facts = ConferenceSeries.facts(snapshot.id, ConferenceSeries.WATCH),
         )
         return catalog.planner.forAppData(
-            query, bound.data.toJson(),
+            query, bound.data,
             // A widget's theme is baked in: the series' dark pack, as a watch is dark.
             extra = catalog.theme(dark = true)() ?: Bindings.EMPTY,
         ).withFonts(catalog)
@@ -135,11 +131,17 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : 
     override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData {
         // A line of the widget's own is shown as is; Livery's own reasons (no template, a refused
         // binding) aren't for the wrist.
-        val text = reason.removePrefix(MESSAGE).takeIf { reason.startsWith(MESSAGE) } ?: "Open Confetti"
-        return messageWidget(WidgetColors.Default, text) { it.openApp("conferences", slot.instanceId) }
+        val path = if (reason.startsWith(HOME)) "home/${reason.removePrefix(HOME).substringBefore(':')}" else "conferences"
+        val text = when {
+            reason.startsWith(HOME) -> reason.removePrefix(HOME).substringAfter(':')
+            reason.startsWith(MESSAGE) -> reason.removePrefix(MESSAGE)
+            else -> "Open Confetti"
+        }
+        return messageWidget(text) { it.openApp(path, slot.instanceId) }
     }
 
     companion object {
+        private const val HOME = "home:"
         private const val MESSAGE = "message:"
         private fun message(text: String) = "$MESSAGE$text"
 
@@ -161,41 +163,55 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : 
 }
 
 /**
- * Now & Next: the slot this instance is stepped to ([SlotOffsets], as the app's own widget keeps
- * it), its sessions bookmarked first with their first speaker's photo. The design decides how many
- * it draws (up to three); the rest are counted in "more".
+ * Each instance tracks its selected slot in [SlotOffsets]. Show bookmarked sessions first,
+ * then count the remaining sessions in the agenda link.
  */
-abstract class LiveryNowNextWidget : ConferenceLiveryWidget(NowNextContract) {
+abstract class LiveryNowNextWidget(small: Boolean) : ConferenceLiveryWidget(NowNextContract, small) {
     override suspend fun data(context: Context, slot: WearWidgetSlot, snapshot: ConferenceSnapshot): Bound {
         val offsets = SlotOffsets(context)
         val instance = slot.instanceId
         val positioned = snapshot.slots.at(snapshot.now, offsets.get(instance))
             ?: return Bound.Message("No sessions yet")
-        // Keep the stored offset inside the agenda, as the app's own widget does.
+        // Keep the stored offset inside the agenda.
         val effective = positioned.index - snapshot.slots.currentIndex(snapshot.now)
         if (effective != offsets.get(instance)) offsets.set(instance, effective)
         WidgetRefreshWorker.scheduleNextBoundary(context, snapshot)
 
         val sessions = snapshot.bookmarkedFirst(positioned.slot)
+        // Send photos only for visible sessions. The contract counts sessions beyond its
+        // three-row limit, so also account for the shorter containers here.
+        val frame = slot.frame
+        val safeHeight = (frame.heightDp - 2 * minOf(frame.verticalPaddingDp, 11f)) /
+            context.resources.configuration.fontScale.coerceAtLeast(1f)
+        val rows = when {
+            slot.caps.container == WearWidgetSlot.CONTAINER_SMALL -> 1
+            safeHeight >= 108 -> NowNextContract.MAX_SESSIONS
+            else -> 2
+        }
+        val shown = sessions.take(rows)
         val card = NowNextCard(
             label = positioned.label.text,
             time = positioned.slot.start.hhmm(),
-            // The design counts down to it on the watch ("in 12 min"), as the app's widget does.
+            // The design counts down to it on the watch ("in 12 min").
             startMinute = snapshot.deviceMinuteOfDay(positioned.slot.start),
             hasPrevious = positioned.hasPrevious,
             hasNext = positioned.hasNext,
-            sessions = sessions.map { s ->
+            sessions = shown.map { s ->
                 NowNextSession(
                     title = if (s.id in snapshot.bookmarks) "★ ${s.title}" else s.title,
                     room = s.room?.name,
                     speakers = s.speakers.joinToString { it.sessionSpeakerDetails.name },
-                    // The watch's own small, round crop (SpeakerPhotos), as the app's widget draws:
+                    // The watch's own small, round crop (SpeakerPhotos):
                     // a speaker's full photo would take a widget past its size budget.
                     photo = s.speakerPhotoUrl?.let { speakerPhotoRef(it) },
                 )
             },
         )
-        return Bound.Card(card, Drawn(snapshot.id, sessions.map { it.id }, positioned.slot.start.date.toString()))
+        val fields = card.values().toMutableMap()
+        val more = sessions.size - shown.size
+        if (more > 0) fields[NowNextContract.more] = "+$more more"
+        val drawn = Drawn(snapshot.id, shown.map { it.id }, positioned.slot.start.date.toString())
+        return Bound.Card(NowNextContract.data(fields), drawn)
     }
 
     override fun tap(context: Context, instanceId: Int, drawn: Drawn?, action: String): PendingIntent? {
@@ -214,10 +230,10 @@ abstract class LiveryNowNextWidget : ConferenceLiveryWidget(NowNextContract) {
 }
 
 /** Days until the conference, or which day of it this is: the app's own countdown text. */
-open class LiveryCountdownWidget : ConferenceLiveryWidget(CountdownContract) {
+open class LiveryCountdownWidget : ConferenceLiveryWidget(CountdownContract, small = true) {
     override suspend fun data(context: Context, slot: WearWidgetSlot, snapshot: ConferenceSnapshot): Bound {
-        val (name, value) = CountdownWidget.countdownText(snapshot.name, snapshot.phase)
-        return Bound.Card(CountdownCard(name, value), Drawn(snapshot.id))
+        val (name, value) = countdownText(snapshot.name, snapshot.phase)
+        return Bound.Card(CountdownCard(name, value).toJson(), Drawn(snapshot.id))
     }
 
     override fun tap(context: Context, instanceId: Int, drawn: Drawn?, action: String): PendingIntent? =
@@ -225,23 +241,23 @@ open class LiveryCountdownWidget : ConferenceLiveryWidget(CountdownContract) {
 }
 
 /** The venue: a tap opens the watch's maps on it ([DirectionsActivity] falls back to the phone). */
-abstract class LiveryVenueWidget : ConferenceLiveryWidget(VenueContract) {
+abstract class LiveryVenueWidget(small: Boolean) : ConferenceLiveryWidget(VenueContract, small) {
     override suspend fun data(context: Context, slot: WearWidgetSlot, snapshot: ConferenceSnapshot): Bound {
         val venue = snapshot.venue ?: return Bound.Message("No venue for ${snapshot.name} yet")
-        return Bound.Card(VenueCard(venue.name, venue.address), Drawn(snapshot.id))
+        return Bound.Card(VenueCard(venue.name, venue.address).toJson(), Drawn(snapshot.id))
     }
 
     override fun tap(context: Context, instanceId: Int, drawn: Drawn?, action: String): PendingIntent? =
         drawn?.let { DirectionsActivity.intent(context, it.conference) }
 }
 
-open class LiveryNowNextSmallWidget : LiveryNowNextWidget()
+open class LiveryNowNextSmallWidget : LiveryNowNextWidget(small = true)
 
-open class LiveryNowNextLargeWidget : LiveryNowNextWidget()
+open class LiveryNowNextLargeWidget : LiveryNowNextWidget(small = false)
 
-open class LiveryVenueSmallWidget : LiveryVenueWidget()
+open class LiveryVenueSmallWidget : LiveryVenueWidget(small = true)
 
-open class LiveryVenueLargeWidget : LiveryVenueWidget()
+open class LiveryVenueLargeWidget : LiveryVenueWidget(small = false)
 
 @AssociateWithGlanceWearWidget(LiveryNowNextSmallWidget::class)
 class LiveryNowNextSmallWidgetService : GlanceWearWidgetService() {

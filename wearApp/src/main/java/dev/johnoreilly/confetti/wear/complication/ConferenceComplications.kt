@@ -27,7 +27,7 @@ import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.wear.widget.ConferencePhase
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshot
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
-import dev.johnoreilly.confetti.wear.widget.CountdownWidget
+import dev.johnoreilly.confetti.wear.widget.countdownText
 import dev.johnoreilly.confetti.wear.widget.DirectionsActivity
 import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
 import dev.johnoreilly.confetti.wear.widget.TimeSlot
@@ -80,7 +80,7 @@ class CountdownComplicationService : ConferenceComplicationService() {
     override fun render(snapshot: ConferenceSnapshot, type: ComplicationType): ComplicationData? {
         val phase = snapshot.phase
         val tap = openApp("home/${snapshot.id}", 2)
-        val (label, value) = CountdownWidget.countdownText(snapshot.name, phase)
+        val (label, value) = countdownText(snapshot.name, phase)
         val short = when (phase) {
             is ConferencePhase.Before -> "${phase.days}d"
             is ConferencePhase.During -> "Day ${phase.day}"

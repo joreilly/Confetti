@@ -3,6 +3,7 @@ package dev.johnoreilly.confetti.wear.sdui.widget
 import android.content.Context
 import android.util.Log
 import androidx.glance.wear.WearWidgetData
+import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.core.WearWidgetRawContent
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
@@ -55,7 +56,8 @@ abstract class StyledWearWidget : LiveryWearWidget() {
 
     final override suspend fun provideWidgetData(context: Context, params: WearWidgetParams): WearWidgetData {
         val fonts = Fonts()
-        val data = withContext(fonts) { super.provideWidgetData(context, params) }
+        val frame = params.canvasFrame()
+        val data = withContext(fonts) { super.provideWidgetData(context, frame) }
         val loader = fonts.loader ?: return data
         return object : WearWidgetData {
             override suspend fun captureRawContent(
@@ -67,7 +69,7 @@ abstract class StyledWearWidget : LiveryWearWidget() {
                         val resources = context.resources
                         val display = RcDisplay(resources.displayMetrics.density, resources.configuration.fontScale)
                         val document = RcDocumentCodec.decode(raw.rcDocument, RcWireLimits())
-                        val width = (params.widthDp - 2 * params.horizontalPaddingDp - 4f).coerceAtLeast(1f)
+                        val width = (frame.widthDp - 2 * frame.horizontalPaddingDp - 4f).coerceAtLeast(1f)
                         val result = document.styledTextAsImages(
                             RcTargetProfiles.WEAR_WIDGETS, RcComposeTextRasterizer(context, loader), display,
                             wrapWidth = { width },
@@ -89,4 +91,15 @@ abstract class StyledWearWidget : LiveryWearWidget() {
             }
         }
     }
+}
+
+// Compatibility tiles report the inner rectangle but paint the document over the outer frame.
+@Suppress("RestrictedApi")
+internal fun WearWidgetParams.canvasFrame(): WearWidgetParams {
+    if (containerType != ContainerInfo.CONTAINER_TYPE_TILE_COMPAT) return this
+    val frame = LiveryWearWidget.frameOf(this)
+    return WearWidgetParams(
+        instanceId, containerType, frame.outerWidthDp, frame.outerHeightDp,
+        horizontalPaddingDp, verticalPaddingDp, cornerRadiusDp, rendererVersion,
+    )
 }

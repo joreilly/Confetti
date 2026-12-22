@@ -3,21 +3,10 @@ package dev.johnoreilly.confetti.wear.sdui.widget
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import androidx.compose.remote.creation.compose.layout.RemoteAlignment
-import androidx.compose.remote.creation.compose.layout.RemoteBox
-import androidx.compose.remote.creation.compose.layout.RemoteText
-import androidx.compose.remote.creation.compose.modifier.RemoteModifier
-import androidx.compose.remote.creation.compose.modifier.fillMaxSize
-import androidx.compose.remote.creation.compose.state.RemoteColor
-import androidx.compose.remote.creation.compose.state.rs
-import androidx.compose.ui.graphics.Color
 import androidx.core.net.toUri
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidgetService
-import androidx.glance.wear.WearWidgetBrush
 import androidx.glance.wear.WearWidgetData
-import androidx.glance.wear.WearWidgetDocument
-import androidx.glance.wear.color
 import dev.johnoreilly.confetti.livery.BookmarkedNextSession
 import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.NextSession
@@ -28,6 +17,8 @@ import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
+import dev.johnoreilly.confetti.wear.widget.messageWidget
+import dev.johnoreilly.confetti.wear.widget.openApp
 import java.util.concurrent.ConcurrentHashMap
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -83,16 +74,12 @@ abstract class NextSessionWidget : StyledWearWidget(), KoinComponent {
 
     override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData {
         val text = when (reason) {
-            NextSession.NO_CONFERENCE -> "Choose a conference in Confetti"
-            NextSession.SIGNED_OUT -> "Sign in to Confetti to see your bookmarks"
-            NextSession.NOTHING_AHEAD -> "No bookmarked sessions coming up"
+            NextSession.NO_CONFERENCE -> "Choose a conference"
+            NextSession.SIGNED_OUT -> "Sign in for bookmarks"
+            NextSession.NOTHING_AHEAD -> "No upcoming bookmarks"
             else -> "Open Confetti"
         }
-        return WearWidgetDocument(WearWidgetBrush.color(RemoteColor(Color(0xFF202124)))) {
-            RemoteBox(RemoteModifier.fillMaxSize(), contentAlignment = RemoteAlignment.Center) {
-                RemoteText(text.rs, color = RemoteColor(Color.White))
-            }
-        }
+        return messageWidget(text) { it.openApp("conferences", slot.instanceId) }
     }
 
     companion object {

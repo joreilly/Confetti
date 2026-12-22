@@ -200,6 +200,19 @@ The phone uses the published catalog, including during a pull request preview. W
 disabled or the template cannot play, the widget opens Confetti instead. The launcher requests
 periodic updates every 30 minutes, so a session change can take time to appear.
 
+**Wear widget discovery.** All seven Glance providers use Livery regardless of the in-app
+experiment. Each advertises the widget and tile actions with separate rectangular and circular
+picker previews. The tile compatibility path requires a [compatible renderer](https://developer.android.com/training/wearables/widgets/get_started)
+(1.6.1 or later). For a compatibility tile the app uses the outer frame for layout calculations.
+Widget hosts already supply the full frame. Verify both actions before opening the app after install.
+
+**Now & Next.** Each step moves one widget's selected agenda slot. The app binds the visible
+sessions, speaker photos and remaining count. A small card has one row. Large cards have two
+rows or three when the usable height supports 108 dp at normal text scale. The template uses
+the host font scale and padding to decide when to wrap a title or move the room to the heading.
+A compact card keeps the time and session on one line. Each session action retains the full
+bound title, room and speaker names. Keep the row limit in sync with `LiveryNowNextWidget`.
+
 **The next-session widget.** The same build adds a Glance Wear widget, in a small and a large
 container: the session the user bookmarked that is on now, or next, drawn from the series' session
 design (`<series>-session`), whose `wear-small` and `wear-large` templates are captured here

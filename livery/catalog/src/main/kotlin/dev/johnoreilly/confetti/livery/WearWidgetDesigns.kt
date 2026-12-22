@@ -11,6 +11,7 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteDrawScope
 import androidx.compose.runtime.Composable
+import ee.schimke.composeai.rccreation.compose.capture.RemoteDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +30,7 @@ import ee.schimke.composeai.rccreation.compose.modifier.visibility
 import ee.schimke.composeai.rccreation.compose.shapes.RemoteRoundedCornerShape
 import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.state.RemoteColor
+import ee.schimke.composeai.rccreation.compose.state.max
 import ee.schimke.composeai.rccreation.compose.state.min
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
@@ -165,13 +167,15 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     }
 }
 
-private fun verticalPadding(size: WearWidgetSize) = RemoteDp.createNamedRemoteDp(
+internal fun verticalPadding(size: WearWidgetSize) = RemoteDp.createNamedRemoteDp(
     RcWearContainer.VERTICAL_PADDING, wearDefaults(size).verticalPaddingDp, RemoteValue.Domain.User,
 )
 
 // The host frame is known before measurement. Reading a component's own size starts at zero
 // and animates from the wrong branch, leaving the first frame of a static widget empty.
-private fun contentHeight(inset: RemoteDp) = RemoteConfiguration.windowHeight - inset - inset
+// Express the safe height in text units. A larger system font leaves fewer lines available.
+internal fun contentHeight(inset: RemoteDp) =
+    (RemoteConfiguration.windowHeight - inset - inset) / max(1f.rf, RemoteDensity.Host.fontScale)
 
 // Wear OS 7 can paint a blank document for a StateLayout, even with just one active
 // branch. Select the same layouts with visibility so the host only measures the one it shows.

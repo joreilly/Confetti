@@ -151,15 +151,7 @@
     {
       "annotatedBasename": "DroidconLauncherPreview_Next_session_droidcon-2d28a387.a11y.png",
       "cleanBasename": "DroidconLauncherPreview_Next_session_droidcon-2d28a387.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,653,315",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "findings": [],
       "functionName": "DroidconLauncherPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.NextSessionPreviewsKt.DroidconLauncherPreview_Next session \u00b7 droidcon",
@@ -200,15 +192,7 @@
     {
       "annotatedBasename": "KotlinConfLauncherPreview_Next_session_KotlinConf-3d978361.a11y.png",
       "cleanBasename": "KotlinConfLauncherPreview_Next_session_KotlinConf-3d978361.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,653,315",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "findings": [],
       "functionName": "KotlinConfLauncherPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.NextSessionPreviewsKt.KotlinConfLauncherPreview_Next session \u00b7 KotlinConf",
@@ -219,15 +203,7 @@
     {
       "annotatedBasename": "NextSessionLauncherPreview_Next_session-7a29349b.a11y.png",
       "cleanBasename": "NextSessionLauncherPreview_Next_session-7a29349b.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,0,653,315",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "androidx.compose.remote.player.view.RemoteComposePlayer"
-        }
-      ],
+      "findings": [],
       "functionName": "NextSessionLauncherPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.NextSessionPreviewsKt.NextSessionLauncherPreview_Next session",

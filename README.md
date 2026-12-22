@@ -8,6 +8,9 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 |---------|-------|
 | `SessionDetailsPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/SessionDetailsPreview-80cd2284.png" width="150" /> |
 | `MainActivity` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/activity__MainActivity.png" width="150" /> |
+| `DroidconLauncherPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/DroidconLauncherPreview_Next_session_droidcon-2d28a387.png" width="150" /> |
+| `KotlinConfLauncherPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/KotlinConfLauncherPreview_Next_session_KotlinConf-3d978361.png" width="150" /> |
+| `NextSessionLauncherPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/NextSessionLauncherPreview_Next_session-7a29349b.png" width="150" /> |
 | `AndroidSessionDetailPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/AndroidSessionDetailPreview_Phone_dark-ae9a0f09.png" width="150" /> |
 | `AndroidSessionDetailPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/AndroidSessionDetailPreview_Phone_light-bcba2932.png" width="150" /> |
 | `AndroidSessionDetailPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/androidApp/AndroidSessionDetailPreview_Tablet_landscape-baf6dd1f.png" width="150" /> |
@@ -325,6 +328,16 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `NotSetSwatches` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NotSetSwatches-dc75f430.png" width="150" /> |
 | `CountdownPreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/CountdownPreview-e9fb0a11_PARAM_0.png" width="150" /> |
 | `CountdownPreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/CountdownPreview-e9fb0a11_PARAM_1.png" width="150" /> |
+| `NextSessionLargePreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionLargePreview-994f6060_PARAM_0.png" width="150" /> |
+| `NextSessionLargePreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionLargePreview-994f6060_PARAM_1.png" width="150" /> |
+| `NextSessionLargePreview · parameter 2` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionLargePreview-994f6060_PARAM_2.png" width="150" /> |
+| `NextSessionLargePreview · parameter 3` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionLargePreview-994f6060_PARAM_3.png" width="150" /> |
+| `NextSessionLargePreview · parameter 4` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionLargePreview-994f6060_PARAM_4.png" width="150" /> |
+| `NextSessionSmallPreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionSmallPreview-ea5df60d_PARAM_0.png" width="150" /> |
+| `NextSessionSmallPreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionSmallPreview-ea5df60d_PARAM_1.png" width="150" /> |
+| `NextSessionSmallPreview · parameter 2` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionSmallPreview-ea5df60d_PARAM_2.png" width="150" /> |
+| `NextSessionSmallPreview · parameter 3` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionSmallPreview-ea5df60d_PARAM_3.png" width="150" /> |
+| `NextSessionSmallPreview · parameter 4` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NextSessionSmallPreview-ea5df60d_PARAM_4.png" width="150" /> |
 | `NowNextLargePreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextLargePreview-9ac5145a_PARAM_0.png" width="150" /> |
 | `NowNextLargePreview · parameter 1` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextLargePreview-9ac5145a_PARAM_1.png" width="150" /> |
 | `NowNextNoConferencePreview · parameter 0` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/NowNextNoConferencePreview-9c556a5a_PARAM_0.png" width="150" /> |

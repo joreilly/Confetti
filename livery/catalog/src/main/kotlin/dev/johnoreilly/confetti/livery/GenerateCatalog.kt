@@ -15,6 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import ee.schimke.composeai.rcplayer.protocol.RcBitmapData
+import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcHeader
+import ee.schimke.composeai.rcplayer.protocol.RcHeaderValue
+import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcplayer.compose.RcImageLoader
 import ee.schimke.composeai.rcplayer.compose.RcFontVariations
 import ee.schimke.composeai.rcplayer.compose.RcTypefaceLoader
@@ -56,8 +60,7 @@ class CapturedTemplate(
 
 /** Captures one template to Remote Compose bytes on the JVM, recording what it read and emitted. */
 fun capture(design: DesignDef, template: TemplateDef): CapturedTemplate = runBlocking {
-    // A Wear widget's host loads no fonts: its labels are the platform's, whatever the brand's.
-    val scope = TemplateScope(design.contract, if (template.isWearWidget) design.brand.copy(fontFamily = null) else design.brand)
+    val scope = TemplateScope(design.contract, design.brand)
     val bytes = captureCommonRemoteDocument(
         // A widget's player is API level 7, which has no density behaviour: its document is laid
         // out at 160 dpi (a dp is a pixel), as Livery's own widget captures are.
@@ -94,14 +97,29 @@ fun render(
     captured: CapturedTemplate, data: JsonObject, theme: Bindings = Bindings.EMPTY, dark: Boolean = true,
     /** Another size than the capture's (a watch's container), with the values its host writes in. */
     widthDp: Int = captured.template.widthDp, heightDp: Int = captured.template.heightDp, host: Bindings = Bindings.EMPTY,
-): ByteArray =
-    TemplateRenderer.png(
-        template = captured.bytes.toByteString(),
+): ByteArray {
+    val spec = RenderSpec(widthDp, heightDp, density = 2f, dark = dark)
+    val bytes = if (captured.template.isWearWidget) {
+        // Glance supplies a header with the actual host dimensions in pixels. Match it here
+        // so the window size seen by the player agrees with the preview canvas.
+        val doc = RcDocumentCodec.decode(captured.bytes, RcWireLimits())
+        val header = doc.header.copy(properties = doc.header.properties.map { property ->
+            when (property.key) {
+                RcHeader.DOC_WIDTH -> property.copy(value = RcHeaderValue.IntValue(spec.widthPx))
+                RcHeader.DOC_HEIGHT -> property.copy(value = RcHeaderValue.IntValue(spec.heightPx))
+                else -> property
+            }
+        })
+        RcDocumentCodec.encode(doc.copy(header = header))
+    } else captured.bytes
+    return TemplateRenderer.png(
+        template = bytes.toByteString(),
         bindings = bind(captured.design.contract, data) + theme + host,
-        spec = RenderSpec(widthDp, heightDp, density = 2f, dark = dark),
+        spec = spec,
         images = PreviewImages,
         typefaces = CatalogFonts.forSeries(captured.design.brand.series),
     ).toByteArray()
+}
 
 /** Where the catalogs live when run from the repository root or from this module (tests). */
 fun catalogsRoot(): File = listOf(File("catalogs"), File("livery/catalog/catalogs")).first { it.isDirectory }.absoluteFile
@@ -140,17 +158,20 @@ private fun readFonts(file: File): List<FontFileJson> =
     }
 
 /** Every image a preview asks for is the same placeholder avatar: renders never touch the network. */
-private object PreviewImages : RcImageLoader {
+internal object PreviewImages : RcImageLoader {
+    const val BACKGROUND = 0xFF5B6B7F
+    const val FOREGROUND = 0xFFE8EDF3
+
     private val avatar by lazy {
         val bitmap = ImageBitmap(160, 160)
         Canvas(bitmap).apply {
-            drawRect(0f, 0f, 160f, 160f, Paint().apply { color = Color(0xFF5B6B7F) })
-            drawCircle(Offset(80f, 62f), 30f, Paint().apply { color = Color(0xFFE8EDF3) })
-            drawCircle(Offset(80f, 160f), 58f, Paint().apply { color = Color(0xFFE8EDF3) })
+            drawRect(0f, 0f, 160f, 160f, Paint().apply { color = Color(BACKGROUND) })
+            drawCircle(Offset(80f, 62f), 30f, Paint().apply { color = Color(FOREGROUND) })
+            drawCircle(Offset(80f, 160f), 58f, Paint().apply { color = Color(FOREGROUND) })
         }
         bitmap
     }
-    override suspend fun load(data: RcBitmapData): ImageBitmap = avatar
+    override suspend fun load(bitmap: RcBitmapData): ImageBitmap = avatar
 }
 
 /** The contract checks Livery's publisher doesn't do because it can't see Kotlin. */
@@ -254,6 +275,9 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
             dir.resolve("${t.template.name}.rc").writeBytes(t.bytes)
             dir.resolve("${t.template.name}.json").writeText(buildJsonObject {
                 put("target", json.parseToJsonElement(t.template.target))
+                // Preserve unset animation IDs. The publisher otherwise emits a disabled animation
+                // spec with ID 0 on every component, which breaks the Wear OS 7 renderer.
+                if (t.template.isWearWidget) put("defaultAnimations", true)
                 put("reads", buildJsonArray { t.reads.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 put("emits", buildJsonArray { t.emits.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                 if (t.fonts.isNotEmpty()) put("fonts", buildJsonArray { t.fonts.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
@@ -282,11 +306,7 @@ private fun renderSeries(brand: ConferenceBrand, captured: List<CapturedTemplate
         if (t.template.isWearWidget) {
             val small = t.template.name == "wear-small"
             for (frame in GlanceWearFrames.filter { it.small == small }) {
-                val values = Bindings(mapOf(
-                    RcWearContainer.HORIZONTAL_PADDING to NamedValue.F(frame.horizontalPaddingDp),
-                    RcWearContainer.VERTICAL_PADDING to NamedValue.F(frame.verticalPaddingDp),
-                    RcWearContainer.CORNER_RADIUS to NamedValue.F(frame.cornerRadiusDp),
-                ))
+                val values = frame.bindings()
                 for ((suffix, example) in listOf("" to t.design.example, "-long" to "long")) {
                     val data = c.examples[example] ?: continue
                     out.resolve("${t.design.id}-${t.template.name}-${frame.name}$suffix.png").writeBytes(
@@ -340,7 +360,13 @@ data class GlanceWearFrame(
     val horizontalPaddingDp: Float,
     val verticalPaddingDp: Float,
     val cornerRadiusDp: Float,
-)
+) {
+    fun bindings() = Bindings(mapOf(
+        RcWearContainer.HORIZONTAL_PADDING to NamedValue.F(horizontalPaddingDp),
+        RcWearContainer.VERTICAL_PADDING to NamedValue.F(verticalPaddingDp),
+        RcWearContainer.CORNER_RADIUS to NamedValue.F(cornerRadiusDp),
+    ))
+}
 
 /**
  * Glance Wear's own preview frames (`androidx.glance.wear:wear-tooling-preview` 1.0.0-alpha22,
@@ -351,10 +377,17 @@ data class GlanceWearFrame(
 val GlanceWearFrames = listOf(
     GlanceWearFrame("squircle-204", small = true, 166, 60, 8f, 8f, 26f),
     GlanceWearFrame("squircle-240", small = true, 200, 60, 8f, 8f, 26f),
+    // Alpha25 changed the squircle insets. Keep older hosts above as regression cases.
+    GlanceWearFrame("compact-204", small = true, 163, 44, 10f, 10f, 32f),
+    GlanceWearFrame("compact-240", small = true, 195, 44, 10f, 10f, 32f),
+    GlanceWearFrame("rectangle", small = true, 192, 60, 16f, 12f, 0f),
     GlanceWearFrame("round-216", small = true, 182, 54, 13f, 8f, 999f),
     GlanceWearFrame("round-240", small = true, 200, 60, 15f, 8f, 999f),
     GlanceWearFrame("squircle-204", small = false, 166, 96, 8f, 8f, 26f),
     GlanceWearFrame("squircle-240", small = false, 200, 108, 8f, 8f, 26f),
+    GlanceWearFrame("compact-204", small = false, 163, 104, 10f, 10f, 32f),
+    GlanceWearFrame("compact-240", small = false, 195, 104, 10f, 10f, 32f),
+    GlanceWearFrame("rectangle", small = false, 168, 112, 32f, 16f, 0f),
     GlanceWearFrame("round-216", small = false, 150, 120, 29f, 16f, 999f),
     GlanceWearFrame("round-240", small = false, 160, 136, 35f, 16f, 999f),
 )

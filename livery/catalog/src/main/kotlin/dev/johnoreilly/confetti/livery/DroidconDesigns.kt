@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
@@ -99,6 +100,25 @@ fun DroidconHeader() {
     }
 }
 
+private fun RemoteModifier.droidconSessionSurface(
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean, launcher: Boolean = false,
+): RemoteModifier {
+    val corner = if (launcher) LauncherCornerDp else 6
+    return this
+        .clip(RemoteRoundedCornerShape(corner.rdp))
+        // A folded corner while it's bookmarked.
+        .drawWithContent {
+            drawContent()
+            dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = corner)
+        }
+        // An outline in the live colour while it's on.
+        .sessionOutline(liveOutline(live, c.primary), corner, launcher)
+        // The green rule down the left edge: the row's own background, 4dp of it left showing.
+        .background(c.primary)
+        .padding(start = 4.rdp)
+        .background(c.surface)
+}
+
 @Composable
 fun DroidconSession() {
     val C = SessionContract
@@ -108,18 +128,7 @@ fun DroidconSession() {
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
-            .clip(RemoteRoundedCornerShape(6.rdp))
-            // A folded corner while it's bookmarked.
-            .drawWithContent {
-                drawContent()
-                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 6)
-            }
-            // An outline in the live colour while it's on.
-            .border(1.5f.rdp, liveOutline(live, c.primary), RemoteRoundedCornerShape(6.rdp))
-            // The green rule down the left edge: the row's own background, 4dp of it left showing.
-            .background(c.primary)
-            .padding(start = 4.rdp)
-            .background(c.surface)
+            .droidconSessionSurface(c, live, bookmarked)
             .clickable(emit(C.open)),
     ) {
         RemoteColumn(
@@ -129,9 +138,9 @@ fun DroidconSession() {
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Label(input(C.time), c.primary, size = 12)
                 LivePill(inputBool(C.live), c.primary, c.onPrimary)
-                Label("@ ".rs + input(C.room), c.muted, size = 12, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
+                SessionRoom(c.muted, RemoteModifier.weight(1f.rf), prefix = "@ ")
             }
-            Label(input(C.title), c.onSurface, size = 17, weight = FontWeight.Bold, maxLines = 6)
+            SessionTitle(c.onSurface, size = 17, maxLines = 6)
             SpeakerLinks(c.muted, size = 13)
             Chip("#".rs + input(C.tag), c.tertiary.copy(alpha = 0.18f.rf), c.tertiary, corner = 4)
         }
@@ -214,22 +223,13 @@ fun DroidconPromo() {
 /** The next session, on a launcher widget: as much as fits, nothing that needs a scroll. */
 @Composable
 fun DroidconSessionWidget() {
-    val C = SessionContract
     val c = brandColors(Droidcon)
-    RemoteColumn(
-        modifier = RemoteModifier
-            .fillMaxSize()
-            .clip(RemoteRoundedCornerShape(16.rdp))
-            .background(c.surface)
-            .clickable(emit(C.open))
-            .padding(14.rdp),
-        verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
-    ) {
-        Label("> NEXT UP · ".rs + input(C.time), c.primary, size = 12)
-        // Two lines at most: at the launcher's nominal 120dp, a third leaves no room for the time.
-        Label(input(C.title), c.onSurface, size = 16, weight = FontWeight.Bold, maxLines = 2)
-        Label(input(C.room), c.muted, size = 12, weight = FontWeight.Medium)
-    }
+    LauncherSession(
+        RemoteModifier.fillMaxSize().droidconSessionSurface(
+            c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked), launcher = true,
+        ),
+        c, horizontalPadding = 9,
+    )
 }
 
 

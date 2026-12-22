@@ -62,15 +62,16 @@ fun confettiComponents(
      * [pullRequestCatalogUrl]); empty: no pull request previews.
      */
     pullRequestTemplatesUrl: String = "",
+    publishedStyling: (() -> LiveryStyling)? = null,
 ): SduiComponents {
     val tracking = SduiTracking(analytics)
     return SduiComponents(
         arms = DevOptionArms(arms),
         native = TrackedNativeComponents(tracking, SduiExperiment.NATIVE),
         livery = {
-            val httpClient = liveryHttpClient(okHttp)
+            val httpClient by lazy { liveryHttpClient(okHttp) }
             val published = LiveryComponents(
-                styling = confettiLiveryStyling(context, httpClient, analytics, templatesUrl),
+                styling = publishedStyling?.invoke() ?: confettiLiveryStyling(context, httpClient, analytics, templatesUrl),
                 native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
             )
             if (pullRequestTemplatesUrl.isEmpty()) published

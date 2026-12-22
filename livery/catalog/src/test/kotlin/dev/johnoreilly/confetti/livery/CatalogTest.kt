@@ -1,7 +1,10 @@
 package dev.johnoreilly.confetti.livery
 
+import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
+import javax.imageio.ImageIO
+import kotlin.math.hypot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -49,19 +52,116 @@ class CatalogTest {
     }
 
     @Test fun everyTemplateUsesItsBrandsTypeface() {
-        // Every label in a design is set in its brand's face (none: the platform's default), except
-        // a Wear widget's: Glance Wear loads no fonts, so it is the platform's.
-        captured.filter { t -> t.reads.isNotEmpty() && !t.template.isWearWidget }.forEach { t ->
+        // Every label in a design is set in its brand's face (none: the platform's default).
+        captured.filter { t -> t.reads.isNotEmpty() }.forEach { t ->
             assertEquals(setOfNotNull(t.design.brand.fontFamily), t.fonts, "${t.design.id}/${t.template.name}")
         }
     }
 
-    @Test fun aWearWidgetNamesNoFont() {
+    @Test fun eachSeriesOffersNextSessionOnLauncherAndBothWatchSizes() {
+        AllBrands.forEach { brand ->
+            val widgets = captured.filter { it.design.id == "${brand.series}-session" && it.template.isWidget }
+            widgets.forEach { assertEquals(setOf("open"), it.emits, it.template.name) }
+            assertEquals(listOf("launcher", "wear-large", "wear-small"), widgets.map { it.template.name }.sorted(), brand.series)
+        }
+    }
+
+    @Test fun liveLauncherOutlineFollowsTheHostCorner() {
+        val card = SessionCard(title = "Opening", time = "10:30 – 11:10", live = true)
+        val launchers = captured.filter { it.template.name == "launcher" && it.design.contract == SessionContract }
+        assertEquals(3, launchers.size)
+        for (t in launchers) {
+            val image = ImageIO.read(render(t, card.toJson()).inputStream())
+            // At 2x density the diagonal crosses the 24 dp outer arc at 14 px.
+            // Sample inside the stroke, away from the antialiased edges and bookmark fold.
+            val edge = image.getRGB(image.width / 2, 1)
+            assertNotEquals(image.getRGB(image.width / 2, 8), edge, t.design.id)
+            assertEquals(edge, image.getRGB(15, 15), t.design.id)
+            assertEquals(edge, image.getRGB(image.width - 16, image.height - 16), t.design.id)
+        }
+    }
+
+    @Test fun largeWearSessionKeepsSpeakersInsideTheBottomInset() {
+        val card = SessionCard(
+            title = "Building adaptive apps with Compose", time = "10:30 – 11:10", room = "Hall 1", live = true,
+        )
+        val sessions = captured.filter { it.template.name == "wear-large" && it.design.contract == SessionContract }
+        assertEquals(3, sessions.size)
+        for (t in sessions) {
+            // Changing only the speaker isolates the ink from the card's background and edge.
+            for (height in listOf(108, 112)) {
+                fun draw(name: String) = ImageIO.read(
+                    render(t, card.copy(speakers = name).toJson(), heightDp = height).inputStream(),
+                )
+                val a = draw("Alex Kotlin")
+                val b = draw("Gregory Young")
+                val lastRow = (0 until a.height).lastOrNull { y ->
+                    (0 until a.width).any { x -> a.getRGB(x, y) != b.getRGB(x, y) }
+                }
+                val bottomInset = 8 * a.height / height
+                assertTrue(lastRow != null && lastRow < a.height - bottomInset, "${t.design.id} at ${height}dp, row $lastRow")
+            }
+        }
+    }
+
+    @Test fun roundAgendaKeepsEveryRoomAndAvatarInsideTheCard() {
+        val c = NowNextContract
+        val agendas = captured.filter { it.template.name == "wear-large" && it.design.contract == c }
+        assertEquals(AllBrands.size, agendas.size)
+        val frames = GlanceWearFrames.filter { !it.small && it.name.startsWith("round-") }
+        assertEquals(2, frames.size)
+        for (t in agendas) for (frame in frames) {
+            val case = "${t.design.id} ${frame.name}"
+            val count = if (frame.name == "round-240") 3 else 2
+            fun draw(room: String): BufferedImage {
+                val sessions = List(c.MAX_SESSIONS) { mapOf(c.sessionTitle to "Building adaptive apps with Compose", c.sessionRoom to room) }
+                val data = c.data(c.examples.getValue("default") + (c.sessions to sessions))
+                return ImageIO.read(render(t, data, widthDp = frame.widthDp, heightDp = frame.heightDp,
+                    host = frame.bindings()).inputStream())
+            }
+            // Vary only room text. A clipped label can have plenty of blank space below it
+            // when it was cut by its parent column, so compare its ink with the first row.
+            val a = draw("Hall 1")
+            val b = draw("Room 3")
+            val ink = (0 until a.height).filter { y ->
+                (0 until a.width).any { x -> a.getRGB(x, y) != b.getRGB(x, y) }
+            }
+            val bands = mutableListOf<IntRange>()
+            for (y in ink) {
+                val previous = bands.lastOrNull()
+                if (previous == null || y > previous.last + 2) bands.add(y..y)
+                else bands[bands.lastIndex] = previous.first..y
+            }
+            assertEquals(count, bands.size, "$case room rows $bands")
+            assertTrue(bands.all { it.count() >= bands.first().count() - 1 }, "$case clipped room $bands")
+
+            checkAvatars(a, frame, count, case)
+        }
+    }
+
+    private fun checkAvatars(image: BufferedImage, frame: GlanceWearFrame, count: Int, case: String) {
+        // Scan the left edge of the two-colour fixture. Leave 4 dp for the decorative rail
+        // and clearance. The left cap of a round host is a semicircle centred at (r, r).
+        val scale = image.width / frame.widthDp
+        val radius = image.height / 2.0
+        val colors = setOf(PreviewImages.BACKGROUND.toInt(), PreviewImages.FOREGROUND.toInt())
+        var rows = 0
+        for (y in 0 until image.height) {
+            val x = (0 until image.width / 3).firstOrNull { image.getRGB(it, y) in colors } ?: continue
+            rows++
+            assertTrue(hypot(radius - x, radius - y) < radius - 4 * scale,
+                "$case avatar too close to curve at ($x, $y)")
+        }
+        // A 16 dp avatar may lose an antialiased pixel at either end.
+        assertTrue(rows >= count * (16 * scale - 2), "$case missing or clipped avatars ($rows rows)")
+    }
+
+    @Test fun eachWearWidgetDeclaresItsCatalogFonts() {
         val wear = captured.filter { it.template.isWearWidget }
         // Per series: the session, Now & Next and venue designs' small and large Wear widgets, and
         // the countdown's small one.
         assertEquals(AllBrands.size * 7, wear.size, wear.map { "${it.design.id}/${it.template.name}" }.toString())
-        wear.forEach { assertEquals(emptySet(), it.fonts, "${it.design.id}/${it.template.name}") }
+        wear.forEach { assertEquals(setOfNotNull(it.design.brand.fontFamily), it.fonts, "${it.design.id}/${it.template.name}") }
     }
 
     @Test fun aTemplateCannotReadAnotherContractsInput() {

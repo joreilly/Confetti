@@ -1,15 +1,54 @@
 package dev.johnoreilly.confetti.wear.widget
 
+import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.view.View
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.remote.core.CoreDocument
+import androidx.compose.remote.core.RemoteComposeBuffer
+import androidx.compose.remote.creation.compose.capture.toCoreProfile
+import androidx.compose.remote.player.core.RemoteDocument
+import androidx.compose.remote.player.view.RemoteComposePlayer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
+import androidx.glance.wear.GlanceWearProfiles
 import androidx.glance.wear.core.WearWidgetParams
+import androidx.glance.wear.tooling.preview.RectangularLargeWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.RectangularSmallWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.RoundLargeWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.RoundSmallWidgetPreviewParams
-import androidx.glance.wear.tooling.preview.WearWidgetPreview
+import androidx.glance.wear.tooling.preview.SquircleLargeWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.SquircleSmallWidgetPreviewParams
+import androidx.glance.wear.GlanceWearWidget
+import dev.johnoreilly.confetti.livery.NextSessionSource
+import dev.johnoreilly.confetti.livery.widgetPreviewSession
+import dev.johnoreilly.confetti.livery.widgetPreviewStyling
 import dev.johnoreilly.confetti.wear.complication.Previews
+import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextSmallWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextLargeWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryCountdownWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueSmallWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueLargeWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
+import dev.johnoreilly.confetti.livery.confettiLiveryStyling
+import dev.johnoreilly.confetti.livery.liveryHttpClient
+import okhttp3.OkHttpClient
+import kotlinx.coroutines.runBlocking
 
 /** The widgets on the preview conference morning ([Previews]): 10:20 on day one, one bookmark. */
 private val fixture = ConferenceSnapshotSource { ConferenceSnapshotSource.Result.Ready(Previews.snapshot) }
@@ -36,32 +75,138 @@ private val bundledPhotos = SpeakerPhotos { context, urls ->
 @Preview
 @Composable
 fun NowNextSmallPreview(@PreviewParameter(RoundSmallWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(NowNextSmallWidget(fixture, bundledPhotos), params)
+    ConferencePreview(params, PreviewCard.NowNextSmall)
 
 @Preview
 @Composable
 fun NowNextLargePreview(@PreviewParameter(RoundLargeWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(NowNextLargeWidget(fixture, bundledPhotos), params)
+    ConferencePreview(params, PreviewCard.NowNextLarge)
 
 @Preview
 @Composable
 fun CountdownPreview(@PreviewParameter(RoundSmallWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(CountdownWidget(fixture), params)
+    ConferencePreview(params, PreviewCard.Countdown)
 
 @Preview
 @Composable
 fun VenueSmallPreview(@PreviewParameter(RoundSmallWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(VenueSmallWidget(fixture), params)
+    ConferencePreview(params, PreviewCard.VenueSmall)
 
 @Preview
 @Composable
 fun VenueLargePreview(@PreviewParameter(RoundLargeWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(VenueLargeWidget(fixture), params)
+    ConferencePreview(params, PreviewCard.VenueLarge)
 
 @Preview
 @Composable
 fun NowNextNoConferencePreview(@PreviewParameter(RoundSmallWidgetPreviewParams::class) params: WearWidgetParams) =
-    WearWidgetPreview(
-        NowNextSmallWidget(fixed = { ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference) }),
-        params,
+    ConferencePreview(params, PreviewCard.NowNextSmall, missing = true)
+
+private enum class PreviewCard { NowNextSmall, NowNextLarge, Countdown, VenueSmall, VenueLarge }
+
+@Composable
+private fun ConferencePreview(params: WearWidgetParams, card: PreviewCard, missing: Boolean = false) {
+    val context = LocalContext.current
+    val widget = remember(context, missing, card) {
+        val catalog = confettiLiveryStyling(
+            context, liveryHttpClient(OkHttpClient()), refresh = false, appImages = speakerPhotoImages(context, bundledPhotos),
+        )
+        val snapshot = if (missing) ConferenceSnapshotSource {
+            ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference)
+        } else fixture
+        when (card) {
+            PreviewCard.NowNextSmall -> object : LiveryNowNextSmallWidget() {
+                override val styling = catalog
+                override val source = snapshot
+            }
+            PreviewCard.NowNextLarge -> object : LiveryNowNextLargeWidget() {
+                override val styling = catalog
+                override val source = snapshot
+            }
+            PreviewCard.Countdown -> object : LiveryCountdownWidget() {
+                override val styling = catalog
+                override val source = snapshot
+            }
+            PreviewCard.VenueSmall -> object : LiveryVenueSmallWidget() {
+                override val styling = catalog
+                override val source = snapshot
+            }
+            PreviewCard.VenueLarge -> object : LiveryVenueLargeWidget() {
+                override val styling = catalog
+                override val source = snapshot
+            }
+        }
+    }
+    WidgetImage(params) { renderWidgetPreview(context, params, widget) }
+}
+
+class SessionSmallParams : PreviewParameterProvider<WearWidgetParams> {
+    override val values = RoundSmallWidgetPreviewParams().values +
+        SquircleSmallWidgetPreviewParams().values + RectangularSmallWidgetPreviewParams().values
+}
+
+class SessionLargeParams : PreviewParameterProvider<WearWidgetParams> {
+    override val values = RoundLargeWidgetPreviewParams().values +
+        SquircleLargeWidgetPreviewParams().values + RectangularLargeWidgetPreviewParams().values
+}
+
+@Preview
+@Composable
+fun NextSessionSmallPreview(@PreviewParameter(SessionSmallParams::class) params: WearWidgetParams) =
+    NextSessionPreview(params)
+
+@Preview
+@Composable
+fun NextSessionLargePreview(@PreviewParameter(SessionLargeParams::class) params: WearWidgetParams) =
+    NextSessionPreview(params)
+
+@Composable
+private fun NextSessionPreview(params: WearWidgetParams) {
+    val context = LocalContext.current
+    WidgetImage(params) { renderSessionPreview(context, params) }
+}
+
+@Composable
+private fun WidgetImage(params: WearWidgetParams, render: () -> Bitmap) {
+    val bitmap = remember(params, render) { render().asImageBitmap() }
+    val frame = if (LocalInspectionMode.current) Modifier else Modifier.fillMaxSize()
+    Box(frame, contentAlignment = Alignment.Center) {
+        Image(bitmap, contentDescription = null, modifier = Modifier.size(params.widthDp.dp, params.heightDp.dp))
+    }
+}
+
+@Suppress("RestrictedApi", "RestrictedApiAndroidX")
+internal fun renderSessionPreview(context: Context, params: WearWidgetParams): Bitmap {
+    val widget = object : NextSessionWidget() {
+        override val styling = widgetPreviewStyling(context)
+        override val sessions = NextSessionSource { widgetPreviewSession() }
+    }
+    return renderWidgetPreview(context, params, widget)
+}
+
+@Suppress("RestrictedApi", "RestrictedApiAndroidX")
+internal fun renderWidgetPreview(context: Context, params: WearWidgetParams, widget: GlanceWearWidget): Bitmap {
+    val density = context.resources.displayMetrics.density
+    val bytes = runBlocking {
+        widget.provideWidgetData(context, params).captureRawContent(context, params, true).rcDocument
+    }
+    // Decode the actual widget with the same operation set used to capture it.
+    val profile = GlanceWearProfiles.createWearWidgetsProfile(params).toCoreProfile()
+    val buffer = RemoteComposeBuffer.fromInputStream(bytes.inputStream())
+    buffer.setVersion(profile.apiLevel, profile.operationsProfiles, profile.supportedOperations)
+    val document = CoreDocument().apply { initFromBuffer(buffer) }
+    val player = RemoteComposePlayer(context)
+    player.setDocument(RemoteDocument(document))
+
+    // Match WearWidgetDocument's capture dimensions. The template handles the safe insets.
+    val width = (params.widthDp * density).toInt()
+    val height = (params.heightDp * density).toInt()
+    val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    player.measure(
+        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
     )
+    player.layout(0, 0, width, height)
+    player.draw(Canvas(result))
+    return result
+}

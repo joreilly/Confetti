@@ -1,9 +1,17 @@
 package dev.johnoreilly.confetti.sdui
 
+import dev.johnoreilly.confetti.AppSettings
+import dev.johnoreilly.confetti.livery.BookmarkedNextSession
 import dev.johnoreilly.confetti.livery.BuildConfig
 import dev.johnoreilly.confetti.livery.FirebaseSduiArms
+import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.confettiComponents
+import dev.johnoreilly.confetti.livery.confettiLiveryStyling
+import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import ee.schimke.livery.protocol.PlayerCapabilities
+import ee.schimke.livery.protocol.Surfaces
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -15,14 +23,30 @@ import org.koin.dsl.module
  * is never built. Its settings are this module's own (BuildConfig), not the app's.
  */
 val sduiModule = module {
+    single { FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = true) }
+    single<NextSessionSource> {
+        val settings = get<AppSettings>()
+        BookmarkedNextSession(get(), settings::getConference, get())
+    }
+    single<LiveryStyling> {
+        confettiLiveryStyling(
+            androidContext(), liveryHttpClient(get()), get(), BuildConfig.TEMPLATES_URL,
+            extraTargets = listOf(launcherCapabilities),
+        )
+    }
     single<ConferenceComponents> {
         confettiComponents(
             context = androidContext(),
             okHttp = get(),
             analytics = get(),
             templatesUrl = BuildConfig.TEMPLATES_URL,
-            arms = FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = true),
+            arms = get<FirebaseSduiArms>(),
+            publishedStyling = { get<LiveryStyling>() },
             pullRequestTemplatesUrl = BuildConfig.PULL_REQUEST_TEMPLATES_URL,
         )
     }
 }
+
+val launcherCapabilities = PlayerCapabilities(
+    Surfaces.LAUNCHER_WIDGET, 7, setOf("widgets"), livePush = false, maxBytes = 500_000,
+)

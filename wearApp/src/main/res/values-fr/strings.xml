@@ -33,4 +33,17 @@
     <string name="settings_show_networks">Afficher les réseaux</string>
     <string name="settings_show_networks_and_data">Afficher les réseaux et la data</string>
     <string name="settings_hide_networks">Masquer les réseaux</string>
+    <!-- Short slot labels for the Wear widget pill (12 characters maximum). -->
+    <string name="slot_earlier">Avant</string>
+    <string name="slot_now">En cours</string>
+    <string name="slot_next">À venir</string>
+    <string name="slot_later">Après</string>
+    <string name="slot_more">+%1$d</string>
+    <string name="slot_empty">Pas encore de sessions</string>
+    <string name="slot_next_description">À suivre à %1$s : %2$s</string>
+    <string name="slot_done">Fin</string>
+    <string name="slot_finished">Plus de sessions</string>
+    <string name="widget_now_next_label">En cours et à venir</string>
+    <string name="widget_now_next_description">Utilisez les flèches pour parcourir les sessions de la journée</string>
+    <string name="complication_now_next_label">Prochain créneau</string>
 </resources>

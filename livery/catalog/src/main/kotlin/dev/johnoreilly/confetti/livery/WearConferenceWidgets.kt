@@ -1,8 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
 import androidx.compose.runtime.Composable
-import ee.schimke.composeai.rccreation.compose.state.RemotePaintingStyle
-import ee.schimke.composeai.rccreation.compose.state.RemoteStrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
@@ -11,13 +9,10 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
 import ee.schimke.composeai.rccreation.compose.layout.RemoteContentScale
 import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
-import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
-import ee.schimke.composeai.rccreation.compose.modifier.clickable
 import ee.schimke.composeai.rccreation.compose.modifier.clip
-import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxHeight
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxSize
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxWidth
@@ -31,23 +26,20 @@ import ee.schimke.composeai.rccreation.compose.shapes.RemoteRoundedCornerShape
 import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.state.RemoteColor
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
-import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteValue
 import ee.schimke.composeai.rccreation.compose.state.RemoteTimeVariables
 import ee.schimke.composeai.rccreation.compose.state.max
+import ee.schimke.composeai.rccreation.compose.state.min
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.ri
 import ee.schimke.composeai.rccreation.compose.state.rs
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rcwidget.RcWearContainer
-import ee.schimke.composeai.rcwidget.creation.RcBreakpointAxis
-import ee.schimke.composeai.rcwidget.creation.RcSizeBreakpoint
 
 /*
  * The watch's conference widgets, as each series draws them: Now & Next (`confetti/now-next@1`),
- * the countdown (`confetti/countdown@1`) and the venue (`confetti/venue@1`). The same widgets the
- * app draws itself (wearApp's NowNextWidget, CountdownWidget and VenueWidget), in the series'
+ * the countdown (`confetti/countdown@1`) and the venue (`confetti/venue@1`). Drawn in the series'
  * Wear container (WearWidgetFrame: its background, illustration and the watch's own shape), its
  * type colours and its prefix. One design family, three looks: Confetti's base and droidcon's and
  * KotlinConf's overrides, picked by the conference's series as every Livery slot is.
@@ -83,13 +75,17 @@ val ConferenceWearWidgetDesigns: List<DesignDef> =
 fun NowNextWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val C = NowNextContract
     val c = brandColors(style.brand)
-    // The chevrons sit out in the host's padding, over it rather than beside the text: the text is
-    // inset only by whatever of a chevron's tap target is still inside the content (a squircle's
-    // 8 dp padding leaves 10 dp of it; a stadium's 29 or 35 dp leaves none).
-    val padding = RemoteDp.createNamedRemoteDp(RcWearContainer.HORIZONTAL_PADDING, wearDefaults(size).horizontalPaddingDp, RemoteValue.Domain.User)
-    val inset = max(CHEVRON_WIDTH.rdp - padding, 0.rdp)
+    // A round host reserves the widest inset for its corners. The middle rows only
+    // need to clear the step buttons. Keep the heading inside the curve.
+    val padding = RemoteDp.createNamedRemoteDp(
+        RcWearContainer.HORIZONTAL_PADDING, wearDefaults(size).horizontalPaddingDp, RemoteValue.Domain.User,
+    )
+    val small = size == WearWidgetSize.Small
+    val inset = if (small) max(CHEVRON_WIDTH.rdp, padding) else CHEVRON_WIDTH.rdp
+    val vertical = if (small) verticalPadding(size) else min(verticalPadding(size), 11.rdp)
     WearWidgetFrame(
         style, size,
+        fullBleed = true,
         overlay = {
             StepChevrons(
                 previous = inputBool(C.hasPrevious), next = inputBool(C.hasNext),
@@ -98,56 +94,79 @@ fun NowNextWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
             )
         },
     ) {
-        when (size) {
-            WearWidgetSize.Small -> SlotColumn(style, c, inset, rows = 1)
-            // A squircle's 92 dp of content holds two rows; a stadium's 104 or more, three.
-            WearWidgetSize.Large -> RcSizeBreakpoint(intArrayOf(THREE_ROWS_DP), RemoteModifier.fillMaxSize(), RcBreakpointAxis.Height) { tall ->
-                SlotColumn(style, c, inset, rows = if (tall == 1) NowNextContract.MAX_SESSIONS else 2)
+        val height = contentHeight(vertical).toPx()
+        fun fits(linesDp: Int) = height.isGreaterThanOrEqualTo(linesDp.rdp.toPx())
+        val stacked = fits(38)
+        val third = fits(108) and listCount(C.sessions).isGreaterThan(2.ri)
+        val room = fits(if (small) 54 else 84)
+        RemoteColumn(
+            modifier = RemoteModifier.fillMaxSize().padding(inset, vertical),
+            verticalArrangement = RemoteArrangement.Center,
+        ) {
+            val endInset = max(0.rdp, min(padding, 28.rdp) - inset)
+            SlotHeading(style, c, stacked, endInset, if (small) room.not() else null)
+            if (small) {
+                RemoteRow(
+                    RemoteModifier.fillMaxWidth(),
+                    verticalAlignment = RemoteAlignment.CenterVertically,
+                    horizontalArrangement = RemoteArrangement.spacedBy(4.rdp),
+                ) {
+                    // In a single line the time still opens the agenda and the title opens the session.
+                    Label(
+                        input(C.time), style.timeColor(c), size = 11,
+                        modifier = RemoteModifier.visibility(stacked.not().visibleIf())
+                            .widgetAction(emit(C.agenda), input(C.label) + " ".rs + input(C.time)),
+                    )
+                    SessionRow(c, 0, room, wrap = fits(68), modifier = RemoteModifier.weight(1f.rf))
+                }
+            } else {
+                // Spend unused rows on longer titles. All variants share one action per session.
+                val one = listCount(C.sessions).isGreaterThan(1.ri).not()
+                SessionRow(c, 0, room, wrap = (fits(96) or one) and third.not())
+                SessionRow(c, 1, room, wrap = fits(112) and third.not())
+                SessionRow(c, 2, room, fits = third, modifier = RemoteModifier.fillMaxWidth().padding(horizontal = endInset))
             }
         }
     }
 }
-
-/** The slot's heading over its first [rows] sessions, inset by [inset] from the chevrons. */
-@Composable
-private fun SlotColumn(style: WearWidgetStyle, c: BrandColors, inset: RemoteDp, rows: Int) {
-    RemoteColumn(
-        modifier = RemoteModifier.fillMaxSize().padding(horizontal = inset),
-        verticalArrangement = RemoteArrangement.Center,
-    ) {
-        SlotHeading(style, c)
-        for (i in 0 until rows) SessionRow(style, c, i, avatar = if (rows == 1) 24 else 22, room = true)
-    }
-}
-
-/** The content height that fits a third session row under the heading. */
-private const val THREE_ROWS_DP = 100
 
 /** How far in from the container's edge a step chevron's tap target reaches. */
 private const val CHEVRON_WIDTH = 18
 
 /** The slot's label in a pill, its start and how many more sessions it has: opens the day's agenda. */
 @Composable
-private fun SlotHeading(style: WearWidgetStyle, c: BrandColors) {
+private fun SlotHeading(
+    style: WearWidgetStyle, c: BrandColors, stacked: RemoteBoolean, inset: RemoteDp, inlineRoom: RemoteBoolean?,
+) {
     val C = NowNextContract
     RemoteRow(
-        modifier = RemoteModifier.fillMaxWidth().clickable(emit(C.agenda)),
+        modifier = RemoteModifier.fillMaxWidth().padding(horizontal = inset).visibility(stacked.visibleIf()).widgetAction(
+            emit(C.agenda), input(C.label) + ", ".rs + input(C.time) + ", ".rs + input(C.more),
+        ),
         verticalAlignment = RemoteAlignment.CenterVertically,
-        horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
+        horizontalArrangement = RemoteArrangement.spacedBy(2.rdp),
     ) {
-        WearPill(input(C.label), c.primary, c.onPrimary)
-        Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 12, weight = FontWeight.SemiBold)
-        // "in 12 min", counted down by the watch from its own clock while the slot is ahead today;
+        WidgetPill(input(C.label), c.primary, c.onPrimary)
+        Label(input(C.time), style.timeColor(c), size = 10, weight = FontWeight.SemiBold)
+        // "12m", counted down by the watch from its own clock while the slot is ahead today;
         // gone once it starts (the widget is redrawn then anyway).
         val start = inputInt(C.startMinute)
         val now = RemoteTimeVariables.minuteOfDay
         Label(
-            "in ".rs + (start - now).toRemoteString() + " min".rs, c.onSurface, size = 11, weight = FontWeight.Medium,
+            (start - now).toRemoteString() + "m".rs, c.onSurface, size = 10, weight = FontWeight.Medium,
             modifier = RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).visibleIf()),
         )
-        // While the countdown is gone, this holds "more" to the end.
-        RemoteBox(RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).not().visibleIf())) {}
-        Label(input(C.more), c.muted, size = 10, weight = FontWeight.Medium)
+        // Use the countdown's space for the room on a short card. The title gets its entire row.
+        val spare = RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).not().visibleIf())
+        if (inlineRoom == null) {
+            RemoteBox(spare) {}
+        } else {
+            Label(
+                inlineRoom.select(listText(C.sessions, 0, C.sessionRoom), "".rs), c.muted,
+                size = 10, weight = FontWeight.Medium, modifier = spare, align = RemoteTextAlign.Center,
+            )
+        }
+        Label(input(C.more), c.muted, size = 9, weight = FontWeight.Medium)
     }
 }
 
@@ -156,15 +175,23 @@ private fun SlotHeading(style: WearWidgetStyle, c: BrandColors) {
  * circle (the series' surface while it loads, or with no photo), the title, and the [room].
  */
 @Composable
-private fun SessionRow(style: WearWidgetStyle, c: BrandColors, index: Int, avatar: Int, room: Boolean) {
+private fun SessionRow(
+    c: BrandColors, index: Int, room: RemoteBoolean, fits: RemoteBoolean? = null,
+    wrap: RemoteBoolean? = null, modifier: RemoteModifier = RemoteModifier.fillMaxWidth(),
+) {
     val C = NowNextContract
-    val shown = listCount(C.sessions).isGreaterThan(index.ri).visibleIf()
+    val present = listCount(C.sessions).isGreaterThan(index.ri)
+    val shown = (fits?.let { it and present } ?: present).visibleIf()
     RemoteRow(
-        modifier = RemoteModifier.fillMaxWidth().visibility(shown).padding(top = 2.rdp).clickable(emit(C.open[index])),
+        modifier = modifier.visibility(shown).padding(top = 1.rdp).widgetAction(
+            emit(C.open[index]),
+            listText(C.sessions, index, C.sessionTitle) + ", ".rs +
+                listText(C.sessions, index, C.sessionRoom) + ", ".rs + listText(C.sessions, index, C.sessionSpeakers),
+        ),
         verticalAlignment = RemoteAlignment.CenterVertically,
-        horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
+        horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
     ) {
-        RemoteBox(RemoteModifier.size(avatar.rdp).clip(RemoteCircleShape).background(c.surface)) {
+        RemoteBox(RemoteModifier.size(16.rdp).clip(RemoteCircleShape).background(c.surface)) {
             RemoteImage(
                 bitmap = inputImage(C.photos[index]),
                 contentDescription = listText(C.sessions, index, C.sessionSpeakers),
@@ -173,9 +200,16 @@ private fun SessionRow(style: WearWidgetStyle, c: BrandColors, index: Int, avata
                 alpha = 1f.rf,
             )
         }
+        val title = listText(C.sessions, index, C.sessionTitle)
+        val location = listText(C.sessions, index, C.sessionRoom)
         RemoteColumn(RemoteModifier.weight(1f.rf)) {
-            Label(listText(C.sessions, index, C.sessionTitle), c.onSurface, size = 13, weight = FontWeight.Bold)
-            if (room) Label(listText(C.sessions, index, C.sessionRoom), c.muted, size = 10, weight = FontWeight.Medium)
+            if (wrap != null) {
+                Label(title, c.onSurface, size = 11, maxLines = 2,
+                    modifier = RemoteModifier.fillMaxWidth().visibility(wrap.visibleIf()))
+            }
+            val single = if (wrap == null) RemoteModifier else RemoteModifier.visibility(wrap.not().visibleIf())
+            Label(title, c.onSurface, size = 11, modifier = single.fillMaxWidth())
+            Label(location, c.muted, size = 9, weight = FontWeight.Medium, modifier = RemoteModifier.visibility(room.visibleIf()))
         }
     }
 }
@@ -203,34 +237,17 @@ private fun StepChevrons(
 
 @Composable
 private fun Chevron(pointsBack: Boolean, enabled: RemoteBoolean, onClick: RemoteAction, color: RemoteColor, dim: RemoteColor) {
-    RemoteBox(RemoteModifier.width(CHEVRON_WIDTH.rdp).fillMaxHeight(1f).clickable(onClick)) {
-        ChevronStroke(pointsBack, dim.copy(alpha = 0.4f.rf), RemoteModifier.fillMaxSize())
-        ChevronStroke(pointsBack, color, RemoteModifier.fillMaxSize().visibility(enabled.visibleIf()))
+    val label = if (pointsBack) "Show earlier sessions" else "Show later sessions"
+    val glyph = if (pointsBack) "‹".rs else "›".rs
+    RemoteBox(RemoteModifier.width(CHEVRON_WIDTH.rdp).fillMaxHeight(1f), contentAlignment = RemoteAlignment.Center) {
+        Label(glyph, dim, size = 20, modifier = RemoteModifier.visibility(enabled.not().visibleIf()))
+        RemoteBox(
+            RemoteModifier.fillMaxSize().visibility(enabled.visibleIf()).widgetAction(onClick, label.rs),
+            contentAlignment = RemoteAlignment.Center,
+        ) {
+            Label(glyph, color, size = 20)
+        }
     }
-}
-
-/** A chevron's two strokes, centred in [modifier]'s box. */
-@Composable
-private fun ChevronStroke(pointsBack: Boolean, color: RemoteColor, modifier: RemoteModifier) {
-    RemoteBox(
-        modifier.drawWithContent {
-            val paint = RemotePaint {
-                this.color = color
-                style = RemotePaintingStyle.Stroke
-                strokeWidth = 2.5f.rdp.toPx()
-                strokeCap = RemoteStrokeCap.Round
-            }
-            val cx = width / 2f
-            val cy = height / 2f
-            val arm = 3.5f.rdp.toPx()
-            val reach = 6.rdp.toPx()
-            // The point, and the two ends it reaches back from.
-            val tip = if (pointsBack) cx - arm / 2f else cx + arm / 2f
-            val tail = if (pointsBack) cx + arm / 2f else cx - arm / 2f
-            drawLine(paint, RemoteOffset(tail, cy - reach), RemoteOffset(tip, cy))
-            drawLine(paint, RemoteOffset(tip, cy), RemoteOffset(tail, cy + reach))
-        },
-    ) {}
 }
 
 /** The conference's name over how long until it (or which day of it this is): opens it in the app. */
@@ -238,14 +255,17 @@ private fun ChevronStroke(pointsBack: Boolean, color: RemoteColor, modifier: Rem
 fun CountdownWearWidget(style: WearWidgetStyle) {
     val C = CountdownContract
     val c = brandColors(style.brand)
-    WearWidgetFrame(style, WearWidgetSize.Small, onClick = emit(C.open)) {
+    val summary = input(C.name) + ", ".rs + input(C.value)
+    WearWidgetFrame(style, WearWidgetSize.Small, modifier = RemoteModifier.widgetAction(emit(C.open), summary)) {
         RemoteColumn(
             modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
             horizontalAlignment = RemoteAlignment.CenterHorizontally,
             verticalArrangement = RemoteArrangement.Center,
         ) {
-            Label(input(C.name), c.muted, size = 11, weight = FontWeight.Medium, align = RemoteTextAlign.Center)
-            Label(style.timePrefix.rs + input(C.value), style.timeColor(c), size = 18, weight = FontWeight.Bold, align = RemoteTextAlign.Center)
+            val tall = contentHeight(verticalPadding(WearWidgetSize.Small)).toPx().isGreaterThanOrEqualTo(42.rdp.toPx())
+            Label(input(C.name), c.muted, size = 11, weight = FontWeight.Medium, align = RemoteTextAlign.Center,
+                modifier = RemoteModifier.visibility(tall.visibleIf()))
+            Label(style.timePrefix.rs + input(C.value), style.timeColor(c), size = 15, align = RemoteTextAlign.Center)
         }
     }
 }
@@ -259,14 +279,17 @@ fun VenueWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val C = VenueContract
     val c = brandColors(style.brand)
     val directions = emit(C.directions)
-    WearWidgetFrame(style, size, onClick = directions) {
+    val summary = "Directions to ".rs + input(C.name) + ", ".rs + input(C.address)
+    WearWidgetFrame(style, size, modifier = RemoteModifier.widgetAction(directions, summary)) {
         when (size) {
             WearWidgetSize.Small -> RemoteColumn(
                 modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
                 horizontalAlignment = RemoteAlignment.CenterHorizontally,
                 verticalArrangement = RemoteArrangement.Center,
             ) {
-                Label((style.timePrefix + "Directions").rs, style.timeColor(c), size = 11, weight = FontWeight.SemiBold, align = RemoteTextAlign.Center)
+                val tall = contentHeight(verticalPadding(size)).toPx().isGreaterThanOrEqualTo(40.rdp.toPx())
+                Label((style.timePrefix + "Directions").rs, style.timeColor(c), size = 11, align = RemoteTextAlign.Center,
+                    modifier = RemoteModifier.visibility(tall.visibleIf()))
                 Label(input(C.name), c.onSurface, size = 15, weight = FontWeight.Bold, align = RemoteTextAlign.Center)
             }
             WearWidgetSize.Large -> RemoteColumn(
@@ -274,19 +297,19 @@ fun VenueWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
                 horizontalAlignment = RemoteAlignment.CenterHorizontally,
                 verticalArrangement = RemoteArrangement.Center,
             ) {
-                Label(input(C.name), c.onSurface, size = 15, weight = FontWeight.Bold, maxLines = 2, align = RemoteTextAlign.Center)
-                Label(input(C.address), c.muted, size = 11, weight = FontWeight.Normal, maxLines = 2, align = RemoteTextAlign.Center)
+                val tall = contentHeight(verticalPadding(size)).toPx().isGreaterThanOrEqualTo(84.rdp.toPx())
+                Label(input(C.name), c.onSurface, size = 14, weight = FontWeight.Bold, align = RemoteTextAlign.Center)
+                Label(input(C.address), c.muted, size = 11, weight = FontWeight.Normal, align = RemoteTextAlign.Center)
                 RemoteBox(
                     modifier = RemoteModifier
-                        .padding(top = 6.rdp)
+                        .visibility(tall.visibleIf()).padding(top = 6.rdp)
                         .fillMaxWidth()
                         .height(32.rdp)
                         .clip(RemoteRoundedCornerShape(16.rdp))
-                        .background(c.primary)
-                        .clickable(directions),
+                        .background(c.primary),
                     contentAlignment = RemoteAlignment.Center,
                 ) {
-                    Label("Directions".rs, c.onPrimary, size = 13, weight = FontWeight.Bold)
+                    Label("Directions".rs, c.onPrimary, size = 12, weight = FontWeight.Bold)
                 }
             }
         }

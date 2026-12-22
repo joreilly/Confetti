@@ -233,7 +233,13 @@ dependencies {
     implementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.glance.wear.tooling.preview)
+    debugImplementation(libs.androidx.remote.core)
+    debugImplementation(libs.androidx.remote.player.core)
+    debugImplementation(libs.androidx.remote.player.view)
 
+    testImplementation(libs.androidx.remote.core)
+    testImplementation(libs.androidx.glance.wear.tooling.preview)
+    testImplementation(libs.compose.ui.tooling.preview)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
@@ -263,6 +269,10 @@ dependencies {
     // The Livery Wear widgets: Glance Wear, drawn from the series' Livery templates.
     implementation(platform(libs.livery.bom))
     implementation(libs.livery.wear.widgets)
+    implementation(platform(libs.rc.players.bom))
+    implementation(libs.rc.player.compose) { exclude(group = "io.ktor", module = "ktor-client-cio") }
+    implementation(libs.livery.compose) { exclude(group = "io.ktor", module = "ktor-client-cio") }
+    implementation(libs.rc.player.edit)
 }
 
 tasks.register<PlayStoreScreenshotTask>("generateImages") {

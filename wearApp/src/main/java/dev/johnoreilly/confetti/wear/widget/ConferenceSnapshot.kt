@@ -51,8 +51,8 @@ data class ConferenceSnapshot(
 
 /** Why there's no [ConferenceSnapshot]: the widget says so rather than drawing nothing. */
 enum class NoSnapshot(val message: String) {
-    NoConference("Choose a conference in Confetti"),
-    NotCached("Open Confetti to load the schedule"),
+    NoConference("Choose a conference"),
+    NotCached("Open Confetti to sync"),
 }
 
 /** Where widgets and complications get the conference (the watch's cache; a test's fixture). */
@@ -114,4 +114,31 @@ internal fun GetConferenceDataQuery.Data.toSnapshot(
         },
         bookmarks = bookmarks,
     )
+}
+
+/**
+ * [start], a time at the conference, as a minute of the watch's own day in [deviceZone] (the one
+ * its clock runs in): what a widget counts down to from that clock. Null when [start] has passed
+ * or isn't later today on the watch, where a fixed time reads better than a countdown.
+ */
+fun ConferenceSnapshot.deviceMinuteOfDay(start: LocalDateTime, deviceZone: TimeZone = TimeZone.currentSystemDefault()): Int? {
+    if (start <= now) return null
+    val local = start.toInstant(timeZone).toLocalDateTime(deviceZone)
+    val deviceNow = now.toInstant(timeZone).toLocalDateTime(deviceZone)
+    if (local.date != deviceNow.date) return null
+    return local.hour * 60 + local.minute
+}
+
+internal fun LocalDateTime.hhmm(): String =
+    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+/** The widget's label and value (and the complication's long text, joined). */
+fun countdownText(name: String, phase: ConferencePhase?): Pair<String, String> = when (phase) {
+    null -> name to "Dates to be announced"
+    is ConferencePhase.Before -> when (phase.days) {
+        1 -> name to "Tomorrow"
+        else -> name to "in ${phase.days} days"
+    }
+    is ConferencePhase.During -> name to "Day ${phase.day} of ${phase.of}"
+    ConferencePhase.After -> name to "See you next time"
 }

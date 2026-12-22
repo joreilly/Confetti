@@ -3,7 +3,16 @@ package dev.johnoreilly.confetti.livery
 import androidx.compose.runtime.Composable
 import ee.schimke.composeai.rccreation.common.Profile
 import ee.schimke.composeai.rccreation.common.RcPlatformProfiles
+import ee.schimke.composeai.rcplayer.edit.RcTargetProfiles
+import ee.schimke.composeai.rcplayer.protocol.RcOpcodes
 import ee.schimke.composeai.rcwidget.creation.RcCaptureProfiles
+import ee.schimke.composeai.rcwidget.creation.toCaptureProfile
+
+// Glance's baseline renderer rejects CoreText (239). Capture TextLayout instead so the
+// same adaptive document works on hosts with and without the newer text operations.
+private val wearProfile = RcTargetProfiles.WEAR_WIDGETS.toCaptureProfile(
+    without = setOf(RcOpcodes.CORE_TEXT, RcOpcodes.TEXT_STYLE),
+)
 
 /** One playable document of a design, for one Livery target. */
 class TemplateDef(
@@ -19,12 +28,12 @@ class TemplateDef(
     /** A launcher's or a watch's widget: an API level 7 player, drawing a document with its theme baked in. */
     val isWidget: Boolean get() = "\"launcher-widget\"" in target || isWearWidget
 
-    /** A Glance Wear widget: its host loads no fonts, so its labels are the platform's. */
+    /** A Glance Wear widget. The app resolves its catalog fonts before playback. */
     val isWearWidget: Boolean get() = "\"wear-widget\"" in target
 
     /** What the capture writes: the target's player's allow-list (Glance Wear's, a launcher's) or the app's. */
     val captureProfile: Profile get() = when {
-        "\"glance-wear\"" in target -> RcCaptureProfiles.wearWidgets
+        "\"glance-wear\"" in target -> wearProfile
         "\"widgets\"" in target -> RcCaptureProfiles.launcherWidgets
         else -> RcPlatformProfiles.ANDROIDX
     }

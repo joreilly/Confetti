@@ -10,8 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import dev.johnoreilly.confetti.wear.sdui.widget.ConferenceLiveryWidget
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
@@ -21,7 +20,7 @@ import kotlin.time.Duration.Companion.minutes
  * agenda as the day moves on, and it lapses after [STALE] without a tap: a glance at the wrist an
  * hour later shows "Now" again, not wherever the user last left it.
  */
-class SlotStepReceiver : BroadcastReceiver(), KoinComponent {
+class SlotStepReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val instance = intent.getIntExtra(EXTRA_INSTANCE, -1)
         val step = intent.getIntExtra(EXTRA_STEP, 0)
@@ -35,9 +34,7 @@ class SlotStepReceiver : BroadcastReceiver(), KoinComponent {
         val pending: PendingResult? = goAsync()
         scope.launch {
             try {
-                // The app's updater: with Livery on, its Now/Next widgets step too.
-                runCatching { get<SurfaceUpdater>() }.getOrNull()?.updateNowNext(context)
-                    ?: NowNextWidget.updateAll(context)
+                ConferenceLiveryWidget.updateNowNext(context)
             } catch (e: Exception) {
                 Log.w("SlotStepReceiver", "Couldn't redraw the Now/Next widgets", e)
             } finally {

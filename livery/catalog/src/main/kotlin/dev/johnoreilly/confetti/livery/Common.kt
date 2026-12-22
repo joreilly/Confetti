@@ -1,5 +1,10 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.modifier.role
+import ee.schimke.composeai.rccreation.compose.modifier.contentDescription
+import ee.schimke.composeai.rccreation.compose.modifier.clearAndSetSemantics
+import ee.schimke.composeai.rccreation.compose.modifier.RemoteRole
+import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextOverflow
 import ee.schimke.composeai.rccreation.compose.text.RemoteFontWeight
@@ -156,6 +161,85 @@ fun Label(
         maxLines = maxLines,
         textAlign = align,
     )
+}
+
+/** Shared by agenda rows and widgets. The host decides how many lines fit. */
+@Composable
+internal fun SessionTitle(
+    color: RemoteColor,
+    size: Int = 16,
+    weight: FontWeight = FontWeight.Bold,
+    maxLines: Int = 2,
+    align: RemoteTextAlign? = null,
+    modifier: RemoteModifier = RemoteModifier,
+) = Label(input(SessionContract.title), color, size, weight, modifier, maxLines = maxLines, align = align)
+
+@Composable
+internal fun SessionRoom(
+    color: RemoteColor,
+    modifier: RemoteModifier = RemoteModifier,
+    size: Int = 12,
+    prefix: String = "",
+) {
+    val room = input(SessionContract.room)
+    Label(if (prefix.isEmpty()) room else prefix.rs + room, color, size, FontWeight.Medium, modifier)
+}
+
+// A single accessible action, independent of the visible breakpoint, ellipsis and image labels.
+internal fun RemoteModifier.widgetAction(action: RemoteAction, label: RemoteString): RemoteModifier =
+    clickable(action).clearAndSetSemantics {
+        role = RemoteRole.Button
+        contentDescription = label
+    }
+
+/** Share the agenda card surface, with a static status and one tap for the whole widget. */
+@Composable
+internal fun LauncherSession(
+    surface: RemoteModifier,
+    c: BrandColors,
+    titleWeight: FontWeight = FontWeight.Bold,
+    horizontalPadding: Int = 12,
+) {
+    val C = SessionContract
+    val live = inputBool(C.live)
+    val status = live.select("Now".rs, "Next".rs)
+    val time = input(C.time)
+    val room = input(C.room)
+    val speakers = input(C.speakers)
+    val summary = status + ", ".rs + time + ", ".rs + input(C.title) +
+        room.isNotEmpty.select(", ".rs + room, "".rs) + speakers.isNotEmpty.select(", ".rs + speakers, "".rs)
+    RemoteColumn(
+        modifier = surface.widgetAction(emit(C.open), summary)
+            .padding(horizontal = horizontalPadding.rdp, vertical = 8.rdp),
+        verticalArrangement = RemoteArrangement.spacedBy(2.rdp, RemoteAlignment.CenterVertically),
+    ) {
+        Label(time, c.primary, size = 11, weight = FontWeight.SemiBold)
+        SessionTitle(c.onSurface, size = 14, weight = titleWeight)
+        RemoteRow(
+            verticalAlignment = RemoteAlignment.CenterVertically,
+            horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
+        ) {
+            WidgetPill(status, c.primary, c.onPrimary)
+            val separator = (room.isNotEmpty and speakers.isNotEmpty).select(" · ".rs, "".rs)
+            Label(
+                room + separator + speakers, c.muted, size = 11, weight = FontWeight.Medium,
+                modifier = RemoteModifier.weight(1f.rf), maxLines = 2,
+            )
+        }
+    }
+}
+
+/** A small filled pill of [text]: a session status or an agenda slot. */
+@Composable
+internal fun WidgetPill(text: RemoteString, background: RemoteColor, content: RemoteColor, modifier: RemoteModifier = RemoteModifier) {
+    RemoteBox(
+        modifier = modifier
+            .clip(RemoteRoundedCornerShape(50.rdp))
+            .background(background)
+            .padding(horizontal = 6.rdp, vertical = 1.rdp),
+    ) {
+        Label(text, content, size = 10)
+    }
 }
 
 /**

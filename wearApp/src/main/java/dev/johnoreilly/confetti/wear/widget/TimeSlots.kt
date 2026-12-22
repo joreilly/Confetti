@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.wear.widget
 
+import androidx.annotation.StringRes
+import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -65,8 +67,11 @@ class TimeSlots(val slots: List<TimeSlot>) {
 data class TimeSlot(val start: LocalDateTime, val end: LocalDateTime, val sessions: List<SessionDetails>)
 
 /** How a slot relates to now, as the widget heads it. */
-enum class SlotLabel(val text: String) {
-    Earlier("Earlier"), Now("Now"), Next("Next"), Later("Later");
+enum class SlotLabel(@StringRes val textRes: Int) {
+    Earlier(R.string.slot_earlier),
+    Now(R.string.slot_now),
+    Next(R.string.slot_next),
+    Later(R.string.slot_later),
 }
 
 private fun TimeSlots.label(slot: TimeSlot, now: LocalDateTime): SlotLabel = when {

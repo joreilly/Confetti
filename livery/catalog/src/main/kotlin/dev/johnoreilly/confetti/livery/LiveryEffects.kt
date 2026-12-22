@@ -4,12 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
+import ee.schimke.composeai.rccreation.compose.layout.RemoteCornerRadius
 import ee.schimke.composeai.rccreation.compose.layout.RemoteDrawScope
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.alpha
 import ee.schimke.composeai.rccreation.compose.modifier.background
+import ee.schimke.composeai.rccreation.compose.modifier.border
 import ee.schimke.composeai.rccreation.compose.modifier.clip
 import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.padding
@@ -20,6 +22,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.state.RemoteColor
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
+import ee.schimke.composeai.rccreation.compose.state.RemotePaintingStyle
 import ee.schimke.composeai.rccreation.compose.state.RemoteTimeVariables
 import ee.schimke.composeai.rccreation.compose.state.cos
 import ee.schimke.composeai.rccreation.compose.state.rdp
@@ -148,4 +151,31 @@ fun AnimatedBreakIcon(color: RemoteColor, steam: RemoteColor, size: Int = 20, bo
             },
         contentAlignment = RemoteAlignment.Center,
     ) { BreakIcon(color, size = size) }
+}
+
+// Pixel Launcher on API 37 clips the outer widget to system_app_widget_background_radius.
+internal const val LauncherCornerDp = 24
+
+internal fun RemoteModifier.sessionOutline(
+    outline: RemoteColor, cornerDp: Int, launcher: Boolean,
+): RemoteModifier {
+    val stroke = 1.5f.rdp
+    if (!launcher) return border(stroke, outline, RemoteRoundedCornerShape(cornerDp.rdp))
+
+    // Launcher players can centre a border on the bounds and lose its corners to the host clip.
+    return drawWithContent {
+        drawContent()
+        val line = stroke.toPx()
+        val inset = line / 2f
+        drawRoundRect(
+            RemotePaint {
+                color = outline
+                style = RemotePaintingStyle.Stroke
+                strokeWidth = line
+            },
+            RemoteOffset(inset, inset),
+            RemoteSize(width - line, height - line),
+            RemoteCornerRadius(cornerDp.rdp.toPx() - inset),
+        )
+    }
 }

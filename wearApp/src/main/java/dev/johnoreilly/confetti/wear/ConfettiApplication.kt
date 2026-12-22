@@ -20,9 +20,7 @@ import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.BuildConfig
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.di.initKoin
-import dev.johnoreilly.confetti.livery.FirebaseSduiArms
 import dev.johnoreilly.confetti.wear.sdui.wearSduiModule
-import dev.johnoreilly.confetti.wear.sdui.widget.LiveryWidgetComponents
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.di.appModule
 import dev.johnoreilly.confetti.work.setupDailyRefresh
@@ -64,8 +62,6 @@ class ConfettiApplication : Application(), ImageLoaderFactory {
 
         val androidContext = this@ConfettiApplication
         if (GlobalContext.getOrNull() == null) {
-            // After the app's own: Livery's components and widget updater, drawn only where
-            // Remote Config's livery_enabled turns Livery on (see WearSduiModule).
             initWearApp(androidContext, extraModules = listOf(wearSduiModule)) {
                 workManagerFactory()
             }
@@ -90,9 +86,6 @@ class ConfettiApplication : Application(), ImageLoaderFactory {
         }
 
         setupDailyRefresh(get())
-
-        // The picker offers Livery's widgets or the app's own, as the switch says for this launch.
-        LiveryWidgetComponents.sync(this, get<FirebaseSduiArms>().liveryEnabled)
 
         // The widgets and complications follow the selected conference.
         get<ConfettiRepository>().addConferenceListener { _, _ -> get<SurfaceUpdater>().updateAll() }

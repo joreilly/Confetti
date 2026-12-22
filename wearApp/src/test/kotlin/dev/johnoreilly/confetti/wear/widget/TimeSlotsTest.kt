@@ -84,8 +84,8 @@ class TimeSlotsTest {
     }
 
     @Test fun countdownText() {
-        assertEquals("KotlinConf" to "in 12 days", CountdownWidget.countdownText("KotlinConf", ConferencePhase.Before(12)))
-        assertEquals("KotlinConf" to "Tomorrow", CountdownWidget.countdownText("KotlinConf", ConferencePhase.Before(1)))
-        assertEquals("KotlinConf" to "Day 2 of 3", CountdownWidget.countdownText("KotlinConf", ConferencePhase.During(2, 3)))
+        assertEquals("KotlinConf" to "in 12 days", countdownText("KotlinConf", ConferencePhase.Before(12)))
+        assertEquals("KotlinConf" to "Tomorrow", countdownText("KotlinConf", ConferencePhase.Before(1)))
+        assertEquals("KotlinConf" to "Day 2 of 3", countdownText("KotlinConf", ConferencePhase.During(2, 3)))
     }
 }

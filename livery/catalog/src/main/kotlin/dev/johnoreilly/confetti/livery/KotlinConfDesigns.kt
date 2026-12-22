@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
@@ -220,6 +221,22 @@ fun KotlinConfHeader(shader: Boolean = false) {
     }
 }
 
+private fun RemoteModifier.kotlinConfSessionSurface(
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean, launcher: Boolean = false,
+): RemoteModifier {
+    val corner = if (launcher) LauncherCornerDp else 20
+    return this
+        .clip(RemoteRoundedCornerShape(corner.rdp))
+        .background(c.surface)
+        // The card's outline takes the live colour while the session is on.
+        .sessionOutline(liveOutline(live, c.tertiary, otherwise = c.primary), corner, launcher)
+        // A folded corner while it's bookmarked.
+        .drawWithContent {
+            drawContent()
+            dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = corner)
+        }
+}
+
 @Composable
 fun KotlinConfSession(
     /** A label above the title, for a design made for some sessions only. */
@@ -231,15 +248,7 @@ fun KotlinConfSession(
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
-            .clip(RemoteRoundedCornerShape(20.rdp))
-            .background(c.surface)
-            // The card's outline takes the live colour while the session is on.
-            .border(1.5f.rdp, liveOutline(inputBool(C.live), c.tertiary, otherwise = c.primary), RemoteRoundedCornerShape(20.rdp))
-            // A folded corner while it's bookmarked.
-            .drawWithContent {
-                drawContent()
-                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 20)
-            }
+            .kotlinConfSessionSurface(c, inputBool(C.live), bookmarked)
             .clickable(emit(C.open))
             .padding(16.rdp),
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
@@ -249,9 +258,9 @@ fun KotlinConfSession(
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Chip(input(C.time), c.primary, c.onPrimary)
                 LivePill(inputBool(C.live), c.tertiary, c.onPrimary, text = "Live")
-                Label(input(C.room), c.muted, size = 13, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
+                SessionRoom(c.muted, RemoteModifier.weight(1f.rf), size = 13)
             }
-            Label(input(C.title), c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 6)
+            SessionTitle(c.onSurface, size = 18, maxLines = 6)
             SpeakerLinks(c.muted, size = 14)
             Label(input(C.tag), c.secondary, size = 12, weight = FontWeight.SemiBold)
         }
@@ -338,23 +347,13 @@ fun KotlinConfPromo() {
 
 @Composable
 fun KotlinConfSessionWidget() {
-    val C = SessionContract
     val c = brandColors(KotlinConf)
-    val onBrand = c.onPrimary
-    RemoteColumn(
-        modifier = RemoteModifier
-            .fillMaxSize()
-            .clip(RemoteRoundedCornerShape(24.rdp))
-            .background(kotlinGradient(c, drift = false))
-            .clickable(emit(C.open))
-            .padding(horizontal = 16.rdp, vertical = 12.rdp),
-        verticalArrangement = RemoteArrangement.spacedBy(2.rdp),
-    ) {
-        Label("Next · ".rs + input(C.time), onBrand, size = 12, weight = FontWeight.SemiBold)
-        // Two lines at most: at the launcher's nominal 120dp, a third pushes the room out.
-        Label(input(C.title), onBrand, size = 16, weight = FontWeight.Black, maxLines = 2)
-        Label(input(C.room), onBrand, size = 12, weight = FontWeight.Medium)
-    }
+    LauncherSession(
+        RemoteModifier.fillMaxSize().kotlinConfSessionSurface(
+            c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked), launcher = true,
+        ),
+        c, titleWeight = FontWeight.Black,
+    )
 }
 
 

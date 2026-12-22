@@ -36,6 +36,16 @@
 
 
     <!-- Widgets (Glance Wear) and complications -->
+    <!-- Short slot labels for the Wear widget pill (12 characters maximum). -->
+    <string name="slot_earlier">Earlier</string>
+    <string name="slot_now">Now</string>
+    <string name="slot_next">Next</string>
+    <string name="slot_later">Later</string>
+    <string name="slot_more">+%1$d more</string>
+    <string name="slot_empty">No sessions yet</string>
+    <string name="slot_next_description">Next at %1$s: %2$s</string>
+    <string name="slot_done">Done</string>
+    <string name="slot_finished">No more sessions</string>
     <string name="widget_now_next_label">Now &amp; Next</string>
     <string name="widget_now_next_description">What\'s on now at your conference; tap ‹ › to step through the day</string>
     <string name="widget_countdown_label">Conference countdown</string>

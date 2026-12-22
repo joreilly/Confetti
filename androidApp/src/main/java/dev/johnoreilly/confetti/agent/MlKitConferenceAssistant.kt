@@ -142,7 +142,8 @@ class MlKitConferenceAssistant(
                         }
                         emit(Event.Answer(answer.trim()))
                     }
-                    else -> Unit // FunctionResponse: for the model, nothing new to show
+                    is AgentEvent.FunctionResponse -> emit(event.response.toToolResult(event.name.functionName()))
+                    else -> Unit
                 }
             }
         }.flowOn(Dispatchers.Default)
@@ -218,9 +219,47 @@ internal val AGENT_FUNCTION_IDS = AGENT_FUNCTIONS.map {
     "dev.johnoreilly.confetti.functions.BaseConfettiAppFunctionService#$it"
 }
 
+// AppFunction IDs look like "package.Class#function"; the function name is enough to show.
+private fun String.functionName() = substringAfterLast('#').substringAfterLast('.')
+
+/**
+ * The sessions or speakers in an AppFunction's response, which has the function's return value
+ * under "result": a list for the searches and bookmarks, one object for getSession and getSpeaker.
+ */
+internal fun Map<String, Any?>.toToolResult(function: String): Event.ToolResult {
+    val items = when (val result = this["result"]) {
+        is List<*> -> result
+        else -> listOf(result)
+    }.filterIsInstance<Map<*, *>>()
+    return when (function) {
+        "searchSessions", "getSession", "listBookmarks" -> Event.ToolResult(
+            sessions = items.mapNotNull { session ->
+                Event.Session(
+                    title = session.string("title") ?: return@mapNotNull null,
+                    speakers = session.maps("speakers").mapNotNull { it.string("name") },
+                    tags = (session["tags"] as? List<*>).orEmpty().mapNotNull { it?.toString() },
+                )
+            }
+        )
+        "searchSpeakers", "getSpeaker" -> Event.ToolResult(
+            speakers = items.mapNotNull { speaker ->
+                Event.Speaker(
+                    name = speaker.string("name") ?: return@mapNotNull null,
+                    sessions = speaker.maps("sessions").mapNotNull { it.string("title") },
+                )
+            }
+        )
+        else -> Event.ToolResult()
+    }
+}
+
+private fun Map<*, *>.string(key: String): String? = this[key]?.toString()?.takeIf { it.isNotBlank() }
+
+private fun Map<*, *>.maps(key: String): List<Map<*, *>> =
+    (this[key] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
+
 private fun AgentEvent.FunctionCall.describe(): String {
-    // AppFunction IDs look like "package.Class#function"; the function name is enough to show.
-    val function = name.substringAfterLast('#').substringAfterLast('.')
+    val function = name.functionName()
     val args = args.entries.filter { it.value != null }.joinToString { "${it.key}=${it.value}" }
     return "$function($args)"
 }

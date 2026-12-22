@@ -86,6 +86,7 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.rememberMarkdownState
 import confetti.shared.generated.resources.Res
+import confetti.shared.generated.resources.agent_follow_ups
 import confetti.shared.generated.resources.agent_placeholder
 import confetti.shared.generated.resources.agent_restart
 import confetti.shared.generated.resources.agent_send
@@ -244,7 +245,25 @@ fun ConferenceAgentView(
                     state.messages.none { it is ConferenceAgentComponent.Message.User }
                 ) {
                     item {
-                        Suggestions(onPick = ask)
+                        Suggestions(
+                            suggestions = listOf(
+                                stringResource(Res.string.agent_suggestion_topic),
+                                stringResource(Res.string.agent_suggestion_day),
+                                stringResource(Res.string.agent_suggestion_speaker),
+                            ),
+                            title = stringResource(Res.string.agent_suggestions),
+                            onPick = ask,
+                        )
+                    }
+                }
+
+                if (state.isInputEnabled && !state.isLoading && state.followUps.isNotEmpty()) {
+                    item {
+                        Suggestions(
+                            suggestions = state.followUps,
+                            title = stringResource(Res.string.agent_follow_ups),
+                            onPick = ask,
+                        )
                     }
                 }
             }
@@ -526,23 +545,21 @@ private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
 }
 
 @Composable
-private fun Suggestions(onPick: (String) -> Unit) {
+private fun Suggestions(suggestions: List<String>, title: String, onPick: (String) -> Unit) {
     Column(
         modifier = Modifier.padding(top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            text = stringResource(Res.string.agent_suggestions),
+            text = title,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        listOf(
-            Res.string.agent_suggestion_topic,
-            Res.string.agent_suggestion_day,
-            Res.string.agent_suggestion_speaker,
-        ).forEach { resource ->
-            val suggestion = stringResource(resource)
-            SuggestionChip(onClick = { onPick(suggestion) }, label = { Text(suggestion) })
+        suggestions.forEach { suggestion ->
+            SuggestionChip(onClick = { onPick(suggestion) }, label = {
+                // Room around a long suggestion, such as a session title, that takes two lines.
+                Text(suggestion, modifier = Modifier.padding(vertical = 6.dp))
+            })
         }
     }
 }

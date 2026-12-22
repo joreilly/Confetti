@@ -4,6 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
+import dev.johnoreilly.confetti.agent.followUpPrompts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -36,6 +37,8 @@ interface ConferenceAgentComponent {
         val isInputEnabled: Boolean = true,
         val isLoading: Boolean = false,
         val isChatEnded: Boolean = false,
+        /** Questions to offer after the latest answer; empty while answering or if that failed. */
+        val followUps: List<String> = emptyList(),
     )
 }
 
@@ -100,14 +103,21 @@ class DefaultConferenceAgentComponent(
                 inputText = "",
                 isInputEnabled = false,
                 isLoading = true,
+                followUps = emptyList(),
             )
         }
 
         coroutineScope.launch {
             val chat = chat ?: assistant.startChat(conference).also { chat = it }
             try {
+                val results = mutableListOf<ConferenceAssistant.Event.ToolResult>()
                 chat.ask(input).collect { event ->
+                    if (event is ConferenceAssistant.Event.ToolResult) results += event
                     state.update { it.copy(messages = it.messages.withEvent(event)) }
+                }
+                state.update {
+                    val questions = it.messages.filterIsInstance<ConferenceAgentComponent.Message.User>()
+                    it.copy(followUps = followUpPrompts(results, questions.map { question -> question.text }))
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -162,4 +172,6 @@ internal fun List<ConferenceAgentComponent.Message>.withEvent(
             this + answer
         }
     }
+    // Not shown itself: it decides the follow-up questions.
+    is ConferenceAssistant.Event.ToolResult -> this
 }

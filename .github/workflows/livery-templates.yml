@@ -199,9 +199,10 @@ jobs:
       # Checks on what the previews draw, in every container a watch may give a widget: text cut
       # mid-line (error) or ended in "…" (warning), and content past a round watch's curved edge
       # (error), each marked when the base drew it too. Droidcon draws a rail along that edge,
-      # so its content keeps 4 dp from it. Report-only until the baseline has been looked at;
-      # `fail-on: new-errors` then fails a change that adds an error.
+      # so its content keeps 4 dp from it. A change that adds an error fails the review; a
+      # warning, or an error the base has too, doesn't.
       checks: text-fit,curved-edge${{ matrix.series == 'droidcon' && ':4' || '' }}
+      fail-on: new-errors
       # The repository's older `livery-previews` branch (hand-made PR images) blocks livery-previews/*.
       preview-branch: livery-review
       # When the pull request changes a series' catalog, it is built and published unsigned to

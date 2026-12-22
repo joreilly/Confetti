@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797938878219,
-    "generatedAtEpochMs": 1797938878219,
-    "expiresAtEpochMs": 1800530878219,
+    "serial": 1797949458904,
+    "generatedAtEpochMs": 1797949458904,
+    "expiresAtEpochMs": 1800541458904,
     "minClient": 9,
     "contracts": [
         {
@@ -1237,6 +1237,70 @@
             ]
         },
         {
+            "id": "confetti-halloween-break",
+            "contract": "confetti/break@1",
+            "title": "Confetti Halloween break",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-break",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-halloween-header",
+            "contract": "confetti/conference@1",
+            "title": "Confetti Halloween header",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-header",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-halloween-session",
+            "contract": "confetti/session@1",
+            "title": "Confetti Halloween session",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-session",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-halloween-speaker",
+            "contract": "confetti/speaker@1",
+            "title": "Confetti Halloween speaker",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-speaker",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
             "id": "confetti-header",
             "contract": "confetti/conference@1",
             "title": "Confetti header",
@@ -2090,6 +2154,143 @@
                 "theme.onSurfaceVariant",
                 "name",
                 "value"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "87950eca673c893eef1aba5c657c40a968761222899706e6d6616c67bf5def1f",
+            "bytes": 3823,
+            "designId": "confetti-halloween-break",
+            "contract": "confetti/break@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "coffee",
+                "social",
+                "title",
+                "live",
+                "time",
+                "room"
+            ]
+        },
+        {
+            "sha256": "742379c057b6bf48385038adee219a7a68d93d1e0fdba98ebe19bb22cfbbaaae",
+            "bytes": 3775,
+            "designId": "confetti-halloween-header",
+            "contract": "confetti/conference@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "dates",
+                "live",
+                "name",
+                "tagline",
+                "location",
+                "ticketsUrl"
+            ],
+            "emits": [
+                "tickets"
+            ]
+        },
+        {
+            "sha256": "77a7e0947ad36549e34c7ee8fe6b8f510eece979a5a04f7bcaeefdb4d07c992f",
+            "bytes": 4645,
+            "designId": "confetti-halloween-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.id",
+                "speakerList.0.name",
+                "speakerList.1.id",
+                "speakerList.1.name",
+                "speakerList.2.id",
+                "speakerList.2.name",
+                "speakerList.3.id",
+                "speakerList.3.name",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "c5ded08860126061f444bb994b9d0d8f29a1a705b34189fbc1a2e4347623bfd4",
+            "bytes": 1745,
+            "designId": "confetti-halloween-speaker",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
             ],
             "emits": [
                 "open"
@@ -3177,6 +3378,209 @@
                     "argb": 4283319372
                 }
             }
+        },
+        {
+            "id": "halloween-dark",
+            "title": "Halloween (dark)",
+            "mode": "dark",
+            "values": {
+                "theme.primary": {
+                    "type": "color",
+                    "argb": 4294937408
+                },
+                "theme.onPrimary": {
+                    "type": "color",
+                    "argb": 4280222976
+                },
+                "theme.secondary": {
+                    "type": "color",
+                    "argb": 4291727103
+                },
+                "theme.onSecondary": {
+                    "type": "color",
+                    "argb": 4281734997
+                },
+                "theme.tertiary": {
+                    "type": "color",
+                    "argb": 4286504065
+                },
+                "theme.surface": {
+                    "type": "color",
+                    "argb": 4280096550
+                },
+                "theme.onSurface": {
+                    "type": "color",
+                    "argb": 4294503141
+                },
+                "theme.onSurfaceVariant": {
+                    "type": "color",
+                    "argb": 4292197050
+                },
+                "theme.shape.extraSmall": {
+                    "type": "float",
+                    "value": 0.0
+                },
+                "theme.shape.small": {
+                    "type": "float",
+                    "value": 2.0
+                },
+                "theme.shape.medium": {
+                    "type": "float",
+                    "value": 4.0
+                },
+                "theme.shape.large": {
+                    "type": "float",
+                    "value": 6.0
+                },
+                "theme.shape.extraLarge": {
+                    "type": "float",
+                    "value": 8.0
+                },
+                "theme.font.display": {
+                    "type": "string",
+                    "value": "serif"
+                },
+                "theme.font.body": {
+                    "type": "string",
+                    "value": "sans-serif"
+                }
+            },
+            "fonts": [
+                "serif",
+                "sans-serif"
+            ],
+            "group": "halloween",
+            "automatic": false
+        },
+        {
+            "id": "halloween-light",
+            "title": "Halloween (light)",
+            "values": {
+                "theme.primary": {
+                    "type": "color",
+                    "argb": 4292558848
+                },
+                "theme.onPrimary": {
+                    "type": "color",
+                    "argb": 4294967295
+                },
+                "theme.secondary": {
+                    "type": "color",
+                    "argb": 4285150351
+                },
+                "theme.onSecondary": {
+                    "type": "color",
+                    "argb": 4294967295
+                },
+                "theme.tertiary": {
+                    "type": "color",
+                    "argb": 4281235232
+                },
+                "theme.surface": {
+                    "type": "color",
+                    "argb": 4294963949
+                },
+                "theme.onSurface": {
+                    "type": "color",
+                    "argb": 4280489500
+                },
+                "theme.onSurfaceVariant": {
+                    "type": "color",
+                    "argb": 4283712329
+                },
+                "theme.shape.extraSmall": {
+                    "type": "float",
+                    "value": 0.0
+                },
+                "theme.shape.small": {
+                    "type": "float",
+                    "value": 2.0
+                },
+                "theme.shape.medium": {
+                    "type": "float",
+                    "value": 4.0
+                },
+                "theme.shape.large": {
+                    "type": "float",
+                    "value": 6.0
+                },
+                "theme.shape.extraLarge": {
+                    "type": "float",
+                    "value": 8.0
+                },
+                "theme.font.display": {
+                    "type": "string",
+                    "value": "serif"
+                },
+                "theme.font.body": {
+                    "type": "string",
+                    "value": "sans-serif"
+                }
+            },
+            "fonts": [
+                "serif",
+                "sans-serif"
+            ],
+            "group": "halloween",
+            "automatic": false
+        },
+        {
+            "id": "halloween-own-look-dark",
+            "title": "Halloween, conferences with their own look (dark)",
+            "mode": "dark",
+            "values": {},
+            "group": "halloween",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                },
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "automatic": false
+        },
+        {
+            "id": "halloween-own-look-light",
+            "title": "Halloween, conferences with their own look (light)",
+            "values": {},
+            "group": "halloween",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                },
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "automatic": false
+        }
+    ],
+    "experiments": [
+        {
+            "id": "halloween_2027",
+            "arms": [
+                {
+                    "id": "on",
+                    "variants": {
+                        "confetti/conference@1": "halloween",
+                        "confetti/session@1": "halloween",
+                        "confetti/speaker@1": "halloween",
+                        "confetti/break@1": "halloween"
+                    },
+                    "theme": "halloween"
+                }
+            ],
+            "startEpochMs": 1824422400000,
+            "endEpochMs": 1825113600000
         }
     ]
 }

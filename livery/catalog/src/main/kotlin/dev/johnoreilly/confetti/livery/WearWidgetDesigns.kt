@@ -5,6 +5,7 @@ import ee.schimke.composeai.rccreation.compose.state.RemoteValue
 import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.RemoteFloat
 import ee.schimke.composeai.rccreation.compose.state.RemoteDp
+import ee.schimke.composeai.rccreation.compose.state.RemoteConfiguration
 import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
@@ -19,7 +20,6 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
-import ee.schimke.composeai.rccreation.compose.layout.remoteComponent
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.clip
@@ -148,8 +148,8 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
         fullBleed = size == WearWidgetSize.Large,
     ) {
         when (size) {
-            // Measure after the host insets. Short slots may have only 24 dp left.
-            WearWidgetSize.Small -> WidgetBreakpoint(34, height = true) { tall ->
+            // Short slots may have only 24 dp left after host insets.
+            WearWidgetSize.Small -> WidgetBreakpoint(contentHeight(verticalPadding(size)), 34) { tall ->
                 RemoteColumn(
                     modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
                     verticalArrangement = RemoteArrangement.Center,
@@ -167,14 +167,20 @@ fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     }
 }
 
+private fun verticalPadding(size: WearWidgetSize) = RemoteDp.createNamedRemoteDp(
+    RcWearContainer.VERTICAL_PADDING, wearDefaults(size).verticalPaddingDp, RemoteValue.Domain.User,
+)
+
+// The host frame is known before measurement. Reading a component's own size starts at zero
+// and animates from the wrong branch, leaving the first frame of a static widget empty.
+private fun contentHeight(inset: RemoteDp) = RemoteConfiguration.windowHeight - inset - inset
+
 // Wear OS 7 can paint a blank document for a StateLayout, even with just one active
 // branch. Select the same layouts with visibility so the host only measures the one it shows.
 @Composable
-private fun WidgetBreakpoint(threshold: Int, height: Boolean = false, content: @Composable (Boolean) -> Unit) {
+private fun WidgetBreakpoint(dimension: RemoteDp, threshold: Int, content: @Composable (Boolean) -> Unit) {
     RemoteBox(RemoteModifier.fillMaxSize()) {
-        val component = remoteComponent()
-        val dimension = if (height) component.height else component.width
-        val large = dimension.isGreaterThanOrEqualTo(threshold.rdp.toPx())
+        val large = dimension.toPx().isGreaterThanOrEqualTo(threshold.rdp.toPx())
         RemoteBox(RemoteModifier.fillMaxSize().visibility(large.visibleIf())) { content(true) }
         RemoteBox(RemoteModifier.fillMaxSize().visibility((!large).visibleIf())) { content(false) }
     }
@@ -185,17 +191,18 @@ private fun WidgetBreakpoint(threshold: Int, height: Boolean = false, content: @
 private fun LargeSession(style: WearWidgetStyle, c: BrandColors) {
     val defaults = RcWearHost.Default.large
     val side = RemoteDp.createNamedRemoteDp(RcWearContainer.HORIZONTAL_PADDING, defaults.horizontalPaddingDp, RemoteValue.Domain.User)
-    val vertical = RemoteDp.createNamedRemoteDp(RcWearContainer.VERTICAL_PADDING, defaults.verticalPaddingDp, RemoteValue.Domain.User)
+    val vertical = verticalPadding(WearWidgetSize.Large)
     // Leave room for the lower corners at the third title line. A squircle keeps its 8 dp inset.
     val middle = min(side, 14.rdp)
     RemoteBox(RemoteModifier.fillMaxSize().padding(middle, vertical)) {
-        WidgetBreakpoint(NARROW_DP) { wide ->
+        val height = contentHeight(vertical)
+        WidgetBreakpoint(RemoteConfiguration.windowWidth - middle - middle, NARROW_DP) { wide ->
             if (!wide) {
-                WidgetBreakpoint(NARROW_TALL_DP, height = true) { tall ->
+                WidgetBreakpoint(height, NARROW_TALL_DP) { tall ->
                     NarrowLarge(style, c, endInset = side - middle, tall = tall)
                 }
             } else {
-                WidgetBreakpoint(WIDE_TALL_DP, height = true) { tall ->
+                WidgetBreakpoint(height, WIDE_TALL_DP) { tall ->
                     WideLarge(style, c, speakers = tall)
                 }
             }
@@ -246,7 +253,7 @@ fun WearWidgetFrame(
             content()
         } else {
             val side = RemoteDp.createNamedRemoteDp(RcWearContainer.HORIZONTAL_PADDING, defaults.horizontalPaddingDp, RemoteValue.Domain.User)
-            val vertical = RemoteDp.createNamedRemoteDp(RcWearContainer.VERTICAL_PADDING, defaults.verticalPaddingDp, RemoteValue.Domain.User)
+            val vertical = verticalPadding(size)
             RemoteBox(RemoteModifier.fillMaxSize().padding(side, vertical)) { content() }
         }
         overlay()

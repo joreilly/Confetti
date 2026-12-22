@@ -15,6 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import ee.schimke.composeai.rcplayer.protocol.RcBitmapData
+import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcHeader
+import ee.schimke.composeai.rcplayer.protocol.RcHeaderValue
+import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcplayer.compose.RcImageLoader
 import ee.schimke.composeai.rcplayer.compose.RcFontVariations
 import ee.schimke.composeai.rcplayer.compose.RcTypefaceLoader
@@ -93,14 +97,29 @@ fun render(
     captured: CapturedTemplate, data: JsonObject, theme: Bindings = Bindings.EMPTY, dark: Boolean = true,
     /** Another size than the capture's (a watch's container), with the values its host writes in. */
     widthDp: Int = captured.template.widthDp, heightDp: Int = captured.template.heightDp, host: Bindings = Bindings.EMPTY,
-): ByteArray =
-    TemplateRenderer.png(
-        template = captured.bytes.toByteString(),
+): ByteArray {
+    val spec = RenderSpec(widthDp, heightDp, density = 2f, dark = dark)
+    val bytes = if (captured.template.isWearWidget) {
+        // Glance supplies a header with the actual host dimensions in pixels. Match it here
+        // so the window size seen by the player agrees with the preview canvas.
+        val doc = RcDocumentCodec.decode(captured.bytes, RcWireLimits())
+        val header = doc.header.copy(properties = doc.header.properties.map { property ->
+            when (property.key) {
+                RcHeader.DOC_WIDTH -> property.copy(value = RcHeaderValue.IntValue(spec.widthPx))
+                RcHeader.DOC_HEIGHT -> property.copy(value = RcHeaderValue.IntValue(spec.heightPx))
+                else -> property
+            }
+        })
+        RcDocumentCodec.encode(doc.copy(header = header))
+    } else captured.bytes
+    return TemplateRenderer.png(
+        template = bytes.toByteString(),
         bindings = bind(captured.design.contract, data) + theme + host,
-        spec = RenderSpec(widthDp, heightDp, density = 2f, dark = dark),
+        spec = spec,
         images = PreviewImages,
         typefaces = CatalogFonts.forSeries(captured.design.brand.series),
     ).toByteArray()
+}
 
 /** Where the catalogs live when run from the repository root or from this module (tests). */
 fun catalogsRoot(): File = listOf(File("catalogs"), File("livery/catalog/catalogs")).first { it.isDirectory }.absoluteFile

@@ -1,10 +1,10 @@
 package dev.johnoreilly.confetti.wear.widget
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.view.View
-import android.view.ViewGroup
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -116,59 +116,43 @@ fun NextSessionSmallPreview(@PreviewParameter(SessionSmallParams::class) params:
 fun NextSessionLargePreview(@PreviewParameter(SessionLargeParams::class) params: WearWidgetParams) =
     NextSessionPreview(params)
 
-@Suppress("RestrictedApi", "RestrictedApiAndroidX")
 @Composable
 private fun NextSessionPreview(params: WearWidgetParams) {
     val context = LocalContext.current
-    val density = context.resources.displayMetrics.density
-    val bitmap = remember(context, params, density) {
-        val widget = object : NextSessionWidget() {
-            override val styling = widgetPreviewStyling(context)
-            override val sessions = NextSessionSource { widgetPreviewSession() }
-        }
-        val bytes = runBlocking {
-            widget.provideWidgetData(context, params).captureRawContent(context, params, true).rcDocument
-        }
-        // Decode the actual widget with the same operation set used to capture it.
-        val profile = GlanceWearProfiles.createWearWidgetsProfile(params).toCoreProfile()
-        val buffer = RemoteComposeBuffer.fromInputStream(bytes.inputStream())
-        buffer.setVersion(profile.apiLevel, profile.operationsProfiles, profile.supportedOperations)
-        val document = CoreDocument().apply { initFromBuffer(buffer) }
-        val player = RemoteComposePlayer(context)
-        player.setDocument(RemoteDocument(document))
-
-        // Match WearWidgetDocument's capture dimensions. The template handles the safe insets.
-        val width = (params.widthDp * density).toInt()
-        val height = (params.heightDp * density).toInt()
-        val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        fun drawFrame() {
-            player.measure(
-                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
-            )
-            player.layout(0, 0, width, height)
-            player.draw(Canvas(result))
-        }
-
-        // RemoteComposeView creates its paint context on first draw. A detached preview
-        // needs an explicit second layout, including the inner view, to measure the text.
-        drawFrame()
-        result.eraseColor(android.graphics.Color.TRANSPARENT)
-        document.invalidateMeasure()
-        player.forcePreviewLayout()
-        drawFrame()
-        result.asImageBitmap()
-    }
-    // Keep tooling renders at the widget size. On a watch, centre the preview clear of the round corners.
+    val bitmap = remember(context, params) { renderSessionPreview(context, params).asImageBitmap() }
     val frame = if (LocalInspectionMode.current) Modifier else Modifier.fillMaxSize()
     Box(frame, contentAlignment = Alignment.Center) {
         Image(bitmap, contentDescription = null, modifier = Modifier.size(params.widthDp.dp, params.heightDp.dp))
     }
 }
 
-private fun View.forcePreviewLayout() {
-    forceLayout()
-    if (this is ViewGroup) {
-        for (index in 0 until childCount) getChildAt(index).forcePreviewLayout()
+@Suppress("RestrictedApi", "RestrictedApiAndroidX")
+internal fun renderSessionPreview(context: Context, params: WearWidgetParams): Bitmap {
+    val density = context.resources.displayMetrics.density
+    val widget = object : NextSessionWidget() {
+        override val styling = widgetPreviewStyling(context)
+        override val sessions = NextSessionSource { widgetPreviewSession() }
     }
+    val bytes = runBlocking {
+        widget.provideWidgetData(context, params).captureRawContent(context, params, true).rcDocument
+    }
+    // Decode the actual widget with the same operation set used to capture it.
+    val profile = GlanceWearProfiles.createWearWidgetsProfile(params).toCoreProfile()
+    val buffer = RemoteComposeBuffer.fromInputStream(bytes.inputStream())
+    buffer.setVersion(profile.apiLevel, profile.operationsProfiles, profile.supportedOperations)
+    val document = CoreDocument().apply { initFromBuffer(buffer) }
+    val player = RemoteComposePlayer(context)
+    player.setDocument(RemoteDocument(document))
+
+    // Match WearWidgetDocument's capture dimensions. The template handles the safe insets.
+    val width = (params.widthDp * density).toInt()
+    val height = (params.heightDp * density).toInt()
+    val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    player.measure(
+        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+    )
+    player.layout(0, 0, width, height)
+    player.draw(Canvas(result))
+    return result
 }

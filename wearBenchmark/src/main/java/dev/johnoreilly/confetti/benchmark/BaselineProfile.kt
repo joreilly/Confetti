@@ -9,11 +9,16 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Before
+import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runners.MethodSorters
 import java.util.regex.Pattern
 
+// NAME_ASCENDING runs browse before startup so a conference is already selected before collecting
+// the startup profile (representing returning-user cold starts onto HomeScreen).
 @LargeTest
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class BaselineProfile {
     @get:Rule
     val baselineRule = BaselineProfileRule()
@@ -31,46 +36,24 @@ class BaselineProfile {
     }
 
     @Test
-    fun startup() {
-        baselineRule.collect(
-            packageName = "dev.johnoreilly.confetti",
-            includeInStartupProfile = true,
-        ) {
-            pressHome()
-            startActivityAndWait()
-        }
-    }
-
-    @Test
     fun browse() {
         baselineRule.collect(
-            packageName = "dev.johnoreilly.confetti",
+            packageName = PACKAGE_NAME,
         ) {
             pressHome()
             startActivityAndWait()
 
-            // On first launch the app opens ConferencesView; on later iterations the selected
-            // conference is already saved and it opens straight to HomeScreen.
-            val dayPattern = Pattern.compile(
-                "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
-            )
-            if (!device.waitUntil(5_000) { isOnHomeScreen(dayPattern) }) {
-                val conferenceChip = device.waitForConferenceChip(60_000)
-                    ?: error("Conference list didn't load; screen: ${device.describeScreen()}")
-                conferenceChip.click()
-                check(device.waitUntil(30_000) { isOnHomeScreen(dayPattern) }) {
-                    "Home screen didn't open after selecting a conference; screen: ${device.describeScreen()}"
-                }
-            }
+            device.openHomeScreen()
+            conferenceSeeded = true
 
             // Day chips ("Monday", "Tuesday", ...) sit below Bookmarked Sessions on HomeScreen.
-            val dayChip = device.findByScrollingDown(dayPattern)
+            val dayChip = device.findByScrollingDown(DAY_PATTERN)
                 ?: error("Conference day chip didn't load; screen: ${device.describeScreen()}")
             dayChip.click()
 
             // Wait for navigation away from HomeScreen and for real session cards (not disabled
             // PlaceholderButtons) to load on SessionsScreen.
-            device.waitUntil(10_000) { !isOnHomeScreen(dayPattern) }
+            device.waitUntil(10_000) { !isOnHomeScreen(DAY_PATTERN) }
             device.wait(Until.hasObject(By.clickable(true).enabled(true)), 30_000)
 
             // Browse through the day's sessions.
@@ -81,6 +64,45 @@ class BaselineProfile {
                 sessionCard.click()
                 device.waitForIdle()
                 device.scrollDownUp(swipes = 1)
+            }
+        }
+    }
+
+    @Test
+    fun startup() {
+        ensureConferenceSelected()
+
+        baselineRule.collect(
+            packageName = PACKAGE_NAME,
+            includeInStartupProfile = true,
+        ) {
+            pressHome()
+            startActivityAndWait()
+            check(device.waitUntil(30_000) { isOnHomeScreen(DAY_PATTERN) }) {
+                "Returning-user Home screen did not appear during startup profile collection; screen: ${device.describeScreen()}"
+            }
+        }
+    }
+
+    private fun ensureConferenceSelected() {
+        if (conferenceSeeded) return
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        device.pressHome()
+        device.executeShellCommand("am start -W -n $PACKAGE_NAME/.wear.MainActivity")
+        device.openHomeScreen()
+        device.executeShellCommand("am force-stop $PACKAGE_NAME")
+        conferenceSeeded = true
+    }
+
+    private fun UiDevice.openHomeScreen() {
+        // On first launch the app opens ConferencesView; on later iterations the selected
+        // conference is already saved and it opens straight to HomeScreen.
+        if (!waitUntil(5_000) { isOnHomeScreen(DAY_PATTERN) }) {
+            val conferenceChip = waitForConferenceChip(60_000)
+                ?: error("Conference list didn't load; screen: ${describeScreen()}")
+            conferenceChip.click()
+            check(waitUntil(30_000) { isOnHomeScreen(DAY_PATTERN) }) {
+                "Home screen didn't open after selecting a conference; screen: ${describeScreen()}"
             }
         }
     }
@@ -154,5 +176,13 @@ class BaselineProfile {
             .distinct()
             .take(8)
         return "texts=$texts descs=$descs"
+    }
+
+    companion object {
+        private const val PACKAGE_NAME = "dev.johnoreilly.confetti"
+        private val DAY_PATTERN: Pattern = Pattern.compile(
+            "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
+        )
+        private var conferenceSeeded = false
     }
 }

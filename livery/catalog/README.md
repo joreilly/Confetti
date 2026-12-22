@@ -203,8 +203,9 @@ periodic updates every 30 minutes, so a session change can take time to appear.
 **Wear widget discovery.** All seven Glance providers use Livery regardless of the in-app
 experiment. Each advertises the widget and tile actions with separate rectangular and circular
 picker previews. The tile compatibility path requires a [compatible renderer](https://developer.android.com/training/wearables/widgets/get_started)
-(1.6.1 or later). For a compatibility tile the app uses the outer frame for layout calculations.
-Widget hosts already supply the full frame. Verify both actions before opening the app after install.
+(1.6.1 or later). Livery lays a compatibility tile out over its outer frame, so the app must not
+widen it too. Widget hosts already supply the full frame. A renderer that lacks an operation a design
+needs gets Livery's prompt to update it, not the app's fallback, so keep the designs to the oldest one's. Verify both actions before opening the app after install.
 
 **Now & Next.** Each step moves one widget's selected agenda slot. The app binds the visible
 sessions, speaker photos and remaining count. A small card has one row. Large cards have two

@@ -188,17 +188,20 @@ jobs:
       fail-fast: false
       matrix:
         series: [confetti, droidcon, kotlinconf]
-    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.40.0
+    uses: yschimke/livery/.github/workflows/catalog-review.yml@v0.42.0
     with:
       source: build/livery-review/${{ matrix.series }}
       source-artifact: catalog-${{ matrix.series }}
       base-artifact: catalog-${{ matrix.series }}-base
       name: ${{ matrix.series }}
-      livery-version: 0.40.0
+      livery-version: 0.42.0
       previews: true
-      # Report-only checks on what the previews draw: text cut mid-line (error) or ended in "…"
-      # (warning), each marked when the base drew it too. They never fail the review.
-      checks: text-fit
+      # Checks on what the previews draw, in every container a watch may give a widget: text cut
+      # mid-line (error) or ended in "…" (warning), and content past a round watch's curved edge
+      # (error), each marked when the base drew it too. Droidcon draws a rail along that edge,
+      # so its content keeps 4 dp from it. Report-only until the baseline has been looked at;
+      # `fail-on: new-errors` then fails a change that adds an error.
+      checks: text-fit,curved-edge${{ matrix.series == 'droidcon' && ':4' || '' }}
       # The repository's older `livery-previews` branch (hand-made PR images) blocks livery-previews/*.
       preview-branch: livery-review
       # When the pull request changes a series' catalog, it is built and published unsigned to
@@ -214,7 +217,7 @@ jobs:
   try-link:
     needs: review
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@v0.40.0
+    uses: yschimke/livery/.github/workflows/catalog-try-link.yml@v0.42.0
     with:
       names: confetti droidcon kotlinconf
       preview-branch: livery-review

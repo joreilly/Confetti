@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797877188916,
-    "generatedAtEpochMs": 1797877188916,
-    "expiresAtEpochMs": 1800469188916,
+    "serial": 1797938878384,
+    "generatedAtEpochMs": 1797938878384,
+    "expiresAtEpochMs": 1800530878384,
     "minClient": 8,
     "contracts": [
         {
@@ -1342,8 +1342,8 @@
             ]
         },
         {
-            "sha256": "09e78e6be49a68aaff40a82a56f1c9d722da31e042fdf68d15263fb2fffe0023",
-            "bytes": 2263,
+            "sha256": "32f76a6b6987e5d0f333abd409be8e8d102db0a1f76eadb21701f1077c5ee5ff",
+            "bytes": 2330,
             "designId": "kotlinconf-countdown",
             "contract": "confetti/countdown@1",
             "target": {
@@ -1368,6 +1368,15 @@
             ],
             "emits": [
                 "open"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
             ]
         },
         {
@@ -1504,8 +1513,8 @@
             ]
         },
         {
-            "sha256": "f96fbcad7fbd51e62d6c6a39cb5bd087749d15d06117cbec74b7be059a988d41",
-            "bytes": 10122,
+            "sha256": "cd0ff02dbd4cb57798c0b834b028770f18ebcff6fc1c4d4bf6df7328d02054d9",
+            "bytes": 7553,
             "designId": "kotlinconf-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1525,23 +1534,23 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "sessions.count",
                 "label",
                 "time",
-                "startMinute",
                 "more",
-                "sessions.count",
-                "photo0",
-                "sessions.0.speakers",
+                "startMinute",
                 "sessions.0.title",
                 "sessions.0.room",
-                "photo1",
-                "sessions.1.speakers",
+                "sessions.0.speakers",
+                "photo0",
                 "sessions.1.title",
                 "sessions.1.room",
-                "photo2",
-                "sessions.2.speakers",
+                "sessions.1.speakers",
+                "photo1",
                 "sessions.2.title",
                 "sessions.2.room",
+                "sessions.2.speakers",
+                "photo2",
                 "canStepBack",
                 "canStepForward"
             ],
@@ -1552,11 +1561,20 @@
                 "open2",
                 "previous",
                 "next"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
             ]
         },
         {
-            "sha256": "c39bf507622118078e3a3343e377f7558d91e9910388e330c5f3b7a66939065e",
-            "bytes": 6397,
+            "sha256": "ea607f41cec67002d054068f9699a471f30f11f5e408688cee1ffa87f19f8cf8",
+            "bytes": 5937,
             "designId": "kotlinconf-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1576,15 +1594,15 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "sessions.count",
                 "label",
                 "time",
-                "startMinute",
                 "more",
-                "sessions.count",
-                "photo0",
-                "sessions.0.speakers",
-                "sessions.0.title",
+                "startMinute",
                 "sessions.0.room",
+                "sessions.0.title",
+                "sessions.0.speakers",
+                "photo0",
                 "canStepBack",
                 "canStepForward"
             ],
@@ -1593,6 +1611,15 @@
                 "open0",
                 "previous",
                 "next"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
             ]
         },
         {
@@ -1757,8 +1784,8 @@
             ]
         },
         {
-            "sha256": "d254a36ae54229936c774b8c88b7a1e39098bfee406baba8f73c503cb1637ae8",
-            "bytes": 1404,
+            "sha256": "6ceb121d817759096277302cf7090c5eef62235598720ca35b87b6fe07c0ffb7",
+            "bytes": 3023,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1782,9 +1809,12 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "live",
+                "bookmarked",
                 "time",
-                "title",
-                "room"
+                "room",
+                "speakers",
+                "title"
             ],
             "emits": [
                 "open"
@@ -1800,8 +1830,8 @@
             ]
         },
         {
-            "sha256": "d458d465f62826567a1ca7fcc683cea7a0ae9ec8a18af494485dfe88ae233499",
-            "bytes": 6136,
+            "sha256": "03df86939698e6116d9fc02f304506aaf75a65573dae133116bda0789ce841f3",
+            "bytes": 5944,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1822,18 +1852,27 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "live",
-                "time",
                 "title",
+                "time",
                 "room",
                 "speakers"
             ],
             "emits": [
                 "open"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
             ]
         },
         {
-            "sha256": "ce89ca012cf00eb51aa5617d42c0dfab4053285ccafac7a46476468d1744d120",
-            "bytes": 2305,
+            "sha256": "351852063d2b35cc50516aa5f7fcbe8d74f4dc5b1b60f77a1e9fd6de3b598191",
+            "bytes": 3028,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1853,11 +1892,23 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "live",
+                "title",
                 "time",
-                "title"
+                "room",
+                "speakers"
             ],
             "emits": [
                 "open"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
             ]
         },
         {
@@ -2429,8 +2480,8 @@
             ]
         },
         {
-            "sha256": "ecd58869447d31d0473eda643423ff01433d069d627c7600696242bc4e7ecd05",
-            "bytes": 2829,
+            "sha256": "576fd978ac5f26398a12d5a65f9a9ff737b61e23a54eff047a86cf754845b522",
+            "bytes": 2862,
             "designId": "kotlinconf-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2455,11 +2506,20 @@
             ],
             "emits": [
                 "directions"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
             ]
         },
         {
-            "sha256": "41a21b2ca1ba9939150e6a9cbe80e908e952acff9bdf7c2daaf5f199fb799ccd",
-            "bytes": 2298,
+            "sha256": "edf248955d9bcfec1a049c0e5a6884288c9e1f2d3f7870e9adc9ec464ef83027",
+            "bytes": 2435,
             "designId": "kotlinconf-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2479,10 +2539,20 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
-                "name"
+                "name",
+                "address"
             ],
             "emits": [
                 "directions"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
             ]
         }
     ],

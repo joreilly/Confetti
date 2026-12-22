@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1797877188536,
-    "generatedAtEpochMs": 1797877188536,
-    "expiresAtEpochMs": 1800469188536,
+    "serial": 1797938877841,
+    "generatedAtEpochMs": 1797938877841,
+    "expiresAtEpochMs": 1800530877841,
     "minClient": 2,
     "contracts": [
         {
@@ -1281,8 +1281,8 @@
             ]
         },
         {
-            "sha256": "26d174c7f28fe373b1a46f705051e4f433382641cab9491aa6634b8a3a897f95",
-            "bytes": 3182,
+            "sha256": "fc7b4eec3524789c0e78a708aea29720a98f06e07ec92b8f6e840942fafd7150",
+            "bytes": 3252,
             "designId": "droidcon-countdown",
             "contract": "confetti/countdown@1",
             "target": {
@@ -1307,6 +1307,13 @@
             ],
             "emits": [
                 "open"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
             ]
         },
         {
@@ -1351,8 +1358,8 @@
             ]
         },
         {
-            "sha256": "668823ec30de672efb4b8cbd0f80874a453b4922d93910b1534c930f5e727264",
-            "bytes": 11001,
+            "sha256": "4c942e2c7f61ecd6ad505769e8109ab00f5f84df267d2f82b681e7d710b41c24",
+            "bytes": 8411,
             "designId": "droidcon-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1372,23 +1379,23 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "sessions.count",
                 "label",
                 "time",
-                "startMinute",
                 "more",
-                "sessions.count",
-                "photo0",
-                "sessions.0.speakers",
+                "startMinute",
                 "sessions.0.title",
                 "sessions.0.room",
-                "photo1",
-                "sessions.1.speakers",
+                "sessions.0.speakers",
+                "photo0",
                 "sessions.1.title",
                 "sessions.1.room",
-                "photo2",
-                "sessions.2.speakers",
+                "sessions.1.speakers",
+                "photo1",
                 "sessions.2.title",
                 "sessions.2.room",
+                "sessions.2.speakers",
+                "photo2",
                 "canStepBack",
                 "canStepForward"
             ],
@@ -1399,11 +1406,18 @@
                 "open2",
                 "previous",
                 "next"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
             ]
         },
         {
-            "sha256": "34e92895e9e311e1edb750f20a087509133f6bd384592bb0b1dbb329922adecc",
-            "bytes": 7276,
+            "sha256": "720bc5f3cfeddf46470b3d0109a78efe01996d776bdf35c4bc4d104d84b4aba1",
+            "bytes": 6795,
             "designId": "droidcon-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1423,15 +1437,15 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "sessions.count",
                 "label",
                 "time",
-                "startMinute",
                 "more",
-                "sessions.count",
-                "photo0",
-                "sessions.0.speakers",
-                "sessions.0.title",
+                "startMinute",
                 "sessions.0.room",
+                "sessions.0.title",
+                "sessions.0.speakers",
+                "photo0",
                 "canStepBack",
                 "canStepForward"
             ],
@@ -1440,6 +1454,13 @@
                 "open0",
                 "previous",
                 "next"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
             ]
         },
         {
@@ -1596,8 +1617,8 @@
             ]
         },
         {
-            "sha256": "584df2b27279717bdadd9ad3efc9ac71ee2953c16360e34dc6af74c22b15ec3b",
-            "bytes": 1283,
+            "sha256": "db6fda9531a9fafbefd3802382319594186cc16495760daab2d66238e3251cd0",
+            "bytes": 3114,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1621,9 +1642,12 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "live",
+                "bookmarked",
                 "time",
-                "title",
-                "room"
+                "room",
+                "speakers",
+                "title"
             ],
             "emits": [
                 "open"
@@ -1637,8 +1661,8 @@
             ]
         },
         {
-            "sha256": "e24e6cdb900f20c5185050e6c440ff6edaaf478b752b0e788bbf56e7a2748c58",
-            "bytes": 7054,
+            "sha256": "dc2cb604b2381583fd2cbfd02d3e2a3790d50ab7fbbf00c2a06e59d9cd2287d1",
+            "bytes": 6856,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1659,18 +1683,25 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "live",
-                "time",
                 "title",
+                "time",
                 "room",
                 "speakers"
             ],
             "emits": [
                 "open"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
             ]
         },
         {
-            "sha256": "e381e13147c2b795375403c5f083663f9ebac659fc0a6ce594ba3a5175951b85",
-            "bytes": 3175,
+            "sha256": "0cce7dbbbbbd7c5a1836836a568a6bf2c74d70a82b9d3e35a680307f04a64f51",
+            "bytes": 3901,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1690,11 +1721,21 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "live",
+                "title",
                 "time",
-                "title"
+                "room",
+                "speakers"
             ],
             "emits": [
                 "open"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
             ]
         },
         {
@@ -2021,8 +2062,8 @@
             ]
         },
         {
-            "sha256": "6a1ec2d751bb2429a05732363e34c675eea35d9bfdb7c24b62cf99e84f90f716",
-            "bytes": 3684,
+            "sha256": "565ecf0e1c2b48802a7d259a2ae61944c724fc203be58e2091d142f33e0d28a5",
+            "bytes": 3720,
             "designId": "droidcon-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2047,11 +2088,18 @@
             ],
             "emits": [
                 "directions"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
             ]
         },
         {
-            "sha256": "21d1acf8385971aca7ee6fde6862b142e2e6a940b025594e8d7cbaa9949ad87f",
-            "bytes": 3146,
+            "sha256": "fb4d8592c5d106835f3bb3e96de56d238d6b4096e29fed736f2775247328cade",
+            "bytes": 3286,
             "designId": "droidcon-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2071,10 +2119,18 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
-                "name"
+                "name",
+                "address"
             ],
             "emits": [
                 "directions"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
             ]
         }
     ],

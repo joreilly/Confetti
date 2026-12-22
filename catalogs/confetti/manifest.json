@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797877188882,
-    "generatedAtEpochMs": 1797877188882,
-    "expiresAtEpochMs": 1800469188882,
+    "serial": 1797938878219,
+    "generatedAtEpochMs": 1797938878219,
+    "expiresAtEpochMs": 1800530878219,
     "minClient": 9,
     "contracts": [
         {
@@ -2067,8 +2067,8 @@
             ]
         },
         {
-            "sha256": "741879e169d9b218d318f457fb9ddbd7cb3c7582fe01ff7290e995da4ddc4fbb",
-            "bytes": 3331,
+            "sha256": "6c3efc06561006a891dd6d061e360d5b44a9629ba7e700f3a75fa7f28f77b7ca",
+            "bytes": 3398,
             "designId": "confetti-countdown",
             "contract": "confetti/countdown@1",
             "target": {
@@ -2130,8 +2130,8 @@
             ]
         },
         {
-            "sha256": "945027f247290603789bfbfa74e47a530805b91d76a7f924f96f6e6e0011cc5b",
-            "bytes": 11150,
+            "sha256": "3d5aaef6ceea2fb798535043eddefe80b420ec7417c968199f2ea2677f393e99",
+            "bytes": 8581,
             "designId": "confetti-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -2151,23 +2151,23 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "sessions.count",
                 "label",
                 "time",
-                "startMinute",
                 "more",
-                "sessions.count",
-                "photo0",
-                "sessions.0.speakers",
+                "startMinute",
                 "sessions.0.title",
                 "sessions.0.room",
-                "photo1",
-                "sessions.1.speakers",
+                "sessions.0.speakers",
+                "photo0",
                 "sessions.1.title",
                 "sessions.1.room",
-                "photo2",
-                "sessions.2.speakers",
+                "sessions.1.speakers",
+                "photo1",
                 "sessions.2.title",
                 "sessions.2.room",
+                "sessions.2.speakers",
+                "photo2",
                 "canStepBack",
                 "canStepForward"
             ],
@@ -2181,8 +2181,8 @@
             ]
         },
         {
-            "sha256": "922c32e628f817ec131b90c864ed14c1d345d9e8ae95ae0235c7f43a5d8850c2",
-            "bytes": 7425,
+            "sha256": "f41bcfa21d800d1dda9033b6ba437da344d529ee92aa5b06809ea3eb5357ffbc",
+            "bytes": 6965,
             "designId": "confetti-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -2202,15 +2202,15 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "sessions.count",
                 "label",
                 "time",
-                "startMinute",
                 "more",
-                "sessions.count",
-                "photo0",
-                "sessions.0.speakers",
-                "sessions.0.title",
+                "startMinute",
                 "sessions.0.room",
+                "sessions.0.title",
+                "sessions.0.speakers",
+                "photo0",
                 "canStepBack",
                 "canStepForward"
             ],
@@ -2356,8 +2356,45 @@
             ]
         },
         {
-            "sha256": "3c0d3a5a6c868bc044ea1102a62b8a47eb4e12d4a1b281c955edc0839f432121",
-            "bytes": 7164,
+            "sha256": "c5136eb52c443edcab4ea8017580a24692ea69f12ec62d9f421b3ac224674487",
+            "bytes": 2982,
+            "designId": "confetti-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "launcher-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "widgets"
+                ],
+                "size": {
+                    "minWidthDp": 110,
+                    "maxWidthDp": 400,
+                    "minHeightDp": 80,
+                    "maxHeightDp": 400
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "live",
+                "bookmarked",
+                "time",
+                "room",
+                "speakers",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "cea0002e7cd6cfe64a5733bf20ddef8336606fe6118140356e072a0e85292d87",
+            "bytes": 6972,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2378,8 +2415,8 @@
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
                 "live",
-                "time",
                 "title",
+                "time",
                 "room",
                 "speakers"
             ],
@@ -2388,8 +2425,8 @@
             ]
         },
         {
-            "sha256": "3a4a752a8ae02298c54f4250b97fd0eac0ab4d88fb3da9ab3d8b30d83e97b730",
-            "bytes": 3324,
+            "sha256": "f3fdc9bb83b69d48b771465184c94ad6e37de4357ab7320d510ecbc70146cbf8",
+            "bytes": 4047,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2409,8 +2446,11 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "live",
+                "title",
                 "time",
-                "title"
+                "room",
+                "speakers"
             ],
             "emits": [
                 "open"
@@ -2704,8 +2744,8 @@
             ]
         },
         {
-            "sha256": "6f6de4a20fee0db8069406117d49bc536a57e35cbbe203f271bad584afc1221a",
-            "bytes": 3857,
+            "sha256": "77d806ce8797f611e4cbcf238ca9ee49b7297b83b8200cff74f4dc21ce2206e7",
+            "bytes": 3890,
             "designId": "confetti-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2733,8 +2773,8 @@
             ]
         },
         {
-            "sha256": "a23430bee3dd123137bb5af5734e2826e968bd7613643149c66505b4e66b4b74",
-            "bytes": 3317,
+            "sha256": "56f76a35e163c783ce9645039e4cd3c44f5d0958b6ecac37888824686b7dec51",
+            "bytes": 3454,
             "designId": "confetti-venue",
             "contract": "confetti/venue@1",
             "target": {
@@ -2754,7 +2794,8 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
-                "name"
+                "name",
+                "address"
             ],
             "emits": [
                 "directions"

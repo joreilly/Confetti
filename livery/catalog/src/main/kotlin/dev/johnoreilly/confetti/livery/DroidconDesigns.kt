@@ -101,20 +101,23 @@ fun DroidconHeader() {
 }
 
 private fun RemoteModifier.droidconSessionSurface(
-    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean,
-): RemoteModifier = this
-    .clip(RemoteRoundedCornerShape(6.rdp))
-    // A folded corner while it's bookmarked.
-    .drawWithContent {
-        drawContent()
-        dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 6)
-    }
-    // An outline in the live colour while it's on.
-    .border(1.5f.rdp, liveOutline(live, c.primary), RemoteRoundedCornerShape(6.rdp))
-    // The green rule down the left edge: the row's own background, 4dp of it left showing.
-    .background(c.primary)
-    .padding(start = 4.rdp)
-    .background(c.surface)
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean, launcher: Boolean = false,
+): RemoteModifier {
+    val corner = if (launcher) LauncherCornerDp else 6
+    return this
+        .clip(RemoteRoundedCornerShape(corner.rdp))
+        // A folded corner while it's bookmarked.
+        .drawWithContent {
+            drawContent()
+            dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = corner)
+        }
+        // An outline in the live colour while it's on.
+        .sessionOutline(liveOutline(live, c.primary), corner, launcher)
+        // The green rule down the left edge: the row's own background, 4dp of it left showing.
+        .background(c.primary)
+        .padding(start = 4.rdp)
+        .background(c.surface)
+}
 
 @Composable
 fun DroidconSession() {
@@ -222,7 +225,9 @@ fun DroidconPromo() {
 fun DroidconSessionWidget() {
     val c = brandColors(Droidcon)
     LauncherSession(
-        RemoteModifier.fillMaxSize().droidconSessionSurface(c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked)),
+        RemoteModifier.fillMaxSize().droidconSessionSurface(
+            c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked), launcher = true,
+        ),
         c, horizontalPadding = 9,
     )
 }

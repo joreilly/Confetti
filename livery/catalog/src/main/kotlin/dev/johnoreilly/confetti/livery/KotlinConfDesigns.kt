@@ -222,17 +222,20 @@ fun KotlinConfHeader(shader: Boolean = false) {
 }
 
 private fun RemoteModifier.kotlinConfSessionSurface(
-    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean,
-): RemoteModifier = this
-    .clip(RemoteRoundedCornerShape(20.rdp))
-    .background(c.surface)
-    // The card's outline takes the live colour while the session is on.
-    .border(1.5f.rdp, liveOutline(live, c.tertiary, otherwise = c.primary), RemoteRoundedCornerShape(20.rdp))
-    // A folded corner while it's bookmarked.
-    .drawWithContent {
-        drawContent()
-        dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 20)
-    }
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean, launcher: Boolean = false,
+): RemoteModifier {
+    val corner = if (launcher) LauncherCornerDp else 20
+    return this
+        .clip(RemoteRoundedCornerShape(corner.rdp))
+        .background(c.surface)
+        // The card's outline takes the live colour while the session is on.
+        .sessionOutline(liveOutline(live, c.tertiary, otherwise = c.primary), corner, launcher)
+        // A folded corner while it's bookmarked.
+        .drawWithContent {
+            drawContent()
+            dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = corner)
+        }
+}
 
 @Composable
 fun KotlinConfSession(
@@ -346,7 +349,9 @@ fun KotlinConfPromo() {
 fun KotlinConfSessionWidget() {
     val c = brandColors(KotlinConf)
     LauncherSession(
-        RemoteModifier.fillMaxSize().kotlinConfSessionSurface(c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked)),
+        RemoteModifier.fillMaxSize().kotlinConfSessionSurface(
+            c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked), launcher = true,
+        ),
         c, titleWeight = FontWeight.Black,
     )
 }

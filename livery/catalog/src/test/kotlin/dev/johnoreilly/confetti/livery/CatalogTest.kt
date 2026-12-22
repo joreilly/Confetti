@@ -64,6 +64,21 @@ class CatalogTest {
         }
     }
 
+    @Test fun liveLauncherOutlineFollowsTheHostCorner() {
+        val card = SessionCard(title = "Opening", time = "10:30 – 11:10", live = true)
+        val launchers = captured.filter { it.template.name == "launcher" && it.design.contract == SessionContract }
+        assertEquals(3, launchers.size)
+        for (t in launchers) {
+            val image = ImageIO.read(render(t, card.toJson()).inputStream())
+            // At 2x density the diagonal crosses the 24 dp outer arc at 14 px.
+            // Sample inside the stroke, away from the antialiased edges and bookmark fold.
+            val edge = image.getRGB(image.width / 2, 1)
+            assertNotEquals(image.getRGB(image.width / 2, 8), edge, t.design.id)
+            assertEquals(edge, image.getRGB(15, 15), t.design.id)
+            assertEquals(edge, image.getRGB(image.width - 16, image.height - 16), t.design.id)
+        }
+    }
+
     @Test fun largeWearSessionKeepsSpeakersInsideTheBottomInset() {
         val card = SessionCard(
             title = "Building adaptive apps with Compose", time = "10:30 – 11:10", room = "Hall 1", live = true,

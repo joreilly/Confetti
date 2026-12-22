@@ -11,7 +11,6 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
 import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
-import ee.schimke.composeai.rccreation.compose.modifier.border
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
 import ee.schimke.composeai.rccreation.compose.modifier.clip
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxSize
@@ -99,17 +98,20 @@ fun ConfettiHeader() {
 }
 
 private fun RemoteModifier.confettiSessionSurface(
-    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean,
-): RemoteModifier = this
-    .clip(RemoteRoundedCornerShape(12.rdp))
-    .background(c.surface)
-    // A red outline while the talk is on air (clear otherwise).
-    .border(1.5f.rdp, onAirOutline(live), RemoteRoundedCornerShape(12.rdp))
-    // A folded corner while it's bookmarked.
-    .drawWithContent {
-        drawContent()
-        dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 12)
-    }
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean, launcher: Boolean = false,
+): RemoteModifier {
+    val corner = if (launcher) LauncherCornerDp else 12
+    return this
+        .clip(RemoteRoundedCornerShape(corner.rdp))
+        .background(c.surface)
+        // A red outline while the talk is on air (clear otherwise).
+        .sessionOutline(onAirOutline(live), corner, launcher)
+        // A folded corner while it's bookmarked.
+        .drawWithContent {
+            drawContent()
+            dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = corner)
+        }
+}
 
 @Composable
 context(_: ContractScope<SessionContract>)
@@ -373,7 +375,9 @@ fun ConfettiSection() {
 private fun ConfettiSessionWidget() {
     val c = brandColors(Confetti)
     LauncherSession(
-        RemoteModifier.fillMaxSize().confettiSessionSurface(c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked)),
+        RemoteModifier.fillMaxSize().confettiSessionSurface(
+            c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked), launcher = true,
+        ),
         c, titleWeight = FontWeight.SemiBold,
     )
 }

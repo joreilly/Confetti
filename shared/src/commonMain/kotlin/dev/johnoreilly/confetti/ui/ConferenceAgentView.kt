@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -65,7 +66,6 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -115,38 +115,12 @@ fun ConferenceAgentView(
     val focusRequester = remember { FocusRequester() }
     val density = LocalDensity.current
     var inputBarHeightDp by remember { mutableStateOf(88.dp + totalBottomPadding) }
-    val isAtBottom by remember(listState) {
-        derivedStateOf {
-            val layoutInfo = listState.layoutInfo
-            val visibleItems = layoutInfo.visibleItemsInfo
-            if (visibleItems.isEmpty()) {
-                true
-            } else {
-                val lastVisible = visibleItems.last()
-                val isLastItem = lastVisible.index >= layoutInfo.totalItemsCount - 2
-                val viewportEnd = layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding
-                val isFullyVisible = (lastVisible.offset + lastVisible.size) <= viewportEnd
-                isLastItem && (isFullyVisible || !listState.canScrollForward)
-            }
-        }
-    }
-
-    var shouldAutoScroll by remember { mutableStateOf(true) }
-
-    LaunchedEffect(listState.isScrollInProgress, isAtBottom) {
-        if (listState.isScrollInProgress) {
-            shouldAutoScroll = isAtBottom
-        } else if (isAtBottom) {
-            shouldAutoScroll = true
-        }
-    }
-
-    val targetIndex = if (state.isLoading) renderMessages.size else renderMessages.lastIndex
+    val followEnd = rememberFollowEndState(listState)
 
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val ask = { question: String ->
-        shouldAutoScroll = true
+        followEnd.follow()
         // Put the keyboard away once a question is asked: left open, it covers most of the
         // answer.
         keyboard?.hide()
@@ -160,21 +134,6 @@ fun ConferenceAgentView(
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
-    }
-
-    LaunchedEffect(renderMessages.size, state.isLoading, inputBarHeightDp) {
-        if (targetIndex >= 0 && shouldAutoScroll) {
-            listState.animateScrollToItem(targetIndex)
-        }
-    }
-
-    // Follow a streaming answer as it grows, without animating: restarting an animation on
-    // every chunk of text made the list jitter.
-    val streamingAnswerLength = (state.messages.lastOrNull() as? ConferenceAgentComponent.Message.Agent)?.text?.length
-    LaunchedEffect(streamingAnswerLength) {
-        if (streamingAnswerLength != null && targetIndex >= 0 && shouldAutoScroll && !listState.isScrollInProgress) {
-            listState.scrollToItem(targetIndex)
-        }
     }
 
     Surface(
@@ -213,7 +172,7 @@ fun ConferenceAgentView(
                 .imePadding()
         ) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                modifier = Modifier.fillMaxSize().nestedScroll(followEnd.nestedScroll).hazeSource(hazeState),
                 state = listState,
                 contentPadding = PaddingValues(
                     start = 16.dp,

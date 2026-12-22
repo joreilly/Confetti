@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidgetService
 import androidx.glance.wear.WearWidgetData
+import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.livery.ConfettiContract
 import dev.johnoreilly.confetti.livery.ConferenceSeries
 import kotlinx.serialization.json.JsonObject
@@ -171,7 +172,7 @@ abstract class LiveryNowNextWidget(small: Boolean) : ConferenceLiveryWidget(NowN
         val offsets = SlotOffsets(context)
         val instance = slot.instanceId
         val positioned = snapshot.slots.at(snapshot.now, offsets.get(instance))
-            ?: return Bound.Message("No sessions yet")
+            ?: return Bound.Message(context.getString(R.string.slot_empty))
         // Keep the stored offset inside the agenda.
         val effective = positioned.index - snapshot.slots.currentIndex(snapshot.now)
         if (effective != offsets.get(instance)) offsets.set(instance, effective)
@@ -190,7 +191,7 @@ abstract class LiveryNowNextWidget(small: Boolean) : ConferenceLiveryWidget(NowN
         }
         val shown = sessions.take(rows)
         val card = NowNextCard(
-            label = positioned.label.text,
+            label = context.getString(positioned.label.textRes),
             time = positioned.slot.start.hhmm(),
             // The design counts down to it on the watch ("in 12 min").
             startMinute = snapshot.deviceMinuteOfDay(positioned.slot.start),
@@ -209,7 +210,7 @@ abstract class LiveryNowNextWidget(small: Boolean) : ConferenceLiveryWidget(NowN
         )
         val fields = card.values().toMutableMap()
         val more = sessions.size - shown.size
-        if (more > 0) fields[NowNextContract.more] = "+$more more"
+        if (more > 0) fields[NowNextContract.more] = context.getString(R.string.slot_more, more)
         val drawn = Drawn(snapshot.id, shown.map { it.id }, positioned.slot.start.date.toString())
         return Bound.Card(NowNextContract.data(fields), drawn)
     }

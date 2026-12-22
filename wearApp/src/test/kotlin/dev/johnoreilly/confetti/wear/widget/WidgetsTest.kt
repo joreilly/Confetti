@@ -34,6 +34,7 @@ import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueLargeWidget
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -84,6 +85,19 @@ class WidgetsTest {
 
     private suspend fun GlanceWearWidget.capture(small: Boolean, instance: Int = 1) =
         provideWidgetData(context, params(small, instance)).captureRawContent(context, params(small, instance), false)
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun nowNextUsesTheWatchLocale() = runBlocking {
+        assertEquals(listOf("Avant", "En cours", "À venir", "Après"), SlotLabel.entries.map { context.getString(it.textRes) })
+        val widget = LiveryNowNextSmallWidget()
+        val current = widget.capture(small = true).rcDocument.decodeToString()
+        assertTrue(current.contains("En cours"))
+        assertTrue(current.contains("+2"))
+        assertFalse(current.contains("+2 more"))
+        SlotOffsets(context).set(1, 1)
+        assertTrue(widget.capture(small = true).rcDocument.decodeToString().contains("À venir"))
+    }
 
     @Test fun everyWidgetDrawsInEachOfItsContainers() = runBlocking {
         for ((widget, smalls) in listOf(

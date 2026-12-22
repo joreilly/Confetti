@@ -136,13 +136,16 @@ class NowNextComplicationService : ConferenceComplicationService() {
 
     fun render(snapshot: ConferenceSnapshot, type: ComplicationType, photo: Bitmap?): ComplicationData? {
         val next: TimeSlot = snapshot.slots.next(snapshot.now)
-            ?: return when (type) {
-                ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("Done"), text("No more sessions"))
-                    .setTitle(text("Next")).setTapAction(openApp("home/${snapshot.id}", 4)).build()
-                ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("No more sessions"), text("No more sessions"))
-                    .setTapAction(openApp("home/${snapshot.id}", 4)).build()
-                ComplicationType.SMALL_IMAGE -> NoDataComplicationData()
-                else -> null
+            ?: run {
+                val finished = text(getString(R.string.slot_finished))
+                return when (type) {
+                    ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(getString(R.string.slot_done)), finished)
+                        .setTitle(text(getString(R.string.slot_next))).setTapAction(openApp("home/${snapshot.id}", 4)).build()
+                    ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(finished, finished)
+                        .setTapAction(openApp("home/${snapshot.id}", 4)).build()
+                    ComplicationType.SMALL_IMAGE -> NoDataComplicationData()
+                    else -> null
+                }
             }
         val start = Instant.ofEpochSecond(snapshot.epochSecond(next.start))
         val pick = snapshot.bookmarkedFirst(next).first()
@@ -155,7 +158,7 @@ class NowNextComplicationService : ConferenceComplicationService() {
         val countdown = TimeDifferenceComplicationText.Builder(TimeDifferenceStyle.SHORT_SINGLE_UNIT, CountDownTimeReference(start))
             .setMinimumTimeUnit(java.util.concurrent.TimeUnit.MINUTES)
             .build()
-        val description = text("Next at ${next.start.hhmm()}: ${pick.title}")
+        val description = text(getString(R.string.slot_next_description, next.start.hhmm(), pick.title))
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown, description)
                 .setTitle(text(next.start.hhmm()))

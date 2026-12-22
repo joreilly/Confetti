@@ -6,9 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetProviderInfo
-import androidx.glance.wear.core.WearWidgetParams
-import androidx.glance.wear.core.WidgetInstanceId
-import dev.johnoreilly.confetti.wear.sdui.widget.canvasFrame
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryWidgetComponents
 import org.junit.Assert.assertEquals
@@ -41,17 +38,6 @@ class LiveryWidgetComponentsTest {
                 assertEquals(type, widget.containers.single().type)
                 assertTrue(widget.containers.single().previewImage != 0)
             }
-        }
-    }
-
-    @Test fun onlyTileCompatAddsTheOuterInsetsToTheCanvas() {
-        fun frame(type: Int) = WearWidgetParams(WidgetInstanceId("test", 7), type, 165.6f, 114.2f, 8f, 8f, 26f)
-        val tile = frame(ContainerInfo.CONTAINER_TYPE_TILE_COMPAT).canvasFrame()
-        assertEquals(181.6f, tile.widthDp, 0.001f)
-        assertEquals(130.2f, tile.heightDp, 0.001f)
-        for (type in listOf(ContainerInfo.CONTAINER_TYPE_SMALL, ContainerInfo.CONTAINER_TYPE_LARGE)) {
-            val widget = frame(type)
-            assertEquals(widget, widget.canvasFrame())
         }
     }
 

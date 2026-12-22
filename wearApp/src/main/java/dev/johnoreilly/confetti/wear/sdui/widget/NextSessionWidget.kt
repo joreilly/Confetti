@@ -38,7 +38,7 @@ import org.koin.core.component.inject
  * chosen per render from the container the watch reports.
  */
 abstract class NextSessionWidget : StyledWearWidget(), KoinComponent {
-    protected open val styling: LiveryStyling by inject()
+    override val styling: LiveryStyling by inject()
     protected open val sessions: NextSessionSource by inject()
 
     override suspend fun plan(context: Context, slot: WearWidgetSlot): PlanResult {
@@ -50,11 +50,10 @@ abstract class NextSessionWidget : StyledWearWidget(), KoinComponent {
         // Keep the complete title for accessibility. The image pass fits only the visible label.
         return next.widgetPlan(
             styling, slot.caps, slot.frame.widthDp.toInt(), slot.frame.heightDp.toInt(), ConferenceSeries.WATCH,
-        ).withFonts(
-            styling.catalog(next.conference),
-            fitSingleLine = slot.caps.container == WearWidgetSlot.CONTAINER_SMALL,
         )
     }
+
+    override fun fitSingleLine(slot: WearWidgetSlot) = slot.caps.container == WearWidgetSlot.CONTAINER_SMALL
 
     // The session design draws no images; every catalog shares the app's image rules.
     override fun images(context: Context): ImageResolver =

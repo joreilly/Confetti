@@ -10,6 +10,7 @@ import androidx.glance.wear.GlanceWearProfiles
 import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
+import androidx.glance.wear.core.WearWidgetRawContent
 import androidx.glance.wear.core.WidgetInstanceId
 import androidx.glance.wear.tooling.preview.RectangularAllWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.RoundAllWidgetPreviewParams
@@ -31,6 +32,7 @@ import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
+import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
@@ -142,7 +144,33 @@ class NextSessionWidgetTest {
                 // The native Wear OS 7 player can leave the entire card blank for these layouts.
                 assertFalse(case, document.displayHierarchy().contains("STATE_LAYOUT"))
                 assertEquals(case, emptyList<String>(), widget.fallbacks)
+                assertFalse(case, content.asksForARendererUpdate())
             }
+        }
+    }
+
+    /** Livery's prompt for a renderer too old for a template, which isn't one of the app's fallbacks. */
+    private fun WearWidgetRawContent.asksForARendererUpdate() =
+        context.getString(LiveryR.string.livery_wear_update_text) in
+            RcDocumentCodec.decode(rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
+
+    /**
+     * A compatibility tile reports the rectangle inside its padding and paints the whole tile:
+     * Livery widens the document to it, once. A widget's own size is what it reports.
+     */
+    @Test fun aCompatibilityTileIsDrawnOverTheWholeTile() = runBlocking {
+        val density = context.resources.displayMetrics.density
+        for (type in listOf(
+            ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, ContainerInfo.CONTAINER_TYPE_LARGE, ContainerInfo.CONTAINER_TYPE_SMALL,
+        )) {
+            val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 165.6f, 114.2272f, 8f, 8f, 26f)
+            val widget = Widget()
+            val content = widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+            val header = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).header
+            val padding = if (type == ContainerInfo.CONTAINER_TYPE_TILE_COMPAT) 16f else 0f
+            assertEquals("$type", (165.6f + padding) * density, header.width.toFloat(), 1f)
+            assertEquals("$type", (114.2272f + padding) * density, header.height.toFloat(), 1f)
+            assertEquals("$type", emptyList<String>(), widget.fallbacks)
         }
     }
 
@@ -178,8 +206,9 @@ class NextSessionWidgetTest {
             next = NextSession.Nothing(reason)
             val widget = Widget()
             val params = params(small = true)
-            widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+            val content = widget.provideWidgetData(context, params).captureRawContent(context, params, false)
             assertEquals(listOf(reason), widget.fallbacks)
+            assertFalse(reason, content.asksForARendererUpdate())
         }
     }
 

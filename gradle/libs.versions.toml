@@ -69,7 +69,7 @@ screenshot = "0.0.1-alpha16"
 # at an annotations-only version (3.17.1) that the plugin was never published as.
 composeai-preview = "2.113.3"
 composeai-preview-annotations = "3.28.2"
-livery = "0.41.0"
+livery = "0.42.0"
 rc-players = "4.20.0"
 
 

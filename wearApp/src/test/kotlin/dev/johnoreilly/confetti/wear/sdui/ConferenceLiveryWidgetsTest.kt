@@ -7,6 +7,9 @@ import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.core.WidgetInstanceId
+import androidx.glance.wear.tooling.preview.RectangularAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.RoundAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.SquircleAllWidgetPreviewParams
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
@@ -26,11 +29,13 @@ import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import androidx.compose.ui.graphics.ImageBitmap
 import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcTextData
 import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
+import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -144,6 +149,30 @@ class ConferenceLiveryWidgetsTest {
         }
         // Now & Next's speaker photos come from the watch's own loader, not the network.
         assertTrue(asked.toString(), asked.isNotEmpty() && asked.all { it.startsWith("https://sessionize.com/") })
+    }
+
+    /**
+     * The renderer Wear OS 7 shipped with lists the fewest operations, and [WearWidgetParams] names it unless a
+     * watch says otherwise. Every series' widgets keep to them, in every container a watch may give:
+     * Livery would draw its "update your watch" prompt instead of the design, not a fallback of the app's.
+     */
+    @Test fun noDesignAsksForANewerRenderer() = runBlocking {
+        val prompt = context.getString(LiveryR.string.livery_wear_update_text)
+        val hosts = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values + RectangularAllWidgetPreviewParams().values
+        val tile = WearWidgetParams(WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, 165.6f, 114.2272f, 8f, 8f, 26f)
+        for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+            conference(series)
+            for ((probe, kind) in probes) {
+                val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                for (params in hosts.filter { it.containerType == type } + tile) {
+                    val case = "$series $kind small=${probe.small} ${params.widthDp} x ${params.heightDp}"
+                    val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                    val texts = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
+                    assertTrue(case, texts.isNotEmpty() && prompt !in texts)
+                    assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
+                }
+            }
+        }
     }
 
     @Test fun noConferenceDrawsTheAppsOwnLine() = runBlocking {

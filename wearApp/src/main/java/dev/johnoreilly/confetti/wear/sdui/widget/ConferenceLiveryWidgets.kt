@@ -75,7 +75,7 @@ private val CLEAR_PNG = android.util.Base64.decode(
  * Taps open the session, agenda or venue that this instance last drew.
  */
 abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, private val small: Boolean) : StyledWearWidget(), KoinComponent {
-    protected open val styling: LiveryStyling by inject()
+    override val styling: LiveryStyling by inject()
     protected open val source: ConferenceSnapshotSource by inject()
 
     // A tile host requests TILE_COMPAT, which otherwise selects large even for a small service.
@@ -118,7 +118,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, pr
             query, bound.data,
             // A widget's theme is baked in: the series' dark pack, as a watch is dark.
             extra = catalog.theme(dark = true)() ?: Bindings.EMPTY,
-        ).withFonts(catalog)
+        )
     }
 
     // Every catalog shares the app's image rules (Now & Next's speaker photos).

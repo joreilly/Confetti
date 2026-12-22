@@ -28,7 +28,7 @@ class TemplateDef(
     /** A launcher's or a watch's widget: an API level 7 player, drawing a document with its theme baked in. */
     val isWidget: Boolean get() = "\"launcher-widget\"" in target || isWearWidget
 
-    /** A Glance Wear widget: its host loads no fonts, so its labels are the platform's. */
+    /** A Glance Wear widget. The app resolves its catalog fonts before playback. */
     val isWearWidget: Boolean get() = "\"wear-widget\"" in target
 
     /** What the capture writes: the target's player's allow-list (Glance Wear's, a launcher's) or the app's. */

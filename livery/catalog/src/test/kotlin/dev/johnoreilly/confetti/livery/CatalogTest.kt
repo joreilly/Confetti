@@ -49,9 +49,8 @@ class CatalogTest {
     }
 
     @Test fun everyTemplateUsesItsBrandsTypeface() {
-        // Every label in a design is set in its brand's face (none: the platform's default), except
-        // a Wear widget's: Glance Wear loads no fonts, so it is the platform's.
-        captured.filter { t -> t.reads.isNotEmpty() && !t.template.isWearWidget }.forEach { t ->
+        // Every label in a design is set in its brand's face (none: the platform's default).
+        captured.filter { t -> t.reads.isNotEmpty() }.forEach { t ->
             assertEquals(setOfNotNull(t.design.brand.fontFamily), t.fonts, "${t.design.id}/${t.template.name}")
         }
     }
@@ -64,12 +63,12 @@ class CatalogTest {
         }
     }
 
-    @Test fun aWearWidgetNamesNoFont() {
+    @Test fun eachWearWidgetDeclaresItsCatalogFonts() {
         val wear = captured.filter { it.template.isWearWidget }
         // Per series: the session, Now & Next and venue designs' small and large Wear widgets, and
         // the countdown's small one.
         assertEquals(AllBrands.size * 7, wear.size, wear.map { "${it.design.id}/${it.template.name}" }.toString())
-        wear.forEach { assertEquals(emptySet(), it.fonts, "${it.design.id}/${it.template.name}") }
+        wear.forEach { assertEquals(setOfNotNull(it.design.brand.fontFamily), it.fonts, "${it.design.id}/${it.template.name}") }
     }
 
     @Test fun aTemplateCannotReadAnotherContractsInput() {

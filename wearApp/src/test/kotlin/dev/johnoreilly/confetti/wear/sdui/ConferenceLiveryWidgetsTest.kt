@@ -24,6 +24,9 @@ import dev.johnoreilly.confetti.wear.widget.NoSnapshot
 import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
 import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import androidx.compose.ui.graphics.ImageBitmap
+import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
+import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
@@ -124,7 +127,19 @@ class ConferenceLiveryWidgetsTest {
         for ((probe, kind) in probes) {
             val params = probe.params()
             val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-            assertTrue("$kind: a document", content.rcDocument.isNotEmpty())
+            val ops = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+            val buttons = ops.filterIsInstance<RcAccessibilitySemantics>()
+                .filter { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
+            if (kind == "now-next") {
+                // Agenda, session rows and navigation have distinct targets.
+                assertTrue("$kind: $buttons", buttons.size >= 4)
+            } else {
+                assertEquals("$kind: one action", 1, buttons.size)
+            }
+            buttons.forEach { button ->
+                assertTrue("$kind: $button", button.contentDescriptionId > 0)
+                assertEquals(kind, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
+            }
             assertEquals("$kind: no fallback", emptyList<String>(), (probe.widget as Opened).fallbacks)
         }
         // Now & Next's speaker photos come from the watch's own loader, not the network.

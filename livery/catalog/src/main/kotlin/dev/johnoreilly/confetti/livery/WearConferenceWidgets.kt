@@ -15,7 +15,6 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
-import ee.schimke.composeai.rccreation.compose.modifier.clickable
 import ee.schimke.composeai.rccreation.compose.modifier.clip
 import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxHeight
@@ -131,7 +130,9 @@ private const val CHEVRON_WIDTH = 18
 private fun SlotHeading(style: WearWidgetStyle, c: BrandColors) {
     val C = NowNextContract
     RemoteRow(
-        modifier = RemoteModifier.fillMaxWidth().clickable(emit(C.agenda)),
+        modifier = RemoteModifier.fillMaxWidth().widgetAction(
+            emit(C.agenda), input(C.label) + ", ".rs + input(C.time) + ", ".rs + input(C.more),
+        ),
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
     ) {
@@ -160,7 +161,11 @@ private fun SessionRow(style: WearWidgetStyle, c: BrandColors, index: Int, avata
     val C = NowNextContract
     val shown = listCount(C.sessions).isGreaterThan(index.ri).visibleIf()
     RemoteRow(
-        modifier = RemoteModifier.fillMaxWidth().visibility(shown).padding(top = 2.rdp).clickable(emit(C.open[index])),
+        modifier = RemoteModifier.fillMaxWidth().visibility(shown).padding(top = 2.rdp).widgetAction(
+            emit(C.open[index]),
+            listText(C.sessions, index, C.sessionTitle) + ", ".rs +
+                listText(C.sessions, index, C.sessionRoom) + ", ".rs + listText(C.sessions, index, C.sessionSpeakers),
+        ),
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
     ) {
@@ -203,9 +208,13 @@ private fun StepChevrons(
 
 @Composable
 private fun Chevron(pointsBack: Boolean, enabled: RemoteBoolean, onClick: RemoteAction, color: RemoteColor, dim: RemoteColor) {
-    RemoteBox(RemoteModifier.width(CHEVRON_WIDTH.rdp).fillMaxHeight(1f).clickable(onClick)) {
+    val label = if (pointsBack) "Show earlier sessions" else "Show later sessions"
+    RemoteBox(RemoteModifier.width(CHEVRON_WIDTH.rdp).fillMaxHeight(1f)) {
         ChevronStroke(pointsBack, dim.copy(alpha = 0.4f.rf), RemoteModifier.fillMaxSize())
-        ChevronStroke(pointsBack, color, RemoteModifier.fillMaxSize().visibility(enabled.visibleIf()))
+        ChevronStroke(
+            pointsBack, color,
+            RemoteModifier.fillMaxSize().visibility(enabled.visibleIf()).widgetAction(onClick, label.rs),
+        )
     }
 }
 
@@ -238,7 +247,8 @@ private fun ChevronStroke(pointsBack: Boolean, color: RemoteColor, modifier: Rem
 fun CountdownWearWidget(style: WearWidgetStyle) {
     val C = CountdownContract
     val c = brandColors(style.brand)
-    WearWidgetFrame(style, WearWidgetSize.Small, onClick = emit(C.open)) {
+    val summary = input(C.name) + ", ".rs + input(C.value)
+    WearWidgetFrame(style, WearWidgetSize.Small, modifier = RemoteModifier.widgetAction(emit(C.open), summary)) {
         RemoteColumn(
             modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
             horizontalAlignment = RemoteAlignment.CenterHorizontally,
@@ -259,7 +269,8 @@ fun VenueWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val C = VenueContract
     val c = brandColors(style.brand)
     val directions = emit(C.directions)
-    WearWidgetFrame(style, size, onClick = directions) {
+    val summary = "Directions to ".rs + input(C.name) + ", ".rs + input(C.address)
+    WearWidgetFrame(style, size, modifier = RemoteModifier.widgetAction(directions, summary)) {
         when (size) {
             WearWidgetSize.Small -> RemoteColumn(
                 modifier = RemoteModifier.fillMaxSize().padding(horizontal = 2.rdp),
@@ -282,8 +293,7 @@ fun VenueWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
                         .fillMaxWidth()
                         .height(32.rdp)
                         .clip(RemoteRoundedCornerShape(16.rdp))
-                        .background(c.primary)
-                        .clickable(directions),
+                        .background(c.primary),
                     contentAlignment = RemoteAlignment.Center,
                 ) {
                     Label("Directions".rs, c.onPrimary, size = 13, weight = FontWeight.Bold)

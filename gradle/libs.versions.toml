@@ -70,7 +70,7 @@ screenshot = "0.0.1-alpha16"
 composeai-preview = "2.113.3"
 composeai-preview-annotations = "3.28.2"
 livery = "0.41.0"
-rc-players = "4.19.0"
+rc-players = "4.20.0"
 
 
 androidx-appfunctions = "1.0.0"
@@ -88,6 +88,7 @@ livery-launcher-widgets = { module = "ee.schimke.composeai:livery-launcher-widge
 livery-wear-widgets = { module = "ee.schimke.composeai:livery-wear-widgets" }
 rc-players-bom = { module = "ee.schimke.composeai:rc-players-bom", version.ref = "rc-players" }
 rc-player-compose = { module = "ee.schimke.composeai:rc-player-compose" }
+rc-player-edit = { module = "ee.schimke.composeai:rc-player-edit" }
 rc-remote-creation-compose = { module = "ee.schimke.composeai:rc-creation-compose" }
 rc-creation-wear-material3 = { module = "ee.schimke.composeai:rc-creation-wear-material3" }
 # Wear widget containers (the watch's padding, corners and fill as named values) and per-target capture profiles.

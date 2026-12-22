@@ -23,7 +23,11 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.layout.remoteComponent
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.background
+import ee.schimke.composeai.rccreation.compose.modifier.RemoteRole
+import ee.schimke.composeai.rccreation.compose.modifier.clearAndSetSemantics
 import ee.schimke.composeai.rccreation.compose.modifier.clickable
+import ee.schimke.composeai.rccreation.compose.modifier.contentDescription
+import ee.schimke.composeai.rccreation.compose.modifier.role
 import ee.schimke.composeai.rccreation.compose.modifier.clip
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxSize
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxWidth
@@ -112,7 +116,8 @@ val DroidconWearWidget = WearWidgetStyle(
             RcWearGlow(listOf(Color(0xFF3DDC84).alpha(0.14f), Color.Transparent), x = 1f, y = 0f, radius = 0.6f),
             RcWearBand(Color(0xFF3DDC84), RcWearBand.Side.Start, thicknessDp = 4f),
         ),
-        edge = RcWearEdge(listOf(Color(0xFF3DDC84).alpha(0.5f)), widthDp = 1f),
+        // Preblend the edge so the Wear renderer cannot carry its alpha into image labels.
+        edge = RcWearEdge(listOf(Color(0xFF247347)), widthDp = 1f),
     ),
     timePrefix = "> ",
 )
@@ -142,7 +147,12 @@ val KotlinConfWearWidget = WearWidgetStyle(
 fun SessionWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val C = SessionContract
     val c = brandColors(style.brand)
-    WearWidgetFrame(style, size, onClick = emit(C.open), fullBleed = size == WearWidgetSize.Large) {
+    val summary = inputBool(C.live).select("Now, ".rs, "".rs) + input(C.title) + ", ".rs + input(C.time) + ", ".rs +
+        input(C.room) + ", ".rs + input(C.speakers)
+    WearWidgetFrame(
+        style, size, modifier = RemoteModifier.widgetAction(emit(C.open), summary),
+        fullBleed = size == WearWidgetSize.Large,
+    ) {
         when (size) {
             // Measure after the host insets. Short slots may have only 24 dp left.
             WearWidgetSize.Small -> WidgetBreakpoint(34, height = true) { tall ->
@@ -199,6 +209,13 @@ private fun LargeSession(style: WearWidgetStyle, c: BrandColors) {
     }
 }
 
+// A single accessible action, independent of the visible breakpoint, ellipsis and image labels.
+internal fun RemoteModifier.widgetAction(action: RemoteAction, label: RemoteString): RemoteModifier =
+    clickable(action).clearAndSetSemantics {
+        role = RemoteRole.Button
+        contentDescription = label
+    }
+
 /**
  * A series' Wear widget container: the watch's own shape (its corner radius, read from the named
  * value the container reads too), filled with [style]'s background and illustration, and
@@ -209,7 +226,7 @@ private fun LargeSession(style: WearWidgetStyle, c: BrandColors) {
 fun WearWidgetFrame(
     style: WearWidgetStyle,
     size: WearWidgetSize,
-    onClick: RemoteAction? = null,
+    modifier: RemoteModifier = RemoteModifier,
     overlay: @Composable () -> Unit = {},
     fullBleed: Boolean = false,
     content: @Composable () -> Unit,
@@ -223,7 +240,7 @@ fun WearWidgetFrame(
     val frame = RemoteModifier
         .fillMaxSize()
         .clip(RemoteRoundedCornerShape(corner))
-    RemoteBox(modifier = onClick?.let { frame.clickable(it) } ?: frame) {
+    RemoteBox(modifier = frame.then(modifier)) {
         // AndroidX binds canvas operations to the last layout it decoded. Keep decoration
         // on childless layers so a label cannot inherit the background or its clip.
         // A standalone RemoteCanvas shifts successive rotations on Wear OS 7. Draw the

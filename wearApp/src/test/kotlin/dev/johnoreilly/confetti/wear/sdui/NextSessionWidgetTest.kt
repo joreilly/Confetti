@@ -22,6 +22,11 @@ import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
+import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
+import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcImageLayout
+import ee.schimke.composeai.rcplayer.protocol.RcTextData
+import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
@@ -42,6 +47,7 @@ import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The next-session widget over the bundled catalogs: each series' session design in the watch's
@@ -136,6 +142,32 @@ class NextSessionWidgetTest {
                 // The native Wear OS 7 player can leave the entire card blank for these layouts.
                 assertFalse(case, document.displayHierarchy().contains("STATE_LAYOUT"))
                 assertEquals(case, emptyList<String>(), widget.fallbacks)
+            }
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun brandedLabelsRetainTextAndTheSessionAction() = runBlocking {
+        for (conference in listOf("droidconlondon2025", "kotlinconf2026", "fosdem2025")) {
+            next = NextSession.Session(conference, sessionDetails, now)
+            for (small in listOf(true, false)) {
+                val params = params(small)
+                val raw = Widget().provideWidgetData(context, params).captureRawContent(context, params, false)
+                val ops = RcDocumentCodec.decode(raw.rcDocument, RcWireLimits()).operations
+                val semantics = ops.filterIsInstance<RcAccessibilitySemantics>()
+                val case = "$conference small=$small"
+                val button = semantics.single { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
+                assertEquals(case, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
+                assertTrue(case, button.contentDescriptionId > 0)
+                assertFalse(case, raw.extras.isEmpty)
+                val images = ops.filterIsInstance<RcImageLayout>()
+                assertEquals(case, small || conference != "fosdem2025", images.isNotEmpty())
+                val labels = semantics.filter { it.textId > 0 }
+                assertEquals(case, images.size, labels.size)
+                val strings = ops.filterIsInstance<RcTextData>().associate { it.id to it.text }
+                labels.forEach { assertTrue("$case $it", strings[it.textId] != null) }
+                assertTrue(case, strings[button.contentDescriptionId]?.startsWith("Now, ${sessionDetails.title}, ") == true)
             }
         }
     }

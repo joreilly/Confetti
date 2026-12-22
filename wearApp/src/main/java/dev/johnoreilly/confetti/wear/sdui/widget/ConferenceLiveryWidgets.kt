@@ -40,7 +40,6 @@ import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.instantiate.WidgetTap
-import ee.schimke.livery.widgets.wear.LiveryWearWidget
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -82,7 +81,7 @@ private val CLEAR_PNG = android.util.Base64.decode(
  * What a tap does is the app's, as in its own widgets: each contract action maps to the same
  * intent, keyed by what this instance last drew.
  */
-abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : LiveryWearWidget(), KoinComponent {
+abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : StyledWearWidget(), KoinComponent {
     private val styling: LiveryStyling by inject()
     private val source: ConferenceSnapshotSource by inject()
 
@@ -122,7 +121,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract) : 
             query, bound.data.toJson(),
             // A widget's theme is baked in: the series' dark pack, as a watch is dark.
             extra = catalog.theme(dark = true)() ?: Bindings.EMPTY,
-        )
+        ).withFonts(catalog)
     }
 
     // Every catalog shares the app's image rules (Now & Next's speaker photos).

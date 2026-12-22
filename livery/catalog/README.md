@@ -222,8 +222,11 @@ the earlier squircle sizes (`GlanceWearFrames`).
 Each series uses `RcWearBackground` with its own illustration. Confetti has coloured glows and a
 garland of confetti along the top and bottom edges. Droidcon has a green rule, outline and dot row.
 KotlinConf has gradient glows and an edge. The illustration follows the watch's corner radius and
-stays inside the vertical padding. A widget's theme is baked in (`baked:dark`, the series' dark pack), and its labels are the platform's font, as
-Glance Wear loads none. Each template is captured in its player's profile (Glance Wear's, a
+stays inside the vertical padding. The widget uses the series' dark pack (`baked:dark`).
+The watch app loads the template's cached fonts and rasterizes static labels with custom faces.
+Small session cards also fit single-line labels this way, keeping the full title for accessibility.
+Live text stays native. Hosts without the image pass use platform fonts.
+Each template is captured in its player's profile (Glance Wear's, a
 launcher's, the app's), and a widget's at API level 7. A tap opens the session; with nothing to show
 (no conference, signed out, nothing bookmarked ahead) the widget says so. It draws only what is on
 the watch already: the bookmarks from Apollo's cache, the templates bundled in the APK or refreshed.

@@ -269,6 +269,10 @@ dependencies {
     // The Livery Wear widgets: Glance Wear, drawn from the series' Livery templates.
     implementation(platform(libs.livery.bom))
     implementation(libs.livery.wear.widgets)
+    implementation(platform(libs.rc.players.bom))
+    implementation(libs.rc.player.compose) { exclude(group = "io.ktor", module = "ktor-client-cio") }
+    implementation(libs.livery.compose) { exclude(group = "io.ktor", module = "ktor-client-cio") }
+    implementation(libs.rc.player.edit)
 }
 
 tasks.register<PlayStoreScreenshotTask>("generateImages") {

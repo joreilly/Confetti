@@ -56,8 +56,7 @@ class CapturedTemplate(
 
 /** Captures one template to Remote Compose bytes on the JVM, recording what it read and emitted. */
 fun capture(design: DesignDef, template: TemplateDef): CapturedTemplate = runBlocking {
-    // A Wear widget's host loads no fonts: its labels are the platform's, whatever the brand's.
-    val scope = TemplateScope(design.contract, if (template.isWearWidget) design.brand.copy(fontFamily = null) else design.brand)
+    val scope = TemplateScope(design.contract, design.brand)
     val bytes = captureCommonRemoteDocument(
         // A widget's player is API level 7, which has no density behaviour: its document is laid
         // out at 160 dpi (a dp is a pixel), as Livery's own widget captures are.

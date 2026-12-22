@@ -103,7 +103,7 @@ fun NowNextWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
             modifier = RemoteModifier.fillMaxSize().padding(inset, vertical),
             verticalArrangement = RemoteArrangement.Center,
         ) {
-            val endInset = max(0.rdp, min(padding, 24.rdp) - inset)
+            val endInset = max(0.rdp, min(padding, 28.rdp) - inset)
             SlotHeading(style, c, stacked, endInset, if (small) room.not() else null)
             if (small) {
                 RemoteRow(
@@ -124,7 +124,7 @@ fun NowNextWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
                 val one = listCount(C.sessions).isGreaterThan(1.ri).not()
                 SessionRow(c, 0, room, wrap = (fits(96) or one) and third.not())
                 SessionRow(c, 1, room, wrap = fits(112) and third.not())
-                SessionRow(c, 2, room, fits = third)
+                SessionRow(c, 2, room, fits = third, modifier = RemoteModifier.fillMaxWidth().padding(horizontal = endInset))
             }
         }
     }
@@ -144,16 +144,16 @@ private fun SlotHeading(
             emit(C.agenda), input(C.label) + ", ".rs + input(C.time) + ", ".rs + input(C.more),
         ),
         verticalAlignment = RemoteAlignment.CenterVertically,
-        horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
+        horizontalArrangement = RemoteArrangement.spacedBy(2.rdp),
     ) {
         WidgetPill(input(C.label), c.primary, c.onPrimary)
-        Label(style.timePrefix.rs + input(C.time), style.timeColor(c), size = 11, weight = FontWeight.SemiBold)
-        // "in 12 min", counted down by the watch from its own clock while the slot is ahead today;
+        Label(input(C.time), style.timeColor(c), size = 10, weight = FontWeight.SemiBold)
+        // "12m", counted down by the watch from its own clock while the slot is ahead today;
         // gone once it starts (the widget is redrawn then anyway).
         val start = inputInt(C.startMinute)
         val now = RemoteTimeVariables.minuteOfDay
         Label(
-            "in ".rs + (start - now).toRemoteString() + " min".rs, c.onSurface, size = 11, weight = FontWeight.Medium,
+            (start - now).toRemoteString() + "m".rs, c.onSurface, size = 10, weight = FontWeight.Medium,
             modifier = RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).visibleIf()),
         )
         // Use the countdown's space for the room on a short card. The title gets its entire row.

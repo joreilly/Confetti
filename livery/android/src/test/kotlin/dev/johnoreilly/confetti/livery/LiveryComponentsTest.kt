@@ -783,6 +783,35 @@ class LiveryComponentsTest {
         assertEquals(1, built)
     }
 
+    /**
+     * DevFest and Android Makers keep their own look in the season: packs for their audience, with no
+     * values (`halloween-own-look-*`), stand in for Halloween's, so their screens match their cards.
+     */
+    @Test fun conferencesWithTheirOwnLookSitOutHalloween() {
+        class Theme(val primary: androidx.compose.ui.graphics.Color, val shapes: androidx.compose.material3.Shapes, val heading: FontFamily?)
+        val seed = "0xFF1A73E8"
+        val conferences = listOf("devfestparis2027", "androidmakers2027", "fosdem2027")
+        val components = componentsOf(stylingAt(HALLOWEEN_2027))
+        val drawn = androidx.compose.runtime.mutableStateMapOf<String, Theme>()
+        var usual: Theme? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                @androidx.compose.runtime.Composable
+                fun theme() = Theme(MaterialTheme.colorScheme.primary, MaterialTheme.shapes, MaterialTheme.typography.headlineMedium.fontFamily)
+                NativeComponents().ConferenceTheme("fosdem2027", seed) { usual = theme() }
+                for (id in conferences) androidx.compose.runtime.key(id) { components.ConferenceTheme(id, seed) { drawn[id] = theme() } }
+            }
+        }
+        // The last to open has its season's theme, so the ones before it have had time to take theirs.
+        compose.waitUntil(10_000) { drawn["fosdem2027"]?.heading == FontFamily.Serif }
+        compose.waitForIdle()
+        for (id in conferences.take(2)) {
+            assertEquals(id, usual!!.primary, drawn.getValue(id).primary)
+            assertEquals(id, usual!!.shapes, drawn.getValue(id).shapes)
+            assertEquals(id, usual!!.heading, drawn.getValue(id).heading)
+        }
+    }
+
     @Test fun availableSeasonalVariantsDiscoversHalloweenFromCatalog() {
         val discovered = kotlinx.coroutines.runBlocking { livery().availableSeasonalVariants() }
         assertEquals(listOf("halloween"), discovered)

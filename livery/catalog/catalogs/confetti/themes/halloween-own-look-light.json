@@ -1,0 +1,20 @@
+{
+  "id": "halloween-own-look-light",
+  "title": "Halloween, conferences with their own look (light)",
+  "mode": "light",
+  "group": "halloween",
+  "automatic": false,
+  "audience": [
+    {
+      "match": {
+        "conference": "devfest*"
+      }
+    },
+    {
+      "match": {
+        "conference": "androidmakers*"
+      }
+    }
+  ],
+  "values": {}
+}

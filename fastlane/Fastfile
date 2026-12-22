@@ -12,7 +12,7 @@ default_platform :android
 
 platform :android do
 
-    androidVersionNum = 305
+    androidVersionNum = 307
     wearVersionNum = 348
 
     before_all do

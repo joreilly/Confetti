@@ -60,6 +60,7 @@ import ee.schimke.livery.protocol.Surfaces
 import ee.schimke.livery.protocol.TemplateEvent
 import kotlin.coroutines.cancellation.CancellationException
 import ee.schimke.livery.client.RefreshResult
+import ee.schimke.livery.compose.material3.LiveryThemeState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -445,6 +446,28 @@ class LiveryStyling(
                 packs[dark] = value
             }
         }.value
+
+        /** The last theme read per conference (its facts can pick a pack), so a screen opened later starts in it. */
+        private val lastThemes = mutableMapOf<String, LiveryThemeState>()
+
+        fun lastTheme(conference: String): LiveryThemeState? = lastThemes[conference]
+
+        /** Remembers [theme] for [lastTheme], unless nothing has been read yet. */
+        fun keepTheme(conference: String, theme: LiveryThemeState) {
+            if (theme != LiveryThemeState()) lastThemes[conference] = theme
+        }
+
+        private var appliedSeason: String? = null
+
+        /**
+         * Replans every slot when the developer setting's forced season changes. Only then:
+         * [SlotPlanner.invalidate] drops what [warm] prepared, which a screen's first frame draws from.
+         */
+        fun applyForcedSeason(season: String?) {
+            if (season == appliedSeason) return
+            appliedSeason = season
+            planner.invalidate()
+        }
 
         /** Facts for [conference]: device facts combined with the conference's own facts. */
         fun conferenceFacts(conference: String): Map<String, String> = deviceFacts + ConferenceSeries.facts(conference)

@@ -5,6 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -15,6 +17,7 @@ import dev.johnoreilly.confetti.ui.LocalDynamicColorInUse
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import ee.schimke.livery.client.Bindings
 import ee.schimke.livery.compose.material3.LiveryMaterialTheme
+import ee.schimke.livery.compose.material3.LiveryThemeState
 import ee.schimke.livery.compose.material3.color
 import ee.schimke.livery.compose.material3.rememberLiveryThemeState
 import ee.schimke.livery.compose.material3.withHeadingFont
@@ -52,37 +55,32 @@ internal fun LiveryConferenceTheme(
         }
     }
     val forcedSeason = dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions.forcedSeason
-    androidx.compose.runtime.LaunchedEffect(catalog, forcedSeason) {
-        catalog.planner.invalidate()
-    }
+    LaunchedEffect(catalog, forcedSeason) { catalog.applyForcedSeason(forcedSeason) }
     val facts = remember(catalog, conference) { catalog.conferenceFacts(conference) }
-    val liveryTheme = rememberLiveryThemeState(
+    val loaded = rememberLiveryThemeState(
         repository = catalog.repository,
         resources = catalog.resources,
         experiments = catalog.experiments,
         facts = facts,
     )
-    if (catalog.series == ConferenceSeries.BASE && !liveryTheme.isFromExperiment) {
-        return native.ConferenceTheme(conference, themeColor) {
-            CompositionLocalProvider(LocalSlotsFollowMaterial provides true, content = content)
-        }
-    }
-    val fallbackBrandFont = if (catalog.series != ConferenceSeries.BASE) catalog.rememberBrandFont() else null
-    native.ConferenceTheme(conference, liveryTheme.seedColor?.toSeed() ?: themeColor) {
-        val resolved = liveryTheme.forMode(darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f)
-        val inner: @Composable () -> Unit = {
-            LiveryMaterialTheme(
-                theme = resolved,
-                applyColors = !LocalDynamicColorInUse.current,
-                surfaceIsCard = true,
-                fallbackHeadingFont = fallbackBrandFont,
-                content = content,
-            )
-        }
-        if (liveryTheme.isFromExperiment && catalog.series == ConferenceSeries.BASE) {
-            CompositionLocalProvider(LocalSlotsFollowMaterial provides true, content = inner)
-        } else {
-            inner()
+    // Livery reads the theme after the first frame: until then, the one this conference last drew.
+    val liveryTheme = if (loaded == LiveryThemeState()) catalog.lastTheme(conference) ?: loaded else loaded
+    SideEffect { catalog.keepTheme(conference, loaded) }
+
+    // The base catalog's packs are only drawn in a season: otherwise its conferences keep their own colours.
+    val base = catalog.series == ConferenceSeries.BASE
+    val active = liveryTheme.takeIf { !base || it.isFromExperiment }
+    val fallbackBrandFont = if (base) null else catalog.rememberBrandFont()
+    // One path to [content] with a theme pack or without: a season that loads, starts or ends while a
+    // screen is open recolours it, and never rebuilds it (which would lose what it remembers).
+    native.ConferenceTheme(conference, active?.seedColor?.toSeed() ?: themeColor) {
+        LiveryMaterialTheme(
+            theme = active?.forMode(darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f),
+            applyColors = !LocalDynamicColorInUse.current,
+            surfaceIsCard = true,
+            fallbackHeadingFont = fallbackBrandFont,
+        ) {
+            CompositionLocalProvider(LocalSlotsFollowMaterial provides base, content = content)
         }
     }
 }

@@ -52,6 +52,9 @@ interface ConferenceComponents {
      */
     suspend fun refreshDesigns(): String? = null
 
+    /** Seasonal variants/themes declared in the loaded catalogs (e.g. `"halloween"`, `"winter"`). */
+    suspend fun availableSeasonalVariants(): List<String> = emptyList()
+
     /** The conference's colours around everything shown for [conference]. */
     @Composable
     fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit)

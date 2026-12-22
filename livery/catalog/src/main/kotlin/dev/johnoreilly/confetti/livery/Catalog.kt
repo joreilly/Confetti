@@ -63,6 +63,10 @@ class DesignDef(
      * a family of conferences gets its own look without an app change.
      */
     val audience: Map<String, String> = emptyMap(),
+    /** False for seasonal or experiment-only designs (PROTOCOL §2.3): only drawn when named by a season/arm. */
+    val automatic: Boolean = true,
+    /** Base design id this variant forked from, so catalog reviews show a before/after diff. */
+    val forkedFrom: String? = null,
 )
 
 internal const val IN_APP = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 280 } }"""
@@ -139,6 +143,6 @@ fun designs(
 ).map { DesignDef(it.id, it.contract, it.brand, it.title, it.example, it.templates, it.install, variant, it.tags, audience) }
 
 /** Every design in every catalog. Each conference's designs join in their own PR. */
-val AllDesigns: List<DesignDef> = ConfettiDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
+val AllDesigns: List<DesignDef> = ConfettiDesigns + ConfettiHalloweenDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
     AndroidMakersDesigns + DevFestDesigns + ConfettiTalkDesigns +
     ConferenceWearWidgetDesigns

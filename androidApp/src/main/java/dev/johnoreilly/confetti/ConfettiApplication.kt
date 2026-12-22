@@ -81,23 +81,14 @@ class ConfettiApplication : Application() {
             }
         }
 
-        // Developer option: slow Livery's background loading, so frames that wait on it are visible.
-        ProcessLifecycleOwner.get().lifecycleScope.launch {
-            get<AppSettings>().slowLiveryLoadingFlow.collect { slow ->
-                ConfettiLiveryDevOptions.backgroundDelay = if (slow) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
-            }
-        }
-
-        // Developer setting: draw Livery, or Confetti's own components, whatever Remote Config says.
-        ProcessLifecycleOwner.get().lifecycleScope.launch {
-            get<AppSettings>().liveryEnabledOverrideFlow.collect { ConfettiLiveryDevOptions.armOverride = it }
-        }
-
-        // A pull request's Livery catalogs (the developer setting, or a confetti-app.dev/livery/pr/<n>
-        // link), until its hour is up: then it is cleared, and the published catalogs draw again.
+        // All Livery developer options read from one AppSettings row in a single subscription.
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             val settings = get<AppSettings>()
-            settings.liveryPreviewFlow.collectLatest { preview ->
+            settings.liveryDevSettingsFlow.collectLatest { dev ->
+                ConfettiLiveryDevOptions.backgroundDelay = if (dev.slowLoading) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
+                ConfettiLiveryDevOptions.armOverride = dev.enabledOverride
+                ConfettiLiveryDevOptions.forcedSeason = dev.forcedSeason
+                val preview = dev.preview
                 val remaining = preview?.let { it.untilEpochMs - System.currentTimeMillis() } ?: 0L
                 ConfettiLiveryDevOptions.previewPullRequest = preview?.pullRequest?.takeIf { remaining > 0 }
                 if (preview != null) {

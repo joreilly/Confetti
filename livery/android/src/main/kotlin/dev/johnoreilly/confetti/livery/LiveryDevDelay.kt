@@ -43,6 +43,12 @@ object ConfettiLiveryDevOptions {
      */
     var previewPullRequest: Int? by mutableStateOf(null)
 
+    /**
+     * Forces a seasonal variant/theme on regardless of the calendar (e.g. `"halloween"`,
+     * `"winter"`), or null to follow the catalog's season schedules.
+     */
+    var forcedSeason: String? by mutableStateOf(null)
+
     internal suspend fun beforeBackgroundWork() {
         val wait = backgroundDelay
         if (wait > Duration.ZERO) delay(wait)

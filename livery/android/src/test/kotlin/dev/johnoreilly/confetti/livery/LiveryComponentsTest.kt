@@ -27,6 +27,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -56,6 +57,7 @@ import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.livery.ConferenceSlot
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
+import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import dev.johnoreilly.confetti.ui.livery.designTags
 import dev.johnoreilly.confetti.ui.livery.toSessionCard
 import dev.johnoreilly.confetti.ui.livery.toSpeakerCard
@@ -78,6 +80,9 @@ import org.robolectric.annotation.GraphicsMode
  * which has a design made for it (ConfettiTalkDesigns).
  */
 private val sessionDetails = mockSession.copy(id = "session-1")
+
+/** 2027-10-31T00:00:00Z. */
+private const val HALLOWEEN_2027 = 1_824_940_800_000L
 
 /**
  * The conference components as the app's screens use them: the livery arm draws the bundled
@@ -648,6 +653,168 @@ class LiveryComponentsTest {
         assertEquals(base.titleSmall.fontSize, type.titleSmall.fontSize)
         assertEquals(base.bodyMedium, type.bodyMedium)
         assertEquals(base.labelSmall, type.labelSmall)
+    }
+
+    @Test fun halloweenSeasonAppliesColoursShapesAndTypographyOnBaseConference() {
+        // Inside halloween_2027 (2027-10-25..2027-11-02).
+        val halloweenStyling = confettiLiveryStyling(
+            context = ApplicationProvider.getApplicationContext(),
+            httpClient = liveryHttpClient(OkHttpClient()),
+            analytics = analytics,
+            clock = ee.schimke.livery.client.Clock { HALLOWEEN_2027 },
+            refresh = false,
+        )
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY },
+            native = NativeComponents(),
+            livery = { LiveryComponents(halloweenStyling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        var scheme: androidx.compose.material3.ColorScheme? = null
+        var shapes: androidx.compose.material3.Shapes? = null
+        var type: Typography? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                components.ConferenceTheme("fosdem2025", null) {
+                    scheme = MaterialTheme.colorScheme
+                    shapes = MaterialTheme.shapes
+                    type = MaterialTheme.typography
+                }
+            }
+        }
+        compose.waitUntil(10_000) { type?.headlineMedium?.fontFamily == FontFamily.Serif }
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFDB4000), requireNotNull(scheme).primary)
+        assertEquals(androidx.compose.foundation.shape.RoundedCornerShape(androidx.compose.ui.unit.Dp(4f)), requireNotNull(shapes).medium)
+        assertEquals(FontFamily.Serif, requireNotNull(type).displayLarge.fontFamily)
+        assertEquals(FontFamily.SansSerif, requireNotNull(type).bodyLarge.fontFamily)
+    }
+
+    @Test fun forcedSeasonActivatesHalloweenThemeAndSpookyCardsOutsideSeason() {
+        // 2026-12-21T00:00:00Z — outside Halloween, forced on via Developer Settings.
+        val devStyling = confettiLiveryStyling(
+            context = ApplicationProvider.getApplicationContext(),
+            httpClient = liveryHttpClient(OkHttpClient()),
+            analytics = analytics,
+            clock = ee.schimke.livery.client.Clock { 1797811200000L },
+            refresh = false,
+        )
+        val components = SduiComponents(
+            arms = { SduiExperiment.LIVERY },
+            native = NativeComponents(),
+            livery = { LiveryComponents(devStyling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY)) },
+        )
+        var type: Typography? = null
+        try {
+            dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions.forcedSeason = "halloween"
+            compose.setContent {
+                CompositionLocalProvider(LocalInspectionMode provides true) {
+                    components.ConferenceTheme("fosdem2025", null) {
+                        type = MaterialTheme.typography
+                        components.SessionCard(card("fosdem2025"))
+                    }
+                }
+            }
+            compose.waitUntil(10_000) {
+                type?.headlineMedium?.fontFamily == FontFamily.Serif &&
+                    compose.onAllNodesWithTag("livery:confetti/session@1:confetti-halloween-session").fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(FontFamily.Serif, requireNotNull(type).displayLarge.fontFamily)
+        } finally {
+            dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions.forcedSeason = null
+        }
+    }
+
+    private fun stylingAt(nowEpochMs: Long) = confettiLiveryStyling(
+        context = ApplicationProvider.getApplicationContext(), httpClient = liveryHttpClient(OkHttpClient()), analytics = analytics,
+        clock = ee.schimke.livery.client.Clock { nowEpochMs }, refresh = false,
+    )
+
+    private fun componentsOf(styling: LiveryStyling) =
+        LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY))
+
+    /** Opening a conference draws from what [LiveryComponents.prepare] readied: its theme never discards it. */
+    @Test fun openingAConferenceKeepsItsPreparedDesigns() {
+        val conference = "droidconlondon2025"
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val components = componentsOf(styling)
+        val repository = styling.catalog(conference)!!.repository
+        kotlinx.coroutines.runBlocking { components.prepare(conference) }
+        val prepared = repository.revision.value
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) { components.ConferenceTheme(conference, null) {} }
+        }
+        compose.waitForIdle()
+        assertEquals(prepared, repository.revision.value)
+    }
+
+    /** A conference opened again starts in its brand's colours, not Confetti's for a frame. */
+    @Test fun aConferenceOpenedAgainStartsInItsColours() {
+        val components = livery()
+        var open by mutableStateOf(true)
+        val drawn = mutableListOf<androidx.compose.ui.graphics.Color>()
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                if (open) components.ConferenceTheme("droidconlondon2025", null) { drawn += MaterialTheme.colorScheme.primary }
+            }
+        }
+        compose.waitUntil(10_000) { drawn.distinct().size == 2 }
+        val brand = drawn.last()
+        open = false
+        compose.waitForIdle()
+        drawn.clear()
+        open = true
+        compose.waitForIdle()
+        assertEquals(listOf(brand), drawn.distinct())
+    }
+
+    /** The season's theme loads after the screen's first frame: it recolours the screen, keeping what it remembers. */
+    @Test fun aSeasonalThemeRecoloursAScreenWithoutRebuildingIt() {
+        val components = componentsOf(stylingAt(HALLOWEEN_2027))
+        var built = 0
+        var primary: androidx.compose.ui.graphics.Color? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                components.ConferenceTheme("fosdem2025", null) {
+                    androidx.compose.runtime.remember { built++ }
+                    primary = MaterialTheme.colorScheme.primary
+                }
+            }
+        }
+        compose.waitUntil(10_000) { primary == androidx.compose.ui.graphics.Color(0xFFDB4000) }
+        assertEquals(1, built)
+    }
+
+    /**
+     * DevFest and Android Makers keep their own look in the season: packs for their audience, with no
+     * values (`halloween-own-look-*`), stand in for Halloween's, so their screens match their cards.
+     */
+    @Test fun conferencesWithTheirOwnLookSitOutHalloween() {
+        class Theme(val primary: androidx.compose.ui.graphics.Color, val shapes: androidx.compose.material3.Shapes, val heading: FontFamily?)
+        val seed = "0xFF1A73E8"
+        val conferences = listOf("devfestparis2027", "androidmakers2027", "fosdem2027")
+        val components = componentsOf(stylingAt(HALLOWEEN_2027))
+        val drawn = androidx.compose.runtime.mutableStateMapOf<String, Theme>()
+        var usual: Theme? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                @androidx.compose.runtime.Composable
+                fun theme() = Theme(MaterialTheme.colorScheme.primary, MaterialTheme.shapes, MaterialTheme.typography.headlineMedium.fontFamily)
+                NativeComponents().ConferenceTheme("fosdem2027", seed) { usual = theme() }
+                for (id in conferences) androidx.compose.runtime.key(id) { components.ConferenceTheme(id, seed) { drawn[id] = theme() } }
+            }
+        }
+        // The last to open has its season's theme, so the ones before it have had time to take theirs.
+        compose.waitUntil(10_000) { drawn["fosdem2027"]?.heading == FontFamily.Serif }
+        compose.waitForIdle()
+        for (id in conferences.take(2)) {
+            assertEquals(id, usual!!.primary, drawn.getValue(id).primary)
+            assertEquals(id, usual!!.shapes, drawn.getValue(id).shapes)
+            assertEquals(id, usual!!.heading, drawn.getValue(id).heading)
+        }
+    }
+
+    @Test fun availableSeasonalVariantsDiscoversHalloweenFromCatalog() {
+        val discovered = kotlinx.coroutines.runBlocking { livery().availableSeasonalVariants() }
+        assertEquals(listOf("halloween"), discovered)
     }
 
     /**

@@ -127,6 +127,7 @@ fun SettingsUI(
         liveryRefreshStatus = liveryRefreshStatus,
         liveryActions = LiveryDeveloperActions(
             onChangeEnabledOverride = component::updateLiveryEnabledOverride,
+            onChangeForcedSeason = component::updateLiveryForcedSeason,
             onRefresh = component::refreshLiveryDesigns,
             onStartPreview = component::startLiveryPreview,
             onEndPreview = component::endLiveryPreview,
@@ -424,6 +425,8 @@ fun SettingsUI(
 
                                         LiveryDeveloperSettings(
                                             enabledOverride = developerSettings.liveryEnabledOverride,
+                                            forcedSeason = developerSettings.liveryForcedSeason,
+                                            seasonalVariants = developerSettings.liverySeasonalVariants,
                                             preview = developerSettings.liveryPreview,
                                             refreshStatus = liveryRefreshStatus,
                                             actions = liveryActions,

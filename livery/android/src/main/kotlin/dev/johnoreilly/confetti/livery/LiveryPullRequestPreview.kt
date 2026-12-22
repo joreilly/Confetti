@@ -61,6 +61,9 @@ class PreviewSwitchingComponents(
             preview.refreshDesigns()
     }
 
+    override suspend fun availableSeasonalVariants(): List<String> =
+        ((preview()?.availableSeasonalVariants().orEmpty()) + published.availableSeasonalVariants()).distinct().sorted()
+
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
     override fun notPreparedInTime(conference: String) = pick(conference).notPreparedInTime(conference)

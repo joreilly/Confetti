@@ -5,6 +5,8 @@ import com.russhwolf.settings.coroutines.FlowSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalSettingsApi::class)
 class AppSettings(val settings: FlowSettings) {
@@ -79,30 +81,27 @@ class AppSettings(val settings: FlowSettings) {
         settings.putBoolean(FORCE_ENABLE_ASSISTANT, value)
     }
 
-    /** Developer option: slow Livery's background loading, so a frame that waits on it is visible. */
-    val slowLiveryLoadingFlow: Flow<Boolean> = settings
-        .getBooleanFlow(SLOW_LIVERY_LOADING, false)
+    /** All Livery developer options stored together in one row, read in a single subscription. */
+    val liveryDevSettingsFlow: Flow<LiveryDevSettings> = settings
+        .getStringFlow(LIVERY_DEV_SETTINGS, "")
+        .map { LiveryDevSettings.decode(it) }
 
-    suspend fun setSlowLiveryLoading(value: Boolean) {
-        settings.putBoolean(SLOW_LIVERY_LOADING, value)
+    private suspend fun updateLiveryDevSettings(transform: (LiveryDevSettings) -> LiveryDevSettings) {
+        val current = LiveryDevSettings.decode(settings.getString(LIVERY_DEV_SETTINGS, ""))
+        settings.putString(LIVERY_DEV_SETTINGS, transform(current).encode())
     }
 
-    /** Developer option: Livery on or off whatever Remote Config's `livery_enabled` says; null follows it. */
-    val liveryEnabledOverrideFlow: Flow<Boolean?> = settings
-        .getStringFlow(LIVERY_ENABLED_OVERRIDE, "")
-        .map { it.toBooleanStrictOrNull() }
+    suspend fun setSlowLiveryLoading(value: Boolean) = updateLiveryDevSettings { it.copy(slowLoading = value) }
 
-    suspend fun setLiveryEnabledOverride(value: Boolean?) {
-        settings.putString(LIVERY_ENABLED_OVERRIDE, value?.toString().orEmpty())
-    }
+    suspend fun setLiveryEnabledOverride(value: Boolean?) = updateLiveryDevSettings { it.copy(enabledOverride = value) }
 
-    /** Developer option: a pull request's Livery templates, drawn in place of the published ones until it ends. */
-    val liveryPreviewFlow: Flow<LiveryPreview?> = settings
-        .getStringFlow(LIVERY_PREVIEW, "")
-        .map { LiveryPreview.decode(it) }
+    suspend fun setLiveryPreview(preview: LiveryPreview?) = updateLiveryDevSettings { it.copy(preview = preview) }
 
-    suspend fun setLiveryPreview(preview: LiveryPreview?) {
-        settings.putString(LIVERY_PREVIEW, preview?.encode().orEmpty())
+    suspend fun setLiveryForcedSeason(season: String?) =
+        updateLiveryDevSettings { it.copy(forcedSeason = season?.trim()?.takeIf(String::isNotEmpty)) }
+
+    suspend fun clearLiveryDevSettings() {
+        settings.putString(LIVERY_DEV_SETTINGS, "")
     }
 
     val onboardingCompletedFlow: Flow<Boolean> = settings
@@ -137,11 +136,31 @@ class AppSettings(val settings: FlowSettings) {
         const val CONFERENCE_NOT_SET = ""
         const val ONBOARDING_COMPLETED = "onboarding_completed"
         const val FORCE_ENABLE_ASSISTANT = "force_enable_assistant"
-        const val SLOW_LIVERY_LOADING = "slow_livery_loading"
-        const val LIVERY_ENABLED_OVERRIDE = "livery_enabled_override"
-        const val LIVERY_PREVIEW = "livery_preview"
+        const val LIVERY_DEV_SETTINGS = "livery_dev_settings"
         const val SELECTED_TRACKS_PREFIX = "selected_tracks_"
         private const val SELECTED_TRACKS_SEPARATOR = "\n"
+    }
+}
+
+/**
+ * All Livery developer options persisted together as one JSON row so [AppSettings.liveryDevSettingsFlow]
+ * observes them with a single subscription.
+ */
+@Serializable
+data class LiveryDevSettings(
+    val slowLoading: Boolean = false,
+    val enabledOverride: Boolean? = null,
+    val forcedSeason: String? = null,
+    val preview: LiveryPreview? = null,
+) {
+    internal fun encode(): String = json.encodeToString(serializer(), this)
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+
+        internal fun decode(value: String): LiveryDevSettings =
+            if (value.isBlank()) LiveryDevSettings()
+            else runCatching { json.decodeFromString(serializer(), value) }.getOrDefault(LiveryDevSettings())
     }
 }
 
@@ -149,6 +168,7 @@ class AppSettings(val settings: FlowSettings) {
  * A pull request's Livery templates (the catalog its review publishes), drawn in place of the
  * published ones until [untilEpochMs]: for trying a design change on a device before it merges.
  */
+@Serializable
 data class LiveryPreview(val pullRequest: Int, val untilEpochMs: Long) {
     fun isActive(nowEpochMs: Long): Boolean = nowEpochMs < untilEpochMs
 

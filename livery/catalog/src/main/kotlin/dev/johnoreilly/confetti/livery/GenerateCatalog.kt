@@ -195,8 +195,8 @@ fun checkContracts(captured: List<CapturedTemplate>, catalog: File, brand: Confe
         (t.fonts - shipped).filterNot { it.startsWith("system:") || it.startsWith("google:") }
             .forEach { problems += "${t.design.id}/${t.template.name}: font '$it' isn't in ${brand.series}/fonts/fonts.json" }
     }
-    // Theme packs only set Material 3 theme roles.
-    val roles = ThemeRoles.MATERIAL3.toSet()
+    // Theme packs only set Material 3 theme roles (colours, shapes, fonts).
+    val roles = (ThemeRoles.MATERIAL3 + ThemeRoles.SHAPES + ThemeRoles.FONTS).toSet()
     catalog.resolve("themes").listFiles { f -> f.extension == "json" }.orEmpty().forEach { f ->
         val pack = json.decodeFromString<ThemePack>(f.readText())
         pack.values.keys.filterNot { it in roles }.forEach { problems += "themes/${f.name}: '$it' is not a theme role" }
@@ -264,6 +264,8 @@ fun generate(brand: ConferenceBrand, catalog: File): List<CapturedTemplate> {
         dir.resolve("design.json").writeText(buildJsonObject {
             put("id", design.id); put("contract", design.contract.ref); put("title", design.title)
             put("author", "confetti"); put("variant", design.variant); put("install", design.install)
+            if (!design.automatic) put("automatic", false)
+            design.forkedFrom?.let { put("forkedFrom", it) }
             put("tags", buildJsonObject { put("series", design.brand.series); design.tags.forEach { (k, v) -> put(k, v) } })
             if (design.audience.isNotEmpty()) put("audience", buildJsonArray {
                 add(buildJsonObject { put("match", buildJsonObject { design.audience.forEach { (k, v) -> put(k, v) } }) })

@@ -45,10 +45,14 @@ interface ConferenceAssistant {
         /** The answer so far. [text] replaces any earlier [Answer] of the same reply. */
         data class Answer(val text: String) : Event
 
-        /** What a tool call found; both empty when it found nothing. */
+        /**
+         * What a tool call found; both empty when it found nothing. [isListing] when the call only
+         * looks things up to list them, rather than reading one in full or changing something.
+         */
         data class ToolResult(
             val sessions: List<Session> = emptyList(),
             val speakers: List<Speaker> = emptyList(),
+            val isListing: Boolean = false,
         ) : Event
 
         /** A session a tool found. [speakers] are names. */

@@ -3,6 +3,8 @@ package dev.johnoreilly.confetti.agent
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class AnswerCardsTest {
 
@@ -55,5 +57,31 @@ class AnswerCardsTest {
         assertEquals(CardChoice(), chooseCards(emptyList(), "Hello!"))
         assertEquals(CardChoice(), chooseCards(listOf(sessions(testing, previews)), "Nothing matches that."))
         assertEquals(CardChoice(), chooseCards(listOf(sessions(testing), sessions()), "Nothing matches that."))
+    }
+
+    private val search = Event.ToolResult(sessions = listOf(testing, previews), isListing = true)
+
+    private fun isOnlyAList(answer: String, vararg results: Event.ToolResult = arrayOf(search)) =
+        results.toList().let { isOnlyAList(it, answer, chooseCards(it, answer)) }
+
+    @Test
+    fun aListOfWhatTheCardsShowIsOnlyAList() {
+        assertTrue(isOnlyAList("Here are talks:\n\n1. **Compose Testing: What's New** by Jane Doe, at 10:00.\n2. **Previews at Scale** at 11:00."))
+        assertTrue(isOnlyAList("- 10:00 – Compose Testing: What’s New\n- 11:00 – Previews at Scale\n\nAnything else?"))
+    }
+
+    @Test
+    fun anAnswerThatSaysMoreThanItsCardsIsNotOnlyAList() {
+        assertFalse(isOnlyAList("Go to Previews at Scale rather than Compose Testing: What's New: it is shorter."))
+        assertFalse(isOnlyAList("- **Jane Doe**: Compose Testing: What's New\n- **Joe Bloggs**: Previews at Scale"))
+        assertFalse(isOnlyAList("**Previews at Scale** is at 11:00."))
+        assertFalse(isOnlyAList("Nothing matches that."))
+    }
+
+    @Test
+    fun aDetailOrAChangeKeepsItsWords() {
+        val list = "- Compose Testing: What's New\n- Previews at Scale"
+        assertFalse(isOnlyAList(list, search, Event.ToolResult(sessions = listOf(testing))))
+        assertFalse(isOnlyAList("Bookmarked:\n$list", search, Event.ToolResult()))
     }
 }

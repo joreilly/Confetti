@@ -9,6 +9,8 @@ import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.CardChoice
 import dev.johnoreilly.confetti.agent.chooseCards
 import dev.johnoreilly.confetti.agent.followUpPrompts
+import dev.johnoreilly.confetti.agent.isOnlyAList
+import dev.johnoreilly.confetti.agent.mayBeOnlyAList
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -43,10 +45,14 @@ interface ConferenceAgentComponent {
         data class Error(override val text: String) : Message
         data class ToolCall(override val text: String) : Message
 
-        /** What an answer is about, from the app's own data: drawn as small cards under it. */
+        /**
+         * What an answer is about, from the app's own data: drawn as small cards under it, or in its
+         * place when they [areTheAnswer].
+         */
         data class Cards(
             val sessions: List<SessionDetails> = emptyList(),
             val speakers: List<SpeakerDetails> = emptyList(),
+            val areTheAnswer: Boolean = false,
         ) : Message {
             override val text get() = (sessions.map { it.title } + speakers.map { it.name }).joinToString()
         }
@@ -145,16 +151,35 @@ class DefaultConferenceAgentComponent(
 
         coroutineScope.launch {
             val chat = chat ?: assistant.startChat(conference).also { chat = it }
+            // An answer that cards may replace, held back until it is known whether they do: shown as
+            // it streams, it would vanish when they arrive.
+            var heldBack: ConferenceAssistant.Event.Answer? = null
+            fun showHeldBack() {
+                heldBack?.let { answer -> state.update { it.copy(messages = it.messages.withEvent(answer)) } }
+                heldBack = null
+            }
             try {
                 val results = mutableListOf<ConferenceAssistant.Event.ToolResult>()
+                var answer: String? = null
                 chat.ask(input).collect { event ->
                     if (event is ConferenceAssistant.Event.ToolResult) results += event
-                    state.update { it.copy(messages = it.messages.withEvent(event)) }
+                    if (event is ConferenceAssistant.Event.Answer) answer = event.text
+                    if (event is ConferenceAssistant.Event.Answer && mayBeOnlyAList(results)) {
+                        heldBack = event
+                    } else {
+                        state.update { it.copy(messages = it.messages.withEvent(event)) }
+                    }
                 }
-                val answer = state.value.messages.last { it is ConferenceAgentComponent.Message.User || it is ConferenceAgentComponent.Message.Agent }
-                if (answer is ConferenceAgentComponent.Message.Agent) {
-                    val cards = loadCards(chooseCards(results, answer.text))
-                    if (cards != null) state.update { it.copy(messages = it.messages + cards) }
+                val text = answer
+                if (text != null) {
+                    val choice = chooseCards(results, text)
+                    val cards = loadCards(choice)
+                    if (cards != null && cards.showAll(choice) && isOnlyAList(results, text, choice)) {
+                        state.update { it.copy(messages = it.messages.withCardsAsAnswer(cards)) }
+                    } else {
+                        showHeldBack()
+                        if (cards != null) state.update { it.copy(messages = it.messages + cards) }
+                    }
                 }
                 state.update {
                     val questions = it.messages.filterIsInstance<ConferenceAgentComponent.Message.User>()
@@ -163,6 +188,7 @@ class DefaultConferenceAgentComponent(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                showHeldBack()
                 state.update {
                     it.copy(
                         messages = it.messages +
@@ -208,7 +234,7 @@ class DefaultConferenceAgentComponent(
     /**
      * [choice] in full, as the conference's cards draw it: the tools' own results leave out what the
      * model doesn't need. Read with the queries the tools search, so from the cache they filled; one
-     * that can't be read is left out, since the answer already says it in words. Null when there is
+     * that can't be read is left out, and the answer then says it in words. Null when there is
      * nothing to show.
      */
     private suspend fun loadCards(choice: CardChoice): ConferenceAgentComponent.Message.Cards? {
@@ -235,6 +261,18 @@ class DefaultConferenceAgentComponent(
         const val DESCRIPTION =
             "Hi, I'm a conference assistant. Ask me about sessions, speakers and topics at this conference."
     }
+}
+
+private fun ConferenceAgentComponent.Message.Cards.showAll(choice: CardChoice): Boolean =
+    sessions.size == choice.sessionIds.size && speakers.size == choice.speakerIds.size
+
+/** [cards] as the answer to the last question, in place of any words shown for it so far. */
+internal fun List<ConferenceAgentComponent.Message>.withCardsAsAnswer(
+    cards: ConferenceAgentComponent.Message.Cards,
+): List<ConferenceAgentComponent.Message> {
+    val lastUser = indexOfLast { it is ConferenceAgentComponent.Message.User }
+    return filterIndexed { index, message -> index < lastUser || message !is ConferenceAgentComponent.Message.Agent } +
+        cards.copy(areTheAnswer = true)
 }
 
 /**

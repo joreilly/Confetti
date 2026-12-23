@@ -39,11 +39,11 @@ class AdkReplyTest {
     fun `a tool's result gives what it found`() {
         val found = mapOf("result" to listOf(mapOf("id" to "1", "title" to "Compose Testing")))
         assertEquals(
-            listOf(Event.ToolResult(sessions = listOf(Event.Session("1", "Compose Testing", emptyList(), emptyList())))),
+            listOf(Event.ToolResult(sessions = listOf(Event.Session("1", "Compose Testing", emptyList(), emptyList())), isListing = true)),
             reply.accept(event(Part(functionResponse = FunctionResponse("searchSessions", found)))),
         )
         assertEquals(
-            listOf(Event.ToolResult()),
+            listOf(Event.ToolResult(isListing = true)),
             reply.accept(event(Part(functionResponse = FunctionResponse("searchSessions", mapOf("error" to "offline"))))),
         )
     }

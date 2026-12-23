@@ -497,7 +497,8 @@ private fun MessageBubble(
 
 /**
  * The sessions and speakers an answer is about, as small cards in the conference's look under it,
- * lined up with the answer's bubble. Each expands in place and opens its page.
+ * lined up with the answer's bubble, or in its place, beside the assistant's avatar. Each expands in
+ * place and opens its page.
  */
 @Composable
 context(components: ConferenceComponents)
@@ -505,24 +506,37 @@ private fun AnswerCards(cards: ConferenceAgentComponent.Message.Cards, component
     // One open at a time, so the answer stays in view.
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     fun toggle(key: String) { expanded = key.takeIf { it != expanded } }
-    Column(
-        modifier = Modifier.padding(start = AVATAR_SIZE + AVATAR_GAP).widthIn(max = 660.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        cards.sessions.forEach { session ->
-            val key = "session ${session.id}"
-            key(key) {
-                components.ChatItem(session.toChatItem(
-                    component.conference, expanded == key, { component.onSessionClicked(session.id) }, { toggle(key) },
-                ))
-            }
+    Row {
+        if (cards.areTheAnswer) {
+            MessageAvatar(
+                imageVector = Icons.Filled.Assistant,
+                contentDescription = "Agent",
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                iconColor = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+            Spacer(Modifier.width(AVATAR_GAP))
+        } else {
+            Spacer(Modifier.width(AVATAR_SIZE + AVATAR_GAP))
         }
-        cards.speakers.forEach { speaker ->
-            val key = "speaker ${speaker.id}"
-            key(key) {
-                components.ChatItem(speaker.toChatItem(
-                    component.conference, expanded == key, { component.onSpeakerClicked(speaker.id) }, { toggle(key) },
-                ))
+        Column(
+            modifier = Modifier.weight(1f, fill = false).widthIn(max = 660.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            cards.sessions.forEach { session ->
+                val key = "session ${session.id}"
+                key(key) {
+                    components.ChatItem(session.toChatItem(
+                        component.conference, expanded == key, { component.onSessionClicked(session.id) }, { toggle(key) },
+                    ))
+                }
+            }
+            cards.speakers.forEach { speaker ->
+                val key = "speaker ${speaker.id}"
+                key(key) {
+                    components.ChatItem(speaker.toChatItem(
+                        component.conference, expanded == key, { component.onSpeakerClicked(speaker.id) }, { toggle(key) },
+                    ))
+                }
             }
         }
     }

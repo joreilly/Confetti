@@ -31,7 +31,8 @@ internal suspend fun assistantInstructions(repository: ConfettiRepository, confe
         The user's bookmarks: listBookmarks, addBookmark and removeBookmark, with a session ID
         from searchSessions. They need the user to be signed in.
         Keep answers short. Name each session by its title, with its speakers, start time and
-        room.
+        room. To list several sessions, put each on its own line, starting with its title. When
+        asked who is speaking, list the speakers instead, each line starting with their name.
     """.trimIndent()
 }
 
@@ -75,7 +76,8 @@ internal fun Map<String, Any?>.toToolResult(function: String): Event.ToolResult 
                     speakers = session.maps("speakers").mapNotNull { it.string("name") },
                     tags = (session["tags"] as? List<*>).orEmpty().mapNotNull { it?.toString() },
                 )
-            }
+            },
+            isListing = function != "getSession",
         )
         "searchSpeakers", "getSpeaker" -> Event.ToolResult(
             speakers = items.mapNotNull { speaker ->
@@ -84,7 +86,8 @@ internal fun Map<String, Any?>.toToolResult(function: String): Event.ToolResult 
                     name = speaker.string("name") ?: return@mapNotNull null,
                     sessions = speaker.maps("sessions").mapNotNull { it.string("title") },
                 )
-            }
+            },
+            isListing = function != "getSpeaker",
         )
         else -> Event.ToolResult()
     }

@@ -104,6 +104,9 @@ kotlin {
                 api(libs.materialkolor)
                 implementation(libs.compose.material3.adaptive)
                 implementation(libs.lifecyle.runtime)
+                // A session's card as a picture in the share sheet. Draws nothing: no Livery player or templates.
+                implementation(project.dependencies.platform(libs.livery.bom))
+                implementation(libs.livery.share)
                 implementation(libs.haze)
                 implementation(libs.haze.blur)
                 api("com.mikepenz:multiplatform-markdown-renderer-m3:0.46.0")

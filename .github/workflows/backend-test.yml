@@ -2,9 +2,13 @@ name: Backend Test
 
 on:
   pull_request:
-    # The backend doesn't use Livery: skip PRs that only change it.
+    # The backend draws link previews with livery/link-images and livery/contracts: skip PRs that
+    # only change the rest of Livery.
     paths-ignore:
-      - 'livery/**'
+      - 'livery/android/**'
+      - 'livery/benchmark/**'
+      - 'livery/catalog/**'
+      - 'livery/wear-designs/**'
 
 # Cancel any current or previous job from the same PR
 concurrency:

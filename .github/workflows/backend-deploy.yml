@@ -7,6 +7,9 @@ on:
       - 'main'
     paths:
       - 'backend/**'
+      # What it draws link previews with. The designs themselves come from the published catalogs.
+      - 'livery/contracts/**'
+      - 'livery/link-images/**'
       - 'website/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'

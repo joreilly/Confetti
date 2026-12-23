@@ -48,4 +48,10 @@
     <string name="privacy_policy">Politique de confidentialité</string>
     <string name="bookmarks_past">Passé</string>
     <string name="bookmarks_upcoming">À venir</string>
+    <string name="share_session">Partager la session</string>
+    <string name="share_image">Partager l’image</string>
+    <string name="share_link">Partager le lien</string>
+    <string name="share_copied">Copié dans le presse-papiers</string>
+    <string name="share_failed">Impossible de partager cette session</string>
+    <string name="share_more_speakers">+%1$d autres</string>
 </resources>

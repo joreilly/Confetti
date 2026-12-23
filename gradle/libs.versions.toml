@@ -69,7 +69,7 @@ screenshot = "0.0.1-alpha16"
 # at an annotations-only version (3.17.1) that the plugin was never published as.
 composeai-preview = "2.113.3"
 composeai-preview-annotations = "3.28.2"
-livery = "0.42.0"
+livery = "0.43.0"
 rc-players = "4.20.0"
 
 
@@ -81,6 +81,7 @@ adk = "2.2.0"
 livery-bom = { module = "ee.schimke.composeai:livery-bom", version.ref = "livery" }
 livery-compose = { module = "ee.schimke.composeai:livery-compose" }
 livery-compose-material3 = { module = "ee.schimke.composeai:livery-compose-material3" }
+livery-share = { module = "ee.schimke.composeai:livery-share" }
 livery-client = { module = "ee.schimke.composeai:livery-client" }
 livery-render = { module = "ee.schimke.composeai:livery-render" }
 livery-publish = { module = "ee.schimke.composeai:livery-publish" }

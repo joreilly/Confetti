@@ -14,6 +14,9 @@ import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
 import dev.johnoreilly.confetti.backend.resize.AvatarFetcher
 import dev.johnoreilly.confetti.backend.resize.AvatarSize
+import dev.johnoreilly.confetti.backend.share.sessionLinkImage
+import dev.johnoreilly.confetti.backend.share.SessionSharePage
+import dev.johnoreilly.confetti.livery.LinkImages
 import galak.apollo.reporting.ApolloReportingInstrumentation
 import galak.apollo.reporting.ApolloReportingOperationContext
 import galak.spring.OnRequestResult
@@ -46,13 +49,17 @@ import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.reactive.CorsWebFilter
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource
 import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.http.MediaType
 import org.springframework.web.reactive.function.server.ServerRequest
+import org.springframework.web.reactive.function.server.ServerResponse
 import org.springframework.web.reactive.function.server.bodyValueAndAwait
+import org.springframework.web.reactive.function.server.buildAndAwait
 import org.springframework.web.reactive.function.server.coRouter
 import org.springframework.web.reactive.function.server.queryParamOrNull
 import org.springframework.web.reactive.result.view.ViewResolver
 import org.springframework.web.server.WebFilter
 import reactor.core.publisher.Mono
+import java.io.File
 import java.net.http.HttpClient
 import kotlin.jvm.optionals.getOrNull
 
@@ -157,6 +164,13 @@ class DefaultApplication {
     }
 
     @Bean
+    fun linkImages(): LinkImages = LinkImages(
+        // LIVERY_TEMPLATES_URL: another channel, signed with the same key.
+        templatesUrl = System.getenv("LIVERY_TEMPLATES_URL") ?: LinkImages.PUBLISHED,
+        storeDir = File(System.getProperty("java.io.tmpdir"), "confetti-livery"),
+    )
+
+    @Bean
     fun executableSchema(): ExecutableSchema {
         return ServiceExecutableSchemaBuilder()
             .persistedDocumentCache(InMemoryPersistedDocumentCache())
@@ -174,7 +188,8 @@ class DefaultApplication {
     @Bean
     fun routes(
         executableSchema: ExecutableSchema,
-        avatarFetcher: AvatarFetcher
+        avatarFetcher: AvatarFetcher,
+        linkImages: LinkImages,
     ) = coRouter {
         GET("/images/avatar/{conference}/{avatar}") {
             val size = AvatarSize.fromParam(it.queryParamOrNull("size"))
@@ -184,6 +199,31 @@ class DefaultApplication {
                 speakerId = it.pathVariable("avatar"),
                 size = size
             )
+        }
+
+        // The picture of a session's link, its page's og:image.
+        GET("/images/session/{conference}/{session}") {
+            linkImages.sessionLinkImage(
+                conference = it.pathVariable("conference"),
+                sessionId = it.pathVariable("session"),
+                version = it.queryParamOrNull("v"),
+            )
+        }
+
+        GET("/conference/{conference}/session/{session}") {
+            val model = SessionSharePage.load(
+                conference = it.pathVariable("conference"),
+                sessionId = it.pathVariable("session"),
+                imageVersion = linkImages::version,
+            )
+            if (model == null) {
+                ServerResponse.notFound().buildAndAwait()
+            } else {
+                ServerResponse.ok()
+                    .contentType(MediaType.TEXT_HTML)
+                    .header("Cache-Control", "public, max-age=1800")
+                    .bodyValueAndAwait(SessionSharePage.render(model))
+            }
         }
 
         galakRoutes(

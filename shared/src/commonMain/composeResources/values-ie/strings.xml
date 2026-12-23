@@ -49,4 +49,10 @@
     <string name="privacy_policy">Beartas Príobháideachta</string>
     <string name="bookmarks_past">Caite</string>
     <string name="bookmarks_upcoming">Le teacht</string>
+    <string name="share_session">Comhroinn an seisiún</string>
+    <string name="share_image">Comhroinn an íomhá</string>
+    <string name="share_link">Comhroinn an nasc</string>
+    <string name="share_copied">Cóipeáilte chuig an ngearrthaisce</string>
+    <string name="share_failed">Níorbh fhéidir an seisiún a chomhroinnt</string>
+    <string name="share_more_speakers">+%1$d eile</string>
 </resources>

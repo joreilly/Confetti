@@ -22,6 +22,7 @@ class ContractDataTest {
         CountdownCard("KotlinConf 2026", "in 12 days"),
         VenueCard("Messe München", "Am Messesee, 81829 München"),
         ChatItemCard("Jane Doe", "Apr 13 09:00 - 09:45", "GDE · Acme", person = true, photoUrl = "https://example.com/jane.png", summary = "Jane builds apps.", expanded = true),
+        SessionLinkCard("KotlinConf 2026", "Keynote", "Thu 21 May, 09:00–09:45", "Hall 1", listOf("Jane Doe"), List(4) { "https://example.com/$it.png" }),
     )
 
     @Test fun everyInputIsMapped() {
@@ -86,6 +87,14 @@ class ContractDataTest {
         // Every photo is bound, a row not drawn too: a widget falls back on an image with no value.
         assertEquals("\"${NowNextContract.NO_PHOTO}\"", NowNextCard("Now", "10:30").toJson()["photo2"].toString())
         assertFalse("more" in NowNextCard("Now", "10:30", sessions = rows.take(2)).toJson())
+    }
+
+    @Test fun aSessionLinkBindsAsManyPhotosAsItCounts() {
+        val json = SessionLinkCard("KotlinConf 2026", "Keynote", "Thu 21 May, 09:00–09:45",
+            photoUrls = listOf("http://insecure.example/p.png", "https://example.com/1.png")).toJson()
+        assertEquals("1", json["photoCount"].toString())
+        assertEquals("\"https://example.com/1.png\"", json["photo0"].toString())
+        assertFalse("photo1" in json)
     }
 
     @Test fun nowNextCountsDownOnlyToAMinuteOfTheDay() {

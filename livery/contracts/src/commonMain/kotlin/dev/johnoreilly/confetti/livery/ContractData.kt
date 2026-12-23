@@ -318,3 +318,28 @@ data class VenueCard(val name: String, val address: String? = null) : ContractDa
         putText(c.address, address)
     }
 }
+
+/** `confetti/session-link@1`. */
+data class SessionLinkCard(
+    val conference: String,
+    val title: String,
+    val time: String,
+    val room: String? = null,
+    val speakers: List<String> = emptyList(),
+    /** Only https binds (Livery PROTOCOL §6.1); anything else is left out. */
+    val photoUrls: List<String> = emptyList(),
+) : ContractData {
+    override val contract get() = SessionLinkContract
+
+    override fun values(): Map<Field, Any> = buildMap {
+        val c = SessionLinkContract
+        put(c.conference, c.conference.fit(conference))
+        put(c.title, c.title.fit(title))
+        put(c.time, c.time.fit(time))
+        putText(c.room, room)
+        putText(c.speakers, speakers.joinToString(", "))
+        val shown = photoUrls.filter { it.startsWith("https://") }.take(c.photos.size)
+        put(c.photoCount, shown.size)
+        shown.forEachIndexed { i, url -> put(c.photos[i], url) }
+    }
+}

@@ -1,0 +1,54 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A room with a name so long that the line has to be cut before the arrow\" is cut to \"A room with a name so lo…\"",
+            "case": {
+                "id": "kotlinconf-chat-item/in-app 200-maxx0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-chat-item",
+                "template": "in-app 200-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 340,
+                "heightDp": 300,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 139.0,
+                "top": 9.0,
+                "right": 292.0,
+                "bottom": 25.5
+            },
+            "text": "A room with a name so long that the line has to be cut before the arrow"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps going to check how the card wraps at…\"",
+            "case": {
+                "id": "kotlinconf-chat-item/in-app 200-maxx0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-chat-item",
+                "template": "in-app 200-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 340,
+                "heightDp": 300,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 28.5,
+                "right": 292.0,
+                "bottom": 71.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest of it"
+        }
+    ]
+}

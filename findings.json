@@ -1,0 +1,208 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A very long session title that keeps going to check how the picture wraps at th…\" is cut to \"A very long session title that keeps going to check how the picture wraps at th…\"",
+            "case": {
+                "id": "androidmakers-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "androidmakers-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 40.0,
+                "top": 53.5,
+                "right": 564.0,
+                "bottom": 172.0
+            },
+            "text": "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"Thirty-two characters of time xx · A room with a thirty-char name\" is cut to \"Thirty-two characters of time xx · A room with a thirty-c…\"",
+            "case": {
+                "id": "androidmakers-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "androidmakers-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 40.0,
+                "top": 208.0,
+                "right": 564.0,
+                "bottom": 229.0
+            },
+            "text": "Thirty-two characters of time xx · A room with a thirty-char name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A speaker with a long name, Another speaker, A third speaker, And a fourth one,…\" is cut to \"A speaker with a long name, Another speaker, A third speak…\"",
+            "case": {
+                "id": "androidmakers-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "androidmakers-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 220.0,
+                "top": 244.0,
+                "right": 564.0,
+                "bottom": 286.0
+            },
+            "text": "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A very long session title that keeps going to check how the picture wraps at th…\" is cut to \"A very long session title that keeps going to check how the picture wraps at th…\"",
+            "case": {
+                "id": "confetti-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "confetti-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 40.0,
+                "top": 53.5,
+                "right": 564.0,
+                "bottom": 172.0
+            },
+            "text": "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"Thirty-two characters of time xx · A room with a thirty-char name\" is cut to \"Thirty-two characters of time xx · A room with a thirty-c…\"",
+            "case": {
+                "id": "confetti-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "confetti-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 40.0,
+                "top": 208.0,
+                "right": 564.0,
+                "bottom": 229.0
+            },
+            "text": "Thirty-two characters of time xx · A room with a thirty-char name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A speaker with a long name, Another speaker, A third speaker, And a fourth one,…\" is cut to \"A speaker with a long name, Another speaker, A third speak…\"",
+            "case": {
+                "id": "confetti-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "confetti-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 220.0,
+                "top": 244.0,
+                "right": 564.0,
+                "bottom": 286.0
+            },
+            "text": "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A very long session title that keeps going to check how the picture wraps at th…\" is cut to \"A very long session title that keeps going to check how the picture wraps at th…\"",
+            "case": {
+                "id": "devfest-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "devfest-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 40.0,
+                "top": 53.5,
+                "right": 564.0,
+                "bottom": 172.0
+            },
+            "text": "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"Thirty-two characters of time xx · A room with a thirty-char name\" is cut to \"Thirty-two characters of time xx · A room with a thirty-c…\"",
+            "case": {
+                "id": "devfest-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "devfest-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 40.0,
+                "top": 208.0,
+                "right": 564.0,
+                "bottom": 229.0
+            },
+            "text": "Thirty-two characters of time xx · A room with a thirty-char name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A speaker with a long name, Another speaker, A third speaker, And a fourth one,…\" is cut to \"A speaker with a long name, Another speaker, A third speak…\"",
+            "case": {
+                "id": "devfest-session-link/snapshot 600-600x315-315dp level-7 androidx baked:light/long",
+                "design": "devfest-session-link",
+                "template": "snapshot 600-600x315-315dp level-7 androidx baked:light",
+                "example": "long",
+                "widthDp": 600,
+                "heightDp": 315,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 220.0,
+                "top": 244.0,
+                "right": 564.0,
+                "bottom": 286.0
+            },
+            "text": "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety"
+        }
+    ]
+}

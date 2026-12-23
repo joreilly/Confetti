@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "71b38479e1d852afa9833ce2c69edd53b3bf3cff",
+    "generatedFrom": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -1357,6 +1357,13 @@
             "path": "renders/androidApp/AccountScreenPreview_Dark-a7b60242.png",
             "versions": [
                 {
+                    "blob": "d8815d1d3f2d3b54476a1a8807638056e6f6f76b",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
+                {
                     "blob": "9cb3394d2dc7f12b26a39e9ee2a560d68405d632",
                     "commit": "288390789d82507d8005d6a00673367658e4f606",
                     "date": "2026-11-07T16:19:31Z",
@@ -1378,7 +1385,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 3,
+            "observations": 4,
             "unstable": false,
             "flapCount": 1
         },
@@ -1386,6 +1393,13 @@
             "path": "renders/androidApp/AccountScreenPreview_Light-5dce728d.png",
             "versions": [
                 {
+                    "blob": "46116a8a096b77b6d84d6bcfd342fd55aef4ad1b",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
+                {
                     "blob": "0003c311f33c0619a9016216735c56fc5338fb2f",
                     "commit": "288390789d82507d8005d6a00673367658e4f606",
                     "date": "2026-11-07T16:19:31Z",
@@ -1407,7 +1421,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 3,
+            "observations": 4,
             "unstable": false,
             "flapCount": 1
         },
@@ -3223,6 +3237,13 @@
             "path": "renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png",
             "versions": [
                 {
+                    "blob": "fc17516c529c54cebc9304729b2af9f36ad9eaba",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
+                {
                     "blob": "32523f331c9cf484f1e22f01e932777198e0b31a",
                     "commit": "1df8ace7e0444d5c224a22d5f48b87b4d514e81b",
                     "date": "2026-12-23T13:44:25Z",
@@ -3314,13 +3335,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 63,
+            "observations": 64,
             "unstable": true,
             "flapCount": 52
         },
         "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
             "path": "renders/livery:android/LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
             "versions": [
+                {
+                    "blob": "9680ffbe124af50209ce6e141d3eb8b264f95369",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
                 {
                     "blob": "812694c890a0daeb9ddb8f606b4579f24eaae931",
                     "commit": "71b38479e1d852afa9833ce2c69edd53b3bf3cff",
@@ -3396,9 +3424,114 @@
                     "commits": 1
                 }
             ],
-            "observations": 16,
+            "observations": 17,
             "unstable": true,
             "flapCount": 6
+        },
+        "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionAndroidMakersPreview_Android Makers": {
+            "path": "renders/livery:android/LiverySessionAndroidMakersPreview_Android_Makers-391a671c.png",
+            "versions": [
+                {
+                    "blob": "95951b2e2824a3e5ac74bc698c3ba11a67af611e",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionConfettiPreview_Confetti": {
+            "path": "renders/livery:android/LiverySessionConfettiPreview_Confetti-fdd0689e.png",
+            "versions": [
+                {
+                    "blob": "aff84c71521063086b2d6e7073eed650030438e4",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDevFestPreview_DevFest": {
+            "path": "renders/livery:android/LiverySessionDevFestPreview_DevFest-c825bcb1.png",
+            "versions": [
+                {
+                    "blob": "90d3d73fa26b78635b74fcca0cbe84c39275ce36",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDroidconPreview_droidcon": {
+            "path": "renders/livery:android/LiverySessionDroidconPreview_droidcon-b5904ffe.png",
+            "versions": [
+                {
+                    "blob": "b08884126f2eca629b9b6bf30e25f20e8de8412b",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionFourSpeakersPreview_KotlinConf, four speakers": {
+            "path": "renders/livery:android/LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.png",
+            "versions": [
+                {
+                    "blob": "da126d967f2b0427aafa117ee390e67a5258f03b",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKeynotePreview_KotlinConf keynote": {
+            "path": "renders/livery:android/LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png",
+            "versions": [
+                {
+                    "blob": "18dc5836ed6d8fddbb992268b26c23f570fee101",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
+        },
+        "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKotlinConfPreview_KotlinConf": {
+            "path": "renders/livery:android/LiverySessionKotlinConfPreview_KotlinConf-1ea460a1.png",
+            "versions": [
+                {
+                    "blob": "874da9edb4153e5b27bd236c04d3067957c4199f",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                }
+            ],
+            "observations": 1,
+            "unstable": false,
+            "flapCount": 0
         },
         "shared/dev.johnoreilly.confetti.ui.AccountIconKt.AccountIconSignedInPreview_Signed in": {
             "path": "renders/shared/AccountIconSignedInPreview_Signed_in-69376947.png",
@@ -3581,6 +3714,13 @@
             "path": "renders/shared/AccountViewSignedOutPreview-b69ebed1.png",
             "versions": [
                 {
+                    "blob": "a7928094555005001b5c8d40cad308259d442b71",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
+                {
                     "blob": "ae7d632ce20fdb186838f36011c0eb6cbc5a3cd6",
                     "commit": "da0ead5f95138918f36342e982c9aa1d0d8a238b",
                     "date": "2026-08-31T13:57:41Z",
@@ -3588,7 +3728,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 1,
+            "observations": 2,
             "unstable": false,
             "flapCount": 0
         },
@@ -5323,6 +5463,13 @@
             "path": "renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
             "versions": [
                 {
+                    "blob": "179001e7dcc9e90a5d7397b536292f1768660f46",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
+                {
                     "blob": "dab60aca8fb22b8d51a1e75e3835bc73a29179c9",
                     "commit": "71b38479e1d852afa9833ce2c69edd53b3bf3cff",
                     "date": "2026-12-23T17:18:15Z",
@@ -5366,7 +5513,7 @@
                     "occurrences": 3
                 }
             ],
-            "observations": 18,
+            "observations": 19,
             "unstable": true,
             "flapCount": 13
         },
@@ -10374,6 +10521,13 @@
             "path": "renders/wearApp/SessionCardLoadingPreview-00105089.png",
             "versions": [
                 {
+                    "blob": "9b2485913d825660a1fe3fcbb92f783311f878fa",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
+                {
                     "blob": "bd738d6518522e4b06ed3988c98b5c24e3810361",
                     "commit": "288390789d82507d8005d6a00673367658e4f606",
                     "date": "2026-11-07T16:19:31Z",
@@ -10395,7 +10549,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 3,
+            "observations": 4,
             "unstable": false,
             "flapCount": 0
         },
@@ -10461,6 +10615,13 @@
             "path": "renders/wearApp/SocialIconPreview-d589b747.png",
             "versions": [
                 {
+                    "blob": "d8a5beb391d79f5db0e275c65841631dd5c3b08d",
+                    "commit": "d7ab414618de2c0c098bfe50c4eb8f1b1c3e7f69",
+                    "date": "2026-12-23T17:36:57Z",
+                    "sourceSha": "69efcee1",
+                    "commits": 1
+                },
+                {
                     "blob": "55512e9bc45fcca577f3e022d079f287538b7dd1",
                     "commit": "288390789d82507d8005d6a00673367658e4f606",
                     "date": "2026-11-07T16:19:31Z",
@@ -10482,7 +10643,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 3,
+            "observations": 4,
             "unstable": false,
             "flapCount": 0
         },

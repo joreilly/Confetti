@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.johnoreilly.confetti.decompose.SessionsUiState
+import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
@@ -103,4 +104,7 @@ class PreviewSwitchingComponents(
 
     @Composable
     override fun SessionHeader(header: SessionHeaderModel) = pick(header.conference).SessionHeader(header)
+
+    @Composable
+    override fun ChatItem(item: ChatItemModel) = pick(item.conference).ChatItem(item)
 }

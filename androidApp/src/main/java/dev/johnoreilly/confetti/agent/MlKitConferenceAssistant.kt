@@ -235,6 +235,7 @@ internal fun Map<String, Any?>.toToolResult(function: String): Event.ToolResult 
         "searchSessions", "getSession", "listBookmarks" -> Event.ToolResult(
             sessions = items.mapNotNull { session ->
                 Event.Session(
+                    id = session.string("id") ?: return@mapNotNull null,
                     title = session.string("title") ?: return@mapNotNull null,
                     speakers = session.maps("speakers").mapNotNull { it.string("name") },
                     tags = (session["tags"] as? List<*>).orEmpty().mapNotNull { it?.toString() },
@@ -244,6 +245,7 @@ internal fun Map<String, Any?>.toToolResult(function: String): Event.ToolResult 
         "searchSpeakers", "getSpeaker" -> Event.ToolResult(
             speakers = items.mapNotNull { speaker ->
                 Event.Speaker(
+                    id = speaker.string("id") ?: return@mapNotNull null,
                     name = speaker.string("name") ?: return@mapNotNull null,
                     sessions = speaker.maps("sessions").mapNotNull { it.string("title") },
                 )

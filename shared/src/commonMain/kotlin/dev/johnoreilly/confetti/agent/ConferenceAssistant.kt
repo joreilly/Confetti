@@ -45,10 +45,10 @@ interface ConferenceAssistant {
         ) : Event
 
         /** A session a tool found. [speakers] are names. */
-        data class Session(val title: String, val speakers: List<String>, val tags: List<String>)
+        data class Session(val id: String, val title: String, val speakers: List<String>, val tags: List<String>)
 
         /** A speaker a tool found. [sessions] are titles, empty when the tool doesn't give them. */
-        data class Speaker(val name: String, val sessions: List<String>)
+        data class Speaker(val id: String, val name: String, val sessions: List<String>)
     }
 
     sealed interface Availability {

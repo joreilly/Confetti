@@ -220,6 +220,33 @@ data class SectionCard(val title: String) : ContractData {
     override fun values(): Map<Field, Any> = mapOf(SectionContract.title to SectionContract.title.fit(title))
 }
 
+/** `confetti/chat-item@1`. */
+data class ChatItemCard(
+    val title: String,
+    val time: String? = null,
+    val detail: String? = null,
+    /** A speaker, drawn with their photo. */
+    val person: Boolean = false,
+    /** Only https binds (Livery PROTOCOL §6.1); anything else draws the design's placeholder. */
+    val photoUrl: String? = null,
+    val summary: String? = null,
+    val expanded: Boolean = false,
+) : ContractData {
+    override val contract get() = ChatItemContract
+
+    override fun values(): Map<Field, Any> = buildMap {
+        val c = ChatItemContract
+        put(c.title, c.title.fit(title))
+        putText(c.time, time)
+        putText(c.detail, detail)
+        put(c.person, person)
+        photoUrl?.takeIf { it.startsWith("https://") }?.let { put(c.photo, it) }
+        putText(c.summary, summary)
+        // Nothing to show, nothing expanded.
+        put(c.expanded, expanded && !summary.isNullOrBlank())
+    }
+}
+
 /** A session of a [NowNextCard]: its row, and its first speaker's photo. */
 data class NowNextSession(
     val title: String,

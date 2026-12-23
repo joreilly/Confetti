@@ -10,6 +10,7 @@ import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.isBreak
 import dev.johnoreilly.confetti.isService
+import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
@@ -184,6 +185,9 @@ class SduiComponents(
 
     @Composable
     override fun SessionHeader(header: SessionHeaderModel) = pick(header.conference).SessionHeader(header)
+
+    @Composable
+    override fun ChatItem(item: ChatItemModel) = pick(item.conference).ChatItem(item)
 }
 
 /**

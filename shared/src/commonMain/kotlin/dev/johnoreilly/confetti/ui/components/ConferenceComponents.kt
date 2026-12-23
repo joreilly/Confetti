@@ -114,6 +114,10 @@ interface ConferenceComponents {
      */
     @Composable
     fun SessionHeader(header: SessionHeaderModel)
+
+    /** A session or speaker an answer in the assistant's chat is about: the conference's card, small, under it. */
+    @Composable
+    fun ChatItem(item: ChatItemModel)
 }
 
 /** What a speaker page's header needs, whoever draws it. */
@@ -131,6 +135,26 @@ class SessionHeaderModel(
     val session: SessionDetails,
     /** Opens the venue map at the session's room; null where the screen can't. */
     val onRoomClick: (() -> Unit)?,
+)
+
+/** What a chat item needs, whoever draws it: a session or a speaker, and whether its summary shows. */
+class ChatItemModel(
+    val conference: String,
+    val id: String,
+    /** The session's title or the speaker's name. */
+    val title: String,
+    /** The session's time; null for a speaker. */
+    val time: String?,
+    /** The session's room, or the speaker's job title and company. */
+    val detail: String?,
+    /** A speaker, drawn with their photo ([photoUrl], or a placeholder). */
+    val isSpeaker: Boolean,
+    val photoUrl: String?,
+    /** The first paragraph of the description or bio; null leaves nothing to expand. */
+    val summary: String?,
+    val isExpanded: Boolean,
+    val onOpen: () -> Unit,
+    val onToggle: () -> Unit,
 )
 
 /** What a session card needs, whoever draws it: the talk, its state and the list's callbacks. */
@@ -214,6 +238,9 @@ open class NativeComponents : ConferenceComponents {
     @Composable
     override fun SessionHeader(header: SessionHeaderModel) =
         SessionDetailsHeader(header.session, header.onRoomClick)
+
+    @Composable
+    override fun ChatItem(item: ChatItemModel) = ChatItemCard(item)
 }
 
 /**

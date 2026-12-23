@@ -21,6 +21,7 @@ class ContractDataTest {
             sessions = List(4) { NowNextSession("Talk $it", "Hall $it", "Jane Doe", "https://example.com/$it.png") }),
         CountdownCard("KotlinConf 2026", "in 12 days"),
         VenueCard("Messe München", "Am Messesee, 81829 München"),
+        ChatItemCard("Jane Doe", "Apr 13 09:00 - 09:45", "GDE · Acme", person = true, photoUrl = "https://example.com/jane.png", summary = "Jane builds apps.", expanded = true),
     )
 
     @Test fun everyInputIsMapped() {

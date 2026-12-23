@@ -43,15 +43,18 @@ class AudienceDesignsTest {
     @Test fun aDevFestDrawsTheDevFestDesigns() {
         assertEquals("devfest-session", design(SessionContract, "devfestlyon2026"))
         assertEquals("devfest-header", design(ConferenceContract, "devfestnantes2025"))
+        assertEquals("devfest-chat-item", design(ChatItemContract, "devfestnantes2025"))
     }
 
     @Test fun androidMakersDrawsItsDesigns() {
         assertEquals("androidmakers-session", design(SessionContract, "androidmakers2026"))
         assertEquals("androidmakers-session-header", design(SessionHeaderContract, "androidmakers2026"))
+        assertEquals("androidmakers-chat-item", design(ChatItemContract, "androidmakers2026"))
     }
 
     @Test fun anyOtherConferenceDrawsTheBaseDesign() {
         assertEquals("confetti-session", design(SessionContract, "fosdem2025"))
+        assertEquals("confetti-chat-item", design(ChatItemContract, "fosdem2025"))
     }
 
     @Test fun anAppThatSendsNoFactsDrawsTheBaseDesign() {

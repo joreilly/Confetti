@@ -158,6 +158,7 @@ with `since` set to the new minor.
 | `confetti/speaker-header@1` | app | name, tagline, photo; list `socials` (label, url; up to 6) | openPhoto, openSocial (`url`) |
 | `confetti/session-header@1` | app | title, time, room, roomLink | openRoom |
 | `confetti/section@1` | app | title | none |
+| `confetti/chat-item@1` | app | title, time, detail, person, photo, summary, expanded | `open`, `toggle` |
 
 The two page headers are only the top of the session and speaker pages: the bio, description,
 tags, speakers and talks under them stay Confetti's own (long text belongs to the platform, not to
@@ -170,6 +171,13 @@ labels (`( WHO? )`, `( WHEN? )`, `( WHERE? )`) and green-framed square photos; K
 the purple outline, the gradient ring and the time pill, with kotlinconf.com's soft gradient light
 at the corners and its solid dark pills for links. A catalog without one draws Confetti's own. `openSocial` is an app action rather than `open-url`, since a
 speaker's links go to any host, and the app opens only a URL that is one of that speaker's own.
+
+**In the assistant's chat.** `confetti/chat-item@1` is a session or a speaker that an answer names,
+under the answer: the conference's own card made small (`ChatItemDesigns.kt`), so the answer still
+leads. The designs share a layout and take their surface, time and photo frame from the
+conference's session and speaker cards. The arrow (`toggle`) shows the first paragraph of the
+description or bio in place, and the rest of the card opens the page. The app keeps `expanded` and
+binds it back. A catalog without one draws Confetti's own.
 
 **On a watch.** With Livery on, the Wear app draws each conference's session cards, section
 headers and page headers from its catalog too, with Wear designs of its own: a Wear *variant* of

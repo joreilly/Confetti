@@ -53,6 +53,8 @@
     <string name="agent_send">Send</string>
     <string name="agent_restart">Restart chat</string>
     <string name="agent_suggestions">Try</string>
+    <string name="agent_show_summary">Show more about %1$s</string>
+    <string name="agent_hide_summary">Show less about %1$s</string>
     <string name="agent_follow_ups">Ask next</string>
     <string name="agent_suggestion_topic">Any talks about Compose?</string>
     <string name="agent_suggestion_day">What's on the first day?</string>

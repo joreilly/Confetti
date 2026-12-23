@@ -123,7 +123,9 @@ class DefaultConferenceComponent(
                     DefaultConferenceAgentComponent(
                         componentContext = componentContext,
                         conference = conference,
-                        userPhotoUrl = user?.photoUrl,
+                        user = user,
+                        onSessionSelected = { navigation.push(Config.SessionDetails(sessionId = it)) },
+                        onSpeakerSelected = { navigation.push(Config.SpeakerDetails(speakerId = it)) },
                     )
                 )
 

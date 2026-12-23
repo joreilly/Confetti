@@ -50,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.FilledIconButton
@@ -67,8 +66,10 @@ import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,10 +97,13 @@ import confetti.shared.generated.resources.agent_suggestion_topic
 import confetti.shared.generated.resources.agent_suggestions
 import confetti.shared.generated.resources.agent_tool_calls
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
+import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import dev.johnoreilly.confetti.ui.components.toChatItem
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
+context(components: ConferenceComponents)
 fun ConferenceAgentView(
     component: ConferenceAgentComponent,
     onCloseClick: () -> Unit,
@@ -190,6 +194,7 @@ fun ConferenceAgentView(
                             onPhotoClick = { url -> showPhotoDialogUrl = url }
                         )
                         is RenderMessage.ToolCallGroup -> ToolCallGroupBubble(renderMessage)
+                        is RenderMessage.Cards -> AnswerCards(renderMessage.cards, component)
                     }
                 }
 
@@ -267,7 +272,7 @@ fun ConferenceAgentView(
                             imeAction = ImeAction.Send,
                         ),
                         keyboardActions = KeyboardActions(onSend = { onSend() }),
-                        shape = ShapeDefaults.Large,
+                        shape = MaterialTheme.shapes.large,
                         textStyle = MaterialTheme.typography.bodyLarge,
                         colors = TextFieldDefaults.colors(
                             focusedIndicatorColor = Color.Transparent,
@@ -342,11 +347,13 @@ private fun MessageBubble(
     val isAgent = message is ConferenceAgentComponent.Message.Agent
     val isError = message is ConferenceAgentComponent.Message.Error
 
+    // The roles a conference's theme pack sets (its primary, and its card colour, which is
+    // surfaceContainerHigh), so the bubbles wear its colours like the cards under them.
     val background = when (message) {
-        is ConferenceAgentComponent.Message.User -> MaterialTheme.colorScheme.primaryContainer
-        is ConferenceAgentComponent.Message.Agent -> MaterialTheme.colorScheme.surfaceVariant
+        is ConferenceAgentComponent.Message.User -> MaterialTheme.colorScheme.primary
+        is ConferenceAgentComponent.Message.Agent -> MaterialTheme.colorScheme.surfaceContainerHigh
         is ConferenceAgentComponent.Message.System -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        is ConferenceAgentComponent.Message.ToolCall -> Color.Transparent
+        is ConferenceAgentComponent.Message.ToolCall, is ConferenceAgentComponent.Message.Cards -> Color.Transparent
         is ConferenceAgentComponent.Message.Error -> MaterialTheme.colorScheme.errorContainer
     }
 
@@ -359,7 +366,7 @@ private fun MessageBubble(
         ) {
             Box(
                 modifier = Modifier
-                    .background(background, RoundedCornerShape(12.dp))
+                    .background(background, MaterialTheme.shapes.medium)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
@@ -390,7 +397,8 @@ private fun MessageBubble(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .widthIn(max = 660.dp)
-                    .background(background, RoundedCornerShape(12.dp))
+                    .background(background, MaterialTheme.shapes.medium)
+                    .then(if (isAgent) Modifier.answerOutline() else Modifier)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 when (message) {
@@ -401,14 +409,16 @@ private fun MessageBubble(
                         Markdown(rememberMarkdownState(message.text, retainState = true))
                     is ConferenceAgentComponent.Message.Error ->
                         Text(message.text, color = MaterialTheme.colorScheme.onErrorContainer)
-                    is ConferenceAgentComponent.Message.User -> Text(message.text)
+                    is ConferenceAgentComponent.Message.User ->
+                        Text(message.text, color = MaterialTheme.colorScheme.onPrimary)
                     is ConferenceAgentComponent.Message.ToolCall ->
                         Text(
                             text = "🔧 ${message.text}",
                             color = MaterialTheme.colorScheme.outline,
                             fontStyle = FontStyle.Italic,
                         )
-                    is ConferenceAgentComponent.Message.System -> {}
+                    // Cards have no bubble (AnswerCards).
+                    is ConferenceAgentComponent.Message.System, is ConferenceAgentComponent.Message.Cards -> {}
                 }
             }
 
@@ -437,6 +447,47 @@ private fun MessageBubble(
     }
 }
 
+/**
+ * The sessions and speakers an answer is about, as small cards in the conference's look under it,
+ * lined up with the answer's bubble. Each expands in place and opens its page.
+ */
+@Composable
+context(components: ConferenceComponents)
+private fun AnswerCards(cards: ConferenceAgentComponent.Message.Cards, component: ConferenceAgentComponent) {
+    // One open at a time, so the answer stays in view.
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    fun toggle(key: String) { expanded = key.takeIf { it != expanded } }
+    Column(
+        modifier = Modifier.padding(start = AVATAR_SIZE + AVATAR_GAP).widthIn(max = 660.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        cards.sessions.forEach { session ->
+            val key = "session ${session.id}"
+            key(key) {
+                components.ChatItem(session.toChatItem(
+                    component.conference, expanded == key, { component.onSessionClicked(session.id) }, { toggle(key) },
+                ))
+            }
+        }
+        cards.speakers.forEach { speaker ->
+            val key = "speaker ${speaker.id}"
+            key(key) {
+                components.ChatItem(speaker.toChatItem(
+                    component.conference, expanded == key, { component.onSpeakerClicked(speaker.id) }, { toggle(key) },
+                ))
+            }
+        }
+    }
+}
+
+/** A hairline around an answer: some conferences' card colour is almost the page's. */
+@Composable
+private fun Modifier.answerOutline(): Modifier =
+    border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), MaterialTheme.shapes.medium)
+
+private val AVATAR_SIZE = 32.dp
+private val AVATAR_GAP = 8.dp
+
 @Composable
 private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
     var expanded by remember { mutableStateOf(false) }
@@ -446,12 +497,12 @@ private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
             .fillMaxWidth()
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
-                shape = RoundedCornerShape(8.dp)
+                shape = MaterialTheme.shapes.small
             )
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(8.dp)
+                shape = MaterialTheme.shapes.small
             )
             .clickable { expanded = !expanded }
             .padding(vertical = 4.dp)
@@ -511,7 +562,8 @@ private fun Suggestions(suggestions: List<String>, title: String, onPick: (Strin
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
+            // A title style, so it takes the conference's heading face.
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         suggestions.forEach { suggestion ->
@@ -524,6 +576,7 @@ private fun Suggestions(suggestions: List<String>, title: String, onPick: (Strin
 }
 
 private sealed interface RenderMessage {
+    data class Cards(val cards: ConferenceAgentComponent.Message.Cards) : RenderMessage
     data class Single(val message: ConferenceAgentComponent.Message) : RenderMessage
     data class ToolCallGroup(val toolCalls: List<ConferenceAgentComponent.Message.ToolCall>) : RenderMessage
 }
@@ -540,7 +593,10 @@ private fun groupMessages(messages: List<ConferenceAgentComponent.Message>): Lis
                 result.add(RenderMessage.ToolCallGroup(currentToolCalls.toList()))
                 currentToolCalls.clear()
             }
-            result.add(RenderMessage.Single(message))
+            result.add(
+                if (message is ConferenceAgentComponent.Message.Cards) RenderMessage.Cards(message)
+                else RenderMessage.Single(message)
+            )
         }
     }
     if (currentToolCalls.isNotEmpty()) {
@@ -565,7 +621,8 @@ private fun TypingBubble() {
         Spacer(Modifier.width(8.dp))
         Box(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium)
+                .answerOutline()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
             TypingIndicator()

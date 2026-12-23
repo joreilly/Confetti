@@ -6,9 +6,9 @@ import kotlin.test.assertEquals
 
 class FollowUpsTest {
 
-    private val testing = Event.Session("Compose Testing", listOf("Jane Doe"), listOf("Android", "Compose"))
-    private val previews = Event.Session("Previews at Scale", listOf("Sam Lee"), listOf("Compose", "Tooling"))
-    private val panel = Event.Session("Closing Panel", emptyList(), emptyList())
+    private val testing = Event.Session("compose-testing", "Compose Testing", listOf("Jane Doe"), listOf("Android", "Compose"))
+    private val previews = Event.Session("previews-at-scale", "Previews at Scale", listOf("Sam Lee"), listOf("Compose", "Tooling"))
+    private val panel = Event.Session("closing-panel", "Closing Panel", emptyList(), emptyList())
 
     private fun sessions(vararg sessions: Event.Session) = Event.ToolResult(sessions = sessions.toList())
     private fun speakers(vararg speakers: Event.Speaker) = Event.ToolResult(speakers = speakers.toList())
@@ -62,7 +62,7 @@ class FollowUpsTest {
         assertEquals(
             listOf("Who is Jane Doe?", "Tell me more about \"Compose Testing\"", "Who is Sam Lee?"),
             followUpPrompts(
-                listOf(speakers(Event.Speaker("Jane Doe", listOf("Compose Testing")), Event.Speaker("Sam Lee", emptyList()))),
+                listOf(speakers(Event.Speaker("jane-doe", "Jane Doe", listOf("Compose Testing")), Event.Speaker("sam-lee", "Sam Lee", emptyList()))),
                 listOf("Any speakers from Google?"),
             ),
         )
@@ -72,7 +72,7 @@ class FollowUpsTest {
     fun aSpeakersProfileOffersTheirSessions() {
         assertEquals(
             listOf("Which sessions is Jane Doe giving?"),
-            followUpPrompts(listOf(speakers(Event.Speaker("Jane Doe", emptyList()))), listOf("Who is Jane Doe?")),
+            followUpPrompts(listOf(speakers(Event.Speaker("jane-doe", "Jane Doe", emptyList()))), listOf("Who is Jane Doe?")),
         )
     }
 
@@ -96,7 +96,7 @@ class FollowUpsTest {
     @Test
     fun levelsFormatsAndLanguagesAreNotTopics() {
         val session = Event.Session(
-            "Compose Testing", emptyList(),
+            "compose-testing", "Compose Testing", emptyList(),
             listOf("Intermediate", "Lightning talk", "Office Hours", "English", "Other", "🌍 Web", "Advanced Kotlin"),
         )
         assertEquals(

@@ -2,9 +2,11 @@ version:0
 plurals|agent_tool_calls|ONE:Q2FsbGVkICUxJGQgdG9vbA==,OTHER:Q2FsbGVkICUxJGQgdG9vbHM=
 string|agent_assistant|QXNzaXN0YW50
 string|agent_follow_ups|QXNrIG5leHQ=
+string|agent_hide_summary|U2hvdyBsZXNzIGFib3V0ICUxJHM=
 string|agent_placeholder|QXNrIGFib3V0IHNlc3Npb25zIG9yIHNwZWFrZXJz4oCm
 string|agent_restart|UmVzdGFydCBjaGF0
 string|agent_send|U2VuZA==
+string|agent_show_summary|U2hvdyBtb3JlIGFib3V0ICUxJHM=
 string|agent_suggestion_day|V2hhdCdzIG9uIHRoZSBmaXJzdCBkYXk/
 string|agent_suggestion_speaker|V2hvIGlzIHNwZWFraW5nIGFib3V0IEFJPw==
 string|agent_suggestion_topic|QW55IHRhbGtzIGFib3V0IENvbXBvc2U/

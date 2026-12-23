@@ -6,6 +6,8 @@ import com.arkivanov.decompose.ComponentContext
 import com.russhwolf.settings.ExperimentalSettingsApi
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.LiveryPreview
+import dev.johnoreilly.confetti.agent.AssistantEngine
+import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,6 +39,8 @@ data class DeveloperSettings(
     val liveryForcedSeason: String? = null,
     /** Seasonal variants/themes discovered from the loaded Livery catalogs. */
     val liverySeasonalVariants: List<String> = emptyList(),
+    /** What answers the assistant's questions; null where the platform has no assistant. */
+    val assistantEngine: AssistantEngine? = null,
 )
 
 /**
@@ -87,6 +91,7 @@ interface SettingsComponent {
     fun updateUseExperimentalFeatures(value: Boolean)
     fun updateNotificationsEnabled(value: Boolean)
     fun updateForceEnableAssistant(value: Boolean)
+    fun updateAssistantEngine(value: AssistantEngine)
     fun updateSlowLiveryLoading(value: Boolean)
     fun updateLiveryEnabledOverride(value: Boolean?)
     fun updateLiveryForcedSeason(season: String?)
@@ -114,6 +119,7 @@ class DefaultSettingsComponent(
     private val coroutineScope = coroutineScope()
     private val settings = appSettings.settings
     override val applicationInfo: ApplicationInfo by inject()
+    private val hasAssistant = getKoin().getOrNull<ConferenceAssistant>() != null
     private val _liverySeasonalVariants = MutableStateFlow<List<String>>(emptyList())
 
     override val developerSettings: StateFlow<DeveloperSettings?> = appSettings.developerModeFlow().flatMapLatest { devMode ->
@@ -128,7 +134,8 @@ class DefaultSettingsComponent(
                 appSettings.forceEnableAssistantFlow,
                 appSettings.liveryDevSettingsFlow,
                 _liverySeasonalVariants,
-            ) { token, forceEnable, livery, variants ->
+                appSettings.assistantEngineFlow,
+            ) { token, forceEnable, livery, variants, engine ->
                 DeveloperSettings(
                     token = token,
                     forceEnableAssistant = forceEnable,
@@ -137,6 +144,7 @@ class DefaultSettingsComponent(
                     liveryPreview = livery.preview?.takeIf { it.isActive(Clock.System.now().toEpochMilliseconds()) },
                     liveryForcedSeason = livery.forcedSeason,
                     liverySeasonalVariants = variants,
+                    assistantEngine = engine.takeIf { hasAssistant },
                 )
             }
         }
@@ -196,6 +204,12 @@ class DefaultSettingsComponent(
         }
     }
 
+    override fun updateAssistantEngine(value: AssistantEngine) {
+        coroutineScope.launch {
+            appSettings.setAssistantEngine(value)
+        }
+    }
+
     override fun updateSlowLiveryLoading(value: Boolean) {
         coroutineScope.launch {
             appSettings.setSlowLiveryLoading(value)
@@ -246,6 +260,7 @@ class DefaultSettingsComponent(
             if (!enabled) {
                 appSettings.setExperimentalFeaturesEnabled(false)
                 appSettings.setForceEnableAssistant(false)
+                appSettings.setAssistantEngine(AssistantEngine.Default)
                 appSettings.clearLiveryDevSettings()
             }
         }

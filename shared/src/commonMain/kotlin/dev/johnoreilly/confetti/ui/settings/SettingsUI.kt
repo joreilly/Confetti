@@ -94,6 +94,7 @@ import confetti.shared.generated.resources.use_experimental_features_desc
 import dev.johnoreilly.confetti.appconfig.ApplicationInfo
 import dev.johnoreilly.confetti.decompose.ColorStyle
 import dev.johnoreilly.confetti.decompose.DarkThemeConfig
+import dev.johnoreilly.confetti.agent.AssistantEngine
 import dev.johnoreilly.confetti.decompose.DeveloperSettings
 import dev.johnoreilly.confetti.decompose.SettingsComponent
 import dev.johnoreilly.confetti.decompose.UserEditableSettings
@@ -123,6 +124,7 @@ fun SettingsUI(
         supportsNotifications = component.supportsNotifications,
         onNotificationsEnabled = component::updateNotificationsEnabled,
         onChangeForceEnableAssistant = component::updateForceEnableAssistant,
+        onChangeAssistantEngine = component::updateAssistantEngine,
         onChangeSlowLiveryLoading = component::updateSlowLiveryLoading,
         liveryRefreshStatus = liveryRefreshStatus,
         liveryActions = LiveryDeveloperActions(
@@ -149,6 +151,7 @@ fun SettingsUI(
     supportsNotifications: Boolean,
     onNotificationsEnabled: (value: Boolean) -> Unit,
     onChangeForceEnableAssistant: (value: Boolean) -> Unit,
+    onChangeAssistantEngine: (value: AssistantEngine) -> Unit = {},
     onChangeSlowLiveryLoading: (value: Boolean) -> Unit = {},
     liveryRefreshStatus: String? = null,
     liveryActions: LiveryDeveloperActions = LiveryDeveloperActions(),
@@ -410,6 +413,15 @@ fun SettingsUI(
                                             modifier = Modifier.padding(horizontal = 16.dp),
                                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                         )
+
+                                        developerSettings.assistantEngine?.let { engine ->
+                                            AssistantEngineSetting(engine, onChangeAssistantEngine)
+
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = 16.dp),
+                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                            )
+                                        }
 
                                         SwitchSettingsRow(
                                             title = "Slow Livery Loading",
@@ -786,7 +798,8 @@ fun SettingsPreviewContent() {
         onChangeDarkThemeConfig = {},
         developerSettings = DeveloperSettings(
             token = "sample-token-12345",
-            forceEnableAssistant = false
+            forceEnableAssistant = false,
+            assistantEngine = AssistantEngine.ON_DEVICE,
         ),
         applicationInfo = ApplicationInfo("1.0.0 (100)"),
         onEnableDeveloperMode = {},

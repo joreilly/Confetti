@@ -75,6 +75,7 @@ rc-players = "4.20.0"
 
 androidx-appfunctions = "1.0.0"
 mlkit-genai-agent = "1.0.0-alpha2"
+adk = "2.2.0"
 
 [libraries]
 livery-bom = { module = "ee.schimke.composeai:livery-bom", version.ref = "livery" }
@@ -95,6 +96,8 @@ rc-creation-wear-material3 = { module = "ee.schimke.composeai:rc-creation-wear-m
 rc-widget-launcher-core = { module = "ee.schimke.composeai:rc-widget-launcher-core" }
 rc-widget-creation = { module = "ee.schimke.composeai:rc-widget-creation" }
 androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
+adk-core = { module = "com.google.adk:google-adk-kotlin-core-android", version.ref = "adk" }
+adk-firebase = { module = "com.google.adk:google-adk-kotlin-firebase-android", version.ref = "adk" }
 mlkit-genai-agent = { module = "com.google.mlkit:genai-agent", version.ref = "mlkit-genai-agent" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
@@ -197,7 +200,10 @@ essenty-lifecycle = { module = "com.arkivanov.essenty:lifecycle", version.ref = 
 essenty-backhandler = { module = "com.arkivanov.essenty:back-handler", version.ref = "essenty" }
 desugar = "com.android.tools:desugar_jdk_libs:2.1.5"
 firebase-admin = { module = "com.google.firebase:firebase-admin", version = "9.12.0" }
+firebase-ai = { module = "com.google.firebase:firebase-ai" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-appcheck-debug = { module = "com.google.firebase:firebase-appcheck-debug" }
+firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
 firebase-bom = "com.google.firebase:firebase-bom:35.3.0"
 firebase-config = { module = "com.google.firebase:firebase-config" }

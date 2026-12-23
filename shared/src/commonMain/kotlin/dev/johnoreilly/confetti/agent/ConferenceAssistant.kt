@@ -7,9 +7,16 @@ import kotlinx.coroutines.flow.Flow
  * speakers using the app's own data.
  *
  * Android provides one (an on-device agent, Gemini Nano through ML Kit, whose tools are the app's
- * AppFunctions); other platforms bind none, and the app hides the assistant there.
+ * AppFunctions) and, as a developer option, a cloud one with the same tools; other platforms bind
+ * none, and the app hides the assistant there.
  */
 interface ConferenceAssistant {
+
+    /**
+     * The assistant to talk to. One that offers a choice of engines returns the chosen one here:
+     * hold on to it for a whole conversation, so that [description] stays true of what answers.
+     */
+    val current: ConferenceAssistant get() = this
 
     /** The assistant's greeting: what it can help with, and how it works. */
     val description: String

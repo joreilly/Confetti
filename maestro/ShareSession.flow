@@ -7,24 +7,25 @@ appId: ${APP_ID}
 - runFlow: Confetti.flow
 
 # KotlinConf 2026 is over, so day 1's first talk is stable. The list item merges its texts into
-# one node, hence the surrounding wildcards.
+# one node, hence the surrounding wildcards. The schedule's header never stops moving, so on CI's
+# emulator Maestro takes 5 to 15 seconds for each look at the screen: hence the long timeouts.
 - scrollUntilVisible:
-    element: ".*Building Shared UI With Compose Multiplatform\\. Part 1\\..*"
+    element: ".*Building AI Agents in Kotlin with Koog\\. Part 1\\..*"
     direction: DOWN
-    timeout: 30000
-- tapOn: ".*Building Shared UI With Compose Multiplatform\\. Part 1\\..*"
+    timeout: 120000
+- tapOn: ".*Building AI Agents in Kotlin with Koog\\. Part 1\\..*"
 
 # Share appears in the top bar once the session has loaded
 - extendedWaitUntil:
     visible: "Share session"
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: SessionDetails
 - tapOn: "Share session"
 
 # Confetti's own sheet: the session's card, and the two ways to send it
 - extendedWaitUntil:
     visible: "Share image"
-    timeout: 10000
+    timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: SessionCard
 - tapOn: "Share image"

@@ -5,11 +5,14 @@ package dev.johnoreilly.confetti.di
 import androidx.credentials.CredentialManager
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
+import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.account.SignInProcess
+import dev.johnoreilly.confetti.agent.AdkConferenceAssistant
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.MlKitConferenceAssistant
+import dev.johnoreilly.confetti.agent.SelectableConferenceAssistant
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
@@ -51,7 +54,14 @@ val appModule = module {
         WearSettingsSync(get(), get(), get())
     }
 
-    single<ConferenceAssistant> { MlKitConferenceAssistant(androidContext(), get()) }
+    single<ConferenceAssistant> {
+        SelectableConferenceAssistant(
+            engine = get<AppSettings>().assistantEngineFlow,
+            onDevice = MlKitConferenceAssistant(androidContext(), get()),
+            cloud = AdkConferenceAssistant(androidContext(), get()),
+            scope = get(),
+        )
+    }
 
     single<SignInProcess> {
         SignInProcess(

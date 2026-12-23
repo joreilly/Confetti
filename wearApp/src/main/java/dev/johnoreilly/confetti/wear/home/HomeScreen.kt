@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.wear.home
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -168,6 +170,7 @@ private fun TransformingLazyColumnScope.titleSection(
         is QueryResult.Success, QueryResult.Loading -> {
             item {
                 val success = uiState as? QueryResult.Success
+                val loading = stringResource(R.string.loading)
                 val conferenceTheme = conferenceThemeFor(success?.result?.conference)
                 ListHeader(
                     modifier = Modifier
@@ -203,6 +206,7 @@ private fun TransformingLazyColumnScope.titleSection(
                         Text(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .then(if (success == null) Modifier.clearAndSetSemantics { contentDescription = loading } else Modifier)
                                 .placeholderShimmer(placeholderState)
                                 .placeholder(placeholderState),
                             text = success?.result?.conferenceName ?: " \n ",

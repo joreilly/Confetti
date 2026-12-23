@@ -141,7 +141,7 @@ fun ConfettiSession() {
         }
         RemoteBox(
             // Hidden where the app has no bookmarks (a TV display).
-            modifier = RemoteModifier.visibility(flag { bookmarkable }.visibleIf()).padding(8.rdp).size(40.rdp, 40.rdp).clickable(action { bookmark }),
+            modifier = RemoteModifier.visibility(flag { bookmarkable }.visibleIf()).padding(8.rdp).size(40.rdp, 40.rdp).bookmarkAction(action { bookmark }, bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("★".rs, "☆".rs), bookmarked.select(c.primary, c.muted), size = 22)

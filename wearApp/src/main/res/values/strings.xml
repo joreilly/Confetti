@@ -56,4 +56,5 @@
     <string name="complication_now_next_label">Next session slot</string>
     <string name="complication_countdown_label">Days to conference</string>
     <string name="complication_venue_label">Venue directions</string>
+    <string name="loading">Loading…</string>
 </resources>

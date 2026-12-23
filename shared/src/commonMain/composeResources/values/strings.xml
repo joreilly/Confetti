@@ -46,6 +46,7 @@
     <string name="sign_in_google">Sign in with Google</string>
     <string name="sign_out">Sign out</string>
     <string name="sign_in_lowercase">Sign in</string>
+    <string name="not_signed_in">Not signed in</string>
     <string name="switch_conference">Switch Conference</string>
     <string name="recommendations">Recommendations</string>
     <string name="agent_assistant">Assistant</string>

@@ -126,7 +126,8 @@ fun KotlinConfKeynoteSession() {
                 Label(input(C.time), onBrand, size = 13, weight = FontWeight.SemiBold, modifier = RemoteModifier.weight(1f.rf))
             }
             Label(input(C.title), onBrand, size = 22, weight = FontWeight.Black, maxLines = 6)
-            SpeakerLinks(onBrand, size = 15, weight = FontWeight.SemiBold)
+            // Clear of the room below, which would cover the bottom of the names' touch targets.
+            SpeakerLinks(onBrand, size = 15, weight = FontWeight.SemiBold, modifier = RemoteModifier.padding(bottom = 8.rdp))
             Label(input(C.room), onBrand, size = 13, weight = FontWeight.Medium)
         }
         RemoteBox(
@@ -137,7 +138,7 @@ fun KotlinConfKeynoteSession() {
                 .clip(RemoteCircleShape)
                 .background(bookmarked.select(onBrand, onBrand.copy(alpha = 0.2f.rf)))
                 .border(1.5f.rdp, onBrand, RemoteCircleShape)
-                .clickable(emit(C.bookmark)),
+                .bookmarkAction(emit(C.bookmark), bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("♥".rs, "♡".rs), bookmarked.select(c.primary, onBrand), size = 18)
@@ -272,7 +273,7 @@ fun KotlinConfSession(
                 .clip(RemoteCircleShape)
                 .background(bookmarked.select(c.primary, c.surface))
                 .border(1.5f.rdp, c.primary, RemoteCircleShape)
-                .clickable(emit(C.bookmark)),
+                .bookmarkAction(emit(C.bookmark), bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("♥".rs, "♡".rs), bookmarked.select(c.onPrimary, c.onSurface), size = 18)

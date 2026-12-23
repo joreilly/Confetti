@@ -161,7 +161,7 @@ fun AndroidMakersSession() {
             Chip(text { tag }, tint(AndroidMakersLook.tertiary, 0.14f), c.tertiary, corner = 6, modifier = RemoteModifier.padding(top = 2.rdp))
         }
         RemoteBox(
-            modifier = RemoteModifier.padding(top = 4.rdp, end = 4.rdp).size(44.rdp, 44.rdp).clickable(action { bookmark }),
+            modifier = RemoteModifier.padding(top = 4.rdp, end = 4.rdp).size(44.rdp, 44.rdp).bookmarkAction(action { bookmark }, bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("♥".rs, "♡".rs), bookmarked.select(c.primary, c.muted), size = 22)

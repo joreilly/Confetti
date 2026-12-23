@@ -202,7 +202,7 @@ fun ConfettiHalloweenSession() {
             Chip(text { tag }, c.secondary.copy(alpha = 0.18f.rf), c.secondary, corner = 4)
         }
         RemoteBox(
-            modifier = RemoteModifier.visibility(flag { bookmarkable }.visibleIf()).padding(8.rdp).size(40.rdp, 40.rdp).clickable(action { bookmark }),
+            modifier = RemoteModifier.visibility(flag { bookmarkable }.visibleIf()).padding(8.rdp).size(40.rdp, 40.rdp).bookmarkAction(action { bookmark }, bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("🎃".rs, "☆".rs), bookmarked.select(c.primary, c.muted), size = 20)

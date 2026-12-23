@@ -35,6 +35,7 @@
     <string name="sign_in_google">Se connecter avec Google</string>
     <string name="sign_out">Déconnexion</string>
     <string name="sign_in_lowercase">Connexion</string>
+    <string name="not_signed_in">Non connecté</string>
     <string name="switch_conference">Changer de conférence</string>
     <string name="recommendations">Recommandations</string>
     <string name="install_wear">Installer l\'app sur WearOS</string>

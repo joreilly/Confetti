@@ -2,6 +2,8 @@
 
 package dev.johnoreilly.confetti.wear.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -132,7 +134,7 @@ private fun NativeSessionCard(
             )
         }
 
-        if (addBookmark == null || removeBookmark == null) {
+        if (session == null || addBookmark == null || removeBookmark == null) {
             sessionCard()
         } else {
             SwipeToReveal(
@@ -175,9 +177,12 @@ private fun SessionCardContent(
     timeDisplay: @Composable () -> Unit,
     transformation: SurfaceTransformation? = null,
 ) {
+    val loading = stringResource(R.string.loading)
     TitleCard(
         modifier = modifier
             .fillMaxWidth()
+            // Nothing to open yet: a screen reader hears that it is loading, not an unnamed button.
+            .then(if (session == null) Modifier.clearAndSetSemantics { contentDescription = loading } else Modifier)
             .placeholderShimmer(placeholderState),
         transformation = transformation,
         onClick = {

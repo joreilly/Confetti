@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.ui.speakers
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
@@ -189,7 +191,7 @@ fun SpeakerDetailsHeader(
     ) {
         SubcomposeAsyncImage(
             model = speaker.avatarUrl(),
-            contentDescription = speaker.name,
+            contentDescription = null, // On the modifier, so it is there while loading or failed too.
             loading = {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
@@ -199,7 +201,7 @@ fun SpeakerDetailsHeader(
             error = {
                 Icon(
                     imageVector = ConfettiIcons.Person,
-                    contentDescription = speaker.name,
+                    contentDescription = null,
                     modifier = Modifier
                         .size(200.dp)
                         .clip(CircleShape),
@@ -210,7 +212,8 @@ fun SpeakerDetailsHeader(
             modifier = Modifier
                 .size(200.dp)
                 .clip(CircleShape)
-                .clickable { onPhotoClick() }
+                .clickable(onClickLabel = "View full screen", onClick = onPhotoClick)
+                .semantics { contentDescription = "Photo of ${speaker.name}" }
         )
 
         Spacer(modifier = Modifier.size(16.dp))

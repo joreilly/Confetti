@@ -46,4 +46,5 @@
     <string name="widget_now_next_label">En cours et à venir</string>
     <string name="widget_now_next_description">Utilisez les flèches pour parcourir les sessions de la journée</string>
     <string name="complication_now_next_label">Prochain créneau</string>
+    <string name="loading">Chargement…</string>
 </resources>

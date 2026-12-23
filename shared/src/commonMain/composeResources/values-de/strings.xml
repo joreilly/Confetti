@@ -34,6 +34,7 @@
     <string name="sign_in_google">Mit Google anmelden</string>
     <string name="sign_out">Abmelden</string>
     <string name="sign_in_lowercase">Anmelden</string>
+    <string name="not_signed_in">Nicht angemeldet</string>
     <string name="switch_conference">Konferenz wechseln</string>
     <string name="recommendations">Empfehlungen</string>
     <string name="install_wear">Auf Wear installieren</string>

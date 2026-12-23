@@ -165,7 +165,7 @@ fun DevFestSession() {
             Chip(text { tag }, tint(DevFestLook.tertiary, 0.14f), c.tertiary, corner = 50, modifier = RemoteModifier.padding(top = 2.rdp))
         }
         RemoteBox(
-            modifier = RemoteModifier.padding(end = 4.rdp).size(44.rdp, 44.rdp).clickable(action { bookmark }),
+            modifier = RemoteModifier.padding(end = 4.rdp).size(44.rdp, 44.rdp).bookmarkAction(action { bookmark }, bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("★".rs, "☆".rs), bookmarked.select(Yellow, c.muted), size = 22)

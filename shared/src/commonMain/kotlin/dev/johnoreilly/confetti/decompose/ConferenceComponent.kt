@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.decompose
 
+import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -26,6 +27,12 @@ interface ConferenceComponent : BackHandlerOwner {
     fun onBackClicked()
     fun onBackClicked(toIndex: Int)
 
+    /** Calls [observer] with the page shown, now and each time it changes. */
+    fun observePage(observer: (ConferencePage) -> Unit): Cancellation
+
+    /** Goes to [page]: back to it when it is under the current one, or on to it. */
+    fun showPage(page: ConferencePage)
+
     sealed class Child {
         class Home(val component: HomeComponent) : Child()
         class SessionDetails(val component: SessionDetailsComponent) : Child()
@@ -46,23 +53,18 @@ class DefaultConferenceComponent(
     private val onSignOut: () -> Unit,
     private val onSignIn: () -> Unit,
     private val settingsComponent: SettingsComponent?,
-    initialSessionId: String? = null,
-    private val initialTab: HomeTab = HomeTab.Sessions,
+    initialPage: ConferencePage = ConferencePage.Home(),
 ) : ConferenceComponent, ComponentContext by componentContext {
 
     private val navigation = StackNavigation<Config>()
-
+    private val initialTab = (initialPage as? ConferencePage.Home)?.tab ?: HomeTab.Sessions
 
     override val stack: Value<ChildStack<*, Child>> =
         childStack(
             source = navigation,
             serializer = Config.serializer(),
             initialStack = {
-                if (initialSessionId != null) {
-                    listOf(Config.Home, Config.SessionDetails(sessionId = initialSessionId))
-                } else {
-                    listOf(Config.Home)
-                }
+                listOf(Config.Home, initialPage.toConfig()).distinct()
             },
             handleBackButton = true,
             childFactory = ::child,
@@ -156,6 +158,53 @@ class DefaultConferenceComponent(
 
     override fun onBackClicked(toIndex: Int) {
         navigation.navigate { it.take(toIndex + 1) }
+    }
+
+    override fun observePage(observer: (ConferencePage) -> Unit): Cancellation =
+        stack.observeActive { active ->
+            val config = active.configuration as Config
+            when (val child = active.instance) {
+                is Child.Home -> child.component.stack.subscribe {
+                    observer(ConferencePage.Home(child.component.currentTab()))
+                }
+                else -> {
+                    observer(config.toPage())
+                    null
+                }
+            }
+        }
+
+    override fun showPage(page: ConferencePage) {
+        if (page is ConferencePage.Home) {
+            // The tab first: while a page covers it, only the move back to it is seen as a change.
+            val home = stack.value.items.firstNotNullOfOrNull { (it.instance as? Child.Home)?.component }
+            if (home != null && home.currentTab() != page.tab) home.showTab(page.tab)
+        }
+        val config = page.toConfig()
+        navigation.navigate { stack ->
+            val index = stack.indexOf(config)
+            if (index >= 0) stack.take(index + 1) else stack + config
+        }
+    }
+
+    private fun ConferencePage.toConfig(): Config = when (this) {
+        is ConferencePage.Home -> Config.Home
+        is ConferencePage.Session -> Config.SessionDetails(sessionId = id)
+        is ConferencePage.Speaker -> Config.SpeakerDetails(speakerId = id)
+        ConferencePage.Settings -> Config.Settings
+        ConferencePage.Assistant -> Config.Agent
+        ConferencePage.Venue -> Config.Venue
+        ConferencePage.Search -> Config.Search
+    }
+
+    private fun Config.toPage(): ConferencePage = when (this) {
+        Config.Home -> ConferencePage.Home()
+        is Config.SessionDetails -> ConferencePage.Session(sessionId)
+        is Config.SpeakerDetails -> ConferencePage.Speaker(speakerId)
+        Config.Settings -> ConferencePage.Settings
+        Config.Agent -> ConferencePage.Assistant
+        Config.Venue -> ConferencePage.Venue
+        Config.Search -> ConferencePage.Search
     }
 
     @Serializable

@@ -44,9 +44,10 @@ fun main() {
         DefaultAppComponent(
             componentContext = DefaultComponentContext(lifecycle),
             onSignOut = {},
-            onSignIn = {}
+            onSignIn = {},
+            initialRoute = BrowserAddress.current(),
         )
-
+    BrowserAddress(appComponent).start()
 
     ComposeViewport(content = {
             MaterialTheme {

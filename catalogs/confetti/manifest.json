@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1797966613643,
-    "generatedAtEpochMs": 1797966613643,
-    "expiresAtEpochMs": 1800558613643,
+    "serial": 1798024194073,
+    "generatedAtEpochMs": 1798024194073,
+    "expiresAtEpochMs": 1800616194073,
     "minClient": 9,
     "contracts": [
         {
@@ -75,6 +75,106 @@
                     "title": "Registration and badge pickup, with breakfast at the door xx",
                     "room": "Room with a long name x",
                     "time": "07:30 – 09:00"
+                }
+            }
+        },
+        {
+            "id": "confetti/chat-item",
+            "major": 1,
+            "title": "Chat item",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120,
+                    "description": "a session's title or a speaker's name"
+                },
+                "time": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "description": "a session's time, already formatted, e.g. Apr 13 14:00 - 14:40; blank for a speaker"
+                },
+                "detail": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "a session's room, or a speaker's job title and company"
+                },
+                "person": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "a speaker: draw the photo"
+                },
+                "photo": {
+                    "type": "image",
+                    "description": "a speaker's photo"
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "description": "the first paragraph of the session's description or the speaker's bio; blank: nothing to expand"
+                },
+                "expanded": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "the summary is showing"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-chat-item",
+                    "description": "the session's or speaker's page"
+                },
+                "toggle": {
+                    "kind": "app:toggle-chat-item",
+                    "description": "show or hide the summary"
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Oct 29 10:30 - 11:10",
+                    "detail": "Hall 1",
+                    "summary": "One layout for phones, foldables and tablets: how the adaptive APIs choose panes, and what to do when they choose wrong.",
+                    "expanded": true
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "May 21 09:00 - 09:45",
+                    "detail": "Auditorium",
+                    "summary": "The language features that are now stable, the ones to try next, and what the compiler does faster.",
+                    "expanded": true
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "time": "Oct 15 14:00 - 14:40",
+                    "detail": "Amphi A",
+                    "summary": "From a first prompt to a feature people use every day, with the parts that were harder than they looked.",
+                    "expanded": true
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Apr 9 11:00 - 11:40",
+                    "detail": "Moebius",
+                    "summary": "Insets, keyboards and cutouts: what the framework does for you now, and what is still yours to do.",
+                    "expanded": true
+                },
+                "speaker": {
+                    "title": "Jane Doe",
+                    "detail": "Android GDE · Acme",
+                    "person": true,
+                    "summary": "Jane builds design systems and writes about Compose."
+                },
+                "no-summary": {
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Oct 29 10:30 - 11:10",
+                    "detail": "Hall 1"
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest of it",
+                    "time": "Sep 21 14:50 - 15:05",
+                    "detail": "A room with a name so long that the line has to be cut before the arrow",
+                    "summary": "A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. It ends here.",
+                    "expanded": true
                 }
             }
         },
@@ -1029,6 +1129,27 @@
             ]
         },
         {
+            "id": "androidmakers-chat-item",
+            "contract": "confetti/chat-item@1",
+            "title": "Android Makers chat item",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
             "id": "androidmakers-header",
             "contract": "confetti/conference@1",
             "title": "Android Makers header",
@@ -1214,6 +1335,19 @@
             "id": "confetti-break",
             "contract": "confetti/break@1",
             "title": "Confetti break",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-chat-item",
+            "contract": "confetti/chat-item@1",
+            "title": "Confetti chat item",
             "author": "confetti",
             "tags": {
                 "series": "confetti"
@@ -1529,6 +1663,27 @@
             ]
         },
         {
+            "id": "devfest-chat-item",
+            "contract": "confetti/chat-item@1",
+            "title": "DevFest chat item",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
             "id": "devfest-header",
             "contract": "confetti/conference@1",
             "title": "DevFest header",
@@ -1726,6 +1881,42 @@
                 "live",
                 "time",
                 "room"
+            ]
+        },
+        {
+            "sha256": "3d335ca5545d3e5d76f700d7deb002b081f412a401d6d29eb6d92001c9588c90",
+            "bytes": 3187,
+            "designId": "androidmakers-chat-item",
+            "contract": "confetti/chat-item@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 200
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title",
+                "time",
+                "detail",
+                "summary",
+                "expanded",
+                "person",
+                "photo"
+            ],
+            "emits": [
+                "open",
+                "toggle"
             ]
         },
         {
@@ -2128,6 +2319,42 @@
                 "live",
                 "time",
                 "room"
+            ]
+        },
+        {
+            "sha256": "1020f765657ce247033156ffd9b64f3ad93a140072d89d6de2559abfc7a03047",
+            "bytes": 2941,
+            "designId": "confetti-chat-item",
+            "contract": "confetti/chat-item@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 200
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title",
+                "time",
+                "detail",
+                "summary",
+                "expanded",
+                "person",
+                "photo"
+            ],
+            "emits": [
+                "open",
+                "toggle"
             ]
         },
         {
@@ -3031,6 +3258,42 @@
                 "live",
                 "time",
                 "room"
+            ]
+        },
+        {
+            "sha256": "385e5ee0f61561a781b84421f2673e5abbf1c12a636180ab3907ff559910aa7f",
+            "bytes": 3809,
+            "designId": "devfest-chat-item",
+            "contract": "confetti/chat-item@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 200
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title",
+                "time",
+                "detail",
+                "summary",
+                "expanded",
+                "person",
+                "photo"
+            ],
+            "emits": [
+                "open",
+                "toggle"
             ]
         },
         {

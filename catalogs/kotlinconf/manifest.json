@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1797966613707,
-    "generatedAtEpochMs": 1797966613707,
-    "expiresAtEpochMs": 1800558613707,
+    "serial": 1798024194708,
+    "generatedAtEpochMs": 1798024194708,
+    "expiresAtEpochMs": 1800616194708,
     "minClient": 8,
     "contracts": [
         {
@@ -75,6 +75,106 @@
                     "title": "Registration and badge pickup, with breakfast at the door xx",
                     "room": "Room with a long name x",
                     "time": "07:30 – 09:00"
+                }
+            }
+        },
+        {
+            "id": "confetti/chat-item",
+            "major": 1,
+            "title": "Chat item",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120,
+                    "description": "a session's title or a speaker's name"
+                },
+                "time": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "description": "a session's time, already formatted, e.g. Apr 13 14:00 - 14:40; blank for a speaker"
+                },
+                "detail": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "a session's room, or a speaker's job title and company"
+                },
+                "person": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "a speaker: draw the photo"
+                },
+                "photo": {
+                    "type": "image",
+                    "description": "a speaker's photo"
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "description": "the first paragraph of the session's description or the speaker's bio; blank: nothing to expand"
+                },
+                "expanded": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "the summary is showing"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-chat-item",
+                    "description": "the session's or speaker's page"
+                },
+                "toggle": {
+                    "kind": "app:toggle-chat-item",
+                    "description": "show or hide the summary"
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Oct 29 10:30 - 11:10",
+                    "detail": "Hall 1",
+                    "summary": "One layout for phones, foldables and tablets: how the adaptive APIs choose panes, and what to do when they choose wrong.",
+                    "expanded": true
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "May 21 09:00 - 09:45",
+                    "detail": "Auditorium",
+                    "summary": "The language features that are now stable, the ones to try next, and what the compiler does faster.",
+                    "expanded": true
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "time": "Oct 15 14:00 - 14:40",
+                    "detail": "Amphi A",
+                    "summary": "From a first prompt to a feature people use every day, with the parts that were harder than they looked.",
+                    "expanded": true
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Apr 9 11:00 - 11:40",
+                    "detail": "Moebius",
+                    "summary": "Insets, keyboards and cutouts: what the framework does for you now, and what is still yours to do.",
+                    "expanded": true
+                },
+                "speaker": {
+                    "title": "Jane Doe",
+                    "detail": "Android GDE · Acme",
+                    "person": true,
+                    "summary": "Jane builds design systems and writes about Compose."
+                },
+                "no-summary": {
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Oct 29 10:30 - 11:10",
+                    "detail": "Hall 1"
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest of it",
+                    "time": "Sep 21 14:50 - 15:05",
+                    "detail": "A room with a name so long that the line has to be cut before the arrow",
+                    "summary": "A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. It ends here.",
+                    "expanded": true
                 }
             }
         },
@@ -1021,6 +1121,19 @@
             ]
         },
         {
+            "id": "kotlinconf-chat-item",
+            "contract": "confetti/chat-item@1",
+            "title": "KotlinConf chat item",
+            "author": "confetti",
+            "tags": {
+                "series": "kotlinconf"
+            },
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
+        },
+        {
             "id": "kotlinconf-countdown",
             "contract": "confetti/countdown@1",
             "title": "KotlinConf countdown",
@@ -1330,6 +1443,51 @@
                 "live",
                 "time",
                 "room"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "435a46c6ecd1fe79413851928b4e556eba33d8872cec5d30d10a5b672387723c",
+            "bytes": 3428,
+            "designId": "kotlinconf-chat-item",
+            "contract": "confetti/chat-item@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 200
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title",
+                "time",
+                "detail",
+                "summary",
+                "expanded",
+                "person",
+                "photo"
+            ],
+            "emits": [
+                "open",
+                "toggle"
             ],
             "assets": [
                 "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",

@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti
 
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.coroutines.FlowSettings
+import dev.johnoreilly.confetti.agent.AssistantEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -81,6 +82,14 @@ class AppSettings(val settings: FlowSettings) {
         settings.putBoolean(FORCE_ENABLE_ASSISTANT, value)
     }
 
+    val assistantEngineFlow: Flow<AssistantEngine> = settings
+        .getStringFlow(ASSISTANT_ENGINE, AssistantEngine.Default.name)
+        .map { AssistantEngine.fromString(it) }
+
+    suspend fun setAssistantEngine(value: AssistantEngine) {
+        settings.putString(ASSISTANT_ENGINE, value.name)
+    }
+
     /** All Livery developer options stored together in one row, read in a single subscription. */
     val liveryDevSettingsFlow: Flow<LiveryDevSettings> = settings
         .getStringFlow(LIVERY_DEV_SETTINGS, "")
@@ -136,6 +145,7 @@ class AppSettings(val settings: FlowSettings) {
         const val CONFERENCE_NOT_SET = ""
         const val ONBOARDING_COMPLETED = "onboarding_completed"
         const val FORCE_ENABLE_ASSISTANT = "force_enable_assistant"
+        const val ASSISTANT_ENGINE = "assistant_engine"
         const val LIVERY_DEV_SETTINGS = "livery_dev_settings"
         const val SELECTED_TRACKS_PREFIX = "selected_tracks_"
         private const val SELECTED_TRACKS_SEPARATOR = "\n"

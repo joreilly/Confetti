@@ -135,7 +135,10 @@ android {
             excludes += listOf(
                 "/META-INF/AL2.0",
                 "/META-INF/LGPL2.1",
-                "/META-INF/versions/**"
+                "/META-INF/versions/**",
+                // Several of ADK's dependencies ship these.
+                "/META-INF/INDEX.LIST",
+                "/META-INF/DEPENDENCIES",
             )
         }
     }
@@ -211,6 +214,13 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.appfunctions)
     implementation(libs.mlkit.genai.agent)
+    // kxml2 carries its own org.xmlpull classes, which Android has too, and R8 refuses the second
+    // copy. ADK only uses it to describe tools as XML in a prompt, which nothing here does.
+    val excludeXmlParser = Action<ExternalModuleDependency> {
+        exclude(group = "net.sf.kxml", module = "kxml2")
+    }
+    implementation(libs.adk.core, excludeXmlParser)
+    implementation(libs.adk.firebase, excludeXmlParser)
     ksp(libs.androidx.appfunctions.compiler)
 
     implementation(libs.horologist.datalayer)
@@ -223,6 +233,7 @@ dependencies {
         exclude(group = "com.google.firebase", module = "protolite-well-known-types")
     }
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
     implementation(libs.firebase.crashlytics, excludeCrashlyticsConflicts)
     implementation(libs.firebase.analytics, excludeCrashlyticsConflicts)
     implementation(libs.firebase.performance, excludeCrashlyticsConflicts)

@@ -70,7 +70,7 @@ class DefaultConferenceAgentComponent(
     private val onSpeakerSelected: (id: String) -> Unit,
 ) : ConferenceAgentComponent, KoinComponent, ComponentContext by componentContext {
 
-    private val assistant: ConferenceAssistant? = getKoin().getOrNull()
+    private val assistant: ConferenceAssistant? = getKoin().getOrNull<ConferenceAssistant>()?.current
     private val repository: ConfettiRepository by inject()
     private val coroutineScope = coroutineScope()
 

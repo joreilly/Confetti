@@ -8,7 +8,9 @@ name: Publish simulator build
 # why PR code never runs in the job that holds the publishing token.
 on:
   pull_request:
-    types: [opened]
+    # Pushes too, so a PR opened before this workflow gets the checkbox with its next push. A PR that
+    # already has the comment keeps it as it is.
+    types: [opened, reopened, synchronize]
   issue_comment:
     types: [created, edited]
   workflow_dispatch:

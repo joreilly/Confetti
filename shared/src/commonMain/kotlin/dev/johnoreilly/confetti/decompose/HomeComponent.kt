@@ -198,7 +198,7 @@ class DefaultHomeComponent(
         val forceEnable = appSettings.settings.getBoolean(AppSettings.FORCE_ENABLE_ASSISTANT, false)
         if (forceEnable) return true
         val assistant = getKoin().getOrNull<ConferenceAssistant>() ?: return false
-        return assistant.availability() == ConferenceAssistant.Availability.Available
+        return assistant.availability() !is ConferenceAssistant.Availability.Unavailable
     }
 
     override fun onSessionsTabClicked() {

@@ -55,6 +55,10 @@
     <string name="agent_suggestions">Try</string>
     <string name="agent_show_summary">Show more about %1$s</string>
     <string name="agent_hide_summary">Show less about %1$s</string>
+    <string name="agent_download_about">Answers come from a model that runs on this device: your questions stay here. It has to be downloaded once: it is several GB, and needs plenty of free disk space.</string>
+    <string name="agent_download">Download the model</string>
+    <string name="agent_downloading">Downloading the model: %1$d%</string>
+    <string name="agent_download_failed">The model couldn't be downloaded. Check the free space on this device and the connection.</string>
     <string name="agent_follow_ups">Ask next</string>
     <string name="agent_suggestion_topic">Any talks about Compose?</string>
     <string name="agent_suggestion_day">What's on the first day?</string>

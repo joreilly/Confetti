@@ -22,8 +22,8 @@ internal data class CardChoice(
  */
 internal fun chooseCards(results: List<Event.ToolResult>, answer: String): CardChoice {
     val said = answer.words()
-    val sessions = results.flatMap { it.sessions }.distinctBy { it.id }.filter { said.names(it.title) }
-    val speakers = results.flatMap { it.speakers }.distinctBy { it.id }.filter { said.names(it.name) }
+    val sessions = results.flatMap { it.sessions }.distinctBy { it.id }.filter { said.namesWords(it.title) }
+    val speakers = results.flatMap { it.speakers }.distinctBy { it.id }.filter { said.namesWords(it.name) }
     if (sessions.isNotEmpty() || speakers.isNotEmpty()) return cardChoice(sessions, speakers)
     val last = results.lastOrNull()?.takeIf { it.sessions.size + it.speakers.size == 1 } ?: return CardChoice()
     return cardChoice(last.sessions, last.speakers)
@@ -36,7 +36,10 @@ private fun cardChoice(sessions: List<Event.Session>, speakers: List<Event.Speak
 private fun String.words(): String =
     lowercase().split(NOT_WORDS).filter { it.isNotEmpty() }.joinToString(" ", prefix = " ", postfix = " ")
 
-private fun String.names(name: String): Boolean = name.words().let { it.isNotBlank() && it in this }
+private fun String.namesWords(name: String): Boolean = name.words().let { it.isNotBlank() && it in this }
+
+/** Whether this text has [name]'s words in it, together and in order. */
+internal fun String.names(name: String): Boolean = words().namesWords(name)
 
 private val NOT_WORDS = Regex("[^\\p{L}\\p{N}]+")
 

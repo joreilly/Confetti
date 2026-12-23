@@ -33,6 +33,16 @@ kotlin {
                 implementation(projects.shared)
             }
         }
+        wasmJsMain {
+            dependencies {
+                // The assistant's cards: A2UI, drawn with Confetti's Livery designs (a2ui-cards.mjs).
+                implementation(npm("@yschimke/livery-a2ui", libs.versions.livery.get()))
+                // The versions livery-a2ui pins, imported directly by a2ui-cards.mjs: another copy
+                // would register A2UI's elements twice.
+                implementation(npm("@a2ui/lit", "0.15.0"))
+                implementation(npm("@a2ui/web_core", "0.15.0"))
+            }
+        }
     }
 }
 

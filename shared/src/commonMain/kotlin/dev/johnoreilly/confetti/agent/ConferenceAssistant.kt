@@ -1,13 +1,15 @@
 package dev.johnoreilly.confetti.agent
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * A conference assistant: an agent that answers questions about a conference's sessions and
  * speakers using the app's own data.
  *
  * Android provides one (an on-device agent, Gemini Nano through ML Kit, whose tools are the app's
- * AppFunctions) and, as a developer option, a cloud one with the same tools; other platforms bind
+ * AppFunctions) and, as a developer option, a cloud one with the same tools; the web app provides
+ * one where the browser has a model built in ([PromptConferenceAssistant]); other platforms bind
  * none, and the app hides the assistant there.
  */
 interface ConferenceAssistant {
@@ -18,6 +20,9 @@ interface ConferenceAssistant {
      */
     val current: ConferenceAssistant get() = this
 
+    /** Whether [current] follows the [AssistantEngine] chosen in the developer settings. */
+    val offersEngines: Boolean get() = false
+
     /** The assistant's greeting: what it can help with, and how it works. */
     val description: String
 
@@ -26,6 +31,13 @@ interface ConferenceAssistant {
      * for the on-device model to download.
      */
     suspend fun availability(): Availability
+
+    /**
+     * Downloads the model when [availability] is [Availability.NeedsDownload], giving the share done
+     * (0 to 1); completes once the assistant can answer, and fails if it can't. Call it in answer to
+     * a tap: a browser refuses otherwise.
+     */
+    fun download(): Flow<Float> = emptyFlow()
 
     /** Starts a conversation about [conference]; close it when done with it. */
     fun startChat(conference: String): Chat
@@ -60,6 +72,9 @@ interface ConferenceAssistant {
 
     sealed interface Availability {
         data object Available : Availability
+
+        /** It can run here once its model, which is large, is downloaded: ask first, then [download]. */
+        data object NeedsDownload : Availability
         data class Unavailable(val reason: String) : Availability
     }
 }

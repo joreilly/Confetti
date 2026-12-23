@@ -1,15 +1,16 @@
-package dev.johnoreilly.confetti.functions
+package dev.johnoreilly.confetti.agent
 
 /**
- * Keyword ranking for the search AppFunctions. Small on-device models (Gemini Nano, through the
- * ML Kit agent) can't take a whole conference's sessions in one tool response, so the functions
- * rank by the words of the query and return only the best few.
+ * Keyword ranking for what the assistant looks up: Android's search AppFunctions, and
+ * [PromptConferenceAssistant]. Small on-device models (Gemini Nano, on Android and in Chrome) can't
+ * take a whole conference's sessions at once, so sessions are ranked by the words of the query and
+ * only the best few are returned.
  *
  * Each query word that appears at the start of a word in a field scores that field's weight; an
  * item that matches no word scores nothing and is dropped. Ties keep the input order (sessions come
  * in time order), so the earliest of equally good matches comes first.
  */
-internal fun <T> List<T>.rankByQuery(query: String, fields: (T) -> List<WeightedText>): List<T> {
+fun <T> List<T>.rankByQuery(query: String, fields: (T) -> List<WeightedText>): List<T> {
     val terms = queryTerms(query)
     if (terms.isEmpty()) return this
     val patterns = terms.map { Regex("\\b${Regex.escape(it)}", RegexOption.IGNORE_CASE) }
@@ -23,9 +24,9 @@ internal fun <T> List<T>.rankByQuery(query: String, fields: (T) -> List<Weighted
         .map { it.first }
 }
 
-internal data class WeightedText(val text: String?, val weight: Int)
+data class WeightedText(val text: String?, val weight: Int)
 
-internal infix fun String?.weighted(weight: Int) = WeightedText(this, weight)
+infix fun String?.weighted(weight: Int) = WeightedText(this, weight)
 
 /** The query's words, lower-cased, without filler words that would match almost everything. */
 internal fun queryTerms(query: String): List<String> =

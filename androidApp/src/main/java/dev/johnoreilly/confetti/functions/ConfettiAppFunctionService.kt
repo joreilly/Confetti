@@ -14,6 +14,8 @@ import androidx.appfunctions.AppFunctionServiceEntryPoint
 import com.apollographql.apollo.api.ApolloResponse
 import com.apollographql.apollo.api.Operation
 import com.apollographql.cache.normalized.FetchPolicy
+import dev.johnoreilly.confetti.agent.rankByQuery
+import dev.johnoreilly.confetti.agent.weighted
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferencesQuery

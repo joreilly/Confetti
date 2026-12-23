@@ -24,6 +24,8 @@ class SelectableConferenceAssistant(
 
     override val current: ConferenceAssistant get() = assistant(selected.value)
 
+    override val offersEngines: Boolean get() = true
+
     override val description: String get() = current.description
 
     override suspend fun availability(): Availability = assistant(engine.first()).availability()

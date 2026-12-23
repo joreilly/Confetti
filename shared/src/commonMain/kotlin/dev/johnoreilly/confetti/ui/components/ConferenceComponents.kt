@@ -118,6 +118,12 @@ interface ConferenceComponents {
     /** A session or speaker an answer in the assistant's chat is about: the conference's card, small, under it. */
     @Composable
     fun ChatItem(item: ChatItemModel)
+
+    /**
+     * Whether a [ChatItem] is always on top of what the app draws (on the web, an element of the
+     * page): the chat then ends above its input bar rather than scrolling under it.
+     */
+    val chatItemsOnTop: Boolean get() = false
 }
 
 /** What a speaker page's header needs, whoever draws it. */

@@ -66,7 +66,7 @@ internal fun ConferenceProgramme.named(question: String): Found? {
     )
 }
 
-internal fun ConferenceProgramme.search(lookup: Lookup): Found {
+internal fun ConferenceProgramme.search(lookup: Lookup, limit: Int = MAX_FOUND): Found {
     val ranked = talks.filter { lookup.day == null || it.day == lookup.day }.rankByQuery(lookup.keywords) {
         listOf(
             it.title weighted 3,
@@ -75,14 +75,14 @@ internal fun ConferenceProgramme.search(lookup: Lookup): Found {
             it.description weighted 1,
         )
     }
-    if (!lookup.people) return Found(ranked.take(MAX_FOUND), total = ranked.size)
+    if (!lookup.people) return Found(ranked.take(limit), total = ranked.size)
     // Who speaks about something is best told by the talks on it; a company or job only by the people.
     val speaking = ranked.flatMap { it.speakers }.distinct().mapNotNull { name -> people.find { it.name == name } }
     val matching = people.rankByQuery(lookup.keywords) {
         listOf(it.name weighted 3, it.role weighted 2, it.bio weighted 1)
     }
-    val found = if (lookup.day == null) (speaking.take(MAX_FOUND / 2) + matching + speaking).distinct() else speaking
-    return Found(people = found.take(MAX_FOUND), total = found.size)
+    val found = if (lookup.day == null) (speaking.take(limit / 2) + matching + speaking).distinct() else speaking
+    return Found(people = found.take(limit), total = found.size)
 }
 
 private fun String.wordCount() = trim().split(' ').size

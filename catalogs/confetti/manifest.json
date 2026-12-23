@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1798032886929,
-    "generatedAtEpochMs": 1798032886929,
-    "expiresAtEpochMs": 1800624886929,
+    "serial": 1798047220789,
+    "generatedAtEpochMs": 1798047220789,
+    "expiresAtEpochMs": 1800639220789,
     "minClient": 9,
     "contracts": [
         {
@@ -2014,8 +2014,8 @@
             ]
         },
         {
-            "sha256": "c69ed1056315a23c050cd152bf2f9055def51d9923f9cbd472aca1d72f1bf1be",
-            "bytes": 4392,
+            "sha256": "8bf578e54734a75ec8d0cbeb2cf65e65ad7f399fdfefc31c414ffcda08139270",
+            "bytes": 5204,
             "designId": "androidmakers-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2042,14 +2042,15 @@
                 "room",
                 "title",
                 "speakerList.count",
-                "speakerList.0.id",
+                "speakers",
                 "speakerList.0.name",
-                "speakerList.1.id",
+                "speakerList.0.id",
                 "speakerList.1.name",
-                "speakerList.2.id",
+                "speakerList.1.id",
                 "speakerList.2.name",
-                "speakerList.3.id",
+                "speakerList.2.id",
                 "speakerList.3.name",
+                "speakerList.3.id",
                 "tag"
             ],
             "requiresMinor": 1,
@@ -2060,8 +2061,8 @@
             ]
         },
         {
-            "sha256": "c8972dc64dc1c63c9f669dc567645505535d4402fe24cd49b9573ed498044302",
-            "bytes": 5452,
+            "sha256": "45d016922b3172cb26dcff178cccab62835390ae3065f43d665f49f353965443",
+            "bytes": 6264,
             "designId": "androidmakers-session-confetti-talk",
             "contract": "confetti/session@1",
             "target": {
@@ -2089,14 +2090,15 @@
                 "room",
                 "title",
                 "speakerList.count",
-                "speakerList.0.id",
+                "speakers",
                 "speakerList.0.name",
-                "speakerList.1.id",
+                "speakerList.0.id",
                 "speakerList.1.name",
-                "speakerList.2.id",
+                "speakerList.1.id",
                 "speakerList.2.name",
-                "speakerList.3.id",
+                "speakerList.2.id",
                 "speakerList.3.name",
+                "speakerList.3.id",
                 "tag"
             ],
             "requiresMinor": 1,
@@ -2110,8 +2112,8 @@
             ]
         },
         {
-            "sha256": "7103e71678465f53877c3049253edbcd04df7ac22e86e43ae8890d221043029d",
-            "bytes": 13141,
+            "sha256": "729dfebafae81c711077dc69579f7057fce1855faee021cf6e2422a7e7adc99b",
+            "bytes": 13953,
             "designId": "androidmakers-session-confetti-talk",
             "contract": "confetti/session@1",
             "target": {
@@ -2138,14 +2140,15 @@
                 "room",
                 "title",
                 "speakerList.count",
-                "speakerList.0.id",
+                "speakers",
                 "speakerList.0.name",
-                "speakerList.1.id",
+                "speakerList.0.id",
                 "speakerList.1.name",
-                "speakerList.2.id",
+                "speakerList.1.id",
                 "speakerList.2.name",
-                "speakerList.3.id",
+                "speakerList.2.id",
                 "speakerList.3.name",
+                "speakerList.3.id",
                 "tag"
             ],
             "requiresMinor": 1,
@@ -2445,8 +2448,8 @@
             ]
         },
         {
-            "sha256": "77a7e0947ad36549e34c7ee8fe6b8f510eece979a5a04f7bcaeefdb4d07c992f",
-            "bytes": 4645,
+            "sha256": "be86043878d361cb7ff558e69e59a91b60539eeddb58ffb25b899cdb4dbd02bd",
+            "bytes": 5457,
             "designId": "confetti-halloween-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2473,14 +2476,15 @@
                 "room",
                 "title",
                 "speakerList.count",
-                "speakerList.0.id",
+                "speakers",
                 "speakerList.0.name",
-                "speakerList.1.id",
+                "speakerList.0.id",
                 "speakerList.1.name",
-                "speakerList.2.id",
+                "speakerList.1.id",
                 "speakerList.2.name",
-                "speakerList.3.id",
+                "speakerList.2.id",
                 "speakerList.3.name",
+                "speakerList.3.id",
                 "tag",
                 "bookmarkable"
             ],
@@ -2737,8 +2741,8 @@
             }
         },
         {
-            "sha256": "7b5e5d0f73de7d3ab89209af33b97f7ca40e5822ff8f060057c09939956c4d6d",
-            "bytes": 4568,
+            "sha256": "dfe4323cc466cc058d219bf19b09b537392bb3cfa7e7da0af56641240c1f6876",
+            "bytes": 5380,
             "designId": "confetti-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2765,14 +2769,15 @@
                 "room",
                 "title",
                 "speakerList.count",
-                "speakerList.0.id",
+                "speakers",
                 "speakerList.0.name",
-                "speakerList.1.id",
+                "speakerList.0.id",
                 "speakerList.1.name",
-                "speakerList.2.id",
+                "speakerList.1.id",
                 "speakerList.2.name",
-                "speakerList.3.id",
+                "speakerList.2.id",
                 "speakerList.3.name",
+                "speakerList.3.id",
                 "tag",
                 "bookmarkable"
             ],
@@ -3391,8 +3396,8 @@
             ]
         },
         {
-            "sha256": "d698f17aa94866ec832b17ef327eea76904c3a35f7402723518d876ff6ed1dad",
-            "bytes": 4383,
+            "sha256": "b1340aef7730dd6046f32062059c0cd70f9ce694c0906724c789237b01949042",
+            "bytes": 5195,
             "designId": "devfest-session",
             "contract": "confetti/session@1",
             "target": {
@@ -3419,14 +3424,15 @@
                 "room",
                 "title",
                 "speakerList.count",
-                "speakerList.0.id",
+                "speakers",
                 "speakerList.0.name",
-                "speakerList.1.id",
+                "speakerList.0.id",
                 "speakerList.1.name",
-                "speakerList.2.id",
+                "speakerList.1.id",
                 "speakerList.2.name",
-                "speakerList.3.id",
+                "speakerList.2.id",
                 "speakerList.3.name",
+                "speakerList.3.id",
                 "tag"
             ],
             "requiresMinor": 1,

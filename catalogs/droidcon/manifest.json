@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798032886857,
-    "generatedAtEpochMs": 1798032886857,
-    "expiresAtEpochMs": 1800624886857,
+    "serial": 1798047220501,
+    "generatedAtEpochMs": 1798047220501,
+    "expiresAtEpochMs": 1800639220501,
     "minClient": 2,
     "contracts": [
         {
@@ -1719,8 +1719,8 @@
             }
         },
         {
-            "sha256": "e0621ab4893804585cee1a103d2d14f4a845cf9c92fc6141390a9df6b5bd7a1f",
-            "bytes": 4762,
+            "sha256": "4565409bb262bef1e5458f87ef7182e25e1e64b11d502d7b9f3d36b8272228f0",
+            "bytes": 5574,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -1747,14 +1747,15 @@
                 "room",
                 "title",
                 "speakerList.count",
-                "speakerList.0.id",
+                "speakers",
                 "speakerList.0.name",
-                "speakerList.1.id",
+                "speakerList.0.id",
                 "speakerList.1.name",
-                "speakerList.2.id",
+                "speakerList.1.id",
                 "speakerList.2.name",
-                "speakerList.3.id",
+                "speakerList.2.id",
                 "speakerList.3.name",
+                "speakerList.3.id",
                 "tag",
                 "bookmarkable"
             ],

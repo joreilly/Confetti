@@ -3,7 +3,15 @@
     {
       "annotatedBasename": "AccountScreenPreview_Dark-a7b60242.a11y.png",
       "cleanBasename": "AccountScreenPreview_Dark-a7b60242.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "766,290,994,416",
+          "level": "WARNING",
+          "message": "This clickable item's speakable text: \"Sign in\" is identical to that of 1 other item(s).",
+          "type": "DuplicateSpeakableTextCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "AccountScreenPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.AccountScreenPreview_Dark",
@@ -25,7 +33,15 @@
     {
       "annotatedBasename": "AndroidSpeakerDetailsPreview_Phone_dark-e29a322a.a11y.png",
       "cleanBasename": "AndroidSpeakerDetailsPreview_Phone_dark-e29a322a.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "277,189,802,714",
+          "level": "WARNING",
+          "message": "This clickable item's speakable text: \"John O'Reilly\" is identical to that of 1 other item(s).",
+          "type": "DuplicateSpeakableTextCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "AndroidSpeakerDetailsPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.AndroidScreenPreviewsKt.AndroidSpeakerDetailsPreview_Phone \u2014 dark",
@@ -198,7 +214,57 @@
     {
       "annotatedBasename": "OnboardingHazePreview_Dark-61a55232.a11y.png",
       "cleanBasename": "OnboardingHazePreview_Dark-61a55232.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "396,2166,459,2292",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        },
+        {
+          "boundsInScreen": "459,2166,501,2292",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        },
+        {
+          "boundsInScreen": "501,2166,543,2292",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        },
+        {
+          "boundsInScreen": "543,2166,669,2292",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        },
+        {
+          "boundsInScreen": "396,2166,459,2292",
+          "level": "ERROR",
+          "message": "This item's width is 24dp. Consider making the width of this touch target 48dp or larger.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.view.View"
+        },
+        {
+          "boundsInScreen": "459,2166,501,2292",
+          "level": "ERROR",
+          "message": "This item's width is 16dp. Consider making the width of this touch target 48dp or larger.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.view.View"
+        },
+        {
+          "boundsInScreen": "501,2166,543,2292",
+          "level": "ERROR",
+          "message": "This item's width is 16dp. Consider making the width of this touch target 48dp or larger.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "OnboardingHazePreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.OnboardingHazePreview_Dark",
@@ -297,7 +363,15 @@
     {
       "annotatedBasename": "SpeakerDetailsScreenPreview_Dark-9ccb0a29.a11y.png",
       "cleanBasename": "SpeakerDetailsScreenPreview_Dark-9ccb0a29.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "277,189,802,714",
+          "level": "WARNING",
+          "message": "This clickable item's speakable text: \"John O'Reilly\" is identical to that of 1 other item(s).",
+          "type": "DuplicateSpeakableTextCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "SpeakerDetailsScreenPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.ComponentCatalogKt.SpeakerDetailsScreenPreview_Dark",
@@ -385,7 +459,15 @@
     {
       "annotatedBasename": "LiveryDroidconPreview_droidcon-dea0f94d.a11y.png",
       "cleanBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "48,267,321,322",
+          "level": "WARNING",
+          "message": "This item's height is 21dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.TextView"
+        }
+      ],
       "functionName": "LiveryDroidconPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryDroidconPreview_droidcon",
@@ -396,87 +478,18 @@
     {
       "annotatedBasename": "LiveryKotlinConfPreview_KotlinConf-fa3081e5.a11y.png",
       "cleanBasename": "LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "42,303,265,360",
+          "level": "WARNING",
+          "message": "This item's height is 22dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.TextView"
+        }
+      ],
       "functionName": "LiveryKotlinConfPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf",
-      "rendersDir": "android",
-      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "LiverySessionAndroidMakersPreview_Android_Makers-391a671c.a11y.png",
-      "cleanBasename": "LiverySessionAndroidMakersPreview_Android_Makers-391a671c.png",
-      "findings": [],
-      "functionName": "LiverySessionAndroidMakersPreview",
-      "module": "android",
-      "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionAndroidMakersPreview_Android Makers",
-      "rendersDir": "android",
-      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "LiverySessionConfettiPreview_Confetti-fdd0689e.a11y.png",
-      "cleanBasename": "LiverySessionConfettiPreview_Confetti-fdd0689e.png",
-      "findings": [],
-      "functionName": "LiverySessionConfettiPreview",
-      "module": "android",
-      "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionConfettiPreview_Confetti",
-      "rendersDir": "android",
-      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "LiverySessionDevFestPreview_DevFest-c825bcb1.a11y.png",
-      "cleanBasename": "LiverySessionDevFestPreview_DevFest-c825bcb1.png",
-      "findings": [],
-      "functionName": "LiverySessionDevFestPreview",
-      "module": "android",
-      "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDevFestPreview_DevFest",
-      "rendersDir": "android",
-      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "LiverySessionDroidconPreview_droidcon-b5904ffe.a11y.png",
-      "cleanBasename": "LiverySessionDroidconPreview_droidcon-b5904ffe.png",
-      "findings": [],
-      "functionName": "LiverySessionDroidconPreview",
-      "module": "android",
-      "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDroidconPreview_droidcon",
-      "rendersDir": "android",
-      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.a11y.png",
-      "cleanBasename": "LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.png",
-      "findings": [],
-      "functionName": "LiverySessionFourSpeakersPreview",
-      "module": "android",
-      "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionFourSpeakersPreview_KotlinConf, four speakers",
-      "rendersDir": "android",
-      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.a11y.png",
-      "cleanBasename": "LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png",
-      "findings": [],
-      "functionName": "LiverySessionKeynotePreview",
-      "module": "android",
-      "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKeynotePreview_KotlinConf keynote",
-      "rendersDir": "android",
-      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
-      "variant": ""
-    },
-    {
-      "annotatedBasename": "LiverySessionKotlinConfPreview_KotlinConf-1ea460a1.a11y.png",
-      "cleanBasename": "LiverySessionKotlinConfPreview_KotlinConf-1ea460a1.png",
-      "findings": [],
-      "functionName": "LiverySessionKotlinConfPreview",
-      "module": "android",
-      "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKotlinConfPreview_KotlinConf",
       "rendersDir": "android",
       "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt",
       "variant": ""
@@ -965,7 +978,15 @@
     {
       "annotatedBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.a11y.png",
       "cleanBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "1044,254,1175,297",
+          "level": "WARNING",
+          "message": "This item's height is 22dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.TextView"
+        }
+      ],
       "functionName": "HallwayLiveryTwoRoomsPreview",
       "module": "tvApp",
       "previewId": "dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryTwoRoomsPreview_width=960dp,height=540dp,dpi=320",
@@ -1042,10 +1063,17 @@
       "findings": [
         {
           "boundsInScreen": "24,161,430,321",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Loading\u2026\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.view.View  desc=\"Loading\u2026\""
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        },
+        {
+          "boundsInScreen": "57,329,397,454",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
         }
       ],
       "functionName": "BookmarksPreviewLoading",
@@ -1189,7 +1217,15 @@
     {
       "annotatedBasename": "ConferenceHomeScreenLoading_Devices_Large_Round-a9d48560.a11y.png",
       "cleanBasename": "ConferenceHomeScreenLoading_Devices_Large_Round-a9d48560.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "53,92,401,173",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "ConferenceHomeScreenLoading",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ConferenceHomeScreenTestKt.ConferenceHomeScreenLoading_Devices - Large Round",
@@ -1491,7 +1527,15 @@
     {
       "annotatedBasename": "SessionCardLoadingPreview-00105089.a11y.png",
       "cleanBasename": "SessionCardLoadingPreview-00105089.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "0,0,595,213",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "SessionCardLoadingPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ComponentCatalogKt.SessionCardLoadingPreview",
@@ -1579,7 +1623,15 @@
     {
       "annotatedBasename": "SocialIconPreview-d589b747.a11y.png",
       "cleanBasename": "SocialIconPreview-d589b747.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "0,0,595,63",
+          "level": "ERROR",
+          "message": "This item's height is 24dp. Consider making the height of this touch target 32dp or larger.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.ImageView  desc=\"Github\""
+        }
+      ],
       "functionName": "SocialIconPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ComponentCatalogKt.SocialIconPreview",

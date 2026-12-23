@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 146 preview(s) across 5 module(s) · 0 error(s) · 0 warning(s) · 11 info._
+_Auto-generated from `compose-preview/a11y/pr`. 139 preview(s) across 5 module(s) · 12 error(s) · 6 warning(s) · 10 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -10,55 +10,17 @@ Browse inline; image URLs are pinned to the commit SHA on the baseline branch so
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryDroidconPreview_droidcon-dea0f94d.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.TextView | This item's height is 21dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
 
 ### `LiveryKotlinConfPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryKotlinConfPreview_KotlinConf-fa3081e5.a11y.png" width="400" />
 
-_No findings._
-
-### `LiverySessionAndroidMakersPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionAndroidMakersPreview_Android_Makers-391a671c.a11y.png" width="400" />
-
-_No findings._
-
-### `LiverySessionConfettiPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionConfettiPreview_Confetti-fdd0689e.a11y.png" width="400" />
-
-_No findings._
-
-### `LiverySessionDevFestPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionDevFestPreview_DevFest-c825bcb1.a11y.png" width="400" />
-
-_No findings._
-
-### `LiverySessionDroidconPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionDroidconPreview_droidcon-b5904ffe.a11y.png" width="400" />
-
-_No findings._
-
-### `LiverySessionFourSpeakersPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.a11y.png" width="400" />
-
-_No findings._
-
-### `LiverySessionKeynotePreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.a11y.png" width="400" />
-
-_No findings._
-
-### `LiverySessionKotlinConfPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionKotlinConfPreview_KotlinConf-1ea460a1.a11y.png" width="400" />
-
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.TextView | This item's height is 22dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
 
 ## androidApp
 
@@ -66,7 +28,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/AccountScreenPreview_Dark-a7b60242.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | DuplicateSpeakableTextCheck | android.view.View | This clickable item's speakable text: "Sign in" is identical to that of 1 other item(s). |
 
 ### `AndroidSessionDetailPreview`
 
@@ -78,7 +42,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/AndroidSpeakerDetailsPreview_Phone_dark-e29a322a.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | DuplicateSpeakableTextCheck | android.view.View | This clickable item's speakable text: "John O'Reilly" is identical to that of 1 other item(s). |
 
 ### `AssistantConversationPreview`
 
@@ -170,7 +136,15 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/OnboardingHazePreview_Dark-61a55232.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
+| 2 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
+| 3 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
+| 4 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
+| 5 | ERROR | TouchTargetSizeCheck | android.view.View | This item's width is 24dp. Consider making the width of this touch target 48dp or larger. |
+| 6 | ERROR | TouchTargetSizeCheck | android.view.View | This item's width is 16dp. Consider making the width of this touch target 48dp or larger. |
+| 7 | ERROR | TouchTargetSizeCheck | android.view.View | This item's width is 16dp. Consider making the width of this touch target 48dp or larger. |
 
 ### `OnboardingSignInStepPreview`
 
@@ -224,7 +198,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/SpeakerDetailsScreenPreview_Dark-9ccb0a29.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | DuplicateSpeakableTextCheck | android.view.View | This clickable item's speakable text: "John O'Reilly" is identical to that of 1 other item(s). |
 
 ### `SpeakerItemPreview`
 
@@ -536,7 +512,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.TextView | This item's height is 22dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
 
 ### `HallwayNativePreview` · `spec:width=960dp,height=540dp,dpi=320`
 
@@ -578,7 +556,8 @@ _No findings._
 
 | # | Level | Rule | Element | Message |
 |--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.view.View  desc="Loading…" | This non-clickable item's speakable text: "Loading…" is identical to that of 1 other item(s). |
+| 1 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
+| 2 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
 
 ### `BookmarksPreviewLong` · `wearos_large_round`
 
@@ -646,7 +625,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/ConferenceHomeScreenLoading_Devices_Large_Round-a9d48560.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
 
 ### `ConferenceHomeScreenWithBookmarks` · `wearos_large_round`
 
@@ -806,7 +787,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/SessionCardLoadingPreview-00105089.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
 
 ### `SessionCardPopulatedPreview`
 
@@ -854,7 +837,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/SocialIconPreview-d589b747.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | ERROR | TouchTargetSizeCheck | android.widget.ImageView  desc="Github" | This item's height is 24dp. Consider making the height of this touch target 32dp or larger. |
 
 ### `SpeakerDetailsScreen` · `wearos_large_round`
 

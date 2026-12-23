@@ -35,4 +35,15 @@ class ConferenceAgentMessagesTest {
             messages,
         )
     }
+
+    @Test
+    fun cardsReplaceOnlyTheLatestAnswer() {
+        val earlier = listOf(Message.User("First?"), Message.Agent("One."), Message.User("Second?"))
+        val call = Message.ToolCall("searchSessions(query=AI)")
+
+        assertEquals(
+            earlier + call + Message.Cards(areTheAnswer = true),
+            (earlier + Message.Agent("Let me look.") + call).withCardsAsAnswer(Message.Cards()),
+        )
+    }
 }

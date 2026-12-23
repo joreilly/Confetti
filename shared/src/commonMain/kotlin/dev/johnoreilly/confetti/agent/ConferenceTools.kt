@@ -72,7 +72,8 @@ class ConferenceTools(
             name = "search_speakers",
             title = "Search speakers",
             description = "Searches a conference's speakers by name, company, job, bio and what their sessions are " +
-                "about, and gives the titles of their sessions.",
+                "about, and gives the titles of their sessions. For who from a company speaks about a topic, pass both " +
+                "role and query.",
             inputSchema = schema {
                 property("query", "One to three keywords: a name or topic. Leave out to list everyone the role matches.")
                 property("role", "Only speakers whose job title or company has all these words, such as \"google\".")
@@ -124,9 +125,10 @@ class ConferenceTools(
             "${programme.name} has no day $day. Its days are ${programme.days.joinToString()}."
         }
         val offset = arguments.offset()
-        val found = programme.search(Lookup(arguments.text("query").orEmpty(), day), MAX_RESULTS, offset)
+        val query = arguments.text("query").orEmpty()
+        val found = programme.search(Lookup(query, day), MAX_RESULTS, offset)
         return result(conference, programme, found, offset) {
-            putJsonArray("sessions") { found.talks.forEach { talk(it, it.description?.short(SUMMARY_LENGTH)) } }
+            putJsonArray("sessions") { found.talks.forEach { talk(it, it.description?.excerpt(query)) } }
         }
     }
 
@@ -147,7 +149,7 @@ class ConferenceTools(
                         put("id", person.id)
                         put("name", person.name)
                         person.role?.let { put("role", it) }
-                        person.bio?.takeIf { it.isNotBlank() }?.let { put("bio", it.short(SUMMARY_LENGTH)) }
+                        person.bio?.takeIf { it.isNotBlank() }?.let { put("bio", it.excerpt(query.orEmpty())) }
                         strings("sessions", person.talks)
                     }
                 }
@@ -215,7 +217,6 @@ class ConferenceTools(
         /** Enough to choose from. `total` and `next_offset` tell the agent there is more. */
         const val MAX_RESULTS = 15
         const val MAX_CONFERENCES = 20
-        const val SUMMARY_LENGTH = 300
     }
 }
 
@@ -254,3 +255,21 @@ private fun JsonObject.text(name: String): String? =
     (this[name] as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null }
 
 private fun JsonObject.offset(): Int = text("offset")?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+
+/**
+ * The start of a long description, and where that has none of the [query]'s words, the part that
+ * does: otherwise nothing tells the agent why it was found.
+ */
+internal fun String.excerpt(query: String): String {
+    val text = short(Int.MAX_VALUE)
+    val start = text.short(SUMMARY_LENGTH)
+    if (start == text) return text
+    val terms = queryTerms(query).map { Regex("\\b${Regex.escape(it)}", RegexOption.IGNORE_CASE) }
+    if (terms.any { it.containsMatchIn(start) }) return start
+    val match = terms.mapNotNull { it.find(text)?.range?.first }.minOrNull() ?: return start
+    val from = text.lastIndexOf(' ', match - MATCH_LENGTH / 3) + 1
+    return "$start " + text.drop(from).short(MATCH_LENGTH)
+}
+
+private const val SUMMARY_LENGTH = 300
+private const val MATCH_LENGTH = 150

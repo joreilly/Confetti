@@ -131,6 +131,16 @@ class ConferenceToolsTest {
     }
 
     @Test
+    fun anExcerptShowsWhereALongDescriptionMatches() {
+        val text = "Servers and streams. ".repeat(30) + "We build an AI assistant live. " + "More on servers. ".repeat(30)
+        assertContains(text.excerpt("AI"), "build an AI assistant live.")
+        assertTrue(text.excerpt("AI").length < 500)
+        assertFalse("AI" in text.excerpt("servers"))
+        assertFalse("AI" in text.excerpt("kotlin"))
+        assertEquals("Short, about AI.", "Short, about AI.".excerpt("other"))
+    }
+
+    @Test
     fun onlyOpeningChangesTheScreen() {
         assertEquals(listOf("open_session"), tools.all.filterNot { it.isReadOnly }.map { it.name })
         assertFalse(tools.all.any { it.description.isBlank() })

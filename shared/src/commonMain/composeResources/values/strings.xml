@@ -58,6 +58,9 @@
     <string name="agent_download_about">Answers come from a model that runs on this device: your questions stay here. It has to be downloaded once: it is several GB, and needs plenty of free disk space.</string>
     <string name="agent_download">Download the model</string>
     <string name="agent_downloading">Downloading the model: %1$d%</string>
+    <string name="agent_download_starting">Starting the download. This can take a few minutes.</string>
+    <string name="agent_download_preparing">Getting the model ready. This can take a few minutes.</string>
+    <string name="agent_download_stalled">This is taking longer than expected. If it doesn't change, check that there is plenty of free disk space, for temporary files too, then reload the page to try again.</string>
     <string name="agent_download_failed">The model couldn't be downloaded. Check the free space on this device and the connection.</string>
     <string name="agent_follow_ups">Ask next</string>
     <string name="agent_suggestion_topic">Any talks about Compose?</string>

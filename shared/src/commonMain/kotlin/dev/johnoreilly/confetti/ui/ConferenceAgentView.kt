@@ -98,6 +98,9 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.agent_download
 import confetti.shared.generated.resources.agent_download_about
 import confetti.shared.generated.resources.agent_download_failed
+import confetti.shared.generated.resources.agent_download_preparing
+import confetti.shared.generated.resources.agent_download_stalled
+import confetti.shared.generated.resources.agent_download_starting
 import confetti.shared.generated.resources.agent_downloading
 import confetti.shared.generated.resources.agent_follow_ups
 import confetti.shared.generated.resources.agent_placeholder
@@ -111,8 +114,10 @@ import confetti.shared.generated.resources.agent_tool_calls
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.toChatItem
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
 context(components: ConferenceComponents)
@@ -339,10 +344,21 @@ fun ConferenceAgentView(
     }
 }
 
+private val STALLED_AFTER = 2.minutes
+
 /** Asks before the assistant's model is downloaded, then shows how far it is. */
 @Composable
 private fun ModelDownload(download: ConferenceAgentComponent.ModelDownload, onDownload: () -> Unit) {
     val progress = download.progress
+    // Chrome can stay at the start, or say it is done, without the model ever arriving: seen where it
+    // had too little room for temporary files. It reports no error, so all there is to go by is time.
+    var stalled by remember(progress) { mutableStateOf(false) }
+    LaunchedEffect(progress) {
+        if (progress != null) {
+            delay(STALLED_AFTER)
+            stalled = true
+        }
+    }
     Column(
         modifier = Modifier.widthIn(max = 660.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -350,15 +366,21 @@ private fun ModelDownload(download: ConferenceAgentComponent.ModelDownload, onDo
         Text(
             when {
                 download.failed -> stringResource(Res.string.agent_download_failed)
-                progress != null -> stringResource(Res.string.agent_downloading, (progress * 100).toInt())
-                else -> stringResource(Res.string.agent_download_about)
+                progress == null -> stringResource(Res.string.agent_download_about)
+                // Chrome may report nothing between the start and the end, and still has the model to
+                // unpack and load after it: a bar that doesn't move would look stuck.
+                progress <= 0f -> stringResource(Res.string.agent_download_starting)
+                progress >= 1f -> stringResource(Res.string.agent_download_preparing)
+                else -> stringResource(Res.string.agent_downloading, (progress * 100).toInt())
             }
         )
-        if (progress != null) {
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-        } else {
-            Button(onClick = onDownload) { Text(stringResource(Res.string.agent_download)) }
+        when {
+            progress == null -> Button(onClick = onDownload) { Text(stringResource(Res.string.agent_download)) }
+            progress > 0f && progress < 1f ->
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            else -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
+        if (stalled) Text(stringResource(Res.string.agent_download_stalled))
     }
 }
 

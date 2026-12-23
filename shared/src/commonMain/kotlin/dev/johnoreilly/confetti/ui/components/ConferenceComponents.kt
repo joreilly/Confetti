@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.johnoreilly.confetti.agent.AnswerLayout
+import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -149,6 +150,12 @@ interface ConferenceComponents {
      * page): the chat then ends above its input bar rather than scrolling under it.
      */
     val chatItemsOnTop: Boolean get() = false
+
+    /**
+     * What draws a UI the assistant's model writes itself, in [conference]'s look; null where the app
+     * can't, and the model isn't offered it.
+     */
+    fun assistantUi(conference: String): AssistantUi? = null
 }
 
 /** What a speaker page's header needs, whoever draws it. */

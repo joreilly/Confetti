@@ -87,6 +87,13 @@ dependencies {
         // make HttpClient()'s default engine arbitrary for the app's own clients too.
         exclude(group = "io.ktor", module = "ktor-client-cio")
     }
+    // The UI the cloud assistant writes (assistant/, A2UI): AndroidX draws A2UI and its basic
+    // catalog, and Livery's contracts are components beside it.
+    implementation(libs.livery.a2ui)
+    implementation(libs.a2ui.compose.ui)
+    implementation(libs.a2ui.material3)
+    implementation(platform(libs.coil3.bom))
+    implementation(libs.coil3.compose)
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material3.core)

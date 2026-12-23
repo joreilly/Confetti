@@ -99,6 +99,19 @@ The chat is shared with the Android app, and so is an answer's layout (`AnswerLa
 - `layoutFor`: the app lays out the sessions and speakers the answer names. For Gemini Nano on Android, which is too
   small to write A2UI, and wherever the model's own layout is no use.
 
+### A UI from cloud Gemini on Android
+
+The Android assistant that uses Gemini in the cloud (`AdkConferenceAssistant`) can answer with a UI of its own, in
+A2UI v0.9, by calling its `show_ui` tool:
+
+- Its instructions hold A2UI's whole basic catalog, a component for each Livery contract the conference's catalog has,
+  and every template it may draw, with its hash and URL (`LiveryAssistantUi.instructions`). Gemini Nano gets none of it.
+- The model writes components only. The app adds the data for every session and speaker they name, and refuses a fact
+  written out in a card, an ID that doesn't exist, a template that isn't in the list, or what the renderer can't draw
+  (`AssistantUiCheck`). The model gets the reasons and may try again; after two refusals it answers in words.
+- AndroidX's A2UI renderer draws it in the chat with Material 3, and Livery draws its cards. A button can ask the model
+  the next question, with what the user picked.
+
 ### API
 
 The API is available at https://confetti-app.dev/graphql ([IDE](https://confetti-app.dev/playground)).

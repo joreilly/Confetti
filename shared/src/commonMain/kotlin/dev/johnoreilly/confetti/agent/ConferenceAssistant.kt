@@ -74,6 +74,9 @@ interface ConferenceAssistant {
             val isListing: Boolean = false,
         ) : Event
 
+        /** The UI the model wrote for this reply, checked: shown under the answer, in place of the app's own cards. */
+        data class Ui(val ui: AgentUi) : Event
+
         /** A session a tool found. [speakers] are names, [time] is formatted, where the tool's result has it so. */
         data class Session(
             val id: String,

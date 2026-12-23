@@ -67,6 +67,8 @@ class PreviewSwitchingComponents(
 
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
+    override fun assistantUi(conference: String) = pick(conference).assistantUi(conference)
+
     override fun notPreparedInTime(conference: String) = pick(conference).notPreparedInTime(conference)
 
     @Composable

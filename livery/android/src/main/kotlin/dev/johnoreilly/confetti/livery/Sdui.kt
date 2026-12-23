@@ -137,6 +137,8 @@ class SduiComponents(
     /** Only the livery arm has anything to prepare; the native arm never builds Livery for it. */
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
+    override fun assistantUi(conference: String) = pick(conference).assistantUi(conference)
+
     override fun notPreparedInTime(conference: String) {
         notPrepared += conference
     }

@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import dev.johnoreilly.confetti.agent.AnswerLayout
+import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -23,7 +24,6 @@ import dev.johnoreilly.confetti.isCoffeeBreak
 import dev.johnoreilly.confetti.isService
 import dev.johnoreilly.confetti.isSocial
 import dev.johnoreilly.confetti.livery.BreakCard
-import dev.johnoreilly.confetti.livery.ChatItemCard
 import dev.johnoreilly.confetti.livery.ChatItemContract
 import dev.johnoreilly.confetti.livery.ConferenceCard
 import dev.johnoreilly.confetti.livery.ConferenceContract
@@ -350,20 +350,15 @@ class LiveryComponents(
     @Composable
     override fun ChatItems(items: List<ChatItemModel>, layout: AnswerLayout) = super.ChatItems(items, layout)
 
+    override fun assistantUi(conference: String): AssistantUi? =
+        styling.catalog(conference)?.let { LiveryAssistantUi(styling, it, conference) }
+
     /** A session or speaker under an answer in the chat; Confetti's own card where the catalog has no design for one. */
     @Composable
     override fun ChatItem(item: ChatItemModel) = ConferenceSlot(
         styling = styling,
         conference = item.conference,
-        data = ChatItemCard(
-            title = item.title,
-            time = item.time,
-            detail = item.detail,
-            person = item.isSpeaker,
-            photoUrl = item.photoUrl,
-            summary = item.summary,
-            expanded = item.isExpanded,
-        ),
+        data = item.toCard(),
         identity = item.id,
         actions = mapOf(
             ChatItemContract.open to { _ -> item.onOpen() },

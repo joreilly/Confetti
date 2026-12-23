@@ -64,6 +64,12 @@ string|sessions|U2Vzc2lvbnM=
 string|settings_boolean_false|Tm8=
 string|settings_boolean_true|WWVz
 string|settings_title|U2V0dGluZ3M=
+string|share_copied|Q29waWVkIHRvIHRoZSBjbGlwYm9hcmQ=
+string|share_failed|Q291bGRuJ3Qgc2hhcmUgdGhpcyBzZXNzaW9u
+string|share_image|U2hhcmUgaW1hZ2U=
+string|share_link|U2hhcmUgbGluaw==
+string|share_more_speakers|KyUxJGQgbW9yZQ==
+string|share_session|U2hhcmUgc2Vzc2lvbg==
 string|show_venue|U2hvdyB2ZW51ZQ==
 string|sign_in_for_bookmarks|SW4gb3JkZXIgdG8gc2F2ZSB5b3VyIGJvb2ttYXJrcywgeW91J2xsIG5lZWQgdG8gc2lnbiBpbi4=
 string|sign_in_google|U2lnbiBpbiB3aXRoIEdvb2dsZQ==

@@ -10,6 +10,8 @@ import dev.johnoreilly.confetti.decompose.AccountUiState
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
 import dev.johnoreilly.confetti.preview.previewConferenceListState
+import dev.johnoreilly.confetti.preview.sampleSpeakers
+import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.account.AccountView
 import dev.johnoreilly.confetti.ui.settings.SettingsPreviewContent
 
@@ -152,6 +154,8 @@ private class PreviewMobileConferencesComponent(
 }
 
 private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
+    override val conference = "kotlinconf2023"
+    override val isLoggedIn = true
     override val uiState: Value<ConferenceAgentComponent.UiState> = MutableValue(
         ConferenceAgentComponent.UiState(
             messages = listOf(
@@ -165,6 +169,10 @@ private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
                 ConferenceAgentComponent.Message.ToolCall("Rank bookmarked topics"),
                 ConferenceAgentComponent.Message.Agent(
                     "Try the Kotlin Multiplatform session in the main hall at 11:00.",
+                ),
+                ConferenceAgentComponent.Message.Cards(
+                    sessions = listOf(sessionDetails),
+                    speakers = sampleSpeakers.take(1),
                 ),
             ),
             inputText = "Show me another option",
@@ -181,4 +189,14 @@ private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
     override fun sendMessage() = Unit
 
     override fun restartChat() = Unit
+
+    override fun addBookmark(sessionId: String) = Unit
+
+    override fun removeBookmark(sessionId: String) = Unit
+
+    override fun onSessionClicked(id: String) = Unit
+
+    override fun onSpeakerClicked(id: String) = Unit
+
+    override fun onSignInClicked() = Unit
 }

@@ -12,7 +12,7 @@ class ToolResultTest {
         "speakers" to listOf(mapOf("id" to "2", "name" to "Jane Doe")),
         "tags" to listOf("Compose"),
     )
-    private val expected = Event.Session("Compose Testing", listOf("Jane Doe"), listOf("Compose"))
+    private val expected = Event.Session("1", "Compose Testing", listOf("Jane Doe"), listOf("Compose"))
 
     @Test
     fun `reads a list of sessions and a single one`() {
@@ -22,14 +22,14 @@ class ToolResultTest {
 
     @Test
     fun `reads speakers with and without session titles`() {
-        val found = mapOf("name" to "Jane Doe", "sessions" to listOf(mapOf("id" to "1", "title" to "Compose Testing")))
-        val profile = mapOf("name" to "Jane Doe", "sessionIds" to listOf("1"))
+        val found = mapOf("id" to "2", "name" to "Jane Doe", "sessions" to listOf(mapOf("id" to "1", "title" to "Compose Testing")))
+        val profile = mapOf("id" to "2", "name" to "Jane Doe", "sessionIds" to listOf("1"))
         assertEquals(
-            Event.ToolResult(speakers = listOf(Event.Speaker("Jane Doe", listOf("Compose Testing")))),
+            Event.ToolResult(speakers = listOf(Event.Speaker("2", "Jane Doe", listOf("Compose Testing")))),
             mapOf("result" to listOf(found)).toToolResult("searchSpeakers"),
         )
         assertEquals(
-            Event.ToolResult(speakers = listOf(Event.Speaker("Jane Doe", emptyList()))),
+            Event.ToolResult(speakers = listOf(Event.Speaker("2", "Jane Doe", emptyList()))),
             mapOf("result" to profile).toToolResult("getSpeaker"),
         )
     }

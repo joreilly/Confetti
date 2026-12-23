@@ -3,6 +3,7 @@ package dev.johnoreilly.confetti.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,10 +97,15 @@ import confetti.shared.generated.resources.agent_suggestion_topic
 import confetti.shared.generated.resources.agent_suggestions
 import confetti.shared.generated.resources.agent_tool_calls
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
+import dev.johnoreilly.confetti.listTags
+import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import dev.johnoreilly.confetti.ui.components.SessionCardModel
+import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
+context(components: ConferenceComponents)
 fun ConferenceAgentView(
     component: ConferenceAgentComponent,
     onCloseClick: () -> Unit,
@@ -190,6 +196,7 @@ fun ConferenceAgentView(
                             onPhotoClick = { url -> showPhotoDialogUrl = url }
                         )
                         is RenderMessage.ToolCallGroup -> ToolCallGroupBubble(renderMessage)
+                        is RenderMessage.Cards -> AnswerCards(renderMessage.cards, component, state.bookmarks)
                     }
                 }
 
@@ -346,7 +353,7 @@ private fun MessageBubble(
         is ConferenceAgentComponent.Message.User -> MaterialTheme.colorScheme.primaryContainer
         is ConferenceAgentComponent.Message.Agent -> MaterialTheme.colorScheme.surfaceVariant
         is ConferenceAgentComponent.Message.System -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        is ConferenceAgentComponent.Message.ToolCall -> Color.Transparent
+        is ConferenceAgentComponent.Message.ToolCall, is ConferenceAgentComponent.Message.Cards -> Color.Transparent
         is ConferenceAgentComponent.Message.Error -> MaterialTheme.colorScheme.errorContainer
     }
 
@@ -408,7 +415,8 @@ private fun MessageBubble(
                             color = MaterialTheme.colorScheme.outline,
                             fontStyle = FontStyle.Italic,
                         )
-                    is ConferenceAgentComponent.Message.System -> {}
+                    // Cards have no bubble (AnswerCards).
+                    is ConferenceAgentComponent.Message.System, is ConferenceAgentComponent.Message.Cards -> {}
                 }
             }
 
@@ -431,6 +439,61 @@ private fun MessageBubble(
                         containerColor = MaterialTheme.colorScheme.primary,
                         iconColor = MaterialTheme.colorScheme.onPrimary
                     )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The sessions and speakers an answer is about, as the conference draws them everywhere else: its
+ * own designs, or Confetti's cards. The list's full width, not the bubble's, which the designs are
+ * laid out for.
+ */
+@Composable
+context(components: ConferenceComponents)
+private fun AnswerCards(
+    cards: ConferenceAgentComponent.Message.Cards,
+    component: ConferenceAgentComponent,
+    bookmarks: Set<String>,
+) {
+    Column(modifier = Modifier.widthIn(max = 700.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        cards.sessions.forEach { session ->
+            components.SessionCard(
+                SessionCardModel(
+                    conference = component.conference,
+                    session = session,
+                    now = null,
+                    isBookmarked = session.id in bookmarks,
+                    isLoggedIn = component.isLoggedIn,
+                    trackColor = null,
+                    tags = session.listTags(),
+                    sessionSelected = component::onSessionClicked,
+                    addBookmark = component::addBookmark,
+                    removeBookmark = component::removeBookmark,
+                    onNavigateToSignIn = component::onSignInClicked,
+                    speakerSelected = component::onSpeakerClicked,
+                )
+            )
+        }
+        if (cards.speakers.isNotEmpty()) {
+            // The speakers grid's columns: a design's card may need the full width of a phone.
+            val minWidth = components.speakerGridMinCellWidth(component.conference)
+            BoxWithConstraints {
+                val columns = ((maxWidth + 8.dp) / (minWidth + 8.dp)).toInt().coerceAtLeast(1)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    cards.speakers.chunked(columns).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { speaker ->
+                                Box(Modifier.weight(1f)) {
+                                    components.SpeakerCard(
+                                        SpeakerCardModel(component.conference, speaker, component::onSpeakerClicked)
+                                    )
+                                }
+                            }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
                 }
             }
         }
@@ -524,6 +587,7 @@ private fun Suggestions(suggestions: List<String>, title: String, onPick: (Strin
 }
 
 private sealed interface RenderMessage {
+    data class Cards(val cards: ConferenceAgentComponent.Message.Cards) : RenderMessage
     data class Single(val message: ConferenceAgentComponent.Message) : RenderMessage
     data class ToolCallGroup(val toolCalls: List<ConferenceAgentComponent.Message.ToolCall>) : RenderMessage
 }
@@ -540,7 +604,10 @@ private fun groupMessages(messages: List<ConferenceAgentComponent.Message>): Lis
                 result.add(RenderMessage.ToolCallGroup(currentToolCalls.toList()))
                 currentToolCalls.clear()
             }
-            result.add(RenderMessage.Single(message))
+            result.add(
+                if (message is ConferenceAgentComponent.Message.Cards) RenderMessage.Cards(message)
+                else RenderMessage.Single(message)
+            )
         }
     }
     if (currentToolCalls.isNotEmpty()) {

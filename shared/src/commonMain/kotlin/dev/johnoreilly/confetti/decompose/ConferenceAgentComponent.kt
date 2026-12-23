@@ -1,24 +1,40 @@
 package dev.johnoreilly.confetti.decompose
 
+import com.apollographql.cache.normalized.FetchPolicy
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
+import dev.johnoreilly.confetti.agent.CardChoice
+import dev.johnoreilly.confetti.agent.chooseCards
 import dev.johnoreilly.confetti.agent.followUpPrompts
+import dev.johnoreilly.confetti.auth.User
+import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 interface ConferenceAgentComponent {
+    val conference: String
+    val isLoggedIn: Boolean
     val uiState: Value<UiState>
 
     fun updateInputText(text: String)
     fun sendMessage()
     fun restartChat()
+    fun addBookmark(sessionId: String)
+    fun removeBookmark(sessionId: String)
+    fun onSessionClicked(id: String)
+    fun onSpeakerClicked(id: String)
+    fun onSignInClicked()
 
     sealed interface Message {
         val text: String
@@ -28,6 +44,14 @@ interface ConferenceAgentComponent {
         data class System(override val text: String) : Message
         data class Error(override val text: String) : Message
         data class ToolCall(override val text: String) : Message
+
+        /** What an answer is about, from the app's own data: drawn as the conference's cards. */
+        data class Cards(
+            val sessions: List<SessionDetails> = emptyList(),
+            val speakers: List<SpeakerDetails> = emptyList(),
+        ) : Message {
+            override val text get() = (sessions.map { it.title } + speakers.map { it.name }).joinToString()
+        }
     }
 
     data class UiState(
@@ -39,20 +63,28 @@ interface ConferenceAgentComponent {
         val isChatEnded: Boolean = false,
         /** Questions to offer after the latest answer; empty while answering or if that failed. */
         val followUps: List<String> = emptyList(),
+        /** The user's bookmarked sessions, by ID, for the answers' session cards. */
+        val bookmarks: Set<String> = emptySet(),
     )
 }
 
 @OptIn(DelicateCoroutinesApi::class)
 class DefaultConferenceAgentComponent(
     componentContext: ComponentContext,
-    private val conference: String,
-    userPhotoUrl: String?,
+    override val conference: String,
+    private val user: User?,
+    private val onSessionSelected: (id: String) -> Unit,
+    private val onSpeakerSelected: (id: String) -> Unit,
+    private val onSignIn: () -> Unit,
 ) : ConferenceAgentComponent, KoinComponent, ComponentContext by componentContext {
 
     private val assistant: ConferenceAssistant? = getKoin().getOrNull()
+    private val repository: ConfettiRepository by inject()
     private val coroutineScope = coroutineScope()
 
-    private val state = MutableStateFlow(initialState(userPhotoUrl))
+    override val isLoggedIn: Boolean = user != null
+
+    private val state = MutableStateFlow(initialState())
 
     override val uiState: Value<ConferenceAgentComponent.UiState> =
         state.asValue(lifecycle = lifecycle)
@@ -80,6 +112,7 @@ class DefaultConferenceAgentComponent(
                 }
             }
         }
+        if (user != null) coroutineScope.launch { watchBookmarks(user) }
         lifecycle.doOnDestroy {
             val current = chat
             chat = null
@@ -115,6 +148,11 @@ class DefaultConferenceAgentComponent(
                     if (event is ConferenceAssistant.Event.ToolResult) results += event
                     state.update { it.copy(messages = it.messages.withEvent(event)) }
                 }
+                val answer = state.value.messages.last { it is ConferenceAgentComponent.Message.User || it is ConferenceAgentComponent.Message.Agent }
+                if (answer is ConferenceAgentComponent.Message.Agent) {
+                    val cards = loadCards(chooseCards(results, answer.text))
+                    if (cards != null) state.update { it.copy(messages = it.messages + cards) }
+                }
                 state.update {
                     val questions = it.messages.filterIsInstance<ConferenceAgentComponent.Message.User>()
                     it.copy(followUps = followUpPrompts(results, questions.map { question -> question.text }))
@@ -139,11 +177,55 @@ class DefaultConferenceAgentComponent(
         val current = chat
         chat = null
         coroutineScope.launch { current?.close() }
-        state.value = initialState(state.value.userPhotoUrl)
+        state.update { initialState().copy(bookmarks = it.bookmarks) }
     }
 
-    private fun initialState(userPhotoUrl: String?) = ConferenceAgentComponent.UiState(
-        userPhotoUrl = userPhotoUrl,
+    override fun addBookmark(sessionId: String) {
+        coroutineScope.launch { repository.addBookmark(conference, user?.uid, user, sessionId) }
+    }
+
+    override fun removeBookmark(sessionId: String) {
+        coroutineScope.launch { repository.removeBookmark(conference, user?.uid, user, sessionId) }
+    }
+
+    override fun onSessionClicked(id: String) = onSessionSelected(id)
+
+    override fun onSpeakerClicked(id: String) = onSpeakerSelected(id)
+
+    override fun onSignInClicked() = onSignIn()
+
+    private suspend fun watchBookmarks(user: User) {
+        val current = repository.bookmarks(conference, user.uid, user, FetchPolicy.CacheFirst).first().data
+        state.update { it.copy(bookmarks = current?.bookmarks?.sessionIds.orEmpty().toSet()) }
+        repository.watchBookmarks(conference, user.uid, user, current).collect { response ->
+            val ids = response.data?.bookmarks?.sessionIds ?: return@collect
+            state.update { it.copy(bookmarks = ids.toSet()) }
+        }
+    }
+
+    /**
+     * [choice] in full, as the conference's cards draw it: the tools' own results leave out what the
+     * model doesn't need. Read with the queries the tools search, so from the cache they filled; one
+     * that can't be read is left out, since the answer already says it in words. Null when there is
+     * nothing to show.
+     */
+    private suspend fun loadCards(choice: CardChoice): ConferenceAgentComponent.Message.Cards? {
+        val sessions = if (choice.sessionIds.isEmpty()) emptyList() else {
+            val all = repository.sessions(conference, user?.uid, user, FetchPolicy.CacheFirst)
+                .data?.sessions?.nodes.orEmpty().map { it.sessionDetails }.associateBy { it.id }
+            choice.sessionIds.mapNotNull(all::get)
+        }
+        val speakers = if (choice.speakerIds.isEmpty()) emptyList() else {
+            val all = repository.conferenceData(conference, FetchPolicy.CacheFirst)
+                .data?.speakers?.nodes.orEmpty().map { it.speakerDetails }.associateBy { it.id }
+            choice.speakerIds.mapNotNull(all::get)
+        }
+        if (sessions.isEmpty() && speakers.isEmpty()) return null
+        return ConferenceAgentComponent.Message.Cards(sessions, speakers)
+    }
+
+    private fun initialState() = ConferenceAgentComponent.UiState(
+        userPhotoUrl = user?.photoUrl,
         messages = listOf(ConferenceAgentComponent.Message.System(assistant?.description ?: DESCRIPTION)),
     )
 
@@ -172,6 +254,6 @@ internal fun List<ConferenceAgentComponent.Message>.withEvent(
             this + answer
         }
     }
-    // Not shown itself: it decides the follow-up questions.
+    // Not shown itself: it decides the follow-up questions and the cards under the answer.
     is ConferenceAssistant.Event.ToolResult -> this
 }

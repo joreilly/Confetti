@@ -652,7 +652,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "04a868536c73b9c4df95d355b5f9242e4a669ca4a16ed1f59959e110426b2f59",
+    "sha256": "196d05fe5a17c9697c7f482d6ba52a1d864ba601a04535acb4d5747adf57daa2",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -684,7 +684,7 @@
     "functionName": "LiverySessionDevFestPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionDevFestPreview_DevFest-c825bcb1.png",
-    "sha256": "515a438d47c4067b882c7753989b56de394b5242797b71c79bf2667dac7aa26d",
+    "sha256": "850cb570ce70528706d38ea3780431d99342b9a497a139c76f28a30d170d6f78",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDroidconPreview_droidcon": {
@@ -692,7 +692,7 @@
     "functionName": "LiverySessionDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionDroidconPreview_droidcon-b5904ffe.png",
-    "sha256": "0eb54fdcc4dbd07b5987a26f851e87dd766606939ad9898f499851b9c2095577",
+    "sha256": "976c3b20e6df7451858952d2a1c4e27d874446a6faa354836a8f4db3d4e778c7",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionFourSpeakersPreview_KotlinConf, four speakers": {
@@ -1063,6 +1063,38 @@
     "sha256": "37624b72a2ce501ea868bf9d7587d27cdc1d88f82608f6e61c6dfeb2124fadce",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionListView.kt"
   },
+  "shared/dev.johnoreilly.confetti.ui.sessions.SessionsDetailsUIKt.SessionDetailsUILoadingPreview_Loading": {
+    "captureLabel": "",
+    "functionName": "SessionDetailsUILoadingPreview",
+    "module": "shared",
+    "renderBasename": "SessionDetailsUILoadingPreview_Loading-fde6738e.png",
+    "sha256": "2a81b0147b6c7380aff7dcb7b207b33c3e9ea5051a636219df13e3a43383c3c0",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionsDetailsUI.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.sessions.SessionsDetailsUIKt.SessionDetailsUIPreview_Phone (large)": {
+    "captureLabel": "",
+    "functionName": "SessionDetailsUIPreview",
+    "module": "shared",
+    "renderBasename": "SessionDetailsUIPreview_Phone_large-7cdbb2b5.png",
+    "sha256": "16fd2ad8411556675244ba62bba87934bc7a75e44224b266d9afbc9ba0ecdd27",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionsDetailsUI.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.sessions.SessionsDetailsUIKt.SessionDetailsUIPreview_Phone (small)": {
+    "captureLabel": "",
+    "functionName": "SessionDetailsUIPreview",
+    "module": "shared",
+    "renderBasename": "SessionDetailsUIPreview_Phone_small-0ef428d1.png",
+    "sha256": "12d5349f55df99739b677095fc01807d420e58ebd7a9cdd7728408f61a7bce70",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionsDetailsUI.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.sessions.SessionsDetailsUIKt.SessionDetailsUIPreview_Tablet landscape": {
+    "captureLabel": "",
+    "functionName": "SessionDetailsUIPreview",
+    "module": "shared",
+    "renderBasename": "SessionDetailsUIPreview_Tablet_landscape-1037551b.png",
+    "sha256": "099d35ac3a7d205fd5a6acbffa3190f2c667708e50c4308a58fe428b0c8b27da",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionsDetailsUI.kt"
+  },
   "shared/dev.johnoreilly.confetti.ui.settings.SettingsUIKt.SettingsScreenPreview_Phone (large)": {
     "captureLabel": "",
     "functionName": "SettingsScreenPreview",
@@ -1086,6 +1118,14 @@
     "renderBasename": "SettingsScreenPreview_Tablet_landscape-9aa5ddd0.png",
     "sha256": "5d94ed2b1f3db808420e3d77c602953ec4f888d44eccf593d410033cde8bc8c1",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/settings/SettingsUI.kt"
+  },
+  "shared/dev.johnoreilly.confetti.ui.share.SessionShareSheetKt.SessionSharePreview": {
+    "captureLabel": "",
+    "functionName": "SessionSharePreview",
+    "module": "shared",
+    "renderBasename": "SessionSharePreview-f7ec141b.png",
+    "sha256": "15348c37a0baa0fe257a1c0a0553a2820ff42be05c9b8cf64e3cffa3eab19e5e",
+    "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/share/SessionShareSheet.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.speakers.SpeakerItemViewKt.SpeakerItemViewLoadedPreview_Phone (large)": {
     "captureLabel": "",
@@ -1260,7 +1300,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "753acb80b245f99d8e0a209aae7d81a00fae4f7a61a83278177cd5dd40cd16ae",
+    "sha256": "e4fb529488752b36b4d6034ca8631f460f68d4397aee42635f871044b3c6ec9d",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {

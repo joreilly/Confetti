@@ -149,9 +149,14 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `SessionListViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionListViewLoadedPreview_Phone_small-933c0456.png" width="150" /> |
 | `SessionListViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionListViewLoadedPreview_Tablet_landscape-bd102bb4.png" width="150" /> |
 | `SessionListViewLoadingPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionListViewLoadingPreview_Loading-e64962ea.png" width="150" /> |
+| `SessionDetailsUILoadingPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionDetailsUILoadingPreview_Loading-fde6738e.png" width="150" /> |
+| `SessionDetailsUIPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionDetailsUIPreview_Phone_large-7cdbb2b5.png" width="150" /> |
+| `SessionDetailsUIPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionDetailsUIPreview_Phone_small-0ef428d1.png" width="150" /> |
+| `SessionDetailsUIPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionDetailsUIPreview_Tablet_landscape-1037551b.png" width="150" /> |
 | `SettingsScreenPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SettingsScreenPreview_Phone_large-fd155dd2.png" width="150" /> |
 | `SettingsScreenPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SettingsScreenPreview_Phone_small-975176c7.png" width="150" /> |
 | `SettingsScreenPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SettingsScreenPreview_Tablet_landscape-9aa5ddd0.png" width="150" /> |
+| `SessionSharePreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SessionSharePreview-f7ec141b.png" width="150" /> |
 | `SpeakerItemViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerItemViewLoadedPreview_Phone_large-41821238.png" width="150" /> |
 | `SpeakerItemViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerItemViewLoadedPreview_Phone_small-787d4234.png" width="150" /> |
 | `SpeakerItemViewLoadedPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/shared/SpeakerItemViewLoadedPreview_Tablet_landscape-1c180fbb.png" width="150" /> |

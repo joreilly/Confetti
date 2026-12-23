@@ -3,7 +3,6 @@ package dev.johnoreilly.confetti.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,8 +67,10 @@ import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,10 +98,8 @@ import confetti.shared.generated.resources.agent_suggestion_topic
 import confetti.shared.generated.resources.agent_suggestions
 import confetti.shared.generated.resources.agent_tool_calls
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
-import dev.johnoreilly.confetti.listTags
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
-import dev.johnoreilly.confetti.ui.components.SessionCardModel
-import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
+import dev.johnoreilly.confetti.ui.components.toChatItem
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -196,7 +195,7 @@ fun ConferenceAgentView(
                             onPhotoClick = { url -> showPhotoDialogUrl = url }
                         )
                         is RenderMessage.ToolCallGroup -> ToolCallGroupBubble(renderMessage)
-                        is RenderMessage.Cards -> AnswerCards(renderMessage.cards, component, state.bookmarks)
+                        is RenderMessage.Cards -> AnswerCards(renderMessage.cards, component)
                     }
                 }
 
@@ -446,59 +445,37 @@ private fun MessageBubble(
 }
 
 /**
- * The sessions and speakers an answer is about, as the conference draws them everywhere else: its
- * own designs, or Confetti's cards. The list's full width, not the bubble's, which the designs are
- * laid out for.
+ * The sessions and speakers an answer is about, as quiet rows under it: lined up with the answer's
+ * bubble, so they read as part of it. Each expands in place and opens its page.
  */
 @Composable
 context(components: ConferenceComponents)
-private fun AnswerCards(
-    cards: ConferenceAgentComponent.Message.Cards,
-    component: ConferenceAgentComponent,
-    bookmarks: Set<String>,
-) {
-    Column(modifier = Modifier.widthIn(max = 700.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun AnswerCards(cards: ConferenceAgentComponent.Message.Cards, component: ConferenceAgentComponent) {
+    // One open at a time, so the answer stays in view.
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    fun toggle(key: String) { expanded = key.takeIf { it != expanded } }
+    Column(modifier = Modifier.padding(start = AVATAR_SIZE + AVATAR_GAP).widthIn(max = 660.dp)) {
         cards.sessions.forEach { session ->
-            components.SessionCard(
-                SessionCardModel(
-                    conference = component.conference,
-                    session = session,
-                    now = null,
-                    isBookmarked = session.id in bookmarks,
-                    isLoggedIn = component.isLoggedIn,
-                    trackColor = null,
-                    tags = session.listTags(),
-                    sessionSelected = component::onSessionClicked,
-                    addBookmark = component::addBookmark,
-                    removeBookmark = component::removeBookmark,
-                    onNavigateToSignIn = component::onSignInClicked,
-                    speakerSelected = component::onSpeakerClicked,
-                )
-            )
+            val key = "session ${session.id}"
+            key(key) {
+                components.ChatItem(session.toChatItem(
+                    component.conference, expanded == key, { component.onSessionClicked(session.id) }, { toggle(key) },
+                ))
+            }
         }
-        if (cards.speakers.isNotEmpty()) {
-            // The speakers grid's columns: a design's card may need the full width of a phone.
-            val minWidth = components.speakerGridMinCellWidth(component.conference)
-            BoxWithConstraints {
-                val columns = ((maxWidth + 8.dp) / (minWidth + 8.dp)).toInt().coerceAtLeast(1)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    cards.speakers.chunked(columns).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            row.forEach { speaker ->
-                                Box(Modifier.weight(1f)) {
-                                    components.SpeakerCard(
-                                        SpeakerCardModel(component.conference, speaker, component::onSpeakerClicked)
-                                    )
-                                }
-                            }
-                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
-                }
+        cards.speakers.forEach { speaker ->
+            val key = "speaker ${speaker.id}"
+            key(key) {
+                components.ChatItem(speaker.toChatItem(
+                    component.conference, expanded == key, { component.onSpeakerClicked(speaker.id) }, { toggle(key) },
+                ))
             }
         }
     }
 }
+
+private val AVATAR_SIZE = 32.dp
+private val AVATAR_GAP = 8.dp
 
 @Composable
 private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {

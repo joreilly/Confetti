@@ -22,6 +22,8 @@ import dev.johnoreilly.confetti.isCoffeeBreak
 import dev.johnoreilly.confetti.isService
 import dev.johnoreilly.confetti.isSocial
 import dev.johnoreilly.confetti.livery.BreakCard
+import dev.johnoreilly.confetti.livery.ChatItemCard
+import dev.johnoreilly.confetti.livery.ChatItemContract
 import dev.johnoreilly.confetti.livery.ConferenceCard
 import dev.johnoreilly.confetti.livery.ConferenceContract
 import dev.johnoreilly.confetti.livery.ConferenceSeries
@@ -37,6 +39,7 @@ import dev.johnoreilly.confetti.livery.SessionContract
 import dev.johnoreilly.confetti.livery.SpeakerCard
 import dev.johnoreilly.confetti.livery.SpeakerContract
 import dev.johnoreilly.confetti.livery.TitleCard
+import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.livery.TrackedNativeComponents
 import dev.johnoreilly.confetti.avatarUrl
@@ -341,6 +344,39 @@ class LiveryComponents(
         data = SectionCard(text),
         identity = text,
     ) { _ -> native.SectionHeader(conference, text, icon) }
+
+    /** A session or speaker under an answer in the chat; Confetti's own row where the catalog has no design for one. */
+    @Composable
+    override fun ChatItem(item: ChatItemModel) = ConferenceSlot(
+        styling = styling,
+        conference = item.conference,
+        data = ChatItemCard(
+            title = item.title,
+            detail = item.detail,
+            person = item.isSpeaker,
+            photoUrl = item.photoUrl,
+            summary = item.summary,
+            expanded = item.isExpanded,
+        ),
+        identity = item.id,
+        actions = mapOf(
+            ChatItemContract.open to { _ -> item.onOpen() },
+            ChatItemContract.toggle to { _ -> item.onToggle() },
+        ),
+    ) { tracker ->
+        native.ChatItem(ChatItemModel(
+            conference = item.conference,
+            id = item.id,
+            title = item.title,
+            detail = item.detail,
+            isSpeaker = item.isSpeaker,
+            photoUrl = item.photoUrl,
+            summary = item.summary,
+            isExpanded = item.isExpanded,
+            onOpen = { tracker.action(ChatItemContract.open); item.onOpen() },
+            onToggle = { tracker.action(ChatItemContract.toggle); item.onToggle() },
+        ))
+    }
 
     /** Only where the conference's catalog has a rule for [placement]: a screen adds no empty item. */
     override fun hasPromo(placement: String, conference: String) =

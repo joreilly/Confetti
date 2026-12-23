@@ -581,9 +581,41 @@ object VenueContract : ConfettiContract("confetti/venue", 1, 0, "Conference venu
     )
 }
 
+/**
+ * A session or a speaker under an answer in the assistant's chat. Part of the conversation, not a
+ * card in a feed: the answer comes first, so a design is a quiet line or two on the chat's own
+ * background, aligned with the answer's text, with no surface, image or badge that outweighs it.
+ * [toggle] shows and hides [summary] in place; the rest of the row opens the page.
+ */
+object ChatItemContract : ConfettiContract("confetti/chat-item", 1, 0, "Chat item", DataSource.App, "chat-item") {
+    val title = string("title", required = true, maxLength = 120, description = "a session's title or a speaker's name")
+    val detail = string("detail", maxLength = 80, description = "a session's time and room, or a speaker's job title and company")
+    val person = bool("person", description = "a speaker: draw the photo")
+    val photo = image("photo", description = "a speaker's photo")
+    val summary = string("summary", maxLength = 400, description = "the first paragraph of the session's description or the speaker's bio; blank: nothing to expand")
+    val expanded = bool("expanded", description = "the summary is showing")
+    val open = action("open", "app:open-chat-item", description = "the session's or speaker's page")
+    val toggle = action("toggle", "app:toggle-chat-item", description = "show or hide the summary")
+
+    override val examples get() = mapOf(
+        "default" to mapOf(title to "Building adaptive apps with Compose", detail to "Oct 29 10:30 - 11:10 · Hall 1",
+            summary to "One layout for phones, foldables and tablets: how the adaptive APIs choose panes, and what to do when they choose wrong.", expanded to true),
+        "kotlinconf" to mapOf(title to "What's new in Kotlin 2.4", detail to "May 21 09:00 - 09:45 · Auditorium",
+            summary to "The language features that are now stable, the ones to try next, and what the compiler does faster.", expanded to true),
+        "collapsed" to mapOf(title to "Building adaptive apps with Compose", detail to "Oct 29 10:30 - 11:10 · Hall 1", summary to "One layout for phones, foldables and tablets."),
+        "speaker" to mapOf(title to "Jane Doe", detail to "Android GDE · Acme", person to true, summary to "Jane builds design systems and writes about Compose."),
+        // Nothing to expand.
+        "no-summary" to mapOf(title to "Building adaptive apps with Compose", detail to "Oct 29 10:30 - 11:10 · Hall 1"),
+        "long" to mapOf(title to "A very long session title that keeps going to check how the row wraps at two lines and then ellipsizes the rest of it",
+            detail to "May 21 14:50 - 15:05 · A room with a name so long that the line has to be cut xx",
+            summary to "A first paragraph at its limit. ".repeat(12) + "It ends here.", expanded to true),
+    )
+}
+
 val AllContracts: List<ConfettiContract> = listOf(
     ConferenceContract, SessionContract, SpeakerContract, PromoContract, BreakContract, TitleContract,
     SpeakerHeaderContract, SessionHeaderContract, SectionContract, NowNextContract, CountdownContract, VenueContract,
+    ChatItemContract,
 )
 
 /**

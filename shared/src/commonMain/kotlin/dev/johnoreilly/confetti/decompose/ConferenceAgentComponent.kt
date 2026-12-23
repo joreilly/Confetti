@@ -16,7 +16,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -24,17 +23,13 @@ import org.koin.core.component.inject
 
 interface ConferenceAgentComponent {
     val conference: String
-    val isLoggedIn: Boolean
     val uiState: Value<UiState>
 
     fun updateInputText(text: String)
     fun sendMessage()
     fun restartChat()
-    fun addBookmark(sessionId: String)
-    fun removeBookmark(sessionId: String)
     fun onSessionClicked(id: String)
     fun onSpeakerClicked(id: String)
-    fun onSignInClicked()
 
     sealed interface Message {
         val text: String
@@ -45,7 +40,7 @@ interface ConferenceAgentComponent {
         data class Error(override val text: String) : Message
         data class ToolCall(override val text: String) : Message
 
-        /** What an answer is about, from the app's own data: drawn as the conference's cards. */
+        /** What an answer is about, from the app's own data: drawn as rows under it. */
         data class Cards(
             val sessions: List<SessionDetails> = emptyList(),
             val speakers: List<SpeakerDetails> = emptyList(),
@@ -63,8 +58,6 @@ interface ConferenceAgentComponent {
         val isChatEnded: Boolean = false,
         /** Questions to offer after the latest answer; empty while answering or if that failed. */
         val followUps: List<String> = emptyList(),
-        /** The user's bookmarked sessions, by ID, for the answers' session cards. */
-        val bookmarks: Set<String> = emptySet(),
     )
 }
 
@@ -75,14 +68,11 @@ class DefaultConferenceAgentComponent(
     private val user: User?,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSpeakerSelected: (id: String) -> Unit,
-    private val onSignIn: () -> Unit,
 ) : ConferenceAgentComponent, KoinComponent, ComponentContext by componentContext {
 
     private val assistant: ConferenceAssistant? = getKoin().getOrNull()
     private val repository: ConfettiRepository by inject()
     private val coroutineScope = coroutineScope()
-
-    override val isLoggedIn: Boolean = user != null
 
     private val state = MutableStateFlow(initialState())
 
@@ -112,7 +102,6 @@ class DefaultConferenceAgentComponent(
                 }
             }
         }
-        if (user != null) coroutineScope.launch { watchBookmarks(user) }
         lifecycle.doOnDestroy {
             val current = chat
             chat = null
@@ -177,31 +166,12 @@ class DefaultConferenceAgentComponent(
         val current = chat
         chat = null
         coroutineScope.launch { current?.close() }
-        state.update { initialState().copy(bookmarks = it.bookmarks) }
-    }
-
-    override fun addBookmark(sessionId: String) {
-        coroutineScope.launch { repository.addBookmark(conference, user?.uid, user, sessionId) }
-    }
-
-    override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch { repository.removeBookmark(conference, user?.uid, user, sessionId) }
+        state.value = initialState()
     }
 
     override fun onSessionClicked(id: String) = onSessionSelected(id)
 
     override fun onSpeakerClicked(id: String) = onSpeakerSelected(id)
-
-    override fun onSignInClicked() = onSignIn()
-
-    private suspend fun watchBookmarks(user: User) {
-        val current = repository.bookmarks(conference, user.uid, user, FetchPolicy.CacheFirst).first().data
-        state.update { it.copy(bookmarks = current?.bookmarks?.sessionIds.orEmpty().toSet()) }
-        repository.watchBookmarks(conference, user.uid, user, current).collect { response ->
-            val ids = response.data?.bookmarks?.sessionIds ?: return@collect
-            state.update { it.copy(bookmarks = ids.toSet()) }
-        }
-    }
 
     /**
      * [choice] in full, as the conference's cards draw it: the tools' own results leave out what the

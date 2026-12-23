@@ -1,0 +1,144 @@
+package dev.johnoreilly.confetti.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import confetti.shared.generated.resources.Res
+import confetti.shared.generated.resources.agent_hide_summary
+import confetti.shared.generated.resources.agent_show_summary
+import dev.johnoreilly.confetti.avatarUrl
+import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.fragment.SpeakerDetails
+import dev.johnoreilly.confetti.ui.sessions.detailsTimeString
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * A chat row as Confetti draws it: on the chat's own background, with a thin rule down the side as a
+ * quote has, so it reads as part of the answer above. A tap opens the page; the arrow shows the
+ * summary in place.
+ */
+@Composable
+internal fun ChatItemRow(item: ChatItemModel) {
+    val rule = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .drawBehind { drawRect(rule, size = Size(2.dp.toPx(), size.height)) }
+            .clickable(onClick = item.onOpen)
+            .padding(start = 12.dp),
+    ) {
+        if (item.isSpeaker) {
+            Box(
+                modifier = Modifier
+                    .padding(top = 8.dp, end = 10.dp)
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                AsyncImage(model = item.photoUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(32.dp))
+            }
+        }
+        Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text(
+                item.title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            item.detail?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (item.isExpanded && item.summary != null) {
+                Text(
+                    item.summary,
+                    modifier = Modifier.padding(top = 4.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 10,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (item.summary != null) {
+            IconButton(onClick = item.onToggle) {
+                Icon(
+                    if (item.isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = stringResource(
+                        if (item.isExpanded) Res.string.agent_hide_summary else Res.string.agent_show_summary, item.title,
+                    ),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** This session as a chat row. */
+fun SessionDetails.toChatItem(conference: String, isExpanded: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) = ChatItemModel(
+    conference = conference,
+    id = id,
+    title = title,
+    detail = listOfNotNull(detailsTimeString(), room?.name?.takeIf { it.isNotBlank() }).joinToString(" · "),
+    isSpeaker = false,
+    photoUrl = null,
+    summary = sessionDescription.firstParagraph(),
+    isExpanded = isExpanded,
+    onOpen = onOpen,
+    onToggle = onToggle,
+)
+
+/** This speaker as a chat row. */
+fun SpeakerDetails.toChatItem(conference: String, isExpanded: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) = ChatItemModel(
+    conference = conference,
+    id = id,
+    title = name,
+    detail = listOfNotNull(tagline, company).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null },
+    isSpeaker = true,
+    photoUrl = avatarUrl(),
+    summary = bio.firstParagraph(),
+    isExpanded = isExpanded,
+    onOpen = onOpen,
+    onToggle = onToggle,
+)
+
+/** Up to the first blank line, on one line; null when there is no text. */
+internal fun String?.firstParagraph(): String? =
+    this?.trim()?.split(BLANK_LINE, limit = 2)?.first()?.replace(WHITESPACE, " ")?.takeIf { it.isNotEmpty() }
+
+private val BLANK_LINE = Regex("\\r?\\n[ \\t]*\\r?\\n")
+private val WHITESPACE = Regex("\\s+")

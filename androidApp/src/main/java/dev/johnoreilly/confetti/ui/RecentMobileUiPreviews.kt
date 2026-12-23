@@ -155,7 +155,6 @@ private class PreviewMobileConferencesComponent(
 
 private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
     override val conference = "kotlinconf2023"
-    override val isLoggedIn = true
     override val uiState: Value<ConferenceAgentComponent.UiState> = MutableValue(
         ConferenceAgentComponent.UiState(
             messages = listOf(
@@ -190,13 +189,7 @@ private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
 
     override fun restartChat() = Unit
 
-    override fun addBookmark(sessionId: String) = Unit
-
-    override fun removeBookmark(sessionId: String) = Unit
-
     override fun onSessionClicked(id: String) = Unit
 
     override fun onSpeakerClicked(id: String) = Unit
-
-    override fun onSignInClicked() = Unit
 }

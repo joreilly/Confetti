@@ -126,7 +126,6 @@ class DefaultConferenceComponent(
                         user = user,
                         onSessionSelected = { navigation.push(Config.SessionDetails(sessionId = it)) },
                         onSpeakerSelected = { navigation.push(Config.SpeakerDetails(speakerId = it)) },
-                        onSignIn = onSignIn,
                     )
                 )
 

@@ -6,7 +6,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
@@ -24,6 +26,7 @@ import dev.johnoreilly.confetti.ui.ConferenceAgentView
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,7 +48,7 @@ class AssistantCardsTest {
         it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("livery:") == true
     }
 
-    @Test fun anAnswersCardsAreTheConferencesDesignsAndOpenTheirPages() {
+    @Test fun anAnswersRowsAreTheConferencesDesignsExpandAndOpenTheirPages() {
         val styling = confettiLiveryStyling(
             ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false,
         )
@@ -70,12 +73,23 @@ class AssistantCardsTest {
         }
         val title = hasText(lightningSession.title) and hasAnyAncestor(liverySlot)
         val speaker = hasText(martinBonninSpeaker.name) and hasAnyAncestor(liverySlot)
+        val summary = hasText(lightningSession.sessionDescription!!) and hasAnyAncestor(liverySlot)
         compose.waitUntil(20_000) {
             compose.onAllNodes(title).fetchSemanticsNodes().size == 1 && compose.onAllNodes(speaker).fetchSemanticsNodes().size == 1
         }
-        // Not a grid cell too narrow for the design: as wide as the session's card.
-        val widths = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.size.width }
-        assertEquals(1, widths.distinct().size)
+        fun heights() = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { with(compose.density) { it.size.height.toDp().value } }
+        // Quiet rows, not cards: two lines each.
+        val collapsed = heights()
+        assertTrue("$collapsed", collapsed.size == 2 && collapsed.all { it in 40f..64f })
+
+        // The arrow shows the first paragraph in place, and the row grows for it.
+        compose.onNode(hasContentDescription("Show more about ${lightningSession.title}")).performClick()
+        compose.waitUntil(5_000) { heights().first() > collapsed.first() + 10 }
+        compose.onNode(summary).assertIsDisplayed()
+        assertEquals(emptyList<String>(), assistant.opened)
+        compose.onNode(hasContentDescription("Show less about ${lightningSession.title}")).performClick()
+        compose.waitUntil(5_000) { heights().first() == collapsed.first() }
+
         compose.onNode(title).performClick()
         compose.onNode(speaker).performClick()
         compose.waitUntil(5_000) { assistant.opened.size == 2 }
@@ -85,7 +99,6 @@ class AssistantCardsTest {
     private class FakeAssistant(messages: List<Message>) : ConferenceAgentComponent {
         val opened = mutableListOf<String>()
         override val conference = "kotlinconf2026"
-        override val isLoggedIn = true
         override val uiState: Value<ConferenceAgentComponent.UiState> =
             MutableValue(ConferenceAgentComponent.UiState(messages))
 
@@ -94,8 +107,5 @@ class AssistantCardsTest {
         override fun updateInputText(text: String) = Unit
         override fun sendMessage() = Unit
         override fun restartChat() = Unit
-        override fun addBookmark(sessionId: String) = Unit
-        override fun removeBookmark(sessionId: String) = Unit
-        override fun onSignInClicked() = Unit
     }
 }

@@ -695,6 +695,7 @@ private fun rememberMaterialSlotColors(): SlotColors {
 /** Every action kind a Confetti contract declares; the router dispatches by kind (PROTOCOL §7). */
 private val ActionKinds = listOf(
     "app:open-session", "app:toggle-bookmark", "app:open-speaker", "app:open-photo", "app:open-social", "app:open-room",
+    "app:open-chat-item", "app:toggle-chat-item",
     "open-url", "dismiss",
 )
 

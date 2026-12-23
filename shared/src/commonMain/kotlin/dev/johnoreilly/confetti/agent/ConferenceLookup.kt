@@ -44,7 +44,7 @@ internal class Found(
 ) {
     /** The rest of the app's view of it, which decides the cards and the follow-up questions. */
     fun toResult() = Event.ToolResult(
-        sessions = talks.map { Event.Session(it.id, it.title, it.speakers, it.tags) },
+        sessions = talks.map { Event.Session(it.id, it.title, it.speakers, it.tags, it.time) },
         speakers = people.map { Event.Speaker(it.id, it.name, it.talks) },
     )
 }

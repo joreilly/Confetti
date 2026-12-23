@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import dev.johnoreilly.confetti.agent.AnswerLayout
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -344,6 +345,10 @@ class LiveryComponents(
         data = SectionCard(text),
         identity = text,
     ) { _ -> native.SectionHeader(conference, text, icon) }
+
+    /** Not [native]'s, which would lay out its own cards rather than these designs. */
+    @Composable
+    override fun ChatItems(items: List<ChatItemModel>, layout: AnswerLayout) = super.ChatItems(items, layout)
 
     /** A session or speaker under an answer in the chat; Confetti's own card where the catalog has no design for one. */
     @Composable

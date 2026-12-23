@@ -74,7 +74,6 @@ import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -544,22 +543,20 @@ private fun AnswerCards(cards: ConferenceAgentComponent.Message.Cards, component
             modifier = Modifier.weight(1f, fill = false).widthIn(max = 660.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            cards.sessions.forEach { session ->
-                val key = "session ${session.id}"
-                key(key) {
-                    components.ChatItem(session.toChatItem(
+            components.ChatItems(
+                cards.sessions.map { session ->
+                    val key = "session ${session.id}"
+                    session.toChatItem(
                         component.conference, expanded == key, { component.onSessionClicked(session.id) }, { toggle(key) },
-                    ))
-                }
-            }
-            cards.speakers.forEach { speaker ->
-                val key = "speaker ${speaker.id}"
-                key(key) {
-                    components.ChatItem(speaker.toChatItem(
+                    )
+                } + cards.speakers.map { speaker ->
+                    val key = "speaker ${speaker.id}"
+                    speaker.toChatItem(
                         component.conference, expanded == key, { component.onSpeakerClicked(speaker.id) }, { toggle(key) },
-                    ))
-                }
-            }
+                    )
+                },
+                cards.layout,
+            )
         }
     }
 }

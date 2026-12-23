@@ -5,11 +5,12 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import dev.johnoreilly.confetti.ConfettiRepository
-import dev.johnoreilly.confetti.agent.ConferenceAssistant
+import dev.johnoreilly.confetti.agent.AnswerLayout
 import dev.johnoreilly.confetti.agent.CardChoice
-import dev.johnoreilly.confetti.agent.chooseCards
+import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.followUpPrompts
 import dev.johnoreilly.confetti.agent.isOnlyAList
+import dev.johnoreilly.confetti.agent.layoutFor
 import dev.johnoreilly.confetti.agent.mayBeOnlyAList
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.fragment.SessionDetails
@@ -53,6 +54,11 @@ interface ConferenceAgentComponent {
             val sessions: List<SessionDetails> = emptyList(),
             val speakers: List<SpeakerDetails> = emptyList(),
             val areTheAnswer: Boolean = false,
+            /** How to show them: by default the sessions, then the speakers. */
+            val layout: AnswerLayout = AnswerLayout(
+                sessions.map { AnswerLayout.Card(it.id, isSpeaker = false) } +
+                    speakers.map { AnswerLayout.Card(it.id, isSpeaker = true) },
+            ),
         ) : Message {
             override val text get() = (sessions.map { it.title } + speakers.map { it.name }).joinToString()
         }
@@ -172,9 +178,13 @@ class DefaultConferenceAgentComponent(
                 }
                 val text = answer
                 if (text != null) {
-                    val choice = chooseCards(results, text)
-                    val cards = loadCards(choice)
-                    if (cards != null && cards.showAll(choice) && isOnlyAList(results, text, choice)) {
+                    // Written by the assistant's model where it can, else by the app.
+                    val written = chat.layout(input, text, results)
+                    val layout = written ?: layoutFor(results, text)
+                    val choice = layout.toChoice()
+                    val cards = loadCards(choice)?.let { it.copy(layout = (layout ?: it.layout).showing(it.layout.cards)) }
+                    // The app only picks what the answer names; a model could leave some of it out.
+                    if (cards != null && written == null && cards.showAll(choice) && isOnlyAList(results, text, choice)) {
                         state.update { it.copy(messages = it.messages.withCardsAsAnswer(cards)) }
                     } else {
                         showHeldBack()
@@ -262,6 +272,11 @@ class DefaultConferenceAgentComponent(
             "Hi, I'm a conference assistant. Ask me about sessions, speakers and topics at this conference."
     }
 }
+
+private fun AnswerLayout?.toChoice() = CardChoice(
+    sessionIds = this?.cards.orEmpty().filter { !it.isSpeaker }.map { it.id },
+    speakerIds = this?.cards.orEmpty().filter { it.isSpeaker }.map { it.id },
+)
 
 private fun ConferenceAgentComponent.Message.Cards.showAll(choice: CardChoice): Boolean =
     sessions.size == choice.sessionIds.size && speakers.size == choice.speakerIds.size

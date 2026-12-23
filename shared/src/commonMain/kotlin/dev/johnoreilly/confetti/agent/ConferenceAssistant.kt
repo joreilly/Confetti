@@ -46,6 +46,13 @@ interface ConferenceAssistant {
         /** Asks a question; the answer arrives as [Event]s, in the context of earlier questions. */
         fun ask(question: String): Flow<Event>
 
+        /**
+         * The cards to show under [answer], of what the tools found for [question], where this
+         * assistant's model can choose and lay them out itself ([ModelLayout]). Null leaves it to the
+         * app ([layoutFor]): always for a model too small for it, and when what it wrote is no use.
+         */
+        suspend fun layout(question: String, answer: String, results: List<Event.ToolResult>): AnswerLayout? = null
+
         /** Forgets the conversation and releases what it holds. */
         suspend fun close()
     }
@@ -67,8 +74,14 @@ interface ConferenceAssistant {
             val isListing: Boolean = false,
         ) : Event
 
-        /** A session a tool found. [speakers] are names. */
-        data class Session(val id: String, val title: String, val speakers: List<String>, val tags: List<String>)
+        /** A session a tool found. [speakers] are names, [time] is formatted, where the tool's result has it so. */
+        data class Session(
+            val id: String,
+            val title: String,
+            val speakers: List<String>,
+            val tags: List<String>,
+            val time: String? = null,
+        )
 
         /** A speaker a tool found. [sessions] are titles, empty when the tool doesn't give them. */
         data class Speaker(val id: String, val name: String, val sessions: List<String>)

@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798060415468,
-    "generatedAtEpochMs": 1798060415468,
-    "expiresAtEpochMs": 1800652415468,
+    "serial": 1798064375973,
+    "generatedAtEpochMs": 1798064375973,
+    "expiresAtEpochMs": 1800656375973,
     "minClient": 8,
     "contracts": [
         {
@@ -643,6 +643,102 @@
                     "time": "Thirty-two characters of time xx",
                     "room": "A room with a thirty-char name",
                     "roomLink": true
+                }
+            }
+        },
+        {
+            "id": "confetti/session-link",
+            "major": 1,
+            "title": "Session link preview",
+            "inputs": {
+                "conference": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                },
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "time": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 32,
+                    "description": "already formatted, e.g. Thu 29 Oct, 10:30–11:10"
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "speakers": {
+                    "type": "string",
+                    "maxLength": 90,
+                    "description": "names, comma separated"
+                },
+                "photoCount": {
+                    "type": "int",
+                    "default": 0,
+                    "description": "how many of photo0.. are bound: a design draws that many"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speaker 0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speaker 1"
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "speaker 2"
+                }
+            },
+            "examples": {
+                "default": {
+                    "conference": "droidcon London 2026",
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Thu 29 Oct, 10:30–11:10",
+                    "room": "Hall 1",
+                    "speakers": "Jane Doe, John Smith",
+                    "photoCount": 2
+                },
+                "kotlinconf": {
+                    "conference": "KotlinConf 2026",
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "Thu 21 May, 09:00–09:45",
+                    "room": "Auditorium",
+                    "speakers": "Alex Kotlin",
+                    "photoCount": 1
+                },
+                "devfest": {
+                    "conference": "DevFest Lyon 2026",
+                    "title": "Gemini in your Android app",
+                    "time": "Thu 15 Oct, 14:00–14:40",
+                    "room": "Amphi A",
+                    "speakers": "Sam Rivera",
+                    "photoCount": 1
+                },
+                "androidmakers": {
+                    "conference": "Android Makers 2026",
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Thu 9 Apr, 11:00–11:40",
+                    "room": "Moebius",
+                    "speakers": "Camille Martin",
+                    "photoCount": 1
+                },
+                "no-photos": {
+                    "conference": "droidcon London 2026",
+                    "title": "Lightning talks",
+                    "time": "Thu 29 Oct, 16:00–17:00"
+                },
+                "long": {
+                    "conference": "A conference name that is forty chars xx",
+                    "title": "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120",
+                    "time": "Thirty-two characters of time xx",
+                    "room": "A room with a thirty-char name",
+                    "speakers": "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety",
+                    "photoCount": 3
                 }
             }
         },
@@ -1300,6 +1396,19 @@
             "tags": {
                 "series": "kotlinconf",
                 "tag": "Lightning talk"
+            },
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
+        },
+        {
+            "id": "kotlinconf-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "KotlinConf session link preview",
+            "author": "confetti",
+            "tags": {
+                "series": "kotlinconf"
             },
             "install": "Always",
             "examples": [
@@ -2363,6 +2472,53 @@
                 "open",
                 "openSpeaker",
                 "bookmark"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "f5fd27c429146dd39fde32b93095f7f5735cabdd5e5312e3baade0624f7aafbd",
+            "bytes": 3423,
+            "designId": "kotlinconf-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
             ],
             "assets": [
                 "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",

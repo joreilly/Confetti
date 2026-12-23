@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798060415110,
-    "generatedAtEpochMs": 1798060415110,
-    "expiresAtEpochMs": 1800652415110,
+    "serial": 1798064376250,
+    "generatedAtEpochMs": 1798064376250,
+    "expiresAtEpochMs": 1800656376250,
     "minClient": 2,
     "contracts": [
         {
@@ -647,6 +647,102 @@
             }
         },
         {
+            "id": "confetti/session-link",
+            "major": 1,
+            "title": "Session link preview",
+            "inputs": {
+                "conference": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                },
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "time": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 32,
+                    "description": "already formatted, e.g. Thu 29 Oct, 10:30–11:10"
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "speakers": {
+                    "type": "string",
+                    "maxLength": 90,
+                    "description": "names, comma separated"
+                },
+                "photoCount": {
+                    "type": "int",
+                    "default": 0,
+                    "description": "how many of photo0.. are bound: a design draws that many"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speaker 0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speaker 1"
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "speaker 2"
+                }
+            },
+            "examples": {
+                "default": {
+                    "conference": "droidcon London 2026",
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Thu 29 Oct, 10:30–11:10",
+                    "room": "Hall 1",
+                    "speakers": "Jane Doe, John Smith",
+                    "photoCount": 2
+                },
+                "kotlinconf": {
+                    "conference": "KotlinConf 2026",
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "Thu 21 May, 09:00–09:45",
+                    "room": "Auditorium",
+                    "speakers": "Alex Kotlin",
+                    "photoCount": 1
+                },
+                "devfest": {
+                    "conference": "DevFest Lyon 2026",
+                    "title": "Gemini in your Android app",
+                    "time": "Thu 15 Oct, 14:00–14:40",
+                    "room": "Amphi A",
+                    "speakers": "Sam Rivera",
+                    "photoCount": 1
+                },
+                "androidmakers": {
+                    "conference": "Android Makers 2026",
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Thu 9 Apr, 11:00–11:40",
+                    "room": "Moebius",
+                    "speakers": "Camille Martin",
+                    "photoCount": 1
+                },
+                "no-photos": {
+                    "conference": "droidcon London 2026",
+                    "title": "Lightning talks",
+                    "time": "Thu 29 Oct, 16:00–17:00"
+                },
+                "long": {
+                    "conference": "A conference name that is forty chars xx",
+                    "title": "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120",
+                    "time": "Thirty-two characters of time xx",
+                    "room": "A room with a thirty-char name",
+                    "speakers": "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety",
+                    "photoCount": 3
+                }
+            }
+        },
+        {
             "id": "confetti/session",
             "major": 1,
             "minor": 2,
@@ -1246,6 +1342,19 @@
                 "device": "wear"
             },
             "install": "Always"
+        },
+        {
+            "id": "droidcon-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "droidcon session link preview",
+            "author": "confetti",
+            "tags": {
+                "series": "droidcon"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-session-wear",
@@ -1963,6 +2072,51 @@
                 "tool": "capture",
                 "design": "droidcon-session-header-wear"
             }
+        },
+        {
+            "sha256": "ef61f032413c1246cc5161ffe7c337b927bcef03797b638047da8d444165c535",
+            "bytes": 3117,
+            "designId": "droidcon-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
         },
         {
             "sha256": "2905500a9e26abd9d80f5948aa21532a096c63c92117f5f33ec70546a1c52109",

@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1798060415770,
-    "generatedAtEpochMs": 1798060415770,
-    "expiresAtEpochMs": 1800652415770,
+    "serial": 1798064376448,
+    "generatedAtEpochMs": 1798064376448,
+    "expiresAtEpochMs": 1800656376448,
     "minClient": 9,
     "contracts": [
         {
@@ -647,6 +647,102 @@
             }
         },
         {
+            "id": "confetti/session-link",
+            "major": 1,
+            "title": "Session link preview",
+            "inputs": {
+                "conference": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                },
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "time": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 32,
+                    "description": "already formatted, e.g. Thu 29 Oct, 10:30–11:10"
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "speakers": {
+                    "type": "string",
+                    "maxLength": 90,
+                    "description": "names, comma separated"
+                },
+                "photoCount": {
+                    "type": "int",
+                    "default": 0,
+                    "description": "how many of photo0.. are bound: a design draws that many"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speaker 0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speaker 1"
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "speaker 2"
+                }
+            },
+            "examples": {
+                "default": {
+                    "conference": "droidcon London 2026",
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Thu 29 Oct, 10:30–11:10",
+                    "room": "Hall 1",
+                    "speakers": "Jane Doe, John Smith",
+                    "photoCount": 2
+                },
+                "kotlinconf": {
+                    "conference": "KotlinConf 2026",
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "Thu 21 May, 09:00–09:45",
+                    "room": "Auditorium",
+                    "speakers": "Alex Kotlin",
+                    "photoCount": 1
+                },
+                "devfest": {
+                    "conference": "DevFest Lyon 2026",
+                    "title": "Gemini in your Android app",
+                    "time": "Thu 15 Oct, 14:00–14:40",
+                    "room": "Amphi A",
+                    "speakers": "Sam Rivera",
+                    "photoCount": 1
+                },
+                "androidmakers": {
+                    "conference": "Android Makers 2026",
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Thu 9 Apr, 11:00–11:40",
+                    "room": "Moebius",
+                    "speakers": "Camille Martin",
+                    "photoCount": 1
+                },
+                "no-photos": {
+                    "conference": "droidcon London 2026",
+                    "title": "Lightning talks",
+                    "time": "Thu 29 Oct, 16:00–17:00"
+                },
+                "long": {
+                    "conference": "A conference name that is forty chars xx",
+                    "title": "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120",
+                    "time": "Thirty-two characters of time xx",
+                    "room": "A room with a thirty-char name",
+                    "speakers": "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety",
+                    "photoCount": 3
+                }
+            }
+        },
+        {
             "id": "confetti/session",
             "major": 1,
             "minor": 2,
@@ -1269,6 +1365,27 @@
             ]
         },
         {
+            "id": "androidmakers-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "Android Makers session link preview",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
             "id": "androidmakers-speaker",
             "contract": "confetti/speaker@1",
             "title": "Android Makers speaker",
@@ -1536,6 +1653,19 @@
             "install": "Always"
         },
         {
+            "id": "confetti-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "Confetti session link preview",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
             "id": "confetti-session-wear",
             "contract": "confetti/session@1",
             "title": "Confetti session (Wear)",
@@ -1770,6 +1900,27 @@
             "id": "devfest-session-header",
             "contract": "confetti/session-header@1",
             "title": "DevFest session page",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "DevFest session link preview",
             "author": "confetti",
             "variant": "devfest",
             "tags": {
@@ -2188,6 +2339,44 @@
             ],
             "emits": [
                 "openRoom"
+            ]
+        },
+        {
+            "sha256": "f30d15a113f8fcc408f4e384456c942577d32f0aa2dbcbefa01ce95b9799df93",
+            "bytes": 3239,
+            "designId": "androidmakers-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
             ]
         },
         {
@@ -2954,6 +3143,44 @@
             }
         },
         {
+            "sha256": "c00d814a4a0d9ed0a7be78628e0bfa5289fa8a7b5303210620f1cc8512515090",
+            "bytes": 3279,
+            "designId": "confetti-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
+            ]
+        },
+        {
             "sha256": "ccdd36ebca3246169215d3249953e22f109a8cfe91842885c7053157a4bd27f2",
             "bytes": 3588,
             "designId": "confetti-session-wear",
@@ -3472,6 +3699,44 @@
             ],
             "emits": [
                 "openRoom"
+            ]
+        },
+        {
+            "sha256": "7613467c37e96e006a7bd7bcf4f5bd7ac3998860ac5d80dd940acb98dfd979db",
+            "bytes": 3638,
+            "designId": "devfest-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
             ]
         },
         {

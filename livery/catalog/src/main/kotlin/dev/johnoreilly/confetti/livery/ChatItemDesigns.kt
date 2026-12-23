@@ -96,8 +96,8 @@ private val AndroidMakersChatItem = ChatItemLook(
     surface = { c -> outlined(c, corner = 14) },
     time = { time, c ->
         RemoteBox(
-            RemoteModifier.clip(RemoteRoundedCornerShape(5.rdp)).background(tint(AndroidMakersLook.primary, 0.12f)).padding(horizontal = 6.rdp, vertical = 1.rdp),
-        ) { Label(time, c.primary, size = 11) }
+            RemoteModifier.clip(RemoteRoundedCornerShape(5.rdp)).background(tint(AndroidMakersLook.primary, 0.24f)).padding(horizontal = 6.rdp, vertical = 1.rdp),
+        ) { Label(time, c.onSurface, size = 11) } // coral text is too faint on a dark card
     },
     frame = RemoteCircleShape,
     framed = { c -> background(c.primary) },
@@ -110,7 +110,7 @@ private val DevFestChatItem = ChatItemLook(
     surface = { c -> outlined(c, corner = 12) },
     time = { time, c ->
         Dots(c, size = 4)
-        Label(time, c.primary, size = 11)
+        Label(time, c.onSurface, size = 11) // the look's fixed blue is too faint on a dark card
     },
     frame = RemoteCircleShape,
 )

@@ -1,13 +1,11 @@
 package dev.johnoreilly.confetti.livery
 
 import android.graphics.Bitmap
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -75,7 +73,7 @@ class AssistantCardsTest {
     /** Confetti's own card composed: only while a design loads. */
     private var nativeDraws = 0
 
-    private fun chat(assistant: FakeAssistant, colors: ColorScheme = lightColorScheme()) {
+    private fun chat(assistant: FakeAssistant, themeColor: String? = null) {
         val styling = confettiLiveryStyling(
             ApplicationProvider.getApplicationContext(), liveryHttpClient(photoServer), analytics, refresh = false,
         )
@@ -89,10 +87,13 @@ class AssistantCardsTest {
             },
         )
         compose.setContent {
-            MaterialTheme(colorScheme = colors) {
-                // As the app's ConferenceTheme does, which needs the app's settings.
-                LaunchedEffect(Unit) { styling.catalog(assistant.conference)?.watchDesigns(assistant.conference) }
-                ComponentsPreview(components) { ConferenceAgentView(assistant, onCloseClick = {}) }
+            // Inspection mode around the theme alone: its defaults, without the Koin settings.
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                components.ConferenceTheme(assistant.conference, themeColor) {
+                    CompositionLocalProvider(LocalInspectionMode provides false) {
+                        ComponentsPreview(components) { ConferenceAgentView(assistant, onCloseClick = {}) }
+                    }
+                }
             }
         }
         compose.waitUntil(20_000) {
@@ -135,6 +136,16 @@ class AssistantCardsTest {
             // The middle of the photo: 12dp in, 38dp across.
             card.toPixelMap()[with(compose.density) { 31.dp.roundToPx() }, card.height / 2] == Color.Red
         }
+    }
+
+    /** The chat around the cards wears the conference's theme pack too, not only the cards. */
+    @Test fun theBubblesTakeTheConferencesThemePack() {
+        chat(FakeAssistant("kotlinconf2026"), themeColor = "0xFF008000")
+        fun bubble(text: String) = compose.onNode(hasText(text, substring = true) and !hasAnyAncestor(liverySlot))
+        fun draws(text: String, color: Color) = bubble(text).captureToImage().toPixelMap().let { it[0, 0] == color }
+        // kotlinconf-light.json: theme.primary behind a question, theme.surface behind an answer.
+        compose.waitUntil(10_000) { draws("Any short Compose talks?", Color(0xFF6B3CF0)) }
+        assertTrue(draws("is speaking too", Color.White))
     }
 
     private class FakeAssistant(override val conference: String) : ConferenceAgentComponent {

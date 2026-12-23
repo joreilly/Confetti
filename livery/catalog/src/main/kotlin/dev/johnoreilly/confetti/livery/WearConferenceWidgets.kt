@@ -18,6 +18,7 @@ import ee.schimke.composeai.rccreation.compose.modifier.fillMaxSize
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxWidth
 import ee.schimke.composeai.rccreation.compose.modifier.height
 import ee.schimke.composeai.rccreation.compose.modifier.padding
+import ee.schimke.composeai.rccreation.compose.modifier.semantics
 import ee.schimke.composeai.rccreation.compose.modifier.size
 import ee.schimke.composeai.rccreation.compose.modifier.visibility
 import ee.schimke.composeai.rccreation.compose.modifier.width
@@ -85,6 +86,10 @@ fun NowNextWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
     val vertical = if (small) verticalPadding(size) else min(verticalPadding(size), 11.rdp)
     WearWidgetFrame(
         style, size,
+        // Livery writes the size a watch reports into a template's plain full-size layers, but Wear OS 7
+        // draws a widget on its own page 8 dp larger on each side. A layer with semantics keeps its
+        // measured size, as the other widgets' do by their tap: the background then reaches the edges.
+        modifier = RemoteModifier.semantics {},
         fullBleed = true,
         overlay = {
             StepChevrons(
@@ -104,7 +109,7 @@ fun NowNextWearWidget(style: WearWidgetStyle, size: WearWidgetSize) {
             verticalArrangement = RemoteArrangement.Center,
         ) {
             val endInset = max(0.rdp, min(padding, 28.rdp) - inset)
-            SlotHeading(style, c, stacked, endInset, if (small) room.not() else null)
+            SlotHeading(style, c, stacked, endInset)
             if (small) {
                 RemoteRow(
                     RemoteModifier.fillMaxWidth(),
@@ -136,7 +141,7 @@ private const val CHEVRON_WIDTH = 18
 /** The slot's label in a pill, its start and how many more sessions it has: opens the day's agenda. */
 @Composable
 private fun SlotHeading(
-    style: WearWidgetStyle, c: BrandColors, stacked: RemoteBoolean, inset: RemoteDp, inlineRoom: RemoteBoolean?,
+    style: WearWidgetStyle, c: BrandColors, stacked: RemoteBoolean, inset: RemoteDp,
 ) {
     val C = NowNextContract
     RemoteRow(
@@ -156,16 +161,8 @@ private fun SlotHeading(
             (start - now).toRemoteString() + "m".rs, c.onSurface, size = 10, weight = FontWeight.Medium,
             modifier = RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).visibleIf()),
         )
-        // Use the countdown's space for the room on a short card. The title gets its entire row.
-        val spare = RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).not().visibleIf())
-        if (inlineRoom == null) {
-            RemoteBox(spare) {}
-        } else {
-            Label(
-                inlineRoom.select(listText(C.sessions, 0, C.sessionRoom), "".rs), c.muted,
-                size = 10, weight = FontWeight.Medium, modifier = spare, align = RemoteTextAlign.Center,
-            )
-        }
+        // A short card leaves out the room: between the time and "+4 more" there isn't width for one.
+        RemoteBox(RemoteModifier.weight(1f.rf).visibility(start.isGreaterThan(now).not().visibleIf())) {}
         Label(input(C.more), c.muted, size = 9, weight = FontWeight.Medium)
     }
 }

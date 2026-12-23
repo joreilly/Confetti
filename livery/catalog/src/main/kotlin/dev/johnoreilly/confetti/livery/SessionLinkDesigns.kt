@@ -53,8 +53,11 @@ private class LinkLook(
     val ink: (BrandColors) -> RemoteColor = { it.onSurface },
     val muted: (BrandColors) -> RemoteColor = { it.muted },
     val titleWeight: FontWeight = FontWeight.Bold,
-    /** Smaller for a wide face. */
-    val titleSize: Int = 36,
+    /**
+     * Three lines of it fit above the speakers in the server's Noto fonts, whose lines are taller
+     * than most. Smaller for a wide face, or one with taller lines still.
+     */
+    val titleSize: Int = 32,
     val frame: RemoteShape = RemoteCircleShape,
 )
 
@@ -90,6 +93,8 @@ private val KotlinConfLink = LinkLook(
     ink = { it.onPrimary },
     muted = { it.onPrimary },
     titleWeight = FontWeight.ExtraBold,
+    // Poppins' lines are half as tall again as its type: three any larger push the speakers off the picture.
+    titleSize = 28,
 )
 
 /** Android Makers' printed programme: navy on cream under the coral band. */

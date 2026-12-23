@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
+import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -7,17 +8,25 @@ import kotlin.test.assertTrue
 
 /** The link preview pictures; `:livery:link-images`' tests check which one a conference gets. */
 class SessionLinkDesignsTest {
-    @Test fun nothingRunsPastTheBottomEdge() {
-        // Every input at its limit: the speakers' photos, the last thing drawn, are whole.
+    /**
+     * The speakers' row sits at the bottom, so while everything fits, a longer title leaves it as it
+     * was. Too tall a title pushes it down, where the picture's padding cuts it.
+     */
+    @Test fun aLongTitleLeavesTheSpeakersWhole() {
         val c = SessionLinkContract
         val designs = AllDesigns.filter { it.contract == c }
         assertTrue(designs.isNotEmpty())
-        designs.forEach { design ->
-            val image = ImageIO.read(render(capture(design, design.templates.single()), c.data(c.examples.getValue("long"))).inputStream())
-            assertEquals(1200 to 630, image.width to image.height)
-            // The placeholder photo is two colours, its second the shoulders at the bottom.
-            val rows = (0 until image.height).filter { y -> (0 until image.width / 3).any { x -> image.getRGB(x, y) == PreviewImages.BACKGROUND.toInt() } }
-            assertTrue(rows.isNotEmpty() && rows.last() < image.height - 30, "${design.id}: photos end at ${rows.lastOrNull()}")
+        val long = c.examples.getValue("long")
+        val moved = designs.filter { design ->
+            val captured = capture(design, design.templates.single())
+            fun draw(values: Map<out Field, Any>) = ImageIO.read(render(captured, c.data(values)).inputStream())
+            val full = draw(long)
+            assertEquals(1200 to 630, full.width to full.height)
+            !full.speakers().contentEquals(draw(long + (c.title to "Short")).speakers())
         }
+        assertEquals(emptyList(), moved.map { it.id }, "designs whose speakers a long title pushes down")
     }
+
+    /** The pixels of the speakers' row: 52 dp of photos over 24 dp of padding, at two pixels a dp. */
+    private fun BufferedImage.speakers(): IntArray = getRGB(0, height - 152, width, 152, null, 0, width)
 }

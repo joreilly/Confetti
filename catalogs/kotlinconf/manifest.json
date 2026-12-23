@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798048111945,
-    "generatedAtEpochMs": 1798048111945,
-    "expiresAtEpochMs": 1800640111945,
+    "serial": 1798060415468,
+    "generatedAtEpochMs": 1798060415468,
+    "expiresAtEpochMs": 1800652415468,
     "minClient": 8,
     "contracts": [
         {
@@ -1671,8 +1671,8 @@
             ]
         },
         {
-            "sha256": "cd0ff02dbd4cb57798c0b834b028770f18ebcff6fc1c4d4bf6df7328d02054d9",
-            "bytes": 7553,
+            "sha256": "9fe9da36b51334fffd44c7921dec8615822743ced42295f4a6f0ca3b5e3bbfeb",
+            "bytes": 7570,
             "designId": "kotlinconf-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1731,8 +1731,8 @@
             ]
         },
         {
-            "sha256": "ea607f41cec67002d054068f9699a471f30f11f5e408688cee1ffa87f19f8cf8",
-            "bytes": 5937,
+            "sha256": "b7819570895a0ff1b1516a45d736bd95861ccbb9b07cff7c433ceb22e2c671f6",
+            "bytes": 5794,
             "designId": "kotlinconf-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1757,8 +1757,8 @@
                 "time",
                 "more",
                 "startMinute",
-                "sessions.0.room",
                 "sessions.0.title",
+                "sessions.0.room",
                 "sessions.0.speakers",
                 "photo0",
                 "canStepBack",

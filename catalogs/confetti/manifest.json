@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1798048112045,
-    "generatedAtEpochMs": 1798048112045,
-    "expiresAtEpochMs": 1800640112045,
+    "serial": 1798060415770,
+    "generatedAtEpochMs": 1798060415770,
+    "expiresAtEpochMs": 1800652415770,
     "minClient": 9,
     "contracts": [
         {
@@ -2562,8 +2562,8 @@
             ]
         },
         {
-            "sha256": "3d5aaef6ceea2fb798535043eddefe80b420ec7417c968199f2ea2677f393e99",
-            "bytes": 8581,
+            "sha256": "0f66c25bda08df08ecc902d6f1f5f48c1f9f6455abd2482c5f379130b6e37318",
+            "bytes": 8598,
             "designId": "confetti-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -2613,8 +2613,8 @@
             ]
         },
         {
-            "sha256": "f41bcfa21d800d1dda9033b6ba437da344d529ee92aa5b06809ea3eb5357ffbc",
-            "bytes": 6965,
+            "sha256": "dd8bfd3aa6af0484c4c3ff1bb19798b13a445ef7d0209fbd47e12d9d876dbbf1",
+            "bytes": 6822,
             "designId": "confetti-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -2639,8 +2639,8 @@
                 "time",
                 "more",
                 "startMinute",
-                "sessions.0.room",
                 "sessions.0.title",
+                "sessions.0.room",
                 "sessions.0.speakers",
                 "photo0",
                 "canStepBack",

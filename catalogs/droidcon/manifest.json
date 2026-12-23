@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798048111725,
-    "generatedAtEpochMs": 1798048111725,
-    "expiresAtEpochMs": 1800640111725,
+    "serial": 1798060415110,
+    "generatedAtEpochMs": 1798060415110,
+    "expiresAtEpochMs": 1800652415110,
     "minClient": 2,
     "contracts": [
         {
@@ -1514,8 +1514,8 @@
             ]
         },
         {
-            "sha256": "4c942e2c7f61ecd6ad505769e8109ab00f5f84df267d2f82b681e7d710b41c24",
-            "bytes": 8411,
+            "sha256": "def4f0e9b3b0105bfe89d4686fd444b0a0a2b9fdb5c502c1a59252c24f87d700",
+            "bytes": 8428,
             "designId": "droidcon-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1572,8 +1572,8 @@
             ]
         },
         {
-            "sha256": "720bc5f3cfeddf46470b3d0109a78efe01996d776bdf35c4bc4d104d84b4aba1",
-            "bytes": 6795,
+            "sha256": "98c9dff1af1fa484807e23581835f974c4c2a4d2cbaa856ea70b0349f48cccc6",
+            "bytes": 6652,
             "designId": "droidcon-now-next",
             "contract": "confetti/now-next@1",
             "target": {
@@ -1598,8 +1598,8 @@
                 "time",
                 "more",
                 "startMinute",
-                "sessions.0.room",
                 "sessions.0.title",
+                "sessions.0.room",
                 "sessions.0.speakers",
                 "photo0",
                 "canStepBack",

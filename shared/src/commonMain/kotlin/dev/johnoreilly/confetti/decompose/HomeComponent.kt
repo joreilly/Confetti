@@ -47,6 +47,13 @@ interface HomeComponent {
         is Child.Account -> HomeTab.Account
     }
 
+    fun showTab(tab: HomeTab) = when (tab) {
+        HomeTab.Sessions -> onSessionsTabClicked()
+        HomeTab.Speakers -> onSpeakersTabClicked()
+        HomeTab.Bookmarks -> onBookmarksTabClicked()
+        HomeTab.Account -> onAccountTabClicked()
+    }
+
     suspend fun isAgentEnabled(): Boolean
     fun onSessionsTabClicked()
     fun onSpeakersTabClicked()

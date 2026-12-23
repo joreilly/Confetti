@@ -234,6 +234,11 @@ dependencies {
     }
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck.playintegrity)
+    // Only in debug builds: its tokens let any build through. compileOnly for the code that picks it
+    // when BuildConfig.DEBUG.
+    compileOnly(libs.firebase.appcheck.debug)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.firebase.crashlytics, excludeCrashlyticsConflicts)
     implementation(libs.firebase.analytics, excludeCrashlyticsConflicts)
     implementation(libs.firebase.performance, excludeCrashlyticsConflicts)

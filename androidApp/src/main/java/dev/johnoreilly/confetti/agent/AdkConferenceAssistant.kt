@@ -16,6 +16,10 @@ import com.google.adk.kt.types.Role
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.FirebaseAI
 import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
+import dev.johnoreilly.confetti.BuildConfig
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Availability
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
@@ -35,7 +39,8 @@ import com.google.adk.kt.events.Event as AdkEvent
  * return, are sent to the model.
  *
  * Needs Android 16 (AppFunctions), but no on-device model. The Firebase project must have AI Logic
- * enabled: if it hasn't, asking fails with Firebase's own error.
+ * enabled and accept this build through App Check (see [firebaseApp]); otherwise asking fails with
+ * Firebase's own error.
  */
 class AdkConferenceAssistant(
     private val context: Context,
@@ -77,7 +82,7 @@ class AdkConferenceAssistant(
             name = "confetti",
             model = Firebase.create(
                 MODEL,
-                FirebaseAI.getInstance(FirebaseApp.getInstance(), GenerativeBackend.googleAI()),
+                FirebaseAI.getInstance(firebaseApp(), GenerativeBackend.googleAI()),
             ),
             instruction = Instruction(assistantInstructions(repository, conference)),
             toolsets = listOf(
@@ -108,6 +113,24 @@ class AdkConferenceAssistant(
                 runner = null
             }
         }
+    }
+
+    /**
+     * The app's Firebase, with App Check set up: AI Logic only answers requests it vouches for, so
+     * that nobody else can spend the project's quota. Done here rather than at launch, so that it
+     * costs nothing to those who never use this engine.
+     *
+     * Debug builds log a token to register in the Firebase console (App Check > Apps > Manage debug
+     * tokens), once per install. Other builds must come from Google Play.
+     */
+    private fun firebaseApp(): FirebaseApp = FirebaseApp.getInstance().also { app ->
+        FirebaseAppCheck.getInstance(app).installAppCheckProviderFactory(
+            if (BuildConfig.DEBUG) {
+                DebugAppCheckProviderFactory.getInstance()
+            } else {
+                PlayIntegrityAppCheckProviderFactory.getInstance()
+            }
+        )
     }
 
     private companion object {

@@ -8,9 +8,7 @@ name: Publish simulator build
 # why PR code never runs in the job that holds the publishing token.
 on:
   pull_request:
-    # Pushes too, so a PR opened before this workflow gets the checkbox with its next push. A PR that
-    # already has the comment keeps it as it is.
-    types: [opened, reopened, synchronize]
+    types: [opened]
   issue_comment:
     types: [created, edited]
   workflow_dispatch:
@@ -35,7 +33,10 @@ jobs:
       issues: write
     uses: yschimke/android-simulator/.github/workflows/sim-publish.yml@v1.22.0
     with:
-      build: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug --stacktrace --max-workers=2
+      # COO_MAVEN_CACHED=false: the shared workflow puts another Maven cache ahead of this build's
+      # repositories. Gradle keys resolved dependencies by repository, so with it nothing in the
+      # restored Gradle cache is reused and every module is looked up again over the network.
+      build: COO_MAVEN_CACHED=false ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug --stacktrace
       phone-apk: androidApp/build/outputs/apk/debug/androidApp-debug.apk
       watch-apk: wearApp/build/outputs/apk/debug/wearApp-debug.apk
       sdk-packages: platform-tools platforms;android-37.0

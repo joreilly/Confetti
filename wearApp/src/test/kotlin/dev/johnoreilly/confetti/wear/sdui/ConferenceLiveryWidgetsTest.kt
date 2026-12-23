@@ -29,6 +29,7 @@ import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import androidx.compose.ui.graphics.ImageBitmap
 import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcFloatConstant
 import ee.schimke.composeai.rcplayer.protocol.RcTextData
 import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcwidget.RcWearHost
@@ -36,6 +37,7 @@ import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
 import ee.schimke.livery.widgets.wear.R as LiveryR
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -171,6 +173,25 @@ class ConferenceLiveryWidgetsTest {
                     assertTrue(case, texts.isNotEmpty() && prompt !in texts)
                     assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
                 }
+            }
+        }
+    }
+
+    /**
+     * Wear OS 7 draws a widget on a page of its own over the size it reports and the padding again.
+     * A background drawn to the reported size would stop short of its edges, so none is written in.
+     */
+    @Test fun noBackgroundIsFixedAtTheReportedSize() = runBlocking {
+        val density = context.resources.displayMetrics.density
+        for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+            conference(series)
+            for ((probe, kind) in probes) {
+                val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 187.392f, if (probe.small) 72f else 112f, 8f, 8f, 26f)
+                val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+                    .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
+                assertTrue("$series $kind small=${probe.small}", constants.none { abs(it - params.widthDp * density) < 0.01f })
             }
         }
     }

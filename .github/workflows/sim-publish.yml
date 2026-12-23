@@ -1,0 +1,45 @@
+name: Publish simulator build
+
+# Publishes a pull request's debug phone and Wear apps to https://sim.coo.ee, to try in a browser.
+#
+# Nothing is published until someone with write access asks: tick the checkbox in the
+# "Simulator build" comment on the PR, comment `/sim publish`, or run this workflow with a PR
+# number. The work is android-simulator's reusable workflow; its header describes the inputs and
+# why PR code never runs in the job that holds the publishing token.
+on:
+  pull_request:
+    types: [opened]
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to build and publish.
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null && (startsWith(github.event.comment.body, '<!-- sim-build -->') || startsWith(github.event.comment.body, '/sim publish')))
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+      issues: write
+    uses: yschimke/android-simulator/.github/workflows/sim-publish.yml@v1.22.0
+    with:
+      build: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug --stacktrace --max-workers=2
+      phone-apk: androidApp/build/outputs/apk/debug/androidApp-debug.apk
+      watch-apk: wearApp/build/outputs/apk/debug/wearApp-debug.apk
+      sdk-packages: platform-tools platforms;android-37.0
+      # The debug apps' preview photos are LFS files.
+      lfs: true
+      # The build job gets no secrets, so it can't read the BuildFetch cache and compiles more.
+      timeout-minutes: 45
+      # This repository belongs to a personal account, whose collaborators can't hold maintain.
+      publishers: write

@@ -7,6 +7,8 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
+import ee.schimke.composeai.rccreation.compose.layout.RemoteDrawScope
+import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteContentScale
 import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
@@ -25,10 +27,19 @@ import ee.schimke.composeai.rccreation.compose.modifier.visibility
 import ee.schimke.composeai.rccreation.compose.modifier.width
 import ee.schimke.composeai.rccreation.compose.shapes.RemoteCircleShape
 import ee.schimke.composeai.rccreation.compose.shapes.RemoteRoundedCornerShape
+import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
+import ee.schimke.composeai.rccreation.compose.state.RemoteColor
+import ee.schimke.composeai.rccreation.compose.state.RemotePaint
+import ee.schimke.composeai.rccreation.compose.path.RemotePath
+import ee.schimke.composeai.rccreation.compose.state.RemoteTimeVariables
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.ri
 import ee.schimke.composeai.rccreation.compose.state.rs
+import ee.schimke.composeai.rccreation.compose.state.max
+import ee.schimke.composeai.rccreation.compose.state.min
+import ee.schimke.composeai.rccreation.compose.state.sin
+import kotlin.math.sqrt
 
 /*
  * Android Makers (Paris, every April): a printed programme. Warm cream cards with a coral band
@@ -96,6 +107,11 @@ fun AndroidMakersHeader() {
                     Glow(tint(AndroidMakersLook.primary, 0.14f), x = 330f, y = 20f, radius = 170f, periodSeconds = 36f),
                     Glow(tint(AndroidMakersLook.tertiary, 0.10f), x = 20f, y = 220f, radius = 160f, periodSeconds = 28f, phase = 2f),
                 ))
+                // Paris: the Eiffel Tower in the corner, behind the copy, sparkling on the hour after dark.
+                .drawWithContent {
+                    eiffelTower(c.primary.copy(alpha = 0.28f.rf), bright = c.primary.copy(alpha = 0.5f.rf))
+                    drawContent()
+                }
                 .padding(start = 20.rdp, top = 16.rdp, end = 20.rdp, bottom = 20.rdp),
             verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
         ) {
@@ -381,5 +397,82 @@ fun AndroidMakersSection() {
     ) {
         Label(text { title }, c.onSurface, size = 15, weight = FontWeight.ExtraBold)
         RemoteBox(modifier = RemoteModifier.weight(1f.rf).height(2.rdp).background(tint(AndroidMakersLook.primary, 0.5f))) {}
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Paris: the Eiffel Tower
+// ---------------------------------------------------------------------------------------------
+
+/** The tower's outline in a 60 × 100 dp box, base on the bottom edge: drawn scaled by the density. */
+private val EiffelTowerPath = RemotePath(64).apply {
+    moveTo(30f, 0f)
+    lineTo(31.5f, 12f)                   // the spire
+    lineTo(33f, 31f)
+    lineTo(36.5f, 33f)                   // second platform
+    lineTo(36.5f, 35.5f)
+    lineTo(35.5f, 35.5f)
+    lineTo(39.5f, 60f)
+    lineTo(44f, 62f)                     // first platform
+    lineTo(44f, 65f)
+    lineTo(42f, 65f)
+    quadTo(46f, 86f, 56f, 100f)          // right leg
+    lineTo(47f, 100f)
+    quadTo(30f, 72f, 13f, 100f)          // the arch
+    lineTo(4f, 100f)
+    quadTo(14f, 86f, 18f, 65f)           // left leg
+    lineTo(16f, 65f)
+    lineTo(16f, 62f)
+    lineTo(20.5f, 60f)
+    lineTo(24.5f, 35.5f)
+    lineTo(23.5f, 35.5f)
+    lineTo(23.5f, 33f)
+    lineTo(27f, 31f)
+    lineTo(28.5f, 12f)
+    close()
+}
+
+/** Where the lights sit on the tower, in the same 60 × 100 dp box. */
+private val TowerLights: List<Pair<Float, Float>> = kotlin.random.Random(1889).let { r ->
+    List(40) {
+        // Weighted to the wide base, like the real tower's 20,000 bulbs.
+        val y = 6f + 92f * sqrt(r.nextFloat())
+        val half = 1.5f + (y / 100f) * (y / 100f) * 22f
+        Pair(30f + (r.nextFloat() * 2f - 1f) * half, y)
+    }
+}
+
+/** Like the real tower: for five minutes from each hour, from 17:00 until 01:00, on the device's clock. */
+private fun towerSparkles(): RemoteBoolean {
+    val hour = RemoteTimeVariables.hourOfDay
+    val minute = RemoteTimeVariables.minuteOfDay % 60
+    val afterDark = hour.isGreaterThanOrEqualTo(17.ri) or hour.isLessThan(1.ri)
+    return afterDark and minute.isLessThan(5.ri)
+}
+
+/**
+ * The tower in the bottom-end corner, in [color] ([bright] while [towerSparkles], with flashing
+ * golden lights). Sized to the header: 100 dp tall at most, less on a short one.
+ */
+private fun RemoteDrawScope.eiffelTower(color: RemoteColor, bright: RemoteColor) {
+    val dp = 1.rdp.toPx()
+    val t = RemoteTimeVariables.animationTime
+    val on = towerSparkles()
+    val sparkling = on.select(1f.rf, 0f.rf)
+    // The tower's box is 100 dp tall: fit it to the header, less 16 dp of margin.
+    val fit = min((height / dp - 16f) / 100f, 1f)
+    val unit = dp * fit
+    translate(width - unit * 60f - dp * 12f, height - unit * 100f - dp * 8f) {
+        scale(unit, RemoteOffset(0f.rf, 0f.rf)) {
+            drawPath(EiffelTowerPath, RemotePaint { this.color = on.select(bright, color) })
+            for ((i, light) in TowerLights.withIndex()) {
+                // Each bulb flashes on its own beat, lit for about a third of it.
+                val flash = (sin(t * (7f + i % 5) + i * 2.3f) - 0.15f) * 1.4f
+                val r = max(flash, 0f) * 2.2f * sparkling
+                // A soft glow, then the bulb.
+                drawCircle(RemotePaint { this.color = tint(Color(0xFFFFE082), 0.35f) }, r * 1.9f, RemoteOffset(light.first.rf, light.second.rf))
+                drawCircle(RemotePaint { this.color = tint(Color(0xFFFFF8E1), 1f) }, r, RemoteOffset(light.first.rf, light.second.rf))
+            }
+        }
     }
 }

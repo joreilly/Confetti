@@ -1,0 +1,3194 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adap…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 40.5,
+                "right": 148.0,
+                "bottom": 53.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing corouti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 57.5,
+                "right": 148.0,
+                "bottom": 70.5
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"+2 more\" is cut to \"+2…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 109.5,
+                "top": 24.0,
+                "right": 150.0,
+                "bottom": 37.5
+            },
+            "text": "+2 more"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 40.0,
+                "right": 148.0,
+                "bottom": 56.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing cor…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 57.5,
+                "right": 148.0,
+                "bottom": 74.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adaptive…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 37.5,
+                "right": 182.0,
+                "bottom": 50.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing coroutines wi…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 62.0,
+                "right": 182.0,
+                "bottom": 75.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adap…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 46.0,
+                "right": 182.0,
+                "bottom": 62.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing coroutin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 63.5,
+                "right": 182.0,
+                "bottom": 80.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"+2 more\" is cut to \"+…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 102.5,
+                "top": 24.0,
+                "right": 124.0,
+                "bottom": 34.5
+            },
+            "text": "+2 more"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adaptive app…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 37.0,
+                "right": 132.0,
+                "bottom": 63.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing corou…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 74.5,
+                "right": 132.0,
+                "bottom": 87.5
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"+2 more\" is cut to \"…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 119.5,
+                "top": 36.0,
+                "right": 124.0,
+                "bottom": 49.5
+            },
+            "text": "+2 more"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Buildin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 52.0,
+                "right": 132.0,
+                "bottom": 68.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing c…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 69.5,
+                "right": 132.0,
+                "bottom": 86.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"+2 more\" is cut to \"+2…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 102.5,
+                "top": 26.0,
+                "right": 134.0,
+                "bottom": 36.5
+            },
+            "text": "+2 more"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building ada…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 39.0,
+                "right": 142.0,
+                "bottom": 52.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing corouti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 63.5,
+                "right": 142.0,
+                "bottom": 76.5
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Gradle builds at scale\" is cut to \"Gradle buil…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 47.0,
+                "top": 88.0,
+                "right": 132.0,
+                "bottom": 101.0
+            },
+            "text": "Gradle builds at scale"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"+2 more\" is cut to \"…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 119.5,
+                "top": 30.5,
+                "right": 134.0,
+                "bottom": 44.0
+            },
+            "text": "+2 more"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 46.5,
+                "right": 142.0,
+                "bottom": 63.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing cor…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 77.5,
+                "right": 142.0,
+                "bottom": 94.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building ada…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 35.5,
+                "right": 145.0,
+                "bottom": 48.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing corouti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 60.0,
+                "right": 145.0,
+                "bottom": 73.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"+2 more\" is cut to \"+2…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 109.5,
+                "top": 28.0,
+                "right": 147.0,
+                "bottom": 41.5
+            },
+            "text": "+2 more"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 44.0,
+                "right": 145.0,
+                "bottom": 60.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing cor…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 61.5,
+                "right": 145.0,
+                "bottom": 78.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adaptive…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 35.5,
+                "right": 177.0,
+                "bottom": 48.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing coroutines w…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 60.0,
+                "right": 177.0,
+                "bottom": 73.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building ada…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 44.0,
+                "right": 177.0,
+                "bottom": 60.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing corouti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/compact/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 61.5,
+                "right": 177.0,
+                "bottom": 78.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adap…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 39.5,
+                "right": 150.0,
+                "bottom": 52.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing coroutin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 64.0,
+                "right": 150.0,
+                "bottom": 77.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"+2 more\" is cut to \"+…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/rectangle/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 119.5,
+                "top": 32.0,
+                "right": 142.0,
+                "bottom": 45.5
+            },
+            "text": "+2 more"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/rectangle/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 48.0,
+                "right": 150.0,
+                "bottom": 64.5
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing coro…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/rectangle/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 65.5,
+                "right": 150.0,
+                "bottom": 82.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adapti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/tile",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 36.0,
+                "right": 163.0,
+                "bottom": 49.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing coroutines…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/tile",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 60.5,
+                "right": 163.0,
+                "bottom": 73.5
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Gradle builds at scale\" is cut to \"Gradle builds at s…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/tile",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 85.0,
+                "right": 163.0,
+                "bottom": 98.0
+            },
+            "text": "Gradle builds at scale"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building ad…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/tile/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 43.5,
+                "right": 163.0,
+                "bottom": 60.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing corou…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/default/dark/tile/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 74.5,
+                "right": 163.0,
+                "bottom": 91.0
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adap…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 31.0,
+                "right": 148.0,
+                "bottom": 44.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Bui…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 87.0,
+                "top": 22.5,
+                "right": 148.0,
+                "bottom": 39.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adaptive…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 31.0,
+                "right": 182.0,
+                "bottom": 44.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Buildin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 87.0,
+                "top": 22.5,
+                "right": 182.0,
+                "bottom": 39.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adaptiv…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 28.0,
+                "right": 164.0,
+                "bottom": 41.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Build…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy-216dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 87.0,
+                "top": 19.5,
+                "right": 164.0,
+                "bottom": 36.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building adaptive…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 31.0,
+                "right": 182.0,
+                "bottom": 44.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Buildin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 87.0,
+                "top": 22.5,
+                "right": 182.0,
+                "bottom": 39.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Buildin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 163,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 76.5,
+                "top": 16.0,
+                "right": 145.0,
+                "bottom": 29.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Bu…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/compact-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 163,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 87.0,
+                "top": 14.5,
+                "right": 145.0,
+                "bottom": 31.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building ad…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/compact",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 195,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 76.5,
+                "top": 16.0,
+                "right": 177.0,
+                "bottom": 29.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Buildin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/compact/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 195,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 87.0,
+                "top": 14.5,
+                "right": 177.0,
+                "bottom": 31.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Building ad…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 192,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 76.5,
+                "top": 24.0,
+                "right": 174.0,
+                "bottom": 37.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"★ Building adaptive apps with Compose\" is cut to \"★ Buildi…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/rectangle/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 192,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 87.0,
+                "top": 22.5,
+                "right": 174.0,
+                "bottom": 39.0
+            },
+            "text": "★ Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Testing coroutines without tears\" is cut to \"Testing coroutines wi…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget/wear:large level-7 glance-wear baked:dark/default",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 112,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 70.5,
+                "right": 182.0,
+                "bottom": 83.5
+            },
+            "text": "Testing coroutines without tears"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty char…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 25.5,
+                "right": 148.0,
+                "bottom": 37.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 40.5,
+                "right": 148.0,
+                "bottom": 53.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 57.5,
+                "right": 148.0,
+                "bottom": 70.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 80.5,
+                "top": 23.0,
+                "right": 148.0,
+                "bottom": 38.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 40.0,
+                "right": 148.0,
+                "bottom": 56.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 57.5,
+                "right": 148.0,
+                "bottom": 74.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty character…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 24.0,
+                "right": 182.0,
+                "bottom": 35.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session ti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 37.5,
+                "right": 182.0,
+                "bottom": 50.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session ti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 62.0,
+                "right": 182.0,
+                "bottom": 75.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty cha…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 80.5,
+                "top": 29.0,
+                "right": 182.0,
+                "bottom": 44.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 46.0,
+                "right": 182.0,
+                "bottom": 62.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 63.5,
+                "right": 182.0,
+                "bottom": 80.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twen…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 79.5,
+                "top": 23.5,
+                "right": 122.0,
+                "bottom": 35.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session title…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 37.0,
+                "right": 132.0,
+                "bottom": 63.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 63.0,
+                "right": 132.0,
+                "bottom": 73.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 87.5,
+                "right": 132.0,
+                "bottom": 98.0
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long s…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 74.5,
+                "right": 132.0,
+                "bottom": 87.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"T…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 90.5,
+                "top": 35.0,
+                "right": 122.0,
+                "bottom": 50.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very lo…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 52.0,
+                "right": 132.0,
+                "bottom": 68.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very lo…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 69.5,
+                "right": 132.0,
+                "bottom": 86.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 79.5,
+                "top": 25.5,
+                "right": 132.0,
+                "bottom": 37.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long se…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 39.0,
+                "right": 142.0,
+                "bottom": 52.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long na…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 52.0,
+                "right": 142.0,
+                "bottom": 62.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long na…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 76.5,
+                "right": 142.0,
+                "bottom": 87.0
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a lon…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 47.0,
+                "top": 101.0,
+                "right": 132.0,
+                "bottom": 111.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long se…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 63.5,
+                "right": 142.0,
+                "bottom": 76.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 47.0,
+                "top": 88.0,
+                "right": 132.0,
+                "bottom": 101.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #2"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twe…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 90.5,
+                "top": 29.5,
+                "right": 132.0,
+                "bottom": 44.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very lon…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 46.5,
+                "right": 142.0,
+                "bottom": 63.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a lo…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 63.0,
+                "right": 142.0,
+                "bottom": 76.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a lo…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 94.0,
+                "right": 142.0,
+                "bottom": 107.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very lon…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 77.5,
+                "right": 142.0,
+                "bottom": 94.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty cha…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 22.0,
+                "right": 145.0,
+                "bottom": 33.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 35.5,
+                "right": 145.0,
+                "bottom": 48.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long na…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 48.5,
+                "right": 145.0,
+                "bottom": 59.0
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long na…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 73.0,
+                "right": 145.0,
+                "bottom": 83.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 60.0,
+                "right": 145.0,
+                "bottom": 73.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twent…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 80.5,
+                "top": 27.0,
+                "right": 145.0,
+                "bottom": 42.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 44.0,
+                "right": 145.0,
+                "bottom": 60.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 61.5,
+                "right": 145.0,
+                "bottom": 78.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty characte…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 22.0,
+                "right": 177.0,
+                "bottom": 33.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 35.5,
+                "right": 177.0,
+                "bottom": 48.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 60.0,
+                "right": 177.0,
+                "bottom": 73.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty cha…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 80.5,
+                "top": 27.0,
+                "right": 177.0,
+                "bottom": 42.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 44.0,
+                "right": 177.0,
+                "bottom": 60.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 61.5,
+                "right": 177.0,
+                "bottom": 78.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty c…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 79.5,
+                "top": 26.0,
+                "right": 140.0,
+                "bottom": 37.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long sess…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 39.5,
+                "right": 150.0,
+                "bottom": 52.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long nam…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 52.5,
+                "right": 150.0,
+                "bottom": 63.0
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long nam…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 77.0,
+                "right": 150.0,
+                "bottom": 87.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long sess…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 64.0,
+                "right": 150.0,
+                "bottom": 77.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twe…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 90.5,
+                "top": 31.0,
+                "right": 140.0,
+                "bottom": 46.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 48.0,
+                "right": 150.0,
+                "bottom": 64.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 65.5,
+                "right": 150.0,
+                "bottom": 82.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty charac…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 22.5,
+                "right": 163.0,
+                "bottom": 34.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long sessio…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 36.0,
+                "right": 163.0,
+                "bottom": 49.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long sessio…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 60.5,
+                "right": 163.0,
+                "bottom": 73.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long sessio…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 85.0,
+                "right": 163.0,
+                "bottom": 98.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #2"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty c…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 80.5,
+                "top": 26.5,
+                "right": 163.0,
+                "bottom": 41.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long s…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 43.5,
+                "right": 163.0,
+                "bottom": 60.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long n…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 60.0,
+                "right": 163.0,
+                "bottom": 73.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name x\" is cut to \"Room with a long n…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 91.0,
+                "right": 163.0,
+                "bottom": 104.5
+            },
+            "text": "Room with a long name x"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long s…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile/font-130",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 74.5,
+                "right": 163.0,
+                "bottom": 91.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty char…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 16.0,
+                "right": 148.0,
+                "bottom": 27.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 31.0,
+                "right": 148.0,
+                "bottom": 44.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty character…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 16.0,
+                "right": 182.0,
+                "bottom": 27.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session ti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 31.0,
+                "right": 182.0,
+                "bottom": 44.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty charac…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 13.0,
+                "right": 164.0,
+                "bottom": 24.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long sessio…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 28.0,
+                "right": 164.0,
+                "bottom": 41.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty character…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 16.0,
+                "right": 182.0,
+                "bottom": 27.5
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session ti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 31.0,
+                "right": 182.0,
+                "bottom": 44.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/compact",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 173.0,
+                "top": 16.0,
+                "right": 177.0,
+                "bottom": 29.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 192,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 173.0,
+                "top": 24.0,
+                "right": 174.0,
+                "bottom": 37.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Twenty characters xx\" is cut to \"Twenty character…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget/wear:large level-7 glance-wear baked:dark/long",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 112,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 69.5,
+                "top": 19.5,
+                "right": 182.0,
+                "bottom": 31.0
+            },
+            "text": "Twenty characters xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session title that keeps goin…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget/wear:large level-7 glance-wear baked:dark/long",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 112,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 33.0,
+                "right": 182.0,
+                "bottom": 59.0
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the row ellipsizes the…\" is cut to \"A very long session ti…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget/wear:large level-7 glance-wear baked:dark/long",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 112,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 37.0,
+                "top": 70.5,
+                "right": 182.0,
+                "bottom": 83.5
+            },
+            "text": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "resolved",
+            "message": "\"Hall 1\" is cut to \"…\"",
+            "case": {
+                "id": "confetti-now-next/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/default/dark/pixel-204dp",
+                "design": "confetti-now-next",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "default",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 90.5,
+                "top": 16.0,
+                "right": 106.5,
+                "bottom": 27.5
+            },
+            "text": "Hall 1"
+        }
+    ]
+}

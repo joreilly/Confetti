@@ -28,6 +28,7 @@ class ConferenceToolsTest {
         talks = listOf(
             talk("1", "Testing Compose UIs", FIRST, "Jane Doe", longDescription),
             talk("2", "Kotlin on the server", FIRST, "Ben Low"),
+            ConferenceProgramme.Talk("23", "Keynote", null, FIRST, "$FIRST 09:00", null, listOf("Jane Doe", "Ben Low"), emptyList()),
         ) + (3..22).map { talk("$it", "Agents, part $it", SECOND, "Ana Ruiz") },
         people = listOf(
             ConferenceProgramme.Person("a", "Jane Doe", "Engineer, Acme", null, listOf("Testing Compose UIs")),
@@ -79,6 +80,12 @@ class ConferenceToolsTest {
         val result = call("search_sessions", "day" to SECOND)
         assertEquals(20, result.total())
         assertEquals(15, result.ids("sessions").size)
+        assertEquals(15, result.getValue("next_offset").jsonPrimitive.int)
+
+        val rest = call("search_sessions", "day" to SECOND, "offset" to "15")
+        assertEquals((18..22).map { "$it" }, rest.ids("sessions"))
+        assertFalse("next_offset" in rest)
+        assertTrue(call("search_sessions", "day" to SECOND, "offset" to "99").ids("sessions").isEmpty())
     }
 
     @Test
@@ -92,6 +99,17 @@ class ConferenceToolsTest {
         assertEquals(listOf("b"), call("search_speakers", "query" to "server").ids("speakers"))
         assertEquals(listOf("a"), call("search_speakers", "query" to "acme").ids("speakers"))
         assertFailsWith<IllegalArgumentException> { call("search_speakers", "query" to " ") }
+    }
+
+    @Test
+    fun aSpeakersNameDoesNotFindThoseTheySpeakWith() = runTest {
+        assertEquals(listOf("b"), call("search_speakers", "query" to "Ben Low").ids("speakers"))
+    }
+
+    @Test
+    fun speakersAreFilteredByRole() = runTest {
+        assertEquals(listOf("a"), call("search_speakers", "role" to "Acme").ids("speakers"))
+        assertTrue(call("search_speakers", "role" to "acme", "query" to "server").ids("speakers").isEmpty())
     }
 
     @Test

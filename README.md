@@ -101,6 +101,10 @@ To try them, run `./gradlew :compose-web:wasmJsBrowserDevelopmentRun`, then use 
 
   Then ask: "Open http://localhost:8080 and use the page's WebMCP tools to find a talk on Compose at the latest
   droidcon London, and open it."
+
+  With Chrome from Flatpak, start it yourself with a profile of its own and `--enable-features=WebMCP
+  --remote-debugging-port=9333`, and give the server `--browserUrl http://127.0.0.1:9333` in place of `--isolated`
+  and `--chromeArg`.
 - **ChatGPT's desktop app** (macOS and Windows): open the page in its built-in browser and ask the same.
 - **By hand**: turn on `chrome://flags/#enable-webmcp-testing` in Chrome, and in the page's console run
   `await document.modelContext.getTools()`.

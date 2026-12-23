@@ -63,6 +63,7 @@ class ConferenceTools(
                 property("query", "One to three keywords: a topic, technology or person. A session matches when it has any of them.")
                 property("day", "Only sessions on this day, as YYYY-MM-DD.")
                 property("conference", CONFERENCE)
+                property("offset", OFFSET, type = "integer")
             },
             isReadOnly = true,
             call = ::searchSessions,
@@ -72,9 +73,11 @@ class ConferenceTools(
             title = "Search speakers",
             description = "Searches a conference's speakers by name, company, job, bio and what their sessions are " +
                 "about, and gives the titles of their sessions.",
-            inputSchema = schema("query") {
-                property("query", "One to three keywords: a name, company or topic.")
+            inputSchema = schema {
+                property("query", "One to three keywords: a name or topic. Leave out to list everyone the role matches.")
+                property("role", "Only speakers whose job title or company has all these words, such as \"google\".")
                 property("conference", CONFERENCE)
+                property("offset", OFFSET, type = "integer")
             },
             isReadOnly = true,
             call = ::searchSpeakers,
@@ -120,18 +123,24 @@ class ConferenceTools(
         require(day == null || day in programme.days) {
             "${programme.name} has no day $day. Its days are ${programme.days.joinToString()}."
         }
-        val found = programme.search(Lookup(arguments.text("query").orEmpty(), day), MAX_RESULTS)
-        return result(conference, programme, found.total) {
+        val offset = arguments.offset()
+        val found = programme.search(Lookup(arguments.text("query").orEmpty(), day), MAX_RESULTS, offset)
+        return result(conference, programme, found, offset) {
             putJsonArray("sessions") { found.talks.forEach { talk(it, it.description?.short(SUMMARY_LENGTH)) } }
         }
     }
 
     private suspend fun searchSpeakers(arguments: JsonObject): JsonObject {
-        val query = requireNotNull(arguments.text("query")) { "query is missing: say who or what to search for." }
+        val query = arguments.text("query")
+        val role = queryTerms(arguments.text("role").orEmpty())
+        require(query != null || role.isNotEmpty()) { "Pass a query, a role or both." }
         val conference = conference(arguments)
         val programme = load(conference)
-        val found = programme.search(Lookup(query, people = true), MAX_RESULTS)
-        return result(conference, programme, found.total) {
+        val people = programme.people.filter { person -> role.all { it in queryTerms(person.role.orEmpty()) } }
+        val offset = arguments.offset()
+        val found = ConferenceProgramme(programme.name, programme.days, programme.talks, people)
+            .search(Lookup(query.orEmpty(), people = true), MAX_RESULTS, offset)
+        return result(conference, programme, found, offset) {
             putJsonArray("speakers") {
                 found.people.forEach { person ->
                     addJsonObject {
@@ -174,14 +183,17 @@ class ConferenceTools(
     private fun result(
         conference: String,
         programme: ConferenceProgramme,
-        total: Int,
-        found: JsonObjectBuilder.() -> Unit,
+        found: Found,
+        offset: Int,
+        items: JsonObjectBuilder.() -> Unit,
     ) = buildJsonObject {
         put("conference", conference)
         put("conference_name", programme.name)
         strings("days", programme.days)
-        put("total", total)
-        found()
+        put("total", found.total)
+        val next = offset + found.talks.size + found.people.size
+        if (next in offset + 1..<found.total) put("next_offset", next)
+        items()
     }
 
     private fun JsonArrayBuilder.talk(talk: ConferenceProgramme.Talk, description: String?) = addJsonObject {
@@ -198,7 +210,9 @@ class ConferenceTools(
     private companion object {
         const val CONFERENCE = "The conference's id, from list_conferences. Leave out for the one on the screen."
 
-        /** Enough to choose from. `total` tells the agent when a narrower search would help. */
+        const val OFFSET = "Skips this many results: pass next_offset from the last call to get the rest."
+
+        /** Enough to choose from. `total` and `next_offset` tell the agent there is more. */
         const val MAX_RESULTS = 15
         const val MAX_CONFERENCES = 20
         const val SUMMARY_LENGTH = 300
@@ -228,8 +242,8 @@ private fun schema(vararg required: String, properties: JsonObjectBuilder.() -> 
     put("additionalProperties", false)
 }
 
-private fun JsonObjectBuilder.property(name: String, description: String) = putJsonObject(name) {
-    put("type", "string")
+private fun JsonObjectBuilder.property(name: String, description: String, type: String = "string") = putJsonObject(name) {
+    put("type", type)
     put("description", description)
 }
 
@@ -238,3 +252,5 @@ private fun JsonObjectBuilder.strings(name: String, values: List<String>) = putJ
 /** The argument [name] as text, or null when it is missing or blank. A model may give an id as a number. */
 private fun JsonObject.text(name: String): String? =
     (this[name] as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null }
+
+private fun JsonObject.offset(): Int = text("offset")?.toIntOrNull()?.coerceAtLeast(0) ?: 0

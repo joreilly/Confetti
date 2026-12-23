@@ -1,12 +1,25 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.npm.WasmNpmExtension
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
 
 plugins {
     kotlin("multiplatform")
     id("kotlinx-serialization")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
+}
+
+// kotlin-js-store/wasm/package-lock.json names the versions of Livery, Skiko, Coil and Ktor, so each
+// update of those changes it, and Renovate can't rewrite it. By default that fails the build: warn and
+// use the new one instead. `./gradlew kotlinWasmUpgradePackageLock` brings the committed file up to date.
+rootProject.plugins.withType<WasmNodeJsRootPlugin> {
+    rootProject.the<WasmNpmExtension>().apply {
+        packageLockMismatchReport.set(LockFileMismatchReport.WARNING)
+        packageLockAutoReplace.set(true)
+    }
 }
 
 group = "com.example"

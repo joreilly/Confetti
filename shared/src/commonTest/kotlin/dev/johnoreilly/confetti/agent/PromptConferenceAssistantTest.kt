@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -54,14 +54,13 @@ class PromptConferenceAssistantTest {
         }
     }
 
-    private fun ask(model: PromptModel, question: String): List<Event> = runBlocking {
+    private suspend fun ask(model: PromptModel, question: String): List<Event> =
         PromptConferenceAssistant(model, "Hi") { programme }.startChat("example").ask(question).toList()
-    }
 
     private fun List<Event>.found() = filterIsInstance<Event.ToolResult>().single()
 
     @Test
-    fun answersFromWhatTheModelAskedToLookUp() {
+    fun answersFromWhatTheModelAskedToLookUp() = runTest {
         val model = FakeModel({ """{"keywords":"compose","day":"any","find":"sessions"}""" }, "Testing Compose UIs.")
         val events = ask(model, "Any talks about Compose?")
 
@@ -73,19 +72,19 @@ class PromptConferenceAssistantTest {
     }
 
     @Test
-    fun aDayWithoutKeywordsIsThatDaysProgramme() {
+    fun aDayWithoutKeywordsIsThatDaysProgramme() = runTest {
         val model = FakeModel({ """{"keywords":"","day":"$FIRST","find":"sessions"}""" })
         assertEquals(listOf("1", "2"), ask(model, "What's on the first day?").found().sessions.map { it.id })
     }
 
     @Test
-    fun whoSpeaksIsToldByTheTalksAndTheBios() {
+    fun whoSpeaksIsToldByTheTalksAndTheBios() = runTest {
         val model = FakeModel({ """{"keywords":"kotlin","day":"any","find":"speakers"}""" })
         assertEquals(listOf("Ben Low", "Ana Ruiz"), ask(model, "Who speaks about Kotlin?").found().speakers.map { it.name })
     }
 
     @Test
-    fun aNamedSessionOrSpeakerIsLookedUpWithoutTheModel() {
+    fun aNamedSessionOrSpeakerIsLookedUpWithoutTheModel() = runTest {
         val model = FakeModel({ error("not asked") })
         val session = ask(model, "Tell me more about \"Agents in production\"")
         assertEquals(listOf("3"), session.found().sessions.map { it.id })
@@ -97,33 +96,33 @@ class PromptConferenceAssistantTest {
     }
 
     @Test
-    fun aLookupTheModelGetsWrongIsTheQuestionsOwnWords() {
+    fun aLookupTheModelGetsWrongIsTheQuestionsOwnWords() = runTest {
         listOf("no json", """{"keywords":"knitting","day":"any","find":"sessions"}""").forEach { reply ->
             assertEquals(listOf("1"), ask(FakeModel({ reply }), "Any talks about Compose?").found().sessions.map { it.id })
         }
     }
 
     @Test
-    fun aDayOutsideTheConferenceIsLeftOut() {
+    fun aDayOutsideTheConferenceIsLeftOut() = runTest {
         val lookup = parseLookup("""{"keywords":"ai","day":"2020-01-01","find":"sessions"}""", programme)
         assertEquals(Lookup("ai"), lookup)
         assertNull(parseLookup("[]", programme))
     }
 
     @Test
-    fun theModelIsToldWhenNothingWasFound() {
+    fun theModelIsToldWhenNothingWasFound() = runTest {
         val model = FakeModel({ """{"keywords":"knitting","day":"any","find":"sessions"}""" })
         assertEquals(Event.ToolResult(), ask(model, "Anything on knitting?").found())
         assertContains(model.prompts.single(), "(nothing found)")
     }
 
     @Test
-    fun anEmptyAnswerIsAnError() {
+    fun anEmptyAnswerIsAnError() = runTest {
         assertFailsWith<IllegalStateException> { ask(FakeModel({ "" }, answer = ""), "Any talks about Compose?") }
     }
 
     @Test
-    fun closingEndsEverySession() = runBlocking {
+    fun closingEndsEverySession() = runTest {
         val model = FakeModel({ """{"keywords":"compose","day":"any","find":"sessions"}""" })
         val chat = PromptConferenceAssistant(model, "Hi") { programme }.startChat("example")
         chat.ask("Compose?").toList()
@@ -134,7 +133,7 @@ class PromptConferenceAssistantTest {
     }
 
     @Test
-    fun aModelToDownloadIsNotAvailableYet() = runBlocking {
+    fun aModelToDownloadIsNotAvailableYet() = runTest {
         val model = object : PromptModel {
             override suspend fun status() = PromptModel.Status.Downloadable
             override fun download() = flowOf(0.5f, 1f)

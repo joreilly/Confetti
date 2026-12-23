@@ -2,7 +2,8 @@ name: Build and Publish
 
 on:
   pull_request:
-    # The web app doesn't use Livery: skip PRs that only change it.
+    # The web app reads its Livery designs from the published catalog, not this build: skip PRs that
+    # only change them.
     paths-ignore:
       - 'livery/**'
   push:

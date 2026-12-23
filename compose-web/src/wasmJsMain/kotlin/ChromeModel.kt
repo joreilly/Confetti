@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
 
 import dev.johnoreilly.confetti.agent.PromptModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.await
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -39,7 +40,13 @@ class ChromeModel : PromptModel {
 
     override suspend fun open(instructions: String): PromptModel.Session {
         val abort = AbortController()
-        return Session(createSession(instructions, abort.signal) {}.await())
+        // Left while the session is made: aborted, or it would keep its share of the model's memory.
+        return try {
+            Session(createSession(instructions, abort.signal) {}.await())
+        } catch (e: CancellationException) {
+            abort.abort()
+            throw e
+        }
     }
 
     private class Session(private val session: LanguageModelSession) : PromptModel.Session {

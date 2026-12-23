@@ -27,6 +27,7 @@ private fun mainModule() = module {
             description = "Hi, I'm a conference assistant. Ask me about sessions, speakers and topics at this " +
                 "conference. I run on your computer with Chrome's built-in model, so I can be wrong: check the cards.",
             repository = get(),
+            a2uiCapabilities = ::a2uiCapabilities,
         )
     }
     single<ConferenceComponents> { WebComponents() }

@@ -1,14 +1,19 @@
 package dev.johnoreilly.confetti.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.johnoreilly.confetti.agent.AnswerLayout
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -126,6 +131,26 @@ interface ConferenceComponents {
     /** A session or speaker an answer in the assistant's chat is about: the conference's card, small, under it. */
     @Composable
     fun ChatItem(item: ChatItemModel)
+
+    /**
+     * All the [items] of one answer, in a column that spaces them, as their [layout] has them: with
+     * its headings, in its order.
+     */
+    @Composable
+    fun ChatItems(items: List<ChatItemModel>, layout: AnswerLayout) {
+        val cards = items.associateBy { AnswerLayout.Card(it.id, it.isSpeaker) }
+        layout.blocks.forEach { block ->
+            when (block) {
+                is AnswerLayout.Card -> key(block) { cards[block]?.let { ChatItem(it) } }
+                is AnswerLayout.Heading -> Text(
+                    block.text,
+                    modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
 
     /**
      * Whether a [ChatItem] is always on top of what the app draws (on the web, an element of the

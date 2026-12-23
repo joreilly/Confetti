@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.backend.share
 
+import dev.johnoreilly.confetti.livery.SessionLinkCard
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
@@ -68,10 +69,32 @@ class SessionSharePageTest {
   }
 
   @Test
+  fun aSessionsPageNamesItsOwnPicture() = runBlocking {
+    var card: SessionLinkCard? = null
+    val model = SessionSharePage.load("test", "session0") { conference, session, shown ->
+      assertEquals("test" to "session0", conference to session)
+      card = shown
+      "abc"
+    }!!
+    assertEquals(model.title, card!!.title)
+    assertEquals(model.room, card!!.room)
+    val html = SessionSharePage.render(model)
+    assertTrue(html.contains("""<meta property="og:image" content="https://confetti-app.dev/images/session/test/session0?v=abc">"""))
+    assertTrue(html.contains("""<meta property="og:image:width" content="1200">"""))
+  }
+
+  @Test
+  fun aPictureThatFailsStillLeavesAPage() = runBlocking {
+    val model = SessionSharePage.load("test", "session0") { _, _, _ -> error("down") }!!
+    assertEquals(SessionSharePage.load("test", "session0", noImages)!!.image, model.image)
+  }
+
+  @Test
   fun unknownConferenceOrSessionIsNotFound() = runBlocking {
     assertNull(SessionSharePage.load("not-a-conference", "session0", noImages))
     assertNull(SessionSharePage.load("test", "no-such-session", noImages))
+    assertNull(SessionSharePage.linkImage("test", "no-such-session"))
   }
 
-  private val noImages = LinkImages { null }
+  private val noImages = SessionSharePage.ImageVersion { _, _, _ -> null }
 }

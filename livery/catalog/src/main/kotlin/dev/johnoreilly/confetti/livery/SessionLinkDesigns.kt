@@ -33,15 +33,10 @@ import ee.schimke.composeai.rccreation.compose.state.rs
 
 /*
  * The picture a chat or a social site shows for a shared session link (`confetti/session-link@1`),
- * drawn ahead by LinkImages and never by the app. Often seen no wider than a phone's chat bubble,
+ * drawn by the backend (livery/link-images) and never by the app. Often seen no wider than a phone's chat bubble,
  * so the type is large and there is little of it. One layout; a [LinkLook] is what differs, taken
  * from that conference's cards. Nothing moves: a still of an animation is whatever frame it caught.
  */
-
-/** The size a link preview draws large everywhere, 1200 × 630 pixels, at [LINK_IMAGE_DENSITY]. */
-const val LINK_IMAGE_WIDTH_DP = 600
-const val LINK_IMAGE_HEIGHT_DP = 315
-const val LINK_IMAGE_DENSITY = 2f
 
 /** Livery's `snapshot` surface, a picture and not a screen, in the conference's own colours. */
 private const val LINK_IMAGE =
@@ -86,7 +81,7 @@ private val KotlinConfLink = LinkLook(
             RemoteBrush.linearGradient(
                 colors = listOf(c.primary, c.secondary, c.tertiary),
                 start = RemoteOffset(0f.rf, 0f.rf),
-                end = RemoteOffset(LINK_IMAGE_WIDTH_DP.rdp.toPx(), LINK_IMAGE_HEIGHT_DP.rdp.toPx()),
+                end = RemoteOffset(SessionLinkContract.WIDTH_DP.rdp.toPx(), SessionLinkContract.HEIGHT_DP.rdp.toPx()),
             ),
         )
     },
@@ -115,11 +110,11 @@ val SessionLinkDesigns: List<DesignDef> = listOf(
 /** [id]: null for a series' own design, else the look's name, also its variant and its conferences' id prefix. */
 private fun sessionLink(brand: ConferenceBrand, title: String, example: String, look: LinkLook, id: String? = null) = DesignDef(
     "${id ?: brand.series}-session-link", SessionLinkContract, brand, "$title session link preview", example,
-    listOf(TemplateDef("link", LINK_IMAGE, LINK_IMAGE_WIDTH_DP, LINK_IMAGE_HEIGHT_DP) {
+    listOf(TemplateDef("link", LINK_IMAGE, SessionLinkContract.WIDTH_DP, SessionLinkContract.HEIGHT_DP) {
         with(ContractScope(SessionLinkContract, brand)) { SessionLink(look) }
     }),
-    // No app draws it, so none should download it with every refresh.
-    install = "OnDemand",
+    // Costs the apps nothing: each downloads only what its own surfaces draw, and this is on none.
+    install = "Always",
     variant = id ?: "default",
     audience = id?.let { mapOf(ConferenceSeries.CONFERENCE_FACT to "$it*") }.orEmpty(),
 )

@@ -617,8 +617,8 @@ object ChatItemContract : ConfettiContract("confetti/chat-item", 1, 0, "Chat ite
 
 /**
  * The picture a chat or a social site shows for a shared session link (the page's `og:image`),
- * 1200 × 630 pixels. Drawn ahead by a workflow (`LinkImages` in `livery/catalog`), never by the app,
- * so it has no actions: the whole preview is the link.
+ * 1200 × 630 pixels, the size one is shown large at everywhere. Drawn by the backend (`LinkImages` in
+ * `livery/link-images`), never by the app, so it has no actions: the whole preview is the link.
  */
 object SessionLinkContract : ConfettiContract("confetti/session-link", 1, 0, "Session link preview", DataSource.App, "session-link") {
     val conference = string("conference", required = true, maxLength = 40)
@@ -632,6 +632,10 @@ object SessionLinkContract : ConfettiContract("confetti/session-link", 1, 0, "Se
     val photos = List(MAX_PHOTOS) { image("photo$it", description = "speaker $it") }
 
     const val MAX_PHOTOS = 3
+
+    const val WIDTH_DP = 600
+    const val HEIGHT_DP = 315
+    const val DENSITY = 2f
 
     override val examples get() = mapOf(
         "default" to mapOf(conference to "droidcon London 2026", title to "Building adaptive apps with Compose", time to "Thu 29 Oct, 10:30–11:10",

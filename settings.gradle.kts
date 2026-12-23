@@ -140,6 +140,7 @@ include(":proto")
 include(":livery:android")
 include(":livery:catalog")
 include(":livery:contracts")
+include(":livery:link-images")
 include(":livery:wear-designs")
 include(":livery:benchmark")
 

@@ -61,7 +61,7 @@ jobs:
       # The contract checks, on the catalogs the Kotlin designs capture (never committed: build
       # output here, and the livery-templates branch once published).
       - name: Test
-        run: ./gradlew :livery:contracts:jvmTest :livery:catalog:test
+        run: ./gradlew :livery:contracts:jvmTest :livery:catalog:test :livery:link-images:test
 
       # The :livery module with the bundled catalogs: each conference's designs (the base where
       # it has none), the livery_enabled switch, and the native arm never building Livery.

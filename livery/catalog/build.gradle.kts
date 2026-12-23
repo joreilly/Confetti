@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 //   ./gradlew :livery:catalog:buildLiveryChannels      `livery build --inspect` of each series into
 //                                                     build/livery-channels/<series>/, what the
 //                                                     livery-templates branch serves
-//   ./gradlew :livery:catalog:drawLinkImages           each current session's link preview picture
 plugins {
     kotlin("jvm")
     id("org.jetbrains.compose")
@@ -191,26 +190,6 @@ catalogsDir.asFile.listFiles { f -> f.isDirectory }.orEmpty().map { it.name }.so
         })
     }
     verifyLiveryChannels.configure { dependsOn(verify) }
-}
-
-// The pictures shared session links show (LinkImages), for the conferences on Confetti's own server
-// (CONFETTI_SERVER for another). The link-images workflow runs it over the branch it publishes.
-//   -Plinkimages.out=<dir>          kept between runs, only what changed is drawn
-//   -Plinkimages.conference=<id>    one conference alone
-tasks.register<JavaExec>("drawLinkImages") {
-    group = "livery"
-    description = "Draws each current session's link preview picture into build/link-images/<conference>/."
-    dependsOn(buildLiveryChannels)
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("dev.johnoreilly.confetti.livery.LinkImagesMain")
-    val root = rootProject.layout.projectDirectory
-    val out = providers.gradleProperty("linkimages.out").map { root.file(it).asFile.absolutePath }
-        .orElse(layout.buildDirectory.dir("link-images").map { it.asFile.absolutePath })
-    val conference = providers.gradleProperty("linkimages.conference")
-    val channels = channelsDir.map { it.asFile.absolutePath }
-    argumentProviders.add(CommandLineArgumentProvider { listOfNotNull(channels.get(), out.get(), conference.orNull) })
-    // The sessions are the server's: never up to date.
-    outputs.upToDateWhen { false }
 }
 
 // ShaderExperimentTest and AudienceDesignsTest read the KotlinConf and base channels as the

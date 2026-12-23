@@ -8,9 +8,13 @@ import dev.johnoreilly.confetti.backend.graphql.DataSource
 import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
 import dev.johnoreilly.confetti.backend.graphql.Session
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
+import dev.johnoreilly.confetti.livery.SessionLinkCard
+import dev.johnoreilly.confetti.livery.SessionLinkContract
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
+import org.slf4j.LoggerFactory
 
 /**
  * The page behind a shared session link, `https://confetti-app.dev/conference/{conference}/session/{session}`.
@@ -21,6 +25,8 @@ import kotlinx.datetime.LocalDateTime
  * stores.
  */
 object SessionSharePage {
+  private val logger = LoggerFactory.getLogger(SessionSharePage::class.java)
+
   const val BASE_URL = "https://confetti-app.dev"
   const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=dev.johnoreilly.confetti"
   const val APP_STORE_URL = "https://apps.apple.com/us/app/confetti/id1660211390"
@@ -41,6 +47,14 @@ object SessionSharePage {
     val themeColor: String?,
   )
 
+  /** What a session's picture shows, and the photo to use where it can't be drawn. */
+  class LinkImage(val card: SessionLinkCard, val fallback: PreviewImage?)
+
+  /** The version of the picture that would be drawn for a session now, or null when it can't be (`LinkImages.version`). */
+  fun interface ImageVersion {
+    suspend fun of(conference: String, sessionId: String, card: SessionLinkCard): String?
+  }
+
   /**
    * The picture a link preview draws, with its size in pixels where it is known, so a preview can
    * lay itself out before fetching it. A speaker's photo is whatever size they gave.
@@ -51,7 +65,18 @@ object SessionSharePage {
   }
 
   /** Loads the session, or returns null when the conference or the session does not exist. */
-  suspend fun load(conference: String, sessionId: String, linkImages: LinkImages): Model? = withContext(Dispatchers.IO) {
+  suspend fun load(conference: String, sessionId: String, imageVersion: ImageVersion): Model? =
+    session(conference, sessionId) { conf, session, context -> model(conference, conf, session, context, imageVersion) }
+
+  /** What the picture of a session shows, or null when the conference or the session does not exist. */
+  suspend fun linkImage(conference: String, sessionId: String): LinkImage? =
+    session(conference, sessionId) { conf, session, context -> linkImage(conference, conf, session, context) }
+
+  private suspend fun <T : Any> session(
+    conference: String,
+    sessionId: String,
+    read: suspend (Conference, Session, ExecutionContext) -> T,
+  ): T? = withContext(Dispatchers.IO) {
     if (ConferenceId.entries.none { it.id == conference }) return@withContext null
     val source: DataSource = when (conference) {
       ConferenceId.TestConference.id -> TestDataSource()
@@ -59,7 +84,7 @@ object SessionSharePage {
     }
     val session = runCatching { source.sessions(listOf(sessionId)).firstOrNull { it.id == sessionId } }.getOrNull()
       ?: return@withContext null
-    model(conference, source.conference(), session, SourceContext(source), linkImages)
+    read(source.conference(), session, SourceContext(source))
   }
 
   internal suspend fun model(
@@ -67,23 +92,52 @@ object SessionSharePage {
     conference: Conference,
     session: Session,
     context: ExecutionContext,
-    linkImages: LinkImages,
+    imageVersion: ImageVersion,
   ): Model {
-    val speakers = session.speakers(context)
+    val linkImage = linkImage(conferenceId, conference, session, context)
+    // Only an extra: whatever goes wrong with it, the page is served.
+    val version = try {
+      imageVersion.of(conferenceId, session.id, linkImage.card)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      logger.warn("No link image for {}/{}", conferenceId, session.id, e)
+      null
+    }
     return Model(
       url = sessionUrl(conferenceId, session.id),
       conferenceName = conference.name,
       title = session.title,
       description = session.shortDescription ?: session.description,
-      speakers = speakers.map { it.name },
-      room = session.rooms(context).joinToString(", ") { it.name }.ifBlank { null },
+      speakers = linkImage.card.speakers,
+      room = linkImage.card.room,
       startsAt = session.startsAt,
       endsAt = session.endsAt,
-      // The session's own card, drawn ahead; until it has been, or for an old conference, a photo.
-      image = linkImages.find(conferenceId, session.id, "${session.title}, ${conference.name}") ?: speakers.firstOrNull { it.photoUrl != null }
-        ?.let { PreviewImage("$BASE_URL/images/avatar/${conferenceId.urlSegment()}/${it.id.urlSegment()}", it.name) },
+      image = version?.let {
+        PreviewImage(
+          "$BASE_URL/images/session/${conferenceId.urlSegment()}/${session.id.urlSegment()}?v=$it",
+          "${session.title}, ${conference.name}",
+          width = (SessionLinkContract.WIDTH_DP * SessionLinkContract.DENSITY).toInt(),
+          height = (SessionLinkContract.HEIGHT_DP * SessionLinkContract.DENSITY).toInt(),
+        )
+      } ?: linkImage.fallback,
       themeColor = conference.themeColor,
     )
+  }
+
+  private suspend fun linkImage(conferenceId: String, conference: Conference, session: Session, context: ExecutionContext): LinkImage {
+    val speakers = session.speakers(context)
+    val card = SessionLinkCard(
+      conference = conference.name,
+      title = session.title,
+      time = formatTime(session.startsAt, session.endsAt),
+      room = session.rooms(context).joinToString(", ") { it.name }.ifBlank { null },
+      speakers = speakers.map { it.name },
+      photoUrls = speakers.mapNotNull { it.photoUrl },
+    )
+    val fallback = speakers.firstOrNull { it.photoUrl != null }
+      ?.let { PreviewImage("$BASE_URL/images/avatar/${conferenceId.urlSegment()}/${it.id.urlSegment()}", it.name) }
+    return LinkImage(card, fallback)
   }
 
   fun render(model: Model): String {

@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -22,8 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,18 +39,17 @@ import dev.johnoreilly.confetti.ui.sessions.detailsTimeString
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A chat row as Confetti draws it: on the chat's own background, with a thin rule down the side as a
- * quote has, so it reads as part of the answer above. A tap opens the page; the arrow shows the
+ * A chat item as Confetti draws it: a small tonal card. A tap opens the page; the arrow shows the
  * summary in place.
  */
 @Composable
-internal fun ChatItemRow(item: ChatItemModel) {
-    val rule = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+internal fun ChatItemCard(item: ChatItemModel) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .drawBehind { drawRect(rule, size = Size(2.dp.toPx(), size.height)) }
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(onClick = item.onOpen)
             .padding(start = 12.dp),
     ) {
@@ -68,6 +67,12 @@ internal fun ChatItemRow(item: ChatItemModel) {
             }
         }
         Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+            if (item.time != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(item.time, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                    item.detail?.let { ChatItemDetail(it) }
+                }
+            }
             Text(
                 item.title,
                 style = MaterialTheme.typography.bodyMedium,
@@ -75,15 +80,7 @@ internal fun ChatItemRow(item: ChatItemModel) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            item.detail?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            if (item.time == null) item.detail?.let { ChatItemDetail(it) }
             if (item.isExpanded && item.summary != null) {
                 Text(
                     item.summary,
@@ -108,12 +105,22 @@ internal fun ChatItemRow(item: ChatItemModel) {
     }
 }
 
-/** This session as a chat row. */
+@Composable
+private fun ChatItemDetail(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
+
+/** This session as a chat item. */
 fun SessionDetails.toChatItem(conference: String, isExpanded: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) = ChatItemModel(
     conference = conference,
     id = id,
     title = title,
-    detail = listOfNotNull(detailsTimeString(), room?.name?.takeIf { it.isNotBlank() }).joinToString(" · "),
+    time = detailsTimeString(),
+    detail = room?.name?.takeIf { it.isNotBlank() },
     isSpeaker = false,
     photoUrl = null,
     summary = sessionDescription.firstParagraph(),
@@ -122,11 +129,12 @@ fun SessionDetails.toChatItem(conference: String, isExpanded: Boolean, onOpen: (
     onToggle = onToggle,
 )
 
-/** This speaker as a chat row. */
+/** This speaker as a chat item. */
 fun SpeakerDetails.toChatItem(conference: String, isExpanded: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) = ChatItemModel(
     conference = conference,
     id = id,
     title = name,
+    time = null,
     detail = listOfNotNull(tagline, company).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null },
     isSpeaker = true,
     photoUrl = avatarUrl(),

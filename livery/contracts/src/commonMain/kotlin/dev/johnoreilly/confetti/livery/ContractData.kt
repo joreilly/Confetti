@@ -223,6 +223,7 @@ data class SectionCard(val title: String) : ContractData {
 /** `confetti/chat-item@1`. */
 data class ChatItemCard(
     val title: String,
+    val time: String? = null,
     val detail: String? = null,
     /** A speaker, drawn with their photo. */
     val person: Boolean = false,
@@ -236,6 +237,7 @@ data class ChatItemCard(
     override fun values(): Map<Field, Any> = buildMap {
         val c = ChatItemContract
         put(c.title, c.title.fit(title))
+        putText(c.time, time)
         putText(c.detail, detail)
         put(c.person, person)
         photoUrl?.takeIf { it.startsWith("https://") }?.let { put(c.photo, it) }

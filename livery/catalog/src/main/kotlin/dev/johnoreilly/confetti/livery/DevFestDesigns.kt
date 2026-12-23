@@ -85,7 +85,7 @@ private fun ColourBar(c: BrandColors, height: Int = 6, modifier: RemoteModifier 
 
 /** Four dots in the four colours: DevFest's mark beside a title. */
 @Composable
-private fun Dots(c: BrandColors, size: Int = 6) {
+internal fun Dots(c: BrandColors, size: Int = 6) {
     RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(3.rdp), verticalAlignment = RemoteAlignment.CenterVertically) {
         listOf(c.primary, c.secondary, Yellow, c.tertiary).forEach { colour ->
             RemoteBox(modifier = RemoteModifier.size(size.rdp, size.rdp).clip(RemoteCircleShape).background(colour)) {}

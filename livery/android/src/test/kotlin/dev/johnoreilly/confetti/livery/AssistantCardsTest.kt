@@ -1,17 +1,25 @@
 package dev.johnoreilly.confetti.livery
 
+import android.graphics.Bitmap
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -20,11 +28,17 @@ import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent.Message
 import dev.johnoreilly.confetti.preview.ComponentsPreview
-import dev.johnoreilly.confetti.preview.martinBonninSpeaker
 import dev.johnoreilly.confetti.preview.lightningSession
+import dev.johnoreilly.confetti.preview.martinBonninSpeaker
 import dev.johnoreilly.confetti.ui.ConferenceAgentView
+import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -48,47 +62,65 @@ class AssistantCardsTest {
         it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("livery:") == true
     }
 
-    @Test fun anAnswersRowsAreTheConferencesDesignsExpandAndOpenTheirPages() {
+    /** Every speaker photo is this: solid red, so a test can see it was drawn. */
+    private val photo = Buffer().also { out ->
+        Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }
+            .compress(Bitmap.CompressFormat.PNG, 100, out.outputStream())
+    }.readByteString()
+    private val photoServer = OkHttpClient.Builder().addInterceptor { chain ->
+        Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+            .body(photo.toResponseBody("image/png".toMediaType())).build()
+    }.build()
+
+    /** Confetti's own card composed: only while a design loads. */
+    private var nativeDraws = 0
+
+    private fun chat(assistant: FakeAssistant, colors: ColorScheme = lightColorScheme()) {
         val styling = confettiLiveryStyling(
-            ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false,
+            ApplicationProvider.getApplicationContext(), liveryHttpClient(photoServer), analytics, refresh = false,
         )
         val components = LiveryComponents(
             styling,
-            TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY),
-        )
-        val assistant = FakeAssistant(
-            listOf(
-                Message.User("Any short Compose talks? And is Martin speaking?"),
-                Message.ToolCall("searchSessions(query=Compose)"),
-                Message.Agent("**${lightningSession.title}**, at 14:50 in Veilingzaal. ${martinBonninSpeaker.name} is speaking too."),
-                Message.Cards(listOf(lightningSession), listOf(martinBonninSpeaker)),
-            )
+            object : TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY) {
+                @Composable override fun ChatItem(item: ChatItemModel) {
+                    nativeDraws++
+                    super.ChatItem(item)
+                }
+            },
         )
         compose.setContent {
-            MaterialTheme(colorScheme = lightColorScheme()) {
+            MaterialTheme(colorScheme = colors) {
                 // As the app's ConferenceTheme does, which needs the app's settings.
                 LaunchedEffect(Unit) { styling.catalog(assistant.conference)?.watchDesigns(assistant.conference) }
                 ComponentsPreview(components) { ConferenceAgentView(assistant, onCloseClick = {}) }
             }
         }
-        val title = hasText(lightningSession.title) and hasAnyAncestor(liverySlot)
-        val speaker = hasText(martinBonninSpeaker.name) and hasAnyAncestor(liverySlot)
-        val summary = hasText(lightningSession.sessionDescription!!) and hasAnyAncestor(liverySlot)
         compose.waitUntil(20_000) {
             compose.onAllNodes(title).fetchSemanticsNodes().size == 1 && compose.onAllNodes(speaker).fetchSemanticsNodes().size == 1
         }
+    }
+
+    private val title = hasText(lightningSession.title) and hasAnyAncestor(liverySlot)
+    private val speaker = hasText(martinBonninSpeaker.name) and hasAnyAncestor(liverySlot)
+
+    @Test fun anAnswersCardsAreTheConferencesDesignsExpandAndOpenTheirPages() {
+        val assistant = FakeAssistant("kotlinconf2026")
+        chat(assistant)
+        val summary = hasText(lightningSession.sessionDescription!!) and hasAnyAncestor(liverySlot)
         fun heights() = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { with(compose.density) { it.size.height.toDp().value } }
-        // Quiet rows, not cards: two lines each.
+        // Small beside the answer: two lines each.
         val collapsed = heights()
         assertTrue("$collapsed", collapsed.size == 2 && collapsed.all { it in 40f..64f })
 
-        // The arrow shows the first paragraph in place, and the row grows for it.
+        nativeDraws = 0
+        // The arrow shows the first paragraph in place, and the card grows for it.
         compose.onNode(hasContentDescription("Show more about ${lightningSession.title}")).performClick()
         compose.waitUntil(5_000) { heights().first() > collapsed.first() + 10 }
         compose.onNode(summary).assertIsDisplayed()
         assertEquals(emptyList<String>(), assistant.opened)
         compose.onNode(hasContentDescription("Show less about ${lightningSession.title}")).performClick()
         compose.waitUntil(5_000) { heights().first() == collapsed.first() }
+        assertEquals("the design stays on screen while its data changes", 0, nativeDraws)
 
         compose.onNode(title).performClick()
         compose.onNode(speaker).performClick()
@@ -96,11 +128,24 @@ class AssistantCardsTest {
         assertEquals(listOf("session ${lightningSession.id}", "speaker ${martinBonninSpeaker.id}"), assistant.opened)
     }
 
-    private class FakeAssistant(messages: List<Message>) : ConferenceAgentComponent {
+    @Test fun aSpeakersPhotoLoads() {
+        chat(FakeAssistant("kotlinconf2026"))
+        compose.waitUntil(10_000) {
+            val card = compose.onNode(liverySlot and hasAnyDescendant(hasText(martinBonninSpeaker.name))).captureToImage()
+            // The middle of the photo: 12dp in, 38dp across.
+            card.toPixelMap()[with(compose.density) { 31.dp.roundToPx() }, card.height / 2] == Color.Red
+        }
+    }
+
+    private class FakeAssistant(override val conference: String) : ConferenceAgentComponent {
         val opened = mutableListOf<String>()
-        override val conference = "kotlinconf2026"
         override val uiState: Value<ConferenceAgentComponent.UiState> =
-            MutableValue(ConferenceAgentComponent.UiState(messages))
+            MutableValue(ConferenceAgentComponent.UiState(listOf(
+                Message.User("Any short Compose talks? And is Martin speaking?"),
+                Message.ToolCall("searchSessions(query=Compose)"),
+                Message.Agent("**${lightningSession.title}**, at 14:50 in Veilingzaal. ${martinBonninSpeaker.name} is speaking too."),
+                Message.Cards(listOf(lightningSession), listOf(martinBonninSpeaker)),
+            )))
 
         override fun onSessionClicked(id: String) { opened += "session $id" }
         override fun onSpeakerClicked(id: String) { opened += "speaker $id" }

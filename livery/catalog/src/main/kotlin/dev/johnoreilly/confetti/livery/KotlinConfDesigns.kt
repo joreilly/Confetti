@@ -146,7 +146,7 @@ fun KotlinConfKeynoteSession() {
 }
 
 /** The Kotlin gradient, its direction turning once every ~30 s. */
-private fun kotlinGradient(c: BrandColors, drift: Boolean = true): RemoteBrush {
+internal fun kotlinGradient(c: BrandColors, drift: Boolean = true): RemoteBrush {
     val t = RemoteTimeVariables.animationTime * 0.2f
     val dx = if (drift) cos(t) * 300f else 300f.rf
     val dy = if (drift) sin(t) * 300f else 300f.rf

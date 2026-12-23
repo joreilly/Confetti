@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class ChatItemRowTest {
+class ChatItemCardTest {
     @Test
     fun theSummaryIsTheFirstParagraphOnOneLine() {
         assertEquals("One. Two.", "\n One.\nTwo.\n\nThree.".firstParagraph())

@@ -40,7 +40,7 @@ interface ConferenceAgentComponent {
         data class Error(override val text: String) : Message
         data class ToolCall(override val text: String) : Message
 
-        /** What an answer is about, from the app's own data: drawn as rows under it. */
+        /** What an answer is about, from the app's own data: drawn as small cards under it. */
         data class Cards(
             val sessions: List<SessionDetails> = emptyList(),
             val speakers: List<SpeakerDetails> = emptyList(),

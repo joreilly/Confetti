@@ -77,7 +77,7 @@ private const val WEAR_LARGE = """{ "surface": "wear-widget", "rcApiLevel": 7, "
 /** The top bar's title: in the app, narrower than a card (between the bar's buttons). */
 internal const val IN_APP_BAR = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 120 } }"""
 
-/** A row under an answer in the chat: in the app, narrower than a card (inset beside the avatar). */
+/** A small card under an answer in the chat: in the app, narrower than a card (inset beside the avatar). */
 internal const val IN_APP_CHAT = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 200 } }"""
 
 private fun inApp(heightDp: Int, content: @Composable () -> Unit) = TemplateDef("in-app", IN_APP, 360, heightDp, content = content)

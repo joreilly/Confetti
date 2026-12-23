@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalUriHandler
 import dev.johnoreilly.confetti.livery.Action
 import dev.johnoreilly.confetti.livery.BreakContract
+import dev.johnoreilly.confetti.livery.ChatItemContract
 import dev.johnoreilly.confetti.livery.ConferenceContract
 import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.ConfettiContract
@@ -583,7 +584,10 @@ fun ConferenceSlot(
     // slotId: a card scrolled away and back draws its last answer at once, not Confetti's row first.
     // planNow: a card new to the screen (scrolled in, a page opened) draws the template the slots
     // like it chose, with its own data, on its first frame; Confetti's row only before any did.
-    LiverySlot(key = Triple(json, colors, specific), host = host, modifier = modifier, slotId = contract.ref, planNow = {
+    // identity: the same item with new data (bookmarked, expanded) keeps its card on screen until the
+    // new answer is ready, never Confetti's in between.
+    val key = Triple(json, colors, specific)
+    LiverySlot(key = key, host = host, modifier = modifier, slotId = contract.ref, identity = identity ?: key, planNow = {
         catalog.planNow(queries, json, colors.dark, colors.app)
     }, fallback = { reason ->
         // Nothing to draw (the header): nothing to see, so no impression either.
@@ -605,10 +609,10 @@ fun ConferenceSlot(
     }
 }
 
-/** The contracts [LiveryStyling.SeriesCatalog.warm] prepares: every app-data slot a phone screen opens with. */
+/** The contracts [LiveryStyling.SeriesCatalog.warm] prepares: every app-data slot a phone screen opens with, and the chat's. */
 private val WarmContracts = listOf(
     SessionContract, BreakContract, ConferenceContract, SectionContract, TitleContract,
-    SpeakerContract, SessionHeaderContract, SpeakerHeaderContract,
+    SpeakerContract, SessionHeaderContract, SpeakerHeaderContract, ChatItemContract,
 )
 
 /** The series' theme packs [LiveryStyling.SeriesCatalog.warm] read for one catalog revision. */

@@ -115,7 +115,7 @@ interface ConferenceComponents {
     @Composable
     fun SessionHeader(header: SessionHeaderModel)
 
-    /** A session or speaker an answer in the assistant's chat is about: a quiet row under it, not a card. */
+    /** A session or speaker an answer in the assistant's chat is about: the conference's card, small, under it. */
     @Composable
     fun ChatItem(item: ChatItemModel)
 }
@@ -137,13 +137,15 @@ class SessionHeaderModel(
     val onRoomClick: (() -> Unit)?,
 )
 
-/** What a chat row needs, whoever draws it: a session or a speaker, and whether its summary shows. */
+/** What a chat item needs, whoever draws it: a session or a speaker, and whether its summary shows. */
 class ChatItemModel(
     val conference: String,
     val id: String,
     /** The session's title or the speaker's name. */
     val title: String,
-    /** The session's time and room, or the speaker's job title and company. */
+    /** The session's time; null for a speaker. */
+    val time: String?,
+    /** The session's room, or the speaker's job title and company. */
     val detail: String?,
     /** A speaker, drawn with their photo ([photoUrl], or a placeholder). */
     val isSpeaker: Boolean,
@@ -238,7 +240,7 @@ open class NativeComponents : ConferenceComponents {
         SessionDetailsHeader(header.session, header.onRoomClick)
 
     @Composable
-    override fun ChatItem(item: ChatItemModel) = ChatItemRow(item)
+    override fun ChatItem(item: ChatItemModel) = ChatItemCard(item)
 }
 
 /**

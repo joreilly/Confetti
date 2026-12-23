@@ -345,13 +345,14 @@ class LiveryComponents(
         identity = text,
     ) { _ -> native.SectionHeader(conference, text, icon) }
 
-    /** A session or speaker under an answer in the chat; Confetti's own row where the catalog has no design for one. */
+    /** A session or speaker under an answer in the chat; Confetti's own card where the catalog has no design for one. */
     @Composable
     override fun ChatItem(item: ChatItemModel) = ConferenceSlot(
         styling = styling,
         conference = item.conference,
         data = ChatItemCard(
             title = item.title,
+            time = item.time,
             detail = item.detail,
             person = item.isSpeaker,
             photoUrl = item.photoUrl,
@@ -368,6 +369,7 @@ class LiveryComponents(
             conference = item.conference,
             id = item.id,
             title = item.title,
+            time = item.time,
             detail = item.detail,
             isSpeaker = item.isSpeaker,
             photoUrl = item.photoUrl,

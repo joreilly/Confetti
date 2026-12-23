@@ -94,6 +94,13 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 |---------|-------|
 | `LiveryDroidconPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png" width="150" /> |
 | `LiveryKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryKotlinConfPreview_KotlinConf-fa3081e5.png" width="150" /> |
+| `LiverySessionAndroidMakersPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionAndroidMakersPreview_Android_Makers-391a671c.png" width="150" /> |
+| `LiverySessionConfettiPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionConfettiPreview_Confetti-fdd0689e.png" width="150" /> |
+| `LiverySessionDevFestPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionDevFestPreview_DevFest-c825bcb1.png" width="150" /> |
+| `LiverySessionDroidconPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionDroidconPreview_droidcon-b5904ffe.png" width="150" /> |
+| `LiverySessionFourSpeakersPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.png" width="150" /> |
+| `LiverySessionKeynotePreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png" width="150" /> |
+| `LiverySessionKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionKotlinConfPreview_KotlinConf-1ea460a1.png" width="150" /> |
 
 ## shared
 

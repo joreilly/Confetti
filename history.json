@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "51e6b16664e286dfa6b08431d7d7086e04012c64",
+    "generatedFrom": "0166231ebfcf39950b8be57cd4376a176f6926b9",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -3209,6 +3209,13 @@
             "path": "renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png",
             "versions": [
                 {
+                    "blob": "23c2e99e2efe0b396963d301526fa853a2319ca4",
+                    "commit": "0166231ebfcf39950b8be57cd4376a176f6926b9",
+                    "date": "2026-12-23T11:22:04Z",
+                    "sourceSha": "7b98b066",
+                    "commits": 1
+                },
+                {
                     "blob": "32523f331c9cf484f1e22f01e932777198e0b31a",
                     "commit": "51e6b16664e286dfa6b08431d7d7086e04012c64",
                     "date": "2026-12-23T11:13:52Z",
@@ -3293,7 +3300,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 60,
+            "observations": 61,
             "unstable": true,
             "flapCount": 50
         },

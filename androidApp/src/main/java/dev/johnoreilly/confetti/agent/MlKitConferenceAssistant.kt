@@ -10,6 +10,7 @@ import com.google.mlkit.genai.agent.AgentRunner
 import com.google.mlkit.genai.agent.AgentSession
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.prompt.Content
 import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.GenerativeModel
@@ -24,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
@@ -107,6 +109,7 @@ class MlKitConferenceAssistant(
         private val mutex = Mutex()
         private var runner: AgentRunner? = null
         private var session: AgentSession? = null
+        private var answered = false
 
         // Created on the first question: the instructions name the conference's dates, which
         // need a (cached) lookup.
@@ -127,6 +130,22 @@ class MlKitConferenceAssistant(
             .build()
 
         override fun ask(question: String): Flow<Event> = flow {
+            val hasHistory = answered
+            try {
+                emitAll(answer(question))
+            } catch (e: Exception) {
+                if (!hasHistory || !e.isRequestTooLarge()) throw e
+                // Every request carries the whole conversation, tool results included, and Gemini
+                // Nano's context is small: a few searches fill it. Forget the conversation and ask
+                // this question on its own, rather than failing until the user restarts the chat.
+                Log.i(TAG, "The conversation no longer fits the model; starting it again")
+                close()
+                emitAll(answer(question))
+            }
+            answered = true
+        }.flowOn(Dispatchers.Default)
+
+        private fun answer(question: String): Flow<Event> = flow {
             var answer = ""
             session().runAsync(Content.builder().text(question).build()).collect { event ->
                 when (event) {
@@ -146,7 +165,7 @@ class MlKitConferenceAssistant(
                     else -> Unit
                 }
             }
-        }.flowOn(Dispatchers.Default)
+        }
 
         override suspend fun close() {
             mutex.withLock {
@@ -162,6 +181,7 @@ class MlKitConferenceAssistant(
                 current?.close()
                 runner?.close()
                 runner = null
+                answered = false
             }
         }
     }
@@ -218,6 +238,10 @@ internal val AGENT_FUNCTIONS = listOf(
 internal val AGENT_FUNCTION_IDS = AGENT_FUNCTIONS.map {
     "dev.johnoreilly.confetti.functions.BaseConfettiAppFunctionService#$it"
 }
+
+/** Whether the model refused the prompt because it, with the conversation so far, is too long. */
+internal fun Throwable.isRequestTooLarge(): Boolean = generateSequence(this) { it.cause }
+    .any { it is GenAiException && it.errorCode == GenAiException.ErrorCode.REQUEST_TOO_LARGE }
 
 // AppFunction IDs look like "package.Class#function"; the function name is enough to show.
 private fun String.functionName() = substringAfterLast('#').substringAfterLast('.')

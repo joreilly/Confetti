@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "2780e5b279a66ff70f05246b18e79dec284d6574",
+    "generatedFrom": "51e6b16664e286dfa6b08431d7d7086e04012c64",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -1415,6 +1415,13 @@
             "path": "renders/androidApp/AssistantConversationPreview_Dark-b38b7f49.png",
             "versions": [
                 {
+                    "blob": "866ca2cfdeddfb81b4c92015c190f22b001ecbce",
+                    "commit": "51e6b16664e286dfa6b08431d7d7086e04012c64",
+                    "date": "2026-12-23T11:13:52Z",
+                    "sourceSha": "21ac8b51",
+                    "commits": 1
+                },
+                {
                     "blob": "97c1bd350313fda490297245eb4b02ca7addb4cc",
                     "commit": "6331c2a145d22e6f954d49df057a45ecf3c25c51",
                     "date": "2026-12-22T17:01:59Z",
@@ -1464,13 +1471,20 @@
                     "commits": 1
                 }
             ],
-            "observations": 7,
+            "observations": 8,
             "unstable": false,
             "flapCount": 0
         },
         "androidApp/dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.AssistantConversationPreview_Light": {
             "path": "renders/androidApp/AssistantConversationPreview_Light-0a5ca29b.png",
             "versions": [
+                {
+                    "blob": "a07c9a0940baa6746cd817ede2a05f687ccc2762",
+                    "commit": "51e6b16664e286dfa6b08431d7d7086e04012c64",
+                    "date": "2026-12-23T11:13:52Z",
+                    "sourceSha": "21ac8b51",
+                    "commits": 1
+                },
                 {
                     "blob": "a8bba4f44f352c75185148daf079301e112d92c8",
                     "commit": "6331c2a145d22e6f954d49df057a45ecf3c25c51",
@@ -1521,7 +1535,7 @@
                     "commits": 1
                 }
             ],
-            "observations": 7,
+            "observations": 8,
             "unstable": false,
             "flapCount": 0
         },
@@ -3195,20 +3209,20 @@
             "path": "renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png",
             "versions": [
                 {
+                    "blob": "32523f331c9cf484f1e22f01e932777198e0b31a",
+                    "commit": "51e6b16664e286dfa6b08431d7d7086e04012c64",
+                    "date": "2026-12-23T11:13:52Z",
+                    "sourceSha": "21ac8b51",
+                    "sinceCommit": "664821c0fff3d65e04ff5792786f8b16988190a4",
+                    "commits": 12,
+                    "occurrences": 12
+                },
+                {
                     "blob": "d6bb1c4e52c0ba12aba61c5659724afc94ddd7e4",
                     "commit": "2780e5b279a66ff70f05246b18e79dec284d6574",
                     "date": "2026-12-23T09:18:14Z",
                     "sourceSha": "fe246c90",
                     "sinceCommit": "757fd331e6c1257911362b041c26fca9166af404",
-                    "commits": 11,
-                    "occurrences": 11
-                },
-                {
-                    "blob": "32523f331c9cf484f1e22f01e932777198e0b31a",
-                    "commit": "eefee16aa127a01022a7db6d566d4f1ca4bf9437",
-                    "date": "2026-12-23T08:40:17Z",
-                    "sourceSha": "13f92539",
-                    "sinceCommit": "664821c0fff3d65e04ff5792786f8b16988190a4",
                     "commits": 11,
                     "occurrences": 11
                 },
@@ -3279,9 +3293,9 @@
                     "commits": 1
                 }
             ],
-            "observations": 59,
+            "observations": 60,
             "unstable": true,
-            "flapCount": 49
+            "flapCount": 50
         },
         "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
             "path": "renders/livery:android/LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
@@ -5281,6 +5295,15 @@
             "path": "renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
             "versions": [
                 {
+                    "blob": "dab60aca8fb22b8d51a1e75e3835bc73a29179c9",
+                    "commit": "51e6b16664e286dfa6b08431d7d7086e04012c64",
+                    "date": "2026-12-23T11:13:52Z",
+                    "sourceSha": "21ac8b51",
+                    "sinceCommit": "a63b71e740cacfe988ce65aecec97a50d989f704",
+                    "commits": 6,
+                    "occurrences": 6
+                },
+                {
                     "blob": "f92bc21e396ca82426cd2c19134a0f1972b407b2",
                     "commit": "2780e5b279a66ff70f05246b18e79dec284d6574",
                     "date": "2026-12-23T09:18:14Z",
@@ -5288,15 +5311,6 @@
                     "sinceCommit": "aadea9a632da8970c8cbc23c89a4705cbc9313a4",
                     "commits": 2,
                     "occurrences": 2
-                },
-                {
-                    "blob": "dab60aca8fb22b8d51a1e75e3835bc73a29179c9",
-                    "commit": "9426407ca191fa895bb811f099925dae9bfb9786",
-                    "date": "2026-12-22T19:59:21Z",
-                    "sourceSha": "ed2faa8e",
-                    "sinceCommit": "a63b71e740cacfe988ce65aecec97a50d989f704",
-                    "commits": 5,
-                    "occurrences": 5
                 },
                 {
                     "blob": "3220809b9fb312630f74102a0d6abb95858f222a",
@@ -5317,9 +5331,9 @@
                     "occurrences": 3
                 }
             ],
-            "observations": 13,
+            "observations": 14,
             "unstable": true,
-            "flapCount": 9
+            "flapCount": 10
         },
         "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {
             "path": "renders/tvApp/HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png",

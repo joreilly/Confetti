@@ -5,7 +5,7 @@
     "module": "androidApp",
     "renderBasename": "SessionDetailsPreview-80cd2284.png",
     "sha256": "0785968c42b4f436884e69f29acd53a5902aa3ccb9795ce2726aa9247922fd87",
-    "sourceFile": "src/test/kotlin/dev/johnoreilly/confetti/BaseScreenshotTest.kt"
+    "sourceFile": "src/screenshotTest/kotlin/ScreenshotTest.kt"
   },
   "androidApp/activity__MainActivity": {
     "captureLabel": "",
@@ -396,7 +396,7 @@
     "functionName": "SettingsScreenPreview",
     "module": "androidApp",
     "renderBasename": "SettingsScreenPreview_Dark-ba1bef09.png",
-    "sha256": "8df26b24b3e8656d18702c0516928147be91350520845ae7903152f20f0e6a3a",
+    "sha256": "463f3e192d491acc7bf65264948f891d30cffa2498356eec9682d69d4d691c51",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/ui/RecentMobileUiPreviews.kt"
   },
   "androidApp/dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.SettingsScreenPreview_Light": {
@@ -404,7 +404,7 @@
     "functionName": "SettingsScreenPreview",
     "module": "androidApp",
     "renderBasename": "SettingsScreenPreview_Light-dbd36222.png",
-    "sha256": "a9951605843580a15c7c156bfb97fb9ef786bf6e698ba9bf5cb5547c2cf8ffc7",
+    "sha256": "a468ca482591870842bbb7e85f8cbafd46efc2a782d727fddad0eaeb868552a4",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/ui/RecentMobileUiPreviews.kt"
   },
   "androidApp/dev.johnoreilly.confetti.ui.ThemeFoundationPreviewsKt.ThemeFoundationAndroidPreview_Dark": {
@@ -1012,7 +1012,7 @@
     "functionName": "SettingsScreenPreview",
     "module": "shared",
     "renderBasename": "SettingsScreenPreview_Phone_large-fd155dd2.png",
-    "sha256": "5df7b27d1328f1dcd0748d287bdbc36b4aa92ffef053a3da155f800231c26e76",
+    "sha256": "ac0af257ff3cb70016af583d5deb286de935978d43d94166a8ca10c00e29af1b",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/settings/SettingsUI.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.settings.SettingsUIKt.SettingsScreenPreview_Phone (small)": {
@@ -1204,7 +1204,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "b4d9fe3257803f84efbd081890ec07eb838ccaba61524456695da68ef9ebc97b",
+    "sha256": "305aa655e72f8ec3a2acd47bfd32bbe16299bb75c9bc20b429157a04ac5e4dc2",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {

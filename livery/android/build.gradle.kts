@@ -108,6 +108,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
+    // SessionShareCardTest: what the share sheet is given.
+    testImplementation(libs.livery.share)
 
     coreLibraryDesugaring(libs.desugar)
 }

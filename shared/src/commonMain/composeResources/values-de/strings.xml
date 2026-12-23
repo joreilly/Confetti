@@ -47,4 +47,10 @@
     <string name="privacy_policy">Datenschutzrichtlinie</string>
     <string name="bookmarks_past">Vorbei</string>
     <string name="bookmarks_upcoming">Anstehend</string>
+    <string name="share_session">Vortrag teilen</string>
+    <string name="share_image">Bild teilen</string>
+    <string name="share_link">Link teilen</string>
+    <string name="share_copied">In die Zwischenablage kopiert</string>
+    <string name="share_failed">Der Vortrag konnte nicht geteilt werden</string>
+    <string name="share_more_speakers">+%1$d weitere</string>
 </resources>

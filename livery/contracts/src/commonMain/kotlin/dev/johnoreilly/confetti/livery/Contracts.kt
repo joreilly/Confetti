@@ -615,10 +615,46 @@ object ChatItemContract : ConfettiContract("confetti/chat-item", 1, 0, "Chat ite
     )
 }
 
+/**
+ * The picture a chat or a social site shows for a shared session link (the page's `og:image`),
+ * 1200 × 630 pixels. Drawn ahead by a workflow (`LinkImages` in `livery/catalog`), never by the app,
+ * so it has no actions: the whole preview is the link.
+ */
+object SessionLinkContract : ConfettiContract("confetti/session-link", 1, 0, "Session link preview", DataSource.App, "session-link") {
+    val conference = string("conference", required = true, maxLength = 40)
+    val title = string("title", required = true, maxLength = 120)
+    val time = string("time", required = true, maxLength = 32, description = "already formatted, e.g. Thu 29 Oct, 10:30–11:10")
+    val room = string("room", maxLength = 30)
+    val speakers = string("speakers", maxLength = 90, description = "names, comma separated")
+    val photoCount = int("photoCount", default = 0, description = "how many of photo0.. are bound: a design draws that many")
+
+    /** The first speakers' photos: an image is a top-level input, so one each. */
+    val photos = List(MAX_PHOTOS) { image("photo$it", description = "speaker $it") }
+
+    const val MAX_PHOTOS = 3
+
+    override val examples get() = mapOf(
+        "default" to mapOf(conference to "droidcon London 2026", title to "Building adaptive apps with Compose", time to "Thu 29 Oct, 10:30–11:10",
+            room to "Hall 1", speakers to "Jane Doe, John Smith", photoCount to 2),
+        "kotlinconf" to mapOf(conference to "KotlinConf 2026", title to "What's new in Kotlin 2.4", time to "Thu 21 May, 09:00–09:45",
+            room to "Auditorium", speakers to "Alex Kotlin", photoCount to 1),
+        "devfest" to mapOf(conference to "DevFest Lyon 2026", title to "Gemini in your Android app", time to "Thu 15 Oct, 14:00–14:40",
+            room to "Amphi A", speakers to "Sam Rivera", photoCount to 1),
+        "androidmakers" to mapOf(conference to "Android Makers 2026", title to "Edge-to-edge, for real this time", time to "Thu 9 Apr, 11:00–11:40",
+            room to "Moebius", speakers to "Camille Martin", photoCount to 1),
+        // Nobody's photo, and no room yet.
+        "no-photos" to mapOf(conference to "droidcon London 2026", title to "Lightning talks", time to "Thu 29 Oct, 16:00–17:00"),
+        "long" to mapOf(conference to "A conference name that is forty chars xx",
+            title to "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120",
+            time to "Thirty-two characters of time xx", room to "A room with a thirty-char name",
+            speakers to "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety", photoCount to MAX_PHOTOS),
+    )
+}
+
 val AllContracts: List<ConfettiContract> = listOf(
     ConferenceContract, SessionContract, SpeakerContract, PromoContract, BreakContract, TitleContract,
     SpeakerHeaderContract, SessionHeaderContract, SectionContract, NowNextContract, CountdownContract, VenueContract,
-    ChatItemContract,
+    ChatItemContract, SessionLinkContract,
 )
 
 /**

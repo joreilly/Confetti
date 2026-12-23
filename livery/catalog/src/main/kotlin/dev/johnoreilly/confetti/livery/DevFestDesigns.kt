@@ -75,7 +75,7 @@ private fun dfColors(): BrandColors = lookColors(DevFestLook)
 
 /** The four-colour bar: blue, red, yellow and green, in equal parts. */
 @Composable
-private fun ColourBar(c: BrandColors, height: Int = 6, modifier: RemoteModifier = RemoteModifier.fillMaxWidth()) {
+internal fun ColourBar(c: BrandColors, height: Int = 6, modifier: RemoteModifier = RemoteModifier.fillMaxWidth()) {
     RemoteRow(modifier = modifier.height(height.rdp)) {
         listOf(c.primary, c.secondary, Yellow, c.tertiary).forEach { colour ->
             RemoteBox(modifier = RemoteModifier.weight(1f.rf).fillMaxSize().background(colour)) {}

@@ -32,6 +32,9 @@ interface SessionDetailsComponent {
     val isBookmarked: StateFlow<Boolean>
     val isLoggedIn: Boolean
 
+    /** The conference's own name, for the card a session is shared as; null until it is known. */
+    val conferenceName: StateFlow<String?>
+
     fun refresh()
     fun addBookmark()
     fun removeBookmark()
@@ -106,6 +109,10 @@ class DefaultSessionDetailsComponent(
                 .map { it.data?.bookmarks.hasSessionId() }
         )
     }.stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), false)
+
+    override val conferenceName: StateFlow<String?> = flow {
+        emit(repository.conferenceData(conference, FetchPolicy.CacheFirst).data?.config?.name)
+    }.stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), null)
 
     override fun addBookmark() {
         coroutineScope.launch {

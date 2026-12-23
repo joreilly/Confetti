@@ -14,6 +14,8 @@ import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
 import dev.johnoreilly.confetti.backend.resize.AvatarFetcher
 import dev.johnoreilly.confetti.backend.resize.AvatarSize
+import dev.johnoreilly.confetti.backend.share.LinkImages
+import dev.johnoreilly.confetti.backend.share.SessionSharePage
 import galak.apollo.reporting.ApolloReportingInstrumentation
 import galak.apollo.reporting.ApolloReportingOperationContext
 import galak.spring.OnRequestResult
@@ -46,8 +48,11 @@ import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.reactive.CorsWebFilter
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource
 import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.http.MediaType
 import org.springframework.web.reactive.function.server.ServerRequest
+import org.springframework.web.reactive.function.server.ServerResponse
 import org.springframework.web.reactive.function.server.bodyValueAndAwait
+import org.springframework.web.reactive.function.server.buildAndAwait
 import org.springframework.web.reactive.function.server.coRouter
 import org.springframework.web.reactive.function.server.queryParamOrNull
 import org.springframework.web.reactive.result.view.ViewResolver
@@ -157,6 +162,9 @@ class DefaultApplication {
     }
 
     @Bean
+    fun linkImages(): LinkImages = LinkImages()
+
+    @Bean
     fun executableSchema(): ExecutableSchema {
         return ServiceExecutableSchemaBuilder()
             .persistedDocumentCache(InMemoryPersistedDocumentCache())
@@ -174,7 +182,8 @@ class DefaultApplication {
     @Bean
     fun routes(
         executableSchema: ExecutableSchema,
-        avatarFetcher: AvatarFetcher
+        avatarFetcher: AvatarFetcher,
+        linkImages: LinkImages,
     ) = coRouter {
         GET("/images/avatar/{conference}/{avatar}") {
             val size = AvatarSize.fromParam(it.queryParamOrNull("size"))
@@ -184,6 +193,22 @@ class DefaultApplication {
                 speakerId = it.pathVariable("avatar"),
                 size = size
             )
+        }
+
+        GET("/conference/{conference}/session/{session}") {
+            val model = SessionSharePage.load(
+                conference = it.pathVariable("conference"),
+                sessionId = it.pathVariable("session"),
+                linkImages = linkImages,
+            )
+            if (model == null) {
+                ServerResponse.notFound().buildAndAwait()
+            } else {
+                ServerResponse.ok()
+                    .contentType(MediaType.TEXT_HTML)
+                    .header("Cache-Control", "public, max-age=1800")
+                    .bodyValueAndAwait(SessionSharePage.render(model))
+            }
         }
 
         galakRoutes(

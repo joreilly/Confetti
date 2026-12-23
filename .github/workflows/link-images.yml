@@ -1,0 +1,84 @@
+name: Link images
+
+# The picture a chat or a social site shows for a shared session link (the og:image of
+# https://confetti-app.dev/conference/<conference>/session/<session>): each session of each current
+# conference, drawn with the conference's own Livery design (livery/catalog, LinkImages) from the
+# live schedule, and published on the `link-images` branch, which the backend's page links to:
+#
+#   https://raw.githubusercontent.com/<owner>/<repo>/link-images/<conference>/index.json
+#
+# Only what changed is drawn. The branch is always one commit, replaced each time, so the pictures
+# never pile up in the repository; conferences that ended a while ago are dropped from it.
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'livery/catalog/**'
+      - 'livery/contracts/**'
+      - '.github/workflows/link-images.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: link-images
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    if: github.repository == 'joreilly/Confetti' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      # What the designs without a face of their own are set in here, and the scripts and emoji
+      # that a talk's title may use.
+      - name: Install fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
+
+      - name: Check out the pictures already drawn
+        run: |
+          if git ls-remote --exit-code origin refs/heads/link-images > /dev/null; then
+            git fetch --depth=1 origin link-images
+            git worktree add --detach "$RUNNER_TEMP/link-images" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/link-images"
+            git -C "$RUNNER_TEMP/link-images" rm -rfq .
+          fi
+
+      - name: Draw
+        run: ./gradlew :livery:catalog:drawLinkImages -Plinkimages.out="$RUNNER_TEMP/link-images"
+
+      - name: Replace the link-images branch
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          cd "$RUNNER_TEMP/link-images"
+          cat > README.md <<EOF
+          # Confetti link images
+
+          The preview picture of each shared session link, drawn by the Link images workflow with
+          the designs at ${SOURCE_SHA}. Don't edit by hand: change \`livery/catalog/\` on main.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan link-images-next
+          git add -A
+          git commit -qm "Link images from ${SOURCE_SHA}"
+          git push --force origin HEAD:refs/heads/link-images

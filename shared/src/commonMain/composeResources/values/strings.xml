@@ -78,4 +78,10 @@
     <string name="slack_desc">Join the #confetti channel on KotlinLang Slack</string>
     <string name="report_issue">Report Issue</string>
     <string name="report_issue_desc">Report a bug or suggest an improvement on GitHub</string>
+    <string name="share_session">Share session</string>
+    <string name="share_image">Share image</string>
+    <string name="share_link">Share link</string>
+    <string name="share_copied">Copied to the clipboard</string>
+    <string name="share_failed">Couldn't share this session</string>
+    <string name="share_more_speakers">+%1$d more</string>
 </resources>

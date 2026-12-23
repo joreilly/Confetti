@@ -75,6 +75,15 @@ Gemini based talk recommendations for particuar conference are included in the m
 <img width="1033" alt="Screenshot 2024-02-25 at 09 58 16" src="https://github.com/joreilly/Confetti/assets/6302/ac624a44-4b0b-4a1d-b58b-4ce172b6f3cd">
 
 
+### Assistant in the web app
+
+The web app (`compose-web`) shows the conference assistant in desktop Chrome, where the browser has a model built in
+(the [Prompt API](https://github.com/webmachinelearning/prompt-api)). It is Chrome's model, not Confetti's: Chrome
+downloads it once, after asking the visitor, and shares it between every site that uses it. It runs on the visitor's
+computer, so there is no key, no cost and no question sent to a server. Other browsers don't
+show the assistant. Under an answer, sessions are [A2UI](https://a2ui.org) surfaces drawn with Confetti's Livery
+designs (`a2ui-cards.mjs`), over https only: on `http://localhost` the app's own cards show instead.
+
 ### API
 
 The API is available at https://confetti-app.dev/graphql ([IDE](https://confetti-app.dev/playground)).

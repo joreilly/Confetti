@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,8 +39,8 @@ import dev.johnoreilly.confetti.ui.sessions.detailsTimeString
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A chat item as Confetti draws it: a small tonal card. A tap opens the page; the arrow shows the
- * summary in place.
+ * A chat item as Confetti draws it: the schedule's session card made small, with its background,
+ * outline and title weight. A tap opens the page; the arrow shows the summary in place.
  */
 @Composable
 internal fun ChatItemCard(item: ChatItemModel) {
@@ -48,7 +49,8 @@ internal fun ChatItemCard(item: ChatItemModel) {
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
             .clickable(onClick = item.onOpen)
             .padding(start = 12.dp),
     ) {
@@ -74,8 +76,8 @@ internal fun ChatItemCard(item: ChatItemModel) {
             }
             Text(
                 item.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

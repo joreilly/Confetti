@@ -39,7 +39,7 @@ data class DeveloperSettings(
     val liveryForcedSeason: String? = null,
     /** Seasonal variants/themes discovered from the loaded Livery catalogs. */
     val liverySeasonalVariants: List<String> = emptyList(),
-    /** What answers the assistant's questions; null where the platform has no assistant. */
+    /** What answers the assistant's questions; null where the platform offers no choice. */
     val assistantEngine: AssistantEngine? = null,
 )
 
@@ -119,7 +119,7 @@ class DefaultSettingsComponent(
     private val coroutineScope = coroutineScope()
     private val settings = appSettings.settings
     override val applicationInfo: ApplicationInfo by inject()
-    private val hasAssistant = getKoin().getOrNull<ConferenceAssistant>() != null
+    private val offersEngines = getKoin().getOrNull<ConferenceAssistant>()?.offersEngines == true
     private val _liverySeasonalVariants = MutableStateFlow<List<String>>(emptyList())
 
     override val developerSettings: StateFlow<DeveloperSettings?> = appSettings.developerModeFlow().flatMapLatest { devMode ->
@@ -144,7 +144,7 @@ class DefaultSettingsComponent(
                     liveryPreview = livery.preview?.takeIf { it.isActive(Clock.System.now().toEpochMilliseconds()) },
                     liveryForcedSeason = livery.forcedSeason,
                     liverySeasonalVariants = variants,
-                    assistantEngine = engine.takeIf { hasAssistant },
+                    assistantEngine = engine.takeIf { offersEngines },
                 )
             }
         }

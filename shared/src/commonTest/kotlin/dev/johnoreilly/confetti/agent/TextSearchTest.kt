@@ -1,7 +1,7 @@
-package dev.johnoreilly.confetti.functions
+package dev.johnoreilly.confetti.agent
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class TextSearchTest {
 

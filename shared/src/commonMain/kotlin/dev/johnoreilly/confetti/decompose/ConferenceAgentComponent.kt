@@ -30,6 +30,9 @@ interface ConferenceAgentComponent {
     fun updateInputText(text: String)
     fun sendMessage()
     fun restartChat()
+
+    /** Downloads the assistant's model, when [UiState.modelDownload] asks to. */
+    fun downloadModel()
     fun onSessionClicked(id: String)
     fun onSpeakerClicked(id: String)
 
@@ -64,7 +67,12 @@ interface ConferenceAgentComponent {
         val isChatEnded: Boolean = false,
         /** Questions to offer after the latest answer; empty while answering or if that failed. */
         val followUps: List<String> = emptyList(),
+        /** Set until the assistant's model is on the device; no question can be asked before. */
+        val modelDownload: ModelDownload? = null,
     )
+
+    /** [progress] is the share done (0 to 1), null before the download starts. */
+    data class ModelDownload(val progress: Float? = null, val failed: Boolean = false)
 }
 
 @OptIn(DelicateCoroutinesApi::class)
@@ -97,6 +105,12 @@ class DefaultConferenceAgentComponent(
                 null -> "The conference assistant isn't available on this platform."
                 is ConferenceAssistant.Availability.Unavailable -> availability.reason
                 ConferenceAssistant.Availability.Available -> null
+                ConferenceAssistant.Availability.NeedsDownload -> {
+                    state.update {
+                        it.copy(isInputEnabled = false, modelDownload = ConferenceAgentComponent.ModelDownload())
+                    }
+                    null
+                }
             }
             if (reason != null) {
                 unavailableReason = reason
@@ -122,7 +136,7 @@ class DefaultConferenceAgentComponent(
 
     override fun sendMessage() {
         val input = state.value.inputText.trim()
-        if (input.isEmpty() || state.value.isLoading || unavailableReason != null) return
+        if (input.isEmpty() || state.value.isLoading || unavailableReason != null || state.value.modelDownload != null) return
         val assistant = assistant ?: return
 
         state.update {
@@ -188,11 +202,29 @@ class DefaultConferenceAgentComponent(
     }
 
     override fun restartChat() {
-        if (state.value.isLoading || unavailableReason != null) return
+        if (state.value.isLoading || unavailableReason != null || state.value.modelDownload != null) return
         val current = chat
         chat = null
         coroutineScope.launch { current?.close() }
         state.value = initialState()
+    }
+
+    override fun downloadModel() {
+        val assistant = assistant ?: return
+        val download = state.value.modelDownload ?: return
+        if (download.progress != null) return
+        fun show(download: ConferenceAgentComponent.ModelDownload) = state.update { it.copy(modelDownload = download) }
+        show(ConferenceAgentComponent.ModelDownload(progress = 0f))
+        coroutineScope.launch {
+            try {
+                assistant.download().collect { show(ConferenceAgentComponent.ModelDownload(progress = it)) }
+                state.update { it.copy(modelDownload = null, isInputEnabled = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                show(ConferenceAgentComponent.ModelDownload(failed = true))
+            }
+        }
     }
 
     override fun onSessionClicked(id: String) = onSessionSelected(id)

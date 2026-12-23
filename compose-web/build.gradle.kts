@@ -1,12 +1,25 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.npm.WasmNpmExtension
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
 
 plugins {
     kotlin("multiplatform")
     id("kotlinx-serialization")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
+}
+
+// kotlin-js-store/wasm/package-lock.json names the versions of Livery, Skiko, Coil and Ktor, so each
+// update of those changes it, and Renovate can't rewrite it. By default that fails the build: warn and
+// use the new one instead. `./gradlew kotlinWasmUpgradePackageLock` brings the committed file up to date.
+rootProject.plugins.withType<WasmNodeJsRootPlugin> {
+    rootProject.the<WasmNpmExtension>().apply {
+        packageLockMismatchReport.set(LockFileMismatchReport.WARNING)
+        packageLockAutoReplace.set(true)
+    }
 }
 
 group = "com.example"
@@ -31,6 +44,18 @@ kotlin {
                 implementation(compose.material3)
                 implementation(compose.components.resources)
                 implementation(projects.shared)
+            }
+        }
+        wasmJsMain {
+            dependencies {
+                // The assistant's cards: A2UI, drawn with Confetti's Livery designs (a2ui-cards.mjs).
+                implementation(npm("@yschimke/livery-a2ui", libs.versions.livery.get()))
+                // The versions livery-a2ui pins, imported directly by a2ui-cards.mjs: another copy
+                // would register A2UI's elements twice.
+                implementation(npm("@a2ui/lit", "0.15.0"))
+                implementation(npm("@a2ui/web_core", "0.15.0"))
+                // The font the app draws with, for the cards the page draws.
+                implementation(npm("@fontsource-variable/roboto", "5.3.1"))
             }
         }
     }

@@ -27,6 +27,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -46,8 +52,10 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextField
@@ -87,6 +95,13 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.rememberMarkdownState
 import confetti.shared.generated.resources.Res
+import confetti.shared.generated.resources.agent_download
+import confetti.shared.generated.resources.agent_download_about
+import confetti.shared.generated.resources.agent_download_failed
+import confetti.shared.generated.resources.agent_download_preparing
+import confetti.shared.generated.resources.agent_download_stalled
+import confetti.shared.generated.resources.agent_download_starting
+import confetti.shared.generated.resources.agent_downloading
 import confetti.shared.generated.resources.agent_follow_ups
 import confetti.shared.generated.resources.agent_placeholder
 import confetti.shared.generated.resources.agent_restart
@@ -99,8 +114,10 @@ import confetti.shared.generated.resources.agent_tool_calls
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.toChatItem
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
 context(components: ConferenceComponents)
@@ -175,14 +192,17 @@ fun ConferenceAgentView(
                 .fillMaxWidth()
                 .imePadding()
         ) {
+            val underInputBar = !components.chatItemsOnTop
             LazyColumn(
-                modifier = Modifier.fillMaxSize().nestedScroll(followEnd.nestedScroll).hazeSource(hazeState),
+                modifier = Modifier.fillMaxSize()
+                    .padding(bottom = if (underInputBar) 0.dp else inputBarHeightDp)
+                    .nestedScroll(followEnd.nestedScroll).hazeSource(hazeState),
                 state = listState,
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
                     top = 16.dp,
-                    bottom = inputBarHeightDp + 8.dp
+                    bottom = (if (underInputBar) inputBarHeightDp else 0.dp) + 8.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -196,6 +216,10 @@ fun ConferenceAgentView(
                         is RenderMessage.ToolCallGroup -> ToolCallGroupBubble(renderMessage)
                         is RenderMessage.Cards -> AnswerCards(renderMessage.cards, component)
                     }
+                }
+
+                state.modelDownload?.let { download ->
+                    item { ModelDownload(download, onDownload = component::downloadModel) }
                 }
 
                 if (state.isLoading) {
@@ -259,7 +283,13 @@ fun ConferenceAgentView(
                     TextField(
                         modifier = Modifier
                             .weight(1f)
-                            .focusRequester(focusRequester),
+                            .focusRequester(focusRequester)
+                            // On a keyboard, Enter sends and Shift+Enter starts a new line.
+                            .onPreviewKeyEvent { event ->
+                                val sends = event.key == Key.Enter && !event.isShiftPressed
+                                if (sends && event.type == KeyEventType.KeyDown) onSend()
+                                sends
+                            },
                         value = state.inputText,
                         onValueChange = component::updateInputText,
                         placeholder = { Text(stringResource(Res.string.agent_placeholder)) },
@@ -311,6 +341,46 @@ fun ConferenceAgentView(
                 onDismissRequest = { showPhotoDialogUrl = null }
             )
         }
+    }
+}
+
+private val STALLED_AFTER = 2.minutes
+
+/** Asks before the assistant's model is downloaded, then shows how far it is. */
+@Composable
+private fun ModelDownload(download: ConferenceAgentComponent.ModelDownload, onDownload: () -> Unit) {
+    val progress = download.progress
+    // Chrome can stay at the start, or say it is done, without the model ever arriving: seen where it
+    // had too little room for temporary files. It reports no error, so all there is to go by is time.
+    var stalled by remember(progress) { mutableStateOf(false) }
+    LaunchedEffect(progress) {
+        if (progress != null) {
+            delay(STALLED_AFTER)
+            stalled = true
+        }
+    }
+    Column(
+        modifier = Modifier.widthIn(max = 660.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            when {
+                download.failed -> stringResource(Res.string.agent_download_failed)
+                progress == null -> stringResource(Res.string.agent_download_about)
+                // Chrome may report nothing between the start and the end, and still has the model to
+                // unpack and load after it: a bar that doesn't move would look stuck.
+                progress <= 0f -> stringResource(Res.string.agent_download_starting)
+                progress >= 1f -> stringResource(Res.string.agent_download_preparing)
+                else -> stringResource(Res.string.agent_downloading, (progress * 100).toInt())
+            }
+        )
+        when {
+            progress == null -> Button(onClick = onDownload) { Text(stringResource(Res.string.agent_download)) }
+            progress > 0f && progress < 1f ->
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            else -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        if (stalled) Text(stringResource(Res.string.agent_download_stalled))
     }
 }
 

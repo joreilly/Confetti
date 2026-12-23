@@ -188,6 +188,7 @@ private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
     override fun sendMessage() = Unit
 
     override fun restartChat() = Unit
+    override fun downloadModel() = Unit
 
     override fun onSessionClicked(id: String) = Unit
 

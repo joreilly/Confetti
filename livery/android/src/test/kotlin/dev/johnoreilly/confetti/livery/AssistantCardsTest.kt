@@ -163,5 +163,6 @@ class AssistantCardsTest {
         override fun updateInputText(text: String) = Unit
         override fun sendMessage() = Unit
         override fun restartChat() = Unit
+        override fun downloadModel() = Unit
     }
 }

@@ -15,6 +15,22 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ## Android
 
+### android simulator_screenshots
+
+```sh
+[bundle exec] fastlane android simulator_screenshots
+```
+
+Capture and validate Play Store screenshots with android-simulator
+
+### android update_play_screenshots
+
+```sh
+[bundle exec] fastlane android update_play_screenshots
+```
+
+Capture, validate, and upload Play Store screenshots via supply
+
 ### android test
 
 ```sh
@@ -71,13 +87,29 @@ Deploy app to play store alpha channel
 
 
 
+### android screenshots
+
+```sh
+[bundle exec] fastlane android screenshots
+```
+
+Capture and validate Play Store screenshots across phone, tablets, and Wear OS via android-simulator
+
 ### android uploadScreenshots
 
 ```sh
 [bundle exec] fastlane android uploadScreenshots
 ```
 
-Upload the Play Store phone screenshots (fastlane/metadata/android/en-US/images/phoneScreenshots) to Play Console
+Upload all Play Store screenshots (phone, 7-inch/10-inch tablets, Wear OS) to Play Console
+
+### android updateScreenshots
+
+```sh
+[bundle exec] fastlane android updateScreenshots
+```
+
+Regenerate and upload all Play Store screenshots to Play Console
 
 ### android promoteAppToProd
 
@@ -86,6 +118,14 @@ Upload the Play Store phone screenshots (fastlane/metadata/android/en-US/images/
 ```
 
 Promote app from alpha to production in Play Store
+
+### android promoteWearAppToProd
+
+```sh
+[bundle exec] fastlane android promoteWearAppToProd
+```
+
+Promote Wear OS app from internal to production in Play Store
 
 ----
 

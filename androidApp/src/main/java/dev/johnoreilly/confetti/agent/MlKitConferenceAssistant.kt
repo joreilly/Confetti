@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Log
 import com.apollographql.cache.normalized.FetchPolicy
 import com.google.mlkit.genai.agent.Agent
+import com.google.mlkit.genai.agent.AgentCompactionConfig
 import com.google.mlkit.genai.agent.AgentEvent
 import com.google.mlkit.genai.agent.AgentRunner
 import com.google.mlkit.genai.agent.AgentSession
@@ -124,6 +125,17 @@ class MlKitConferenceAssistant(
             // return the whole conference, more than Gemini Nano's context holds.
             .addAppFunctionIds(AGENT_FUNCTION_IDS)
             .setMaxTurns(8)
+            // Every request carries the whole conversation, tool results included, so a few searches
+            // would fill Gemini Nano's context and every later question would fail. Drop the oldest
+            // events instead. Not summarized: that takes another model call and could garble IDs and
+            // times, which the agent can look up again.
+            .setCompactionConfig(
+                AgentCompactionConfig.withTokenThreshold(
+                    COMPACTION_TOKEN_THRESHOLD,
+                    AgentCompactionConfig.DEFAULT_EVENT_RETENTION_SIZE,
+                    AgentCompactionConfig.Strategy.SLIDING_WINDOW,
+                )
+            )
             .build()
 
         override fun ask(question: String): Flow<Event> = flow {
@@ -194,6 +206,9 @@ class MlKitConferenceAssistant(
 
     private companion object {
         const val TAG = "ConfettiAssistant"
+
+        // Instructions and tools count towards it. Below Gemini Nano's limit of about 4,000 tokens.
+        const val COMPACTION_TOKEN_THRESHOLD = 3_000
     }
 }
 

@@ -64,11 +64,11 @@ private fun A2uiCard(item: ChatItemModel, modifier: Modifier, onHeight: (Int) ->
     var card by remember(item.id) { mutableStateOf<A2uiCardHandle?>(null) }
 
     val colors = MaterialTheme.colorScheme
-    // A card's surface is the card colour, as Livery's own Material theme sends it on the phones.
+    // A card's surface is the schedule's: this app draws its own session cards, not Livery's.
     val roles = listOf(
         "primary" to colors.primary, "on-primary" to colors.onPrimary,
         "secondary" to colors.secondary, "tertiary" to colors.tertiary,
-        "surface" to colors.surfaceContainerHigh,
+        "surface" to colors.surfaceContainerLow,
         "on-surface" to colors.onSurface, "on-surface-variant" to colors.onSurfaceVariant,
     )
     HtmlElementView(

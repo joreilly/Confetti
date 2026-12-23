@@ -54,6 +54,8 @@ kotlin {
                 // would register A2UI's elements twice.
                 implementation(npm("@a2ui/lit", "0.15.0"))
                 implementation(npm("@a2ui/web_core", "0.15.0"))
+                // The font the app draws with, for the cards the page draws.
+                implementation(npm("@fontsource-variable/roboto", "5.3.1"))
             }
         }
     }

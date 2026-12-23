@@ -78,8 +78,9 @@ Gemini based talk recommendations for particuar conference are included in the m
 ### Assistant in the web app
 
 The web app (`compose-web`) shows the conference assistant in desktop Chrome, where the browser has a model built in
-(the [Prompt API](https://github.com/webmachinelearning/prompt-api)). The model runs on the visitor's computer, after
-a download they are asked about first: there is no key, no cost and no question sent to a server. Other browsers don't
+(the [Prompt API](https://github.com/webmachinelearning/prompt-api)). It is Chrome's model, not Confetti's: Chrome
+downloads it once, after asking the visitor, and shares it between every site that uses it. It runs on the visitor's
+computer, so there is no key, no cost and no question sent to a server. Other browsers don't
 show the assistant. Under an answer, sessions are [A2UI](https://a2ui.org) surfaces drawn with Confetti's Livery
 designs (`a2ui-cards.mjs`), over https only: on `http://localhost` the app's own cards show instead.
 

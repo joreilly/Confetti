@@ -44,6 +44,26 @@ class CardPlayer extends RcCanvasPlayer {
   }
 }
 
+/**
+ * Roboto, which the app draws its text with, for the cards: Livery's player asks for it by name, and
+ * few computers have it. Other scripts, and a font that can't be loaded, use the browser's own.
+ */
+const FONTS = [
+  [new URL('@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2', import.meta.url),
+    'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'],
+  [new URL('@fontsource-variable/roboto/files/roboto-latin-ext-wght-normal.woff2', import.meta.url),
+    'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'],
+];
+
+const fontsLoaded = Promise.all(FONTS.map(async ([url, unicodeRange]) => {
+  try {
+    const font = new FontFace('Roboto', `url(${url}) format('woff2')`, { weight: '100 900', unicodeRange });
+    document.fonts.add(await font.load());
+  } catch (e) {
+    console.warn(`Confetti: the assistant's cards use the browser's font: ${e}`);
+  }
+}));
+
 let opened;
 
 /** The signed catalog the apps draw their cards from; opened once, again after a failure. */
@@ -100,13 +120,18 @@ export async function showCard(host, catalogConfig, values, onAction, onHeight, 
   failures.add(onFailed);
   const card = { values, removed: false, update() {}, remove() { this.removed = true; failures.delete(onFailed); } };
   try {
-    const catalog = await openCatalog(catalogConfig);
+    // The font first: a card is measured as it is drawn.
+    const [catalog] = await Promise.all([openCatalog(catalogConfig), fontsLoaded]);
     if (card.removed) return card;
     const processor = new MessageProcessor([catalog], (action) => onAction(action.name));
     processor.processMessages(cardMessages(values));
     const surface = document.createElement('a2ui-surface');
     surface.surface = processor.model.getSurface(SURFACE);
-    surface.style.display = 'block';
+    // The outline the app's schedule draws round a session, on the design's own corners.
+    Object.assign(surface.style, {
+      display: 'block', boxSizing: 'border-box', overflow: 'hidden',
+      border: '1px solid var(--livery-primary)', borderRadius: '12px',
+    });
     host.append(surface);
     // The card lies over the app's canvas, which would otherwise not see the wheel turn above it.
     // Captured, since the player's canvas keeps the event to itself.

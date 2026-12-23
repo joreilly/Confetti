@@ -5,6 +5,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import dev.johnoreilly.confetti.ConfettiRepository
+import dev.johnoreilly.confetti.agent.AgentUi
 import dev.johnoreilly.confetti.agent.AnswerLayout
 import dev.johnoreilly.confetti.agent.CardChoice
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
@@ -61,6 +62,11 @@ interface ConferenceAgentComponent {
             ),
         ) : Message {
             override val text get() = (sessions.map { it.title } + speakers.map { it.name }).joinToString()
+        }
+
+        /** The UI the assistant's model wrote for an answer. */
+        data class Ui(val ui: AgentUi) : Message {
+            override val text get() = ""
         }
     }
 
@@ -167,9 +173,11 @@ class DefaultConferenceAgentComponent(
             try {
                 val results = mutableListOf<ConferenceAssistant.Event.ToolResult>()
                 var answer: String? = null
+                var ui: AgentUi? = null
                 chat.ask(input).collect { event ->
                     if (event is ConferenceAssistant.Event.ToolResult) results += event
                     if (event is ConferenceAssistant.Event.Answer) answer = event.text
+                    if (event is ConferenceAssistant.Event.Ui) ui = event.ui
                     if (event is ConferenceAssistant.Event.Answer && mayBeOnlyAList(results)) {
                         heldBack = event
                     } else {
@@ -177,14 +185,19 @@ class DefaultConferenceAgentComponent(
                     }
                 }
                 val text = answer
-                if (text != null) {
+                val written = ui
+                if (written != null) {
+                    // The model's own UI is the answer's: the app adds no cards to it.
+                    showHeldBack()
+                    state.update { it.copy(messages = it.messages + ConferenceAgentComponent.Message.Ui(written)) }
+                } else if (text != null) {
                     // Written by the assistant's model where it can, else by the app.
-                    val written = chat.layout(input, text, results)
-                    val layout = written ?: layoutFor(results, text)
+                    val laidOut = chat.layout(input, text, results)
+                    val layout = laidOut ?: layoutFor(results, text)
                     val choice = layout.toChoice()
                     val cards = loadCards(choice)?.let { it.copy(layout = (layout ?: it.layout).showing(it.layout.cards)) }
                     // The app only picks what the answer names; a model could leave some of it out.
-                    if (cards != null && written == null && cards.showAll(choice) && isOnlyAList(results, text, choice)) {
+                    if (cards != null && laidOut == null && cards.showAll(choice) && isOnlyAList(results, text, choice)) {
                         state.update { it.copy(messages = it.messages.withCardsAsAnswer(cards)) }
                     } else {
                         showHeldBack()
@@ -311,4 +324,6 @@ internal fun List<ConferenceAgentComponent.Message>.withEvent(
     }
     // Not shown itself: it decides the follow-up questions and the cards under the answer.
     is ConferenceAssistant.Event.ToolResult -> this
+    // Shown once the answer above it is complete.
+    is ConferenceAssistant.Event.Ui -> this
 }

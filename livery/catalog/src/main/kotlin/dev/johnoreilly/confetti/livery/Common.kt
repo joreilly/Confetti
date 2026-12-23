@@ -269,7 +269,8 @@ fun SpeakerLinks(color: RemoteColor, size: Int = 13, weight: FontWeight = FontWe
         RemoteRow(RemoteModifier.visibility(wrapped.select(GONE.ri, VISIBLE.ri))) {
             for (i in 0 until list.max) {
                 val shown = RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf())
-                if (i > 0) Label(", ".rs, color, size = size, weight = weight, modifier = shown.clearAndSetSemantics {})
+                // The gap is padding: some players trim a trailing space.
+                if (i > 0) Label(",".rs, color, size = size, weight = weight, modifier = shown.clearAndSetSemantics {}.padding(end = 4.rdp))
                 Label(
                     listText(list, i, SessionContract.speakerName), color, size = size, weight = weight, maxLines = 2,
                     modifier = shown.clickable(emit(SessionContract.openSpeaker, listText(list, i, SessionContract.speakerId))),

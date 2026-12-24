@@ -182,6 +182,7 @@ class DefaultHomeComponent(
                         user = user,
                         onSessionSelected = onSessionSelected,
                         onSignIn = onSignIn,
+                        onSpeakerSelected = onSpeakerSelected,
                     )
                 )
 

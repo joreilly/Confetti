@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 149 preview(s) across 5 module(s) · 0 error(s) · 0 warning(s) · 11 info._
+_Auto-generated from `compose-preview/a11y/pr`. 146 preview(s) across 5 module(s) · 0 error(s) · 0 warning(s) · 11 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -396,18 +396,6 @@ _No findings._
 
 _No findings._
 
-### `SessionDetailsUILoadingPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionDetailsUILoadingPreview_Loading-fde6738e.a11y.png" width="400" />
-
-_No findings._
-
-### `SessionDetailsUIPreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionDetailsUIPreview_Phone_large-7cdbb2b5.a11y.png" width="400" />
-
-_No findings._
-
 ### `SessionItemViewBreakPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionItemViewBreakPreview_Break-c0ba104e.a11y.png" width="400" />
@@ -453,12 +441,6 @@ _No findings._
 ### `SessionListViewLoadingPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionListViewLoadingPreview_Loading-e64962ea.png" width="400" />
-
-_No findings._
-
-### `SessionSharePreview`
-
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/shared/SessionSharePreview-f7ec141b.a11y.png" width="400" />
 
 _No findings._
 

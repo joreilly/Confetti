@@ -91,7 +91,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.rememberMarkdownState
 import confetti.shared.generated.resources.Res
@@ -126,7 +126,7 @@ fun ConferenceAgentView(
     onCloseClick: () -> Unit,
     bottomContentPadding: Dp = 0.dp
 ) {
-    val state by component.uiState.subscribeAsState()
+    val state by component.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val renderMessages = remember(state.messages) { groupMessages(state.messages) }
     var showPhotoDialogUrl by remember { mutableStateOf<String?>(null) }

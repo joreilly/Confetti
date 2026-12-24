@@ -1,9 +1,9 @@
 package dev.johnoreilly.confetti.decompose
 
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.value.Value
-import com.arkivanov.essenty.lifecycle.doOnDestroy
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.CardChoice
@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -25,7 +26,7 @@ import org.koin.core.component.inject
 
 interface ConferenceAgentComponent {
     val conference: String
-    val uiState: Value<UiState>
+    val uiState: StateFlow<UiState>
 
     fun updateInputText(text: String)
     fun sendMessage()
@@ -76,22 +77,20 @@ interface ConferenceAgentComponent {
 }
 
 @OptIn(DelicateCoroutinesApi::class)
-class DefaultConferenceAgentComponent(
-    componentContext: ComponentContext,
+class ConferenceAgentViewModel(
     override val conference: String,
     private val user: User?,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSpeakerSelected: (id: String) -> Unit,
-) : ConferenceAgentComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), ConferenceAgentComponent, KoinComponent {
 
     private val assistant: ConferenceAssistant? = getKoin().getOrNull<ConferenceAssistant>()?.current
     private val repository: ConfettiRepository by inject()
-    private val coroutineScope = coroutineScope()
 
     private val state = MutableStateFlow(initialState())
 
-    override val uiState: Value<ConferenceAgentComponent.UiState> =
-        state.asValue(lifecycle = lifecycle)
+    override val uiState: StateFlow<ConferenceAgentComponent.UiState> =
+        state.asStateFlow()
 
     private var chat: ConferenceAssistant.Chat? = null
     private var unavailableReason: String? = null
@@ -100,7 +99,7 @@ class DefaultConferenceAgentComponent(
         // The entry point is only shown where the assistant is available, but the developer
         // option to force it on lands here anyway: say why it can't answer rather than failing
         // on the first question.
-        coroutineScope.launch {
+        viewModelScope.launch {
             val reason = when (val availability = assistant?.availability()) {
                 null -> "The conference assistant isn't available on this platform."
                 is ConferenceAssistant.Availability.Unavailable -> availability.reason
@@ -122,12 +121,13 @@ class DefaultConferenceAgentComponent(
                 }
             }
         }
-        lifecycle.doOnDestroy {
-            val current = chat
-            chat = null
-            // The component's scope is cancelled by now; closing the chat must still happen.
-            if (current != null) GlobalScope.launch { current.close() }
-        }
+    }
+
+    override fun onCleared() {
+        val current = chat
+        chat = null
+        // The ViewModel's scope is cancelled by now; closing the chat must still happen.
+        if (current != null) GlobalScope.launch { current.close() }
     }
 
     override fun updateInputText(text: String) {
@@ -149,7 +149,7 @@ class DefaultConferenceAgentComponent(
             )
         }
 
-        coroutineScope.launch {
+        viewModelScope.launch {
             val chat = chat ?: assistant.startChat(conference).also { chat = it }
             // An answer that cards may replace, held back until it is known whether they do: shown as
             // it streams, it would vanish when they arrive.
@@ -205,7 +205,7 @@ class DefaultConferenceAgentComponent(
         if (state.value.isLoading || unavailableReason != null || state.value.modelDownload != null) return
         val current = chat
         chat = null
-        coroutineScope.launch { current?.close() }
+        viewModelScope.launch { current?.close() }
         state.value = initialState()
     }
 
@@ -215,7 +215,7 @@ class DefaultConferenceAgentComponent(
         if (download.progress != null) return
         fun show(download: ConferenceAgentComponent.ModelDownload) = state.update { it.copy(modelDownload = download) }
         show(ConferenceAgentComponent.ModelDownload(progress = 0f))
-        coroutineScope.launch {
+        viewModelScope.launch {
             try {
                 assistant.download().collect { show(ConferenceAgentComponent.ModelDownload(progress = it)) }
                 state.update { it.copy(modelDownload = null, isInputEnabled = true) }

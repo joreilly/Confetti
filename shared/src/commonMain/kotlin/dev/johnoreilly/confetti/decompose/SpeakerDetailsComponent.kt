@@ -1,8 +1,11 @@
 package dev.johnoreilly.confetti.decompose
 
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.value.Value
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState.Error
@@ -20,7 +23,7 @@ import org.koin.core.component.inject
 
 interface SpeakerDetailsComponent {
 
-    val uiState: Value<SpeakerDetailsUiState>
+    val uiState: StateFlow<SpeakerDetailsUiState>
     val isLoggedIn: Boolean
 
     fun addBookmark(sessionId: String)
@@ -40,21 +43,19 @@ sealed class SpeakerDetailsUiState {
     ) : SpeakerDetailsUiState()
 }
 
-class DefaultSpeakerDetailsComponent(
-    componentContext: ComponentContext,
+class SpeakerDetailsViewModel(
     private val conference: String,
     private val speakerId: String,
     private val user: User? = null,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSignIn: () -> Unit = {},
     private val onFinished: () -> Unit = {},
-) : SpeakerDetailsComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), SpeakerDetailsComponent, KoinComponent {
     private val repository: ConfettiRepository by inject()
-    private val coroutineScope = coroutineScope()
 
     override val isLoggedIn: Boolean = user != null
 
-    override val uiState: Value<SpeakerDetailsUiState> = flow {
+    override val uiState: StateFlow<SpeakerDetailsUiState> = flow {
         val initialBookmarks = repository.bookmarks(conference, user?.uid, user, FetchPolicy.CacheFirst).first()
         val response = repository.speaker(conference = conference, id = speakerId, fetchPolicy = FetchPolicy.CacheFirst)
         val details = response.data?.speaker?.speakerDetails
@@ -72,16 +73,16 @@ class DefaultSpeakerDetailsComponent(
         } else {
             emit(Error)
         }
-    }.asValue(initialValue = Loading, lifecycle = lifecycle)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Loading)
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.addBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
     }

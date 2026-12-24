@@ -1,34 +1,16 @@
 package dev.johnoreilly.confetti.ui
 
-import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.runtime.ExperimentalComposeApi
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
-import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.PredictiveBackGestureIcon
-import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.PredictiveBackGestureOverlay
-import com.arkivanov.essenty.backhandler.BackDispatcher
-import dev.johnoreilly.confetti.decompose.DefaultAppComponent
+import dev.johnoreilly.confetti.decompose.AppViewModel
+import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 
-@OptIn(ExperimentalDecomposeApi::class, ExperimentalComposeApi::class)
+/** The app's one [AppViewModel], which the iOS app keeps for as long as it runs. */
+fun createAppViewModel(): AppViewModel = AppViewModel()
+
 fun MainViewController(
-    component: DefaultAppComponent,
-    backDispatcher: BackDispatcher,
+    viewModel: AppViewModel,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
 ) = ComposeUIViewController {
-    PredictiveBackGestureOverlay(
-        backDispatcher = backDispatcher,
-        backIcon = { progress, _ ->
-            PredictiveBackGestureIcon(
-                imageVector = Icons.Default.ArrowBackIosNew,
-                progress = progress,
-            )
-        },
-        modifier = Modifier.fillMaxSize(),
-        endEdgeEnabled = false,
-    ) {
-        WithConferenceComponents { App(component) }
-    }
+    WithConferenceComponents { App(viewModel, onSignIn = onSignIn, onSignOut = onSignOut) }
 }

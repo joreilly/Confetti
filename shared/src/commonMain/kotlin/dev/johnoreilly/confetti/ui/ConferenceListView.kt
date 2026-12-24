@@ -61,9 +61,9 @@ import androidx.compose.ui.text.font.FontWeight
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import conferenceDayMonthFormat
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
@@ -136,7 +136,7 @@ private fun ConferenceListContent(component: ConferencesComponent) {
     ) { paddingValues ->
 
         val navigationBarsPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val uiState by component.uiState.subscribeAsState()
+        val uiState by component.uiState.collectAsStateWithLifecycle()
 
         Column(
             modifier = Modifier
@@ -298,7 +298,7 @@ fun YearHeader(
 private class PreviewConferencesComponent(
     state: ConferencesComponent.UiState,
 ) : ConferencesComponent {
-    override val uiState: Value<ConferencesComponent.UiState> = MutableValue(state)
+    override val uiState: StateFlow<ConferencesComponent.UiState> = MutableStateFlow(state)
     override val onBack: (() -> Unit)? = null
     override fun refresh() {}
     override fun onConferenceClicked(conference: GetConferencesQuery.Conference) {}

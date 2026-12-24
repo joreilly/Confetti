@@ -1,9 +1,9 @@
 package dev.johnoreilly.confetti.wear.settings
 
-import com.arkivanov.decompose.ComponentContext
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.auth.Authentication
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import dev.johnoreilly.confetti.work.WorkManagerConferenceRefresh
 import kotlinx.coroutines.flow.Flow
@@ -28,12 +28,11 @@ interface SettingsComponent {
     fun updatePreferences(wearPreferences: WearPreferences)
 }
 
-class DefaultSettingsComponent(
-    componentContext: ComponentContext,
+class SettingsViewModel(
     val onNavigateToConferences: () -> Unit,
     private val onSignOut: () -> Unit,
     private val onSignIn: () -> Unit,
-) : SettingsComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), SettingsComponent, KoinComponent {
     private val appSettings: AppSettings by inject()
     private val phoneSettingsSync: PhoneSettingsSync by inject()
     private val workManagerConferenceRefresh: WorkManagerConferenceRefresh by inject()
@@ -41,7 +40,6 @@ class DefaultSettingsComponent(
     private val authentication: Authentication by inject()
     private val phoneRequests: PhoneRequests by inject()
 
-    private val coroutineScope = coroutineScope()
 
     override val uiState: StateFlow<SettingsUiState> =
         combine(
@@ -59,12 +57,12 @@ class DefaultSettingsComponent(
                 signedInOnPhone = authUser != null && phoneSignedIn,
             )
         }
-            .stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), SettingsUiState.Loading)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState.Loading)
 
     private fun conferenceIdFlow(): Flow<String> = phoneSettingsSync.conferenceFlow.map { it.conference }
 
     override fun refresh() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             val conference = conferenceIdFlow().first()
 
             if (conference.isNotEmpty()) {
@@ -79,12 +77,12 @@ class DefaultSettingsComponent(
 
     override fun signOut() {
         // Signing out on either device signs out both: the phone owns the sign-in.
-        coroutineScope.launch { phoneRequests.signOut() }
+        viewModelScope.launch { phoneRequests.signOut() }
         onSignOut()
     }
 
     override fun enableDeveloperMode() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setDeveloperMode(true)
         }
     }
@@ -94,7 +92,7 @@ class DefaultSettingsComponent(
     }
 
     override fun updatePreferences(wearPreferences: WearPreferences) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             wearPreferencesStore.dataStore.updateData {
                 wearPreferences
             }

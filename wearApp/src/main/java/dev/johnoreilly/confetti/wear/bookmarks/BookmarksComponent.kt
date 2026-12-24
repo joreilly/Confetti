@@ -1,11 +1,11 @@
 package dev.johnoreilly.confetti.wear.bookmarks
 
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetBookmarkedSessionsQuery
 import dev.johnoreilly.confetti.auth.User
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.toTimeZone
 import dev.johnoreilly.confetti.utils.ClientQuery.toUiState
 import dev.johnoreilly.confetti.utils.QueryResult
@@ -25,13 +25,11 @@ interface BookmarksComponent {
     fun onSessionClicked(session: String)
 }
 
-class DefaultBookmarksComponent(
-    componentContext: ComponentContext,
+class BookmarksViewModel(
     conference: String,
     user: User?,
     private val onSessionSelected: (String) -> Unit,
-) : BookmarksComponent, KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
+) : ViewModel(), BookmarksComponent, KoinComponent {
 
     val repository: ConfettiRepository by inject()
     private val surfaceUpdater: SurfaceUpdater by inject()
@@ -44,7 +42,7 @@ class DefaultBookmarksComponent(
                 if (it is QueryResult.Success && it.cacheInfo?.isCacheHit != true) {
                     surfaceUpdater.updateAll()
                 }
-            }.stateIn(coroutineScope, SharingStarted.Lazily, QueryResult.Loading)
+            }.stateIn(viewModelScope, SharingStarted.Lazily, QueryResult.Loading)
 
 
     override fun onSessionClicked(session: String) {

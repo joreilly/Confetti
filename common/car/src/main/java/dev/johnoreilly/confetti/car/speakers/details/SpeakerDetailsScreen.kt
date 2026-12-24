@@ -10,14 +10,15 @@ import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultSpeakerDetailsComponent
+import dev.johnoreilly.confetti.decompose.SpeakerDetailsViewModel
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
 import dev.johnoreilly.confetti.car.utils.fetchImage
+import dev.johnoreilly.confetti.car.utils.invalidateOn
+import dev.johnoreilly.confetti.car.utils.screenViewModel
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.launch
 
@@ -29,30 +30,28 @@ class SpeakerDetailsScreen(
 ) : Screen(carContext) {
 
     private val component =
-        DefaultSpeakerDetailsComponent(
-            componentContext = defaultComponentContext(),
-            conference = conference,
-            speakerId = speakerId,
-            onSessionSelected = { id ->
-                screenManager.push(
-                    SessionDetailsScreen(
-                        carContext = carContext,
-                        conference = conference,
-                        user = user,
-                        sessionId = id,
+        screenViewModel {
+            SpeakerDetailsViewModel(
+                conference = conference,
+                speakerId = speakerId,
+                onSessionSelected = { id ->
+                    screenManager.push(
+                        SessionDetailsScreen(
+                            carContext = carContext,
+                            conference = conference,
+                            user = user,
+                            sessionId = id,
+                        )
                     )
-                )
-            },
-            onFinished = { screenManager.pop() },
-        )
+                },
+                onFinished = { screenManager.pop() },
+            )
+        }
 
     private var image = CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_filled_person)).build()
 
     init {
-        component.uiState.subscribe {
-            invalidate()
-            fetchImage()
-        }
+        invalidateOn(component.uiState) { fetchImage() }
     }
 
     private fun fetchImage() {

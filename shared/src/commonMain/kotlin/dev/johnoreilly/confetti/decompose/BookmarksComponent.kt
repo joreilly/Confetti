@@ -1,7 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.fragment.SessionDetails
@@ -31,21 +32,19 @@ interface BookmarksComponent {
     fun onSignInClicked()
 }
 
-class DefaultBookmarksComponent(
-    componentContext: ComponentContext,
+class BookmarksViewModel(
     override val conference: String,
     private val user: User?,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSignIn: () -> Unit,
-) : BookmarksComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), BookmarksComponent, KoinComponent {
 
     private val repository: ConfettiRepository by inject()
     private val dateService: DateService by inject()
-    private val coroutineScope = coroutineScope()
 
     private val sessionsComponent =
         SessionsSimpleComponent(
-            componentContext = childContext("Sessions"),
+            coroutineScope = viewModelScope,
             conference = conference,
             user = user,
         )
@@ -92,13 +91,13 @@ class DefaultBookmarksComponent(
         }
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.addBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
     }

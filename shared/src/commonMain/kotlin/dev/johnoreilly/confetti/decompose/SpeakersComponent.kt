@@ -1,9 +1,9 @@
 package dev.johnoreilly.confetti.decompose
 
+import kotlinx.coroutines.CoroutineScope
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
-import com.arkivanov.decompose.value.Value
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,25 +16,24 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
 interface SpeakersComponent {
-    val uiState: Value<SpeakersUiState>
+    val uiState: StateFlow<SpeakersUiState>
 
     fun onSpeakerClicked(id: String)
 }
 
-class DefaultSpeakersComponent(
-    componentContext: ComponentContext,
+class SpeakersViewModel(
     conference: String,
     private val onSpeakerSelected: (id: String) -> Unit,
-) : SpeakersComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), SpeakersComponent, KoinComponent {
     private val simpleComponent =
         SpeakersSimpleComponent(
-            componentContext = childContext(key = "Sessions"),
+            coroutineScope = viewModelScope,
             repository = get(),
             conference = conference,
         )
 
-    override val uiState: Value<SpeakersUiState> =
-        simpleComponent.speakers.asValue(lifecycle = lifecycle)
+    override val uiState: StateFlow<SpeakersUiState> =
+        simpleComponent.speakers
 
     override fun onSpeakerClicked(id: String) {
         onSpeakerSelected(id)
@@ -42,12 +41,11 @@ class DefaultSpeakersComponent(
 }
 
 class SpeakersSimpleComponent(
-    componentContext: ComponentContext,
+    private val coroutineScope: CoroutineScope,
     repository: ConfettiRepository,
     conference: String,
-) : ComponentContext by componentContext, KoinComponent {
+) {
 
-    private val coroutineScope = coroutineScope()
 
     val speakers: StateFlow<SpeakersUiState> = flow {
         repository.conferenceData(conference, FetchPolicy.CacheFirst)

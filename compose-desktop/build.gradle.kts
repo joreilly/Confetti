@@ -22,9 +22,6 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.components.resources)
 
-            implementation(libs.decompose.decompose)
-            implementation(libs.decompose.extensions.compose)
-
             implementation(projects.shared)
         }
     }

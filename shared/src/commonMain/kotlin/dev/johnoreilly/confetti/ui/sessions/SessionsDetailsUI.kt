@@ -22,7 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.johnoreilly.confetti.decompose.SessionDetailsComponent
 import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
 import confetti.shared.generated.resources.Res
@@ -37,8 +37,7 @@ import dev.johnoreilly.confetti.ui.component.LoadingView
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.flow.StateFlow
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.sessionDetails
@@ -55,7 +54,7 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
     var showDialog by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
 
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
     val isBookmarked by component.isBookmarked.collectAsState()
     val conferenceName by component.conferenceName.collectAsState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -131,7 +130,7 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
 private class PreviewSessionDetailsComponent(state: SessionDetailsUiState) : SessionDetailsComponent {
     override val addErrorChannel = Channel<Int>()
     override val removeErrorChannel = Channel<Int>()
-    override val uiState: Value<SessionDetailsUiState> = MutableValue(state)
+    override val uiState: StateFlow<SessionDetailsUiState> = MutableStateFlow(state)
     override val isBookmarked = MutableStateFlow(true)
     override val isLoggedIn: Boolean = true
     override val conferenceName = MutableStateFlow("KotlinConf 2023")

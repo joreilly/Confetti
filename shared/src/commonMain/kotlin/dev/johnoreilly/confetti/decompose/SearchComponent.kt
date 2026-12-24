@@ -1,7 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.fragment.SessionDetails
@@ -39,31 +40,29 @@ interface SearchComponent {
     fun onSignInClicked()
 }
 
-class DefaultSearchComponent(
-    componentContext: ComponentContext,
+class SearchViewModel(
     override val conference: String,
     private val user: User?,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSpeakerSelected: (id: String) -> Unit,
     private val onSignIn: () -> Unit,
-) : SearchComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), SearchComponent, KoinComponent {
 
     private val repository: ConfettiRepository by inject()
-    private val coroutineScope = coroutineScope()
 
     private val _search = MutableStateFlow("")
     override val search: Flow<String> = _search.asStateFlow()
 
     private val sessionsComponent =
         SessionsSimpleComponent(
-            componentContext = childContext("Sessions"),
+            coroutineScope = viewModelScope,
             conference = conference,
             user = user,
         )
 
     private val speakersComponent =
         SpeakersSimpleComponent(
-            componentContext = childContext("Speakers"),
+            coroutineScope = viewModelScope,
             conference = conference,
             repository = repository,
         )
@@ -158,13 +157,13 @@ class DefaultSearchComponent(
     }
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.addBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
     }

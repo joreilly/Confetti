@@ -14,7 +14,7 @@ import com.materialkolor.rememberDynamicColorScheme
 import com.russhwolf.settings.ExperimentalSettingsApi
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.decompose.ColorStyle
-import dev.johnoreilly.confetti.decompose.DefaultSettingsComponent
+import dev.johnoreilly.confetti.decompose.SettingsViewModel
 import dev.johnoreilly.confetti.decompose.DarkThemeConfig
 import org.koin.compose.koinInject
 
@@ -98,7 +98,7 @@ fun ConferenceMaterialThemeFromSettings(
         DarkThemeConfig.FOLLOW_SYSTEM.toString()
     ).collectAsState(DarkThemeConfig.FOLLOW_SYSTEM.toString())
     val colorStyleString by appSettings.settings.getStringFlow(
-        DefaultSettingsComponent.colorStyleKey,
+        SettingsViewModel.colorStyleKey,
         ColorStyle.Default.name
     ).collectAsState(ColorStyle.Default.name)
 

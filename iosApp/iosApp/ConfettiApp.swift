@@ -7,11 +7,14 @@ import FirebaseCore
 
 
 struct ComposeView: UIViewControllerRepresentable {
-    let component: DefaultAppComponent
-    let backDispatcher: BackDispatcher
+    let appDelegate: AppDelegate
     
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(component: component, backDispatcher: backDispatcher)
+        MainViewControllerKt.MainViewController(
+            viewModel: appDelegate.appViewModel,
+            onSignIn: { appDelegate.signIn() },
+            onSignOut: { appDelegate.signOut() }
+        )
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -19,11 +22,10 @@ struct ComposeView: UIViewControllerRepresentable {
 
 
 struct ConfettiApp: View {
-    let component: DefaultAppComponent
-    let backDispatcher: BackDispatcher
+    let appDelegate: AppDelegate
     
     var body: some View {
-        ComposeView(component: component, backDispatcher: backDispatcher)
+        ComposeView(appDelegate: appDelegate)
             .ignoresSafeArea()
             .onOpenURL{ url in
                 //Handle Google Oauth URL
@@ -34,10 +36,10 @@ struct ConfettiApp: View {
                     if let user {
                         print("user logged in")
                         let confettiUser = NativeTokenProvider(user: user)
-                        component.setUser(user: confettiUser)
+                        appDelegate.appViewModel.setUser(user: confettiUser)
                     } else {
                         print("user logged out")
-                        component.setUser(user: nil)
+                        appDelegate.appViewModel.setUser(user: nil)
                     }
                 }
             }

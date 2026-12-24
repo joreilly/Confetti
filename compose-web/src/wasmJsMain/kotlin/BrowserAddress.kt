@@ -1,5 +1,7 @@
-import dev.johnoreilly.confetti.decompose.AppComponent
+import androidx.compose.runtime.snapshotFlow
 import dev.johnoreilly.confetti.decompose.AppRoute
+import dev.johnoreilly.confetti.decompose.AppViewModel
+import kotlinx.coroutines.flow.filterNotNull
 
 /**
  * Keeps the browser's address and history in step with the app: each screen has an address, back and
@@ -8,16 +10,17 @@ import dev.johnoreilly.confetti.decompose.AppRoute
  * The route is after a `#`, as GitHub Pages serves the app at one path and answers any other with a
  * 404.
  */
-class BrowserAddress(private val app: AppComponent) {
+class BrowserAddress(private val app: AppViewModel) {
 
     private var shown: AppRoute? = null
 
     /** The app went back by itself and the browser is following: its popstate is not a request. */
     private var isGoingBack = false
 
-    fun start() {
+    /** Until cancelled; the app has one, for as long as it runs. */
+    suspend fun keepInStep() {
         onPopState(::onAddressChanged)
-        app.observeRoute { route ->
+        snapshotFlow { app.navigation.route }.filterNotNull().collect { route ->
             val isFirst = shown == null
             shown = route
             if (!isGoingBack) follow(route, replace = isFirst)

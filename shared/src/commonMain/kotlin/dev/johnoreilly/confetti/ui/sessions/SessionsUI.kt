@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.johnoreilly.confetti.decompose.SessionsComponent
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.permissions.rememberNotificationPermissionState
@@ -29,7 +28,7 @@ fun SessionsUI(
     topBarActions: @Composable RowScope.() -> Unit = {},
     snackbarHostState: SnackbarHostState
 ) {
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
 
     val notificationPermissionState =
         rememberNotificationPermissionState((uiState as? SessionsUiState.Success)?.notificationsActive)

@@ -1,6 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
-import com.arkivanov.decompose.ComponentContext
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
@@ -20,16 +22,14 @@ interface OnboardingComponent {
     fun completeOnboarding()
 }
 
-class DefaultOnboardingComponent(
-    componentContext: ComponentContext,
+class OnboardingViewModel(
     private val onSignInRequested: () -> Unit,
     private val onFinished: () -> Unit,
-) : OnboardingComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), OnboardingComponent, KoinComponent {
 
     private val appSettings: AppSettings by inject()
     private val notificationSender: NotificationSender? by inject()
     private val authentication: Authentication by inject()
-    private val coroutineScope = coroutineScope()
 
     override val supportsNotifications: Boolean
         get() = notificationSender != null
@@ -41,7 +41,7 @@ class DefaultOnboardingComponent(
         get() = authentication.currentUser
 
     override fun updateNotificationsEnabled(enabled: Boolean) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setNotificationsEnabled(enabled)
             notificationSender?.updateSchedule(enabled)
         }
@@ -52,7 +52,7 @@ class DefaultOnboardingComponent(
     }
 
     override fun completeOnboarding() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setOnboardingCompleted(true)
             onFinished()
         }

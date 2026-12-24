@@ -152,7 +152,6 @@ ksp {
     arg("appfunctions:aggregateAppFunctions", "true")
 }
 
-
 kotlin {
     compilerOptions {
         optIn.add("androidx.compose.material.ExperimentalMaterialApi")
@@ -198,9 +197,6 @@ dependencies {
     // @ThemeCatalog, for the alternative-theme providers in ConfettiThemeCatalogs.kt — BINARY
     // retention, scanned off the compiled classes by the preview plugin. Mirrors :wearApp.
     implementation(libs.composeai.preview.annotations)
-
-    implementation(libs.decompose.decompose)
-    implementation(libs.decompose.extensions.compose)
 
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)

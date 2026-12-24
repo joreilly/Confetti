@@ -1,14 +1,12 @@
 package dev.johnoreilly.confetti.wear.sessions
 
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
-import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.SessionsSimpleComponent
 import dev.johnoreilly.confetti.decompose.SessionsUiState
-import dev.johnoreilly.confetti.decompose.asValue
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -17,7 +15,7 @@ import org.koin.core.component.get
 import kotlin.time.Duration.Companion.seconds
 
 interface ConferenceSessionsComponent {
-    val uiState: Value<SessionsUiState>
+    val uiState: StateFlow<SessionsUiState>
 
     fun onSessionClicked(session: String)
 
@@ -29,18 +27,16 @@ interface ConferenceSessionsComponent {
     fun refresh() {}
 }
 
-class DefaultConferenceSessionsComponent(
-    componentContext: ComponentContext,
+class ConferenceSessionsViewModel(
     private val conference: String,
     date: LocalDate,
     private val user: User?,
     private val onSessionSelected: (String) -> Unit,
-) : ConferenceSessionsComponent, KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
+) : ViewModel(), ConferenceSessionsComponent, KoinComponent {
 
     private val simpleComponent =
         SessionsSimpleComponent(
-            componentContext = childContext(key = "Sessions"),
+            coroutineScope = viewModelScope,
             conference = conference,
             user = user,
             date = date
@@ -50,20 +46,20 @@ class DefaultConferenceSessionsComponent(
 
     override val canBookmark: Boolean = user != null
 
-    override val uiState: Value<SessionsUiState> = simpleComponent.uiState.asValue(lifecycle = lifecycle)
+    override val uiState: StateFlow<SessionsUiState> = simpleComponent.uiState
 
     override fun onSessionClicked(session: String) {
         onSessionSelected(session)
     }
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.addBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
     }

@@ -42,10 +42,6 @@ kotlin {
         it.binaries.framework {
             baseName = "ConfettiKit"
             isStatic = true
-
-            export(libs.decompose.decompose)
-            export(libs.essenty.lifecycle)
-            export(libs.essenty.backhandler)
         }
     }
 
@@ -81,11 +77,10 @@ kotlin {
                 api(libs.apollo.runtime)
                 api(libs.bundles.apollo)
 
-                api(libs.decompose.decompose)
-                api(libs.decompose.extensions.compose)
-                api(libs.decompose.extensions.compose.experimental)
-                api(libs.essenty.lifecycle)
-                api(libs.essenty.backhandler)
+                api(libs.jetbrains.lifecycle.viewmodel.compose)
+                api(libs.jetbrains.lifecycle.viewmodel.savedstate)
+                implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+                implementation(libs.jetbrains.navigation3.ui)
 
                 api(libs.kermit)
 

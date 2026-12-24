@@ -1,0 +1,68 @@
+package dev.johnoreilly.confetti.ui
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.Scene
+import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultPopTransitionSpec
+import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
+import androidx.navigation3.ui.defaultTransitionSpec
+
+/**
+ * Shows the last of [backStack], each entry with its own saved state and ViewModels, let go when it
+ * leaves the stack. [animated] is false where the change is of a tab rather than of a screen.
+ */
+@Composable
+internal fun <T : Any> AppNavDisplay(
+    backStack: List<T>,
+    onBack: () -> Unit,
+    animated: Boolean = true,
+    content: @Composable (T) -> Unit,
+) {
+    val none: AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform =
+        { EnterTransition.None togetherWith ExitTransition.None }
+    NavDisplay(
+        backStack = backStack,
+        modifier = Modifier,
+        onBack = onBack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        transitionSpec = if (animated) screenTransitionSpec() else none,
+        popTransitionSpec = if (animated) screenPopTransitionSpec() else none,
+        predictivePopTransitionSpec = if (animated) defaultPredictivePopTransitionSpec() else { _ -> none() },
+        entryProvider = { key -> NavEntry(key) { content(it) } },
+    )
+}
+
+/** Whether screens slide over each other as the platform's own do (iOS), or fade and grow in. */
+internal expect val screensSlide: Boolean
+
+private fun <T : Any> screenTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
+    if (screensSlide) return defaultTransitionSpec()
+    return { fadeAndScale(isPop = false) }
+}
+
+private fun <T : Any> screenPopTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
+    if (screensSlide) return defaultPopTransitionSpec()
+    return { fadeAndScale(isPop = true) }
+}
+
+/** The screen in front comes from, and goes to, a little larger; the one behind a little smaller. */
+private fun fadeAndScale(isPop: Boolean): ContentTransform =
+    (fadeIn(tween()) + scaleIn(tween(), initialScale = if (isPop) 0.95f else 1.15f)) togetherWith
+        (fadeOut(tween()) + scaleOut(tween(), targetScale = if (isPop) 1.15f else 0.95f))

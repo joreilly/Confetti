@@ -15,7 +15,7 @@ kotlin {
     sourceSets {
         jvmMain.dependencies {
             @Suppress("DEPRECATION") implementation(compose.desktop.currentOs)
-            @Suppress("DEPRECATION") implementation(compose.material3)
+            implementation(libs.jetbrains.compose.material3)
             implementation(projects.shared)
             implementation(projects.livery.contracts)
             // The same BOMs the app's :livery:android plays templates with.

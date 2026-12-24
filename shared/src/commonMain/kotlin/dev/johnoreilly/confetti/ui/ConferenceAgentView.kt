@@ -724,9 +724,9 @@ private fun TypingIndicator() {
             animationSpec = infiniteRepeatable(
                 animation = keyframes {
                     durationMillis = 600
-                    0.2f at 0 with LinearEasing
-                    1.0f at 200 with LinearEasing
-                    0.2f at 400 with LinearEasing
+                    0.2f at 0 using LinearEasing
+                    1.0f at 200 using LinearEasing
+                    0.2f at 400 using LinearEasing
                 },
                 repeatMode = RepeatMode.Restart,
                 initialStartOffset = StartOffset(index * 150)

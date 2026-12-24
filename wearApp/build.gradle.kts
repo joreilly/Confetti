@@ -167,7 +167,6 @@ dependencies {
 
 
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
 
     implementation(libs.horologist.tiles)
     implementation(libs.wear.complications.data)

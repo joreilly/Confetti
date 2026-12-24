@@ -5,9 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
 import com.russhwolf.settings.ExperimentalSettingsApi
@@ -95,15 +95,15 @@ fun ConferenceMaterialThemeFromSettings(
     }
 
     val useDynamicColor by appSettings.settings.getBooleanFlow("useDynamicColorKey", false)
-        .collectAsState(false)
+        .collectAsStateWithLifecycle(false)
     val darkThemeConfigString by appSettings.settings.getStringFlow(
         "darkThemeConfigKey",
         DarkThemeConfig.FOLLOW_SYSTEM.toString()
-    ).collectAsState(DarkThemeConfig.FOLLOW_SYSTEM.toString())
+    ).collectAsStateWithLifecycle(DarkThemeConfig.FOLLOW_SYSTEM.toString())
     val colorStyleString by appSettings.settings.getStringFlow(
         SettingsViewModel.colorStyleKey,
         ColorStyle.Default.name
-    ).collectAsState(ColorStyle.Default.name)
+    ).collectAsStateWithLifecycle(ColorStyle.Default.name)
 
     ConferenceMaterialTheme(
         seedColorString = seedColorString,

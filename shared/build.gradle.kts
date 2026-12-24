@@ -82,16 +82,14 @@ kotlin {
 
                 api(libs.kermit)
 
-                implementation(compose.ui)
-                implementation(compose.runtime)
-                implementation(compose.foundation)
-                implementation(compose.material3)
+                implementation(libs.jetbrains.compose.ui)
+                implementation(libs.jetbrains.compose.runtime)
+                implementation(libs.jetbrains.compose.foundation)
+                implementation(libs.jetbrains.compose.material3)
                 implementation(compose.materialIconsExtended)
-                // CMP `@Preview` annotation that compiles across all targets
-                // (Android, JVM, iOS, wasmJs). The plugin discovers the JetBrains
-                // FQN `org.jetbrains.compose.ui.tooling.preview.Preview`.
-                implementation(compose.components.uiToolingPreview)
-                api(compose.components.resources)
+                // `@Preview`, on every target.
+                implementation(libs.jetbrains.compose.ui.tooling.preview)
+                api(libs.jetbrains.compose.components.resources)
                 implementation(libs.coil3.compose)
                 implementation(libs.coil3.network.ktor)
                 api(libs.materialkolor)
@@ -150,7 +148,6 @@ kotlin {
                 implementation(libs.coil3.network.okhttp)
 
                 implementation(libs.firebase.analytics)
-                implementation(libs.compose.navigation)
 
                 implementation(libs.androidx.wear.phone.interactions)
 

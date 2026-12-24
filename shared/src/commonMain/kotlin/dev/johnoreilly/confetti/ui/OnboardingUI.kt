@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Star
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.johnoreilly.confetti.auth.User
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -44,8 +45,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun OnboardingUI(component: OnboardingComponent) {
     ConferenceMaterialThemeFromSettings(seedColorString = null) {
-        val notificationsEnabled by component.notificationsEnabled.collectAsState(initial = false)
-        val currentUser by component.currentUser.collectAsState(initial = null)
+        val notificationsEnabled by component.notificationsEnabled.collectAsStateWithLifecycle(initialValue = false)
+        val currentUser by component.currentUser.collectAsStateWithLifecycle(initialValue = null)
         var showPermissionDeniedDialog by remember { mutableStateOf(false) }
 
         val notificationPermissionState = rememberNotificationPermissionState(

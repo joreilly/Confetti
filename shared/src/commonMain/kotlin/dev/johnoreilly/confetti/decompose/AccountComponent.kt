@@ -83,13 +83,13 @@ class AccountViewModel(
         val startMonth = start.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
         val endMonth = end.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
         return if (days.size == 1) {
-            "$startMonth ${start.dayOfMonth}, ${start.year}"
+            "$startMonth ${start.day}, ${start.year}"
         } else if (start.month == end.month && start.year == end.year) {
-            "$startMonth ${start.dayOfMonth} - ${end.dayOfMonth}, ${start.year}"
+            "$startMonth ${start.day} - ${end.day}, ${start.year}"
         } else if (start.year == end.year) {
-            "$startMonth ${start.dayOfMonth} - $endMonth ${end.dayOfMonth}, ${start.year}"
+            "$startMonth ${start.day} - $endMonth ${end.day}, ${start.year}"
         } else {
-            "$startMonth ${start.dayOfMonth}, ${start.year} - $endMonth ${end.dayOfMonth}, ${end.year}"
+            "$startMonth ${start.day}, ${start.year} - $endMonth ${end.day}, ${end.year}"
         }
     }
 

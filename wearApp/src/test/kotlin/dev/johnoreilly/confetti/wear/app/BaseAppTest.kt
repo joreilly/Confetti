@@ -47,6 +47,8 @@ abstract class BaseAppTest {
         }
     }
 
+    // The v2 rule never gets past launching the activity here: Robolectric's frames keep it busy.
+    @Suppress("DEPRECATION")
     @get:Rule(order = 10)
     val rule = createAndroidComposeRule(MainActivity::class.java)
 

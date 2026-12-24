@@ -23,6 +23,7 @@ class ContractDataTest {
         VenueCard("Messe München", "Am Messesee, 81829 München"),
         ChatItemCard("Jane Doe", "Apr 13 09:00 - 09:45", "GDE · Acme", person = true, photoUrl = "https://example.com/jane.png", summary = "Jane builds apps.", expanded = true),
         SessionLinkCard("KotlinConf 2026", "Keynote", "Thu 21 May, 09:00–09:45", "Hall 1", listOf("Jane Doe"), List(4) { "https://example.com/$it.png" }),
+        ScheduleCard("Keynote", List(3) { ScheduleSpeaker("s$it", "Speaker $it", "https://example.com/$it.png") }, bookmarked = true, trackArgb = 0xFF1A73E8.toInt()),
     )
 
     @Test fun everyInputIsMapped() {
@@ -95,6 +96,19 @@ class ContractDataTest {
         assertEquals("1", json["photoCount"].toString())
         assertEquals("\"https://example.com/1.png\"", json["photo0"].toString())
         assertFalse("photo1" in json)
+    }
+
+    @Test fun aScheduleCardCountsTheSpeakersItDoesNotShow() {
+        val people = (1..6).map { ScheduleSpeaker("id$it", "Speaker $it", if (it == 1) "http://insecure.example/p.png" else "https://example.com/$it.png") }
+        val json = ScheduleCard("Panel", people, trackArgb = 0x0A1B2C3D).toJson()
+        assertEquals(ScheduleCardContract.MAX_SPEAKERS, (json["speakers"] as kotlinx.serialization.json.JsonArray).size)
+        assertEquals("\"+4\"", json["more"].toString())
+        // Only https binds; the speaker keeps their place, drawn with the design's placeholder.
+        assertFalse("photo0" in json)
+        assertEquals("\"https://example.com/2.png\"", json["photo1"].toString())
+        assertEquals("\"#0a1b2c3d\"", json["trackColor"].toString())
+        val plain = ScheduleCard("Lunch").toJson()
+        assertFalse("speakers" in plain || "more" in plain || "trackColor" in plain)
     }
 
     @Test fun nowNextCountsDownOnlyToAMinuteOfTheDay() {

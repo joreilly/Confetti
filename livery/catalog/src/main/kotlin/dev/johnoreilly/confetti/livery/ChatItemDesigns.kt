@@ -39,8 +39,8 @@ import ee.schimke.composeai.rccreation.compose.state.rs
  * surface, how the time is set, and the photo's frame, each taken from that conference's cards.
  */
 
-/** What a conference's chat item takes from its cards. */
-private class ChatItemLook(
+/** What a conference's small cards take from its large ones: its chat items, and its schedule cards ([ScheduleCardDesigns]). */
+internal class ChatItemLook(
     val colors: @Composable () -> BrandColors,
     val titleWeight: FontWeight,
     val surface: RemoteModifier.(BrandColors) -> RemoteModifier,
@@ -52,7 +52,7 @@ private class ChatItemLook(
 )
 
 /** The base card: tonal, with the time in the conference's colour. */
-private val ConfettiChatItem = ChatItemLook(
+internal val ConfettiChatItem = ChatItemLook(
     colors = { brandColors(Confetti) },
     titleWeight = FontWeight.SemiBold,
     surface = { c -> clip(RemoteRoundedCornerShape(12.rdp)).background(c.surface) },
@@ -61,7 +61,7 @@ private val ConfettiChatItem = ChatItemLook(
 )
 
 /** droidcon's green rule down the side, Space Mono and square framed photo. */
-private val DroidconChatItem = ChatItemLook(
+internal val DroidconChatItem = ChatItemLook(
     colors = { brandColors(Droidcon) },
     titleWeight = FontWeight.Bold,
     surface = { c ->
@@ -74,7 +74,7 @@ private val DroidconChatItem = ChatItemLook(
 )
 
 /** KotlinConf's purple outline, time pill and gradient ring. */
-private val KotlinConfChatItem = ChatItemLook(
+internal val KotlinConfChatItem = ChatItemLook(
     colors = { brandColors(KotlinConf) },
     titleWeight = FontWeight.Bold,
     surface = { c ->
@@ -90,7 +90,7 @@ private val KotlinConfChatItem = ChatItemLook(
 )
 
 /** Android Makers' fine outline, the time on the ticket stub's coral tint, and its coral ring. */
-private val AndroidMakersChatItem = ChatItemLook(
+internal val AndroidMakersChatItem = ChatItemLook(
     colors = { lookColors(AndroidMakersLook) },
     titleWeight = FontWeight.Bold,
     surface = { c -> outlined(c, corner = 14) },
@@ -104,7 +104,7 @@ private val AndroidMakersChatItem = ChatItemLook(
 )
 
 /** DevFest's fine outline, and its four dots before the time. */
-private val DevFestChatItem = ChatItemLook(
+internal val DevFestChatItem = ChatItemLook(
     colors = { lookColors(DevFestLook) },
     titleWeight = FontWeight.SemiBold,
     surface = { c -> outlined(c, corner = 12) },
@@ -207,7 +207,7 @@ private fun Photo(look: ChatItemLook, c: BrandColors) {
 private const val PHOTO_SIZE = 38
 
 /** A head and shoulders under the photo: what shows while it loads, or for a speaker without one. */
-private fun RemoteModifier.silhouette(color: RemoteColor): RemoteModifier = drawWithContent {
+internal fun RemoteModifier.silhouette(color: RemoteColor): RemoteModifier = drawWithContent {
     val paint = RemotePaint { this.color = color.copy(alpha = 0.45f.rf) }
     drawCircle(paint, width * 0.18f, RemoteOffset(width / 2f, height * 0.38f))
     drawCircle(paint, width * 0.34f, RemoteOffset(width / 2f, height * 0.98f))

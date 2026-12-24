@@ -54,6 +54,7 @@ fun SessionsUI(
                     onNavigateToSignIn = {},
                     onTrackSelectionChanged = component::onTrackSelectionChanged,
                     isLoggedIn = component.isLoggedIn,
+                    speakerSelected = component::onSpeakerClicked,
                 )
             } else {
                 SessionListView(

@@ -48,6 +48,14 @@ kotlin {
         }
         wasmJsMain {
             dependencies {
+                // The schedule grid's cards: Confetti's Livery designs, played in the app's canvas
+                // (LiverySchedule.kt).
+                implementation(projects.livery.contracts)
+                implementation(project.dependencies.platform(libs.livery.bom))
+                implementation(project.dependencies.platform(libs.rc.players.bom))
+                implementation(libs.livery.client)
+                implementation(libs.livery.compose)
+                implementation(libs.livery.compose.material3)
                 // The assistant's cards: A2UI, drawn with Confetti's Livery designs (a2ui-cards.mjs).
                 implementation(npm("@yschimke/livery-a2ui", libs.versions.livery.get()))
                 // The versions livery-a2ui pins, imported directly by a2ui-cards.mjs: another copy

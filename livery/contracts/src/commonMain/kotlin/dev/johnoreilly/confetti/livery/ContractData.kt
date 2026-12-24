@@ -343,3 +343,38 @@ data class SessionLinkCard(
         shown.forEachIndexed { i, url -> put(c.photos[i], url) }
     }
 }
+
+/** A speaker of a [ScheduleCard]. */
+data class ScheduleSpeaker(
+    val id: String,
+    val name: String,
+    /** Only https binds (Livery PROTOCOL §6.1); anything else draws the design's placeholder. */
+    val photoUrl: String? = null,
+)
+
+/** `confetti/schedule-card@1`. */
+data class ScheduleCard(
+    val title: String,
+    /** Everyone: those past [ScheduleCardContract.MAX_SPEAKERS] are counted in "more". */
+    val speakers: List<ScheduleSpeaker> = emptyList(),
+    val bookmarked: Boolean = false,
+    /** The track's colour as ARGB; null for a session without one. */
+    val trackArgb: Int? = null,
+) : ContractData {
+    override val contract get() = ScheduleCardContract
+
+    override fun values(): Map<Field, Any> = buildMap {
+        val c = ScheduleCardContract
+        put(c.title, c.title.fit(title))
+        put(c.bookmarked, bookmarked)
+        trackArgb?.let { put(c.track, "#" + it.toUInt().toString(16).padStart(8, '0')) }
+        // Ids are never trimmed (a cut id opens nobody); a speaker whose id doesn't fit is left out.
+        val known = speakers.filter { it.name.isNotBlank() && it.id.length <= (c.speakerId.maxLength ?: Int.MAX_VALUE) }
+        val shown = known.take(c.speakers.max)
+        if (shown.isNotEmpty()) put(c.speakers, shown.map { mapOf(c.speakerName to c.speakerName.fit(it.name), c.speakerId to it.id) })
+        shown.forEachIndexed { i, speaker ->
+            speaker.photoUrl?.takeIf { it.startsWith("https://") }?.let { put(c.photos[i], it) }
+        }
+        (known.size - shown.size).takeIf { it > 0 }?.let { put(c.more, "+$it") }
+    }
+}

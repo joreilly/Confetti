@@ -80,6 +80,12 @@ internal const val IN_APP_BAR = """{ "surface": "in-app", "rcApiLevel": 7, "prof
 /** A small card under an answer in the chat: in the app, narrower than a card (inset beside the avatar). */
 internal const val IN_APP_CHAT = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 200 } }"""
 
+/** A card in the schedule grid: in the app, as narrow as two talks sharing a room make it, for a range of heights. */
+internal fun inAppGrid(minHeightDp: Int? = null, maxHeightDp: Int? = null): String {
+    val height = listOfNotNull(minHeightDp?.let { """, "minHeightDp": $it""" }, maxHeightDp?.let { """, "maxHeightDp": $it""" }).joinToString("")
+    return """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 60$height } }"""
+}
+
 private fun inApp(heightDp: Int, content: @Composable () -> Unit) = TemplateDef("in-app", IN_APP, 360, heightDp, content = content)
 private fun launcher(content: @Composable () -> Unit) = TemplateDef("launcher", LAUNCHER, 250, 120, content = content)
 /**
@@ -147,5 +153,5 @@ fun designs(
 
 /** Every design in every catalog. Each conference's designs join in their own PR. */
 val AllDesigns: List<DesignDef> = ConfettiDesigns + ConfettiHalloweenDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
-    AndroidMakersDesigns + DevFestDesigns + ConfettiTalkDesigns + ChatItemDesigns + SessionLinkDesigns +
+    AndroidMakersDesigns + DevFestDesigns + ConfettiTalkDesigns + ChatItemDesigns + SessionLinkDesigns + ScheduleCardDesigns +
     ConferenceWearWidgetDesigns

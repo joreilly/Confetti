@@ -1,0 +1,54 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A speaker name at forty characters long\" is cut to \"A speaker name at forty characte…\"",
+            "case": {
+                "id": "kotlinconf-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 17.0,
+                "right": 256.0,
+                "bottom": 35.0
+            },
+            "text": "A speaker name at forty characters long"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"Another speaker name, forty characters l\" is cut to \"Another speaker name, forty char…\"",
+            "case": {
+                "id": "kotlinconf-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 49.0,
+                "right": 256.0,
+                "bottom": 67.0
+            },
+            "text": "Another speaker name, forty characters l"
+        }
+    ]
+}

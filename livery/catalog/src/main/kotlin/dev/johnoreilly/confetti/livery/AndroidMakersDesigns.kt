@@ -9,7 +9,9 @@ import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
 import ee.schimke.composeai.rccreation.compose.layout.RemoteContentScale
 import ee.schimke.composeai.rccreation.compose.layout.RemoteImage
+import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
+import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.drawWithContent
 import ee.schimke.composeai.rccreation.compose.modifier.background
@@ -25,6 +27,7 @@ import ee.schimke.composeai.rccreation.compose.modifier.visibility
 import ee.schimke.composeai.rccreation.compose.modifier.width
 import ee.schimke.composeai.rccreation.compose.shapes.RemoteCircleShape
 import ee.schimke.composeai.rccreation.compose.shapes.RemoteRoundedCornerShape
+import ee.schimke.composeai.rccreation.compose.state.RemotePaint
 import ee.schimke.composeai.rccreation.compose.state.rdp
 import ee.schimke.composeai.rccreation.compose.state.rf
 import ee.schimke.composeai.rccreation.compose.state.ri
@@ -126,6 +129,7 @@ context(_: ContractScope<SessionContract>)
 fun AndroidMakersSession() {
     val c = amColors()
     val bookmarked = flag { bookmarked }
+    val stub = tint(AndroidMakersLook.primary, 0.10f)
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
@@ -133,8 +137,10 @@ fun AndroidMakersSession() {
             .background(c.surface)
             // The card's outline takes the live colour while the session is on.
             .border(1.rdp, liveOutline(flag { live }, c.primary, otherwise = c.onSurface.copy(alpha = 0.12f.rf)), RemoteRoundedCornerShape(16.rdp))
-            // A folded corner while it's bookmarked.
+            // The stub's tint, down the whole card however tall the talk beside it is, and a folded
+            // corner while it's bookmarked.
             .drawWithContent {
+                drawRect(RemotePaint { color = stub }, RemoteOffset(0f.rf, 0f.rf), RemoteSize(84.rdp.toPx(), height))
                 drawContent()
                 dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 16)
             }
@@ -144,7 +150,6 @@ fun AndroidMakersSession() {
         RemoteColumn(
             modifier = RemoteModifier
                 .width(84.rdp)
-                .background(tint(AndroidMakersLook.primary, 0.10f))
                 .padding(horizontal = 10.rdp, vertical = 14.rdp),
             verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
         ) {

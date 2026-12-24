@@ -93,6 +93,7 @@ kotlin {
                 implementation(libs.coil3.network.ktor)
                 api(libs.materialkolor)
                 implementation(libs.compose.material3.adaptive)
+                implementation(libs.compose.material3.adaptive.navigation3)
                 implementation(libs.lifecyle.runtime)
                 // A session's card as a picture in the share sheet. Draws nothing: no Livery player or templates.
                 implementation(project.dependencies.platform(libs.livery.bom))

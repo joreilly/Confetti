@@ -58,6 +58,8 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.search_placeholder
 import confetti.shared.generated.resources.sessions
 import confetti.shared.generated.resources.speakers
+import dev.johnoreilly.confetti.decompose.ConferencePage
+import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
@@ -200,7 +202,7 @@ private fun LazyListScope.sessionItems(
         }
     }
     itemsIndexed(sessions) { _, session ->
-        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Box(modifier = Modifier.markOpenDetail(ConferencePage.Session(session.id)).padding(horizontal = 16.dp, vertical = 6.dp)) {
             components.SessionCard(
                 SessionCardModel(
                     conference = conference,

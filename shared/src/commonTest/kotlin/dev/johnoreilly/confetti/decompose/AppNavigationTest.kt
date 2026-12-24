@@ -84,6 +84,27 @@ class AppNavigationTest {
     }
 
     @Test
+    fun anotherChoiceFromAListReplacesWhatWasOpenBesideIt() {
+        val home = ConferencePage.Home()
+        val pages = ConferenceNavigation(home)
+        assertNull(pages.openedFrom(home))
+
+        pages.open(session, from = home)
+        pages.open(speaker, from = session)
+        assertEquals(listOf(home, session, speaker), pages.pages)
+        assertEquals(session, pages.openedFrom(home))
+
+        val other = ConferencePage.Session("3")
+        pages.open(other, from = home)
+        assertEquals(listOf(home, other), pages.pages)
+
+        pages.open(ConferencePage.Search, from = home)
+        pages.open(session, from = ConferencePage.Search)
+        pages.open(speaker, from = ConferencePage.Search)
+        assertEquals(listOf(home, ConferencePage.Search, speaker), pages.pages)
+    }
+
+    @Test
     fun backReturnsThroughTheTabsVisited() {
         val pages = ConferenceNavigation(ConferencePage.Home())
         pages.showTab(HomeTab.Speakers)

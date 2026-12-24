@@ -16,6 +16,8 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
+import androidx.navigation3.scene.SceneStrategy
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
@@ -24,19 +26,23 @@ import androidx.navigation3.ui.defaultTransitionSpec
 /**
  * Shows the last of [backStack], each entry with its own saved state and ViewModels, let go when it
  * leaves the stack. [animated] is false where the change is of a tab rather than of a screen.
+ * [sceneStrategies] may show others of the stack with it, by the [metadata] of each.
  */
 @Composable
 internal fun <T : Any> AppNavDisplay(
     backStack: List<T>,
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     animated: Boolean = true,
+    sceneStrategies: List<SceneStrategy<T>> = emptyList(),
+    metadata: (T) -> Map<String, Any> = { emptyMap() },
     content: @Composable (T) -> Unit,
 ) {
     val none: AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform =
         { EnterTransition.None togetherWith ExitTransition.None }
     NavDisplay(
         backStack = backStack,
-        modifier = Modifier,
+        modifier = modifier,
         onBack = onBack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -45,7 +51,8 @@ internal fun <T : Any> AppNavDisplay(
         transitionSpec = if (animated) screenTransitionSpec() else none,
         popTransitionSpec = if (animated) screenPopTransitionSpec() else none,
         predictivePopTransitionSpec = if (animated) defaultPredictivePopTransitionSpec() else { _ -> none() },
-        entryProvider = { key -> NavEntry(key) { content(it) } },
+        sceneStrategies = sceneStrategies + SinglePaneSceneStrategy(),
+        entryProvider = { key -> NavEntry(key, metadata = metadata(key)) { content(it) } },
     )
 }
 

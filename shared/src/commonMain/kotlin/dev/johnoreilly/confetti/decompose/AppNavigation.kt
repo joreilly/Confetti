@@ -131,10 +131,18 @@ class ConferenceNavigation(saved: SavedConferenceNavigation) {
             else -> page
         }
 
-    /** Opens [page] over the one shown; if it was open further down, it moves to the front. */
-    fun open(page: ConferencePage) {
-        pages = pages - page + page
+    /**
+     * Opens [page] over [from], the one shown unless that is a list beside what was last opened from
+     * it: [page] then takes its place. If [page] was open further down, it moves to the front.
+     */
+    fun open(page: ConferencePage, from: ConferencePage = pages.last()) {
+        val index = pages.indexOf(from)
+        val under = if (index >= 0) pages.take(index + 1) else pages
+        pages = under - page + page
     }
+
+    /** What was opened from [list], if it is still open. */
+    fun openedFrom(list: ConferencePage): ConferencePage? = pages.getOrNull(pages.indexOf(list) + 1)
 
     /** Goes to [page]: back to it when it is under the current one, or on to it. */
     fun show(page: ConferencePage) {

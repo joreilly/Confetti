@@ -256,6 +256,7 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `ConferencesViewErrorPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferencesViewErrorPreview_Fonts_Medium-43f54d2e.png" width="150" /> |
 | `ConferencesViewErrorPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferencesViewErrorPreview_Fonts_Normal-ec938550.png" width="150" /> |
 | `ConferencesViewErrorPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferencesViewErrorPreview_Fonts_Small-f3d2d29b.png" width="150" /> |
+| `ConferencesViewLoadingPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferencesViewLoadingPreview_Devices_Large_Round-803a87e0.png" width="150" /> |
 | `ConferencesViewLongPreview · scroll long` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferencesViewLongPreview_Devices_Large_Round-d9372525.png" width="150" /> |
 | `ConferencesViewPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferencesViewPreview_Devices_Large_Round-f2abab96.png" width="150" /> |
 | `ConferencesViewPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/ConferencesViewPreview_Devices_Small_Round-3999b8b4.png" width="150" /> |
@@ -285,6 +286,7 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `SessionDetailViewPreview · scroll long` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SessionDetailViewPreview_Devices_Large_Round-2d541005_SCROLL_long.png" width="150" /> |
 | `SessionDetailViewPreview · scroll end` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SessionDetailViewPreview_Devices_Small_Round-2788b704.png" width="150" /> |
 | `SessionDetailViewPreview · scroll long` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SessionDetailViewPreview_Devices_Small_Round-2788b704_SCROLL_long.png" width="150" /> |
+| `SessionListViewLoadingPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SessionListViewLoadingPreview_Devices_Large_Round-4782d979.png" width="150" /> |
 | `SessionListViewLongPreview · scroll long` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SessionListViewLongPreview_Devices_Large_Round-3e70be72.png" width="150" /> |
 | `SessionListViewPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SessionListViewPreview_Devices_Large_Round-491f6518.png" width="150" /> |
 | `SessionListViewPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/wearApp/SessionListViewPreview_Devices_Small_Round-ea08c791.png" width="150" /> |

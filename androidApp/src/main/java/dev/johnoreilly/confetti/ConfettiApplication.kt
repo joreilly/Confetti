@@ -6,6 +6,9 @@ import android.content.ComponentName
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.work.Configuration
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.watch
 import dev.johnoreilly.confetti.di.GraphOwner
@@ -26,12 +29,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class ConfettiApplication : Application(), GraphOwner, Configuration.Provider {
+class ConfettiApplication : Application(), GraphOwner, Configuration.Provider, SingletonImageLoader.Factory {
 
     override val graph: PhoneGraph by lazy { createGraphFactory<PhoneGraph.Factory>().create(this) }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(graph.workerFactory).build()
+
+    // The refresh worker fills this loader's disk cache, so the screens show those photos offline.
+    override fun newImageLoader(context: PlatformContext): ImageLoader = graph.imageLoader
 
     override fun onCreate() {
         super.onCreate()

@@ -12,8 +12,9 @@ import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.work.WorkManager
-import coil.ImageLoader
-import coil.decode.SvgDecoder
+import coil3.ImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.svg.SvgDecoder
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.network.http.ApolloClientAwarenessInterceptor
 import com.apollographql.apollo.network.http.DefaultHttpEngine
@@ -127,8 +128,8 @@ object DirectNetworkBindings {
     @SingleIn(AppScope::class)
     fun imageLoader(context: Context, client: Lazy<OkHttpClient>): ImageLoader =
         ImageLoader.Builder(context)
-            .callFactory { client.value }
             .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { client.value }))
                 add(SvgDecoder.Factory())
             }
             .build()

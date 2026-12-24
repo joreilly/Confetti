@@ -171,7 +171,6 @@ dependencies {
     baselineProfile(project(":androidBenchmark"))
     implementation(libs.androidx.profileinstaller)
     implementation(enforcedPlatform(libs.compose.bom))
-    implementation(platform(libs.coil.bom))
     implementation(platform(libs.coil3.bom))
 
     implementation(projects.common.car)
@@ -191,8 +190,6 @@ dependencies {
     implementation(libs.compose.ui.tooling)
     implementation(libs.compose.material)
     implementation(libs.compose.material.icons.extended)
-    implementation(libs.coil.compose)
-    // coil3 (used by the shared CMP components) — needed for the design-catalog preview image handler.
     implementation(libs.coil3.compose)
     // @ThemeCatalog, for the alternative-theme providers in ConfettiThemeCatalogs.kt — BINARY
     // retention, scanned off the compiled classes by the preview plugin. Mirrors :wearApp.
@@ -250,7 +247,6 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.rule)
-    testImplementation(libs.coil.test)
     // SpeakerPhotoLoadingTest: Coil's ktor3 fetcher uses HttpClient(), whose engine must be OkHttp
     // in every variant (:livery pulls rc-player-compose, which must not add CIO).
     testImplementation(platform(libs.ktor.bom))

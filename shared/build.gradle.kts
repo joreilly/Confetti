@@ -136,17 +136,18 @@ kotlin {
             // the android target created by the AGP KMP library plugin
             dependsOn(mobileMain)
             dependencies {
-                api(project.dependencies.platform(libs.coil.bom))
+                api(project.dependencies.platform(libs.coil3.bom))
 
                 api(projects.proto)
                 api(libs.androidx.lifecycle.viewmodel.ktx)
                 implementation(libs.okhttp)
                 implementation(libs.okhttp.coroutines)
                 implementation(libs.okhttp.logging.interceptor)
-                api(libs.coil.base)
+                api(libs.coil3.core)
                 api(libs.okio)
                 implementation(libs.horologist.datalayer)
-                implementation(libs.coil.svg)
+                implementation(libs.coil3.svg)
+                implementation(libs.coil3.network.okhttp)
 
                 implementation(libs.firebase.analytics)
                 implementation(libs.compose.navigation)

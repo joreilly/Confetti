@@ -2,6 +2,7 @@
 
 package dev.johnoreilly.confetti.di
 
+import coil3.ImageLoader
 import android.app.Application
 import android.content.Context
 import androidx.credentials.CredentialManager
@@ -38,6 +39,7 @@ import kotlinx.coroutines.CoroutineScope
     ],
 )
 interface PhoneGraph : AppGraph, AndroidGraph, CarGraph, LauncherWidgetGraph {
+    val imageLoader: ImageLoader
     val wearSettingsSync: WearSettingsSync
 
     @DependencyGraph.Factory

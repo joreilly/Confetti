@@ -7,8 +7,9 @@ import android.content.pm.PackageManager
 import androidx.wear.phone.interactions.notifications.BridgingConfig
 import androidx.wear.phone.interactions.notifications.BridgingManager
 import androidx.work.Configuration
-import coil.ImageLoader
-import coil.ImageLoaderFactory
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.networks.data.RequestType
 import com.google.android.horologist.networks.okhttp.impl.RequestTypeHolder.Companion.withDefaultRequestType
@@ -25,14 +26,14 @@ import dev.johnoreilly.confetti.work.setupDailyRefresh
 import dev.zacsweers.metro.createGraphFactory
 import java.net.URL
 
-class ConfettiApplication : Application(), GraphOwner, Configuration.Provider, ImageLoaderFactory {
+class ConfettiApplication : Application(), GraphOwner, Configuration.Provider, SingletonImageLoader.Factory {
 
     override val graph: WearGraph by lazy { createGraphFactory<WearAppGraph.Factory>().create(this) }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(graph.workerFactory).build()
 
-    override fun newImageLoader(): ImageLoader = graph.imageLoader
+    override fun newImageLoader(context: PlatformContext): ImageLoader = graph.imageLoader
 
     override fun onCreate() {
         super.onCreate()

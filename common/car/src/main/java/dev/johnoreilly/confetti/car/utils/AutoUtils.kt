@@ -5,7 +5,6 @@ package dev.johnoreilly.confetti.car.utils
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.text.Spannable
 import android.text.SpannableString
@@ -14,8 +13,11 @@ import androidx.car.app.CarToast
 import androidx.car.app.HostException
 import androidx.car.app.model.CarColor
 import androidx.car.app.model.ForegroundCarColorSpan
-import coil.imageLoader
-import coil.request.ImageRequest
+import coil3.BitmapImage
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.request.fallback
 import dev.johnoreilly.confetti.car.R
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDateTime
@@ -33,7 +35,7 @@ suspend fun fetchImage(carContext: CarContext, link: String): Bitmap? {
         .build()
 
     val response = coil.execute(request)
-    return (response.drawable as? BitmapDrawable)?.bitmap
+    return (response.image as? BitmapImage)?.bitmap
 }
 
 fun colorize(str: String, color: CarColor, index: Int, length: Int): CharSequence {

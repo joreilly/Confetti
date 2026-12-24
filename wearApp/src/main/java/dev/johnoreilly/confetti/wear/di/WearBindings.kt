@@ -6,8 +6,10 @@ import android.content.Context
 import android.net.ConnectivityManager
 import androidx.credentials.CredentialManager
 import androidx.room.Room
-import coil.ImageLoader
-import coil.decode.SvgDecoder
+import coil3.ImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
+import coil3.svg.SvgDecoder
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
@@ -212,15 +214,18 @@ object WearNetworkBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun imageLoader(context: Context, callFactory: Lazy<Call.Factory>): ImageLoader = ImageLoader.Builder(context)
-        .callFactory {
-            NetworkAwareCallFactory(
-                delegate = callFactory.value,
-                defaultRequestType = RequestType.ImageRequest,
-            )
-        }
         .crossfade(false)
-        .respectCacheHeaders(false)
         .components {
+            add(
+                OkHttpNetworkFetcherFactory(
+                    callFactory = {
+                        NetworkAwareCallFactory(
+                            delegate = callFactory.value,
+                            defaultRequestType = RequestType.ImageRequest,
+                        )
+                    }
+                )
+            )
             add(SvgDecoder.Factory())
         }
         .build()

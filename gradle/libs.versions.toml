@@ -25,7 +25,6 @@ tv-material = "1.1.0"
 doistx-normalize = "1.4.0"
 googleid = "1.2.1"
 horologist = "0.8.3-alpha"
-io-coil-kt = "2.7.0"
 io-coil3-kt = "3.6.3"
 kermit = "2.2.0"
 kmmbridge = "1.2.1"
@@ -101,7 +100,6 @@ adk-firebase = { module = "com.google.adk:google-adk-kotlin-firebase-android", v
 mlkit-genai-agent = { module = "com.google.mlkit:genai-agent", version.ref = "mlkit-genai-agent" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
-coil-bom = { module = "io.coil-kt:coil-bom", version.ref = "io-coil-kt" }
 coil3-bom = { module = "io.coil-kt.coil3:coil-bom", version.ref = "io-coil3-kt" }
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "kotlinx-coroutines" }
 kotlinx-serialization-bom = { module = "org.jetbrains.kotlinx:kotlinx-serialization-bom", version.ref = "kotlinx-serialization" }
@@ -175,12 +173,12 @@ atomicfu = "org.jetbrains.kotlinx:atomicfu:0.33.0"
 bare-graphQL = "net.mbonnin.bare-graphql:bare-graphql:0.0.2"
 car-app-auto = "androidx.car.app:app:1.8.0"
 car-app-automotive = "androidx.car.app:app-automotive:1.8.0"
-coil-base = { module = "io.coil-kt:coil-base" }
-coil-compose = { module = "io.coil-kt:coil-compose" }
-coil-svg = { module = "io.coil-kt:coil-svg" }
-coil-test = { module = "io.coil-kt:coil-test" }
 coil3-compose = { module = "io.coil-kt.coil3:coil-compose" }
+coil3-core = { module = "io.coil-kt.coil3:coil" }
 coil3-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3" }
+coil3-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp" }
+coil3-svg = { module = "io.coil-kt.coil3:coil-svg" }
+coil3-test = { module = "io.coil-kt.coil3:coil-test" }
 ktor-client-java = { module = "io.ktor:ktor-client-java" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp" }
 ktor-client-js = { module = "io.ktor:ktor-client-js" }
@@ -217,7 +215,6 @@ horologist-compose-tools = { module = "com.google.android.horologist:horologist-
 horologist-datalayer = { module = "com.google.android.horologist:horologist-datalayer", version.ref = "horologist" }
 horologist-datalayer-phone = { module = "com.google.android.horologist:horologist-datalayer-phone", version.ref = "horologist" }
 horologist-datalayer-watch = { module = "com.google.android.horologist:horologist-datalayer-watch", version.ref = "horologist" }
-horologist-images-coil = { module = "com.google.android.horologist:horologist-images-coil", version.ref = "horologist" }
 horologist-networkawareness-core = { module = "com.google.android.horologist:horologist-network-awareness", version.ref = "horologist" }
 horologist-networkawareness-db = { module = "com.google.android.horologist:horologist-network-awareness-db", version.ref = "horologist" }
 horologist-networkawareness-okhttp = { module = "com.google.android.horologist:horologist-network-awareness-okhttp", version.ref = "horologist" }

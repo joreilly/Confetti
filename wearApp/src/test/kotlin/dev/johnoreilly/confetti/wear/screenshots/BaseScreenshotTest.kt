@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalRoborazziApi::class, ExperimentalCoilApi::class)
+@file:OptIn(ExperimentalRoborazziApi::class, DelicateCoilApi::class)
 
 package dev.johnoreilly.confetti.wear.screenshots
 
@@ -12,9 +12,7 @@ import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -25,10 +23,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.TimeText
-import coil.ImageLoader
-import coil.annotation.ExperimentalCoilApi
-import coil.compose.LocalImageLoader
-import coil.test.FakeImageLoaderEngine
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
+import coil3.asImage
+import coil3.test.FakeImageLoaderEngine
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -43,6 +42,7 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 import org.junit.Assume
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.rules.TestName
@@ -70,8 +70,8 @@ abstract class BaseScreenshotTest {
     var tolerance: Float = 0.01f
 
     open var fakeImageLoader: FakeImageLoaderEngine = FakeImageLoaderEngine.Builder()
-        .intercept({ it is String && it.startsWith(JohnUrl) }, loadTestBitmap("john.jpg".toPath()))
-        .intercept({ it is String && it.startsWith(MartinUrl) }, loadTestBitmap("martin.jpg".toPath()))
+        .intercept({ it is String && it.startsWith(JohnUrl) }, loadTestBitmap("john.jpg".toPath()).asImage())
+        .intercept({ it is String && it.startsWith(MartinUrl) }, loadTestBitmap("martin.jpg".toPath()).asImage())
         .build()
 
     open val device: WearDevice? = null
@@ -99,6 +99,16 @@ abstract class BaseScreenshotTest {
             RuntimeEnvironment.setFontScale(it.fontScale)
         }
     }
+
+    @Before
+    fun initImageLoader() {
+        SingletonImageLoader.setUnsafe(
+            ImageLoader.Builder(applicationContext).components { add(fakeImageLoader) }.build()
+        )
+    }
+
+    @After
+    fun resetImageLoader() = SingletonImageLoader.reset()
 
     private val applicationContext: Context
         get() = ApplicationProvider.getApplicationContext<Application>()
@@ -168,21 +178,14 @@ abstract class BaseScreenshotTest {
         components: WearComponents = NativeWearComponents,
         content: @Composable context(WearComponents) () -> Unit,
     ) {
-        val imageLoader = ImageLoader.Builder(LocalContext.current)
-            .components { add(fakeImageLoader) }
-            .build()
-
-        @Suppress("DEPRECATION")
-        CompositionLocalProvider(LocalImageLoader provides imageLoader) {
-            AppScaffold(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-                timeText = { TimeText(timeSource = FixedTimeSource) }
-            ) {
-                ConfettiTheme(seedColor = null.toColor()) {
-                    content(components)
-                }
+        AppScaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            timeText = { TimeText(timeSource = FixedTimeSource) }
+        ) {
+            ConfettiTheme(seedColor = null.toColor()) {
+                content(components)
             }
         }
     }

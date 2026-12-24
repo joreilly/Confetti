@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalRoborazziApi::class, ExperimentalCoilApi::class)
+@file:OptIn(ExperimentalRoborazziApi::class)
 
 package dev.johnoreilly.confetti
 
@@ -9,15 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import coil.ImageLoader
-import coil.annotation.ExperimentalCoilApi
-import coil.compose.LocalImageLoader
-import coil.test.FakeImageLoaderEngine
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -48,8 +43,6 @@ abstract class BaseScreenshotTest {
     val testName = TestName()
 
     open val tolerance: Float = 0.05f
-
-    public open val imageLoader: FakeImageLoaderEngine? = null
 
     @OptIn(ExperimentalResourceApi::class)
     @ExperimentalCoroutinesApi
@@ -90,26 +83,6 @@ abstract class BaseScreenshotTest {
         ) {
             Box(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
                 content()
-            }
-        }
-    }
-
-    companion object {
-        @Suppress("DEPRECATION")
-        @Composable
-        public fun withImageLoader(
-            imageLoaderEngine: FakeImageLoaderEngine?,
-            content: @Composable () -> Unit,
-        ) {
-            if (imageLoaderEngine == null) {
-                content()
-            } else {
-                val imageLoader = ImageLoader.Builder(LocalContext.current)
-                    .components { add(imageLoaderEngine) }
-                    .build()
-                CompositionLocalProvider(LocalImageLoader provides imageLoader) {
-                    content()
-                }
             }
         }
     }

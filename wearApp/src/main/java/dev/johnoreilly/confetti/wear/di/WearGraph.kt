@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti.wear.di
 
 import android.app.Application
-import coil.ImageLoader
+import coil3.ImageLoader
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import dev.johnoreilly.confetti.account.SignInProcess

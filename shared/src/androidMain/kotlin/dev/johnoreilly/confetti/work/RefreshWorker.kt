@@ -14,12 +14,12 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import coil.ImageLoader
-import coil.annotation.ExperimentalCoilApi
-import coil.request.CachePolicy
-import coil.request.ErrorResult
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.ImageLoader
+import coil3.annotation.ExperimentalCoilApi
+import coil3.request.CachePolicy
+import coil3.request.ErrorResult
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import dev.johnoreilly.confetti.ApolloClientCache
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -86,7 +86,7 @@ class RefreshWorker(
                     val request = ImageRequest.Builder(appContext)
                         .data(url)
                         .memoryCachePolicy(CachePolicy.DISABLED)
-                        .dispatcher(dispatcher)
+                        .coroutineContext(dispatcher)
                         .build()
                     val result = imageLoader.execute(request)
 

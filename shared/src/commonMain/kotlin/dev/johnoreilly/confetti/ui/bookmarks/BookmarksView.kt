@@ -27,9 +27,9 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.bookmarks_past
 import confetti.shared.generated.resources.bookmarks_upcoming
 import confetti.shared.generated.resources.no_bookmarks
-import dev.johnoreilly.confetti.decompose.ConferencePage
+import dev.johnoreilly.confetti.presentation.ConferencePage
 import dev.johnoreilly.confetti.ui.markOpenDetail
-import dev.johnoreilly.confetti.decompose.DateSessionsMap
+import dev.johnoreilly.confetti.presentation.DateSessionsMap
 import dev.johnoreilly.confetti.isBreak
 import dev.johnoreilly.confetti.isService
 import dev.johnoreilly.confetti.preview.MobilePreviews

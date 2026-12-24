@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory

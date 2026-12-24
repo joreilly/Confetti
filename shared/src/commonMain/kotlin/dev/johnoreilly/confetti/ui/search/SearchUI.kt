@@ -5,7 +5,7 @@ import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.johnoreilly.confetti.decompose.SearchComponent
+import dev.johnoreilly.confetti.presentation.SearchComponent
 
 @Composable
 context(components: ConferenceComponents)

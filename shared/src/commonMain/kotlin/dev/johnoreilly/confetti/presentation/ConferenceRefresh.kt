@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 interface ConferenceRefresh {
     fun refresh(conference: String, fetchImages: Boolean = false)

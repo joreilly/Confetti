@@ -5,7 +5,7 @@ package dev.johnoreilly.confetti.wear
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
-import dev.johnoreilly.confetti.decompose.SessionsUiState
+import dev.johnoreilly.confetti.presentation.SessionsUiState
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
 import dev.johnoreilly.confetti.wear.screenshots.BaseScreenshotTest
 import dev.johnoreilly.confetti.wear.screenshots.WearDevice

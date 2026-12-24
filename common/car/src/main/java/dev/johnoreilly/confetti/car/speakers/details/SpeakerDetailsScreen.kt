@@ -12,7 +12,7 @@ import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.lifecycleScope
 import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsUiState
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen

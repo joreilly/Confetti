@@ -1,20 +1,20 @@
 package dev.johnoreilly.confetti.di
 
-import dev.johnoreilly.confetti.decompose.AccountViewModel
-import dev.johnoreilly.confetti.decompose.AppViewModel
-import dev.johnoreilly.confetti.decompose.BookmarksViewModel
-import dev.johnoreilly.confetti.decompose.ConferenceAgentViewModel
-import dev.johnoreilly.confetti.decompose.ConferencesViewModel
-import dev.johnoreilly.confetti.decompose.ConferencesVenueViewModel
-import dev.johnoreilly.confetti.decompose.HomeViewModel
-import dev.johnoreilly.confetti.decompose.OnboardingViewModel
-import dev.johnoreilly.confetti.decompose.SearchViewModel
-import dev.johnoreilly.confetti.decompose.SessionDetailsViewModel
-import dev.johnoreilly.confetti.decompose.SessionsViewModel
-import dev.johnoreilly.confetti.decompose.SettingsViewModel
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsViewModel
-import dev.johnoreilly.confetti.decompose.SpeakersViewModel
-import dev.johnoreilly.confetti.decompose.VenueViewModel
+import dev.johnoreilly.confetti.presentation.AccountViewModel
+import dev.johnoreilly.confetti.presentation.AppViewModel
+import dev.johnoreilly.confetti.presentation.BookmarksViewModel
+import dev.johnoreilly.confetti.presentation.ConferenceAgentViewModel
+import dev.johnoreilly.confetti.presentation.ConferencesViewModel
+import dev.johnoreilly.confetti.presentation.ConferencesVenueViewModel
+import dev.johnoreilly.confetti.presentation.HomeViewModel
+import dev.johnoreilly.confetti.presentation.OnboardingViewModel
+import dev.johnoreilly.confetti.presentation.SearchViewModel
+import dev.johnoreilly.confetti.presentation.SessionDetailsViewModel
+import dev.johnoreilly.confetti.presentation.SessionsViewModel
+import dev.johnoreilly.confetti.presentation.SettingsViewModel
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsViewModel
+import dev.johnoreilly.confetti.presentation.SpeakersViewModel
+import dev.johnoreilly.confetti.presentation.VenueViewModel
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Provider
 

@@ -2,7 +2,7 @@ package dev.johnoreilly.confetti.wear
 
 import androidx.compose.runtime.Composable
 import androidx.wear.compose.ui.tooling.preview.WearPreviewLargeRound
-import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
+import dev.johnoreilly.confetti.presentation.SessionDetailsUiState
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
 import dev.johnoreilly.confetti.wear.sessiondetails.SessionDetailView
 

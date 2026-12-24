@@ -10,7 +10,7 @@ import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Template
 import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
-import dev.johnoreilly.confetti.decompose.SessionsUiState
+import dev.johnoreilly.confetti.presentation.SessionsUiState
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen

@@ -1,7 +1,7 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
-import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent.Message
+import dev.johnoreilly.confetti.presentation.ConferenceAgentComponent.Message
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

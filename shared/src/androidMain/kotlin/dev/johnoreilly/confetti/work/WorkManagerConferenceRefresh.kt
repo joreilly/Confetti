@@ -3,7 +3,7 @@ package dev.johnoreilly.confetti.work
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
-import dev.johnoreilly.confetti.decompose.ConferenceRefresh
+import dev.johnoreilly.confetti.presentation.ConferenceRefresh
 import dev.zacsweers.metro.Inject
 
 @Inject

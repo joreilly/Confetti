@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue

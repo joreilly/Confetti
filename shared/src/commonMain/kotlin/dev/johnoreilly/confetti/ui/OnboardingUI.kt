@@ -29,7 +29,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
-import dev.johnoreilly.confetti.decompose.OnboardingComponent
+import dev.johnoreilly.confetti.presentation.OnboardingComponent
 import dev.johnoreilly.confetti.permissions.rememberNotificationPermissionState
 import dev.johnoreilly.confetti.ui.component.ConfettiAlertDialog
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols

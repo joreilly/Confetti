@@ -1,8 +1,8 @@
 package dev.johnoreilly.confetti.wear.di
 
-import dev.johnoreilly.confetti.decompose.ConferencesViewModel
-import dev.johnoreilly.confetti.decompose.SessionDetailsViewModel
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsViewModel
+import dev.johnoreilly.confetti.presentation.ConferencesViewModel
+import dev.johnoreilly.confetti.presentation.SessionDetailsViewModel
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsViewModel
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksViewModel
 import dev.johnoreilly.confetti.wear.home.HomeViewModel
 import dev.johnoreilly.confetti.wear.navigation.WearAppViewModel

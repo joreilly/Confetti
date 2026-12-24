@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import kotlinx.datetime.LocalDateTime

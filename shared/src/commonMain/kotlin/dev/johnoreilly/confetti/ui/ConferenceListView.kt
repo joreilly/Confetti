@@ -62,7 +62,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import conferenceDayMonthFormat
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.decompose.ConferencesComponent
+import dev.johnoreilly.confetti.presentation.ConferencesComponent
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.previewConferenceListState
 import dev.johnoreilly.confetti.preview.sampleConferences

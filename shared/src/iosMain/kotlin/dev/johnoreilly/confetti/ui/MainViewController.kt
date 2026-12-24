@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti.ui
 
 import androidx.compose.ui.window.ComposeUIViewController
-import dev.johnoreilly.confetti.decompose.AppViewModel
+import dev.johnoreilly.confetti.presentation.AppViewModel
 import dev.johnoreilly.confetti.di.IosGraph
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 

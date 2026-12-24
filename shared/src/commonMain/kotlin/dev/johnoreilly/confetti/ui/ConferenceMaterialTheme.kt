@@ -12,9 +12,9 @@ import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
 import com.russhwolf.settings.ExperimentalSettingsApi
 import dev.johnoreilly.confetti.AppSettings
-import dev.johnoreilly.confetti.decompose.ColorStyle
-import dev.johnoreilly.confetti.decompose.SettingsViewModel
-import dev.johnoreilly.confetti.decompose.DarkThemeConfig
+import dev.johnoreilly.confetti.presentation.ColorStyle
+import dev.johnoreilly.confetti.presentation.SettingsViewModel
+import dev.johnoreilly.confetti.presentation.DarkThemeConfig
 
 /**
  * True inside a conference whose colours are the user's Material 3 dynamic colours rather than the

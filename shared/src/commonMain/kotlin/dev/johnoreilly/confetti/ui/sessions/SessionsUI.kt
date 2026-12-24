@@ -12,8 +12,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.johnoreilly.confetti.decompose.SessionsComponent
-import dev.johnoreilly.confetti.decompose.SessionsUiState
+import dev.johnoreilly.confetti.presentation.SessionsComponent
+import dev.johnoreilly.confetti.presentation.SessionsUiState
 import dev.johnoreilly.confetti.permissions.rememberNotificationPermissionState
 import dev.johnoreilly.confetti.ui.HomeScaffold
 import dev.johnoreilly.confetti.utils.isExpanded

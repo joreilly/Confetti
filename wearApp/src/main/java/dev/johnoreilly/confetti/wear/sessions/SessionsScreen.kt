@@ -33,7 +33,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewLargeRound
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
-import dev.johnoreilly.confetti.decompose.SessionsUiState
+import dev.johnoreilly.confetti.presentation.SessionsUiState
 import dev.johnoreilly.confetti.wear.components.ListSectionHeader
 import dev.johnoreilly.confetti.wear.components.PlaceholderButton
 import dev.johnoreilly.confetti.wear.components.SessionCard

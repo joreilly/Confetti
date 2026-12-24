@@ -89,12 +89,12 @@ import confetti.shared.generated.resources.slack_desc
 import confetti.shared.generated.resources.use_experimental_features
 import confetti.shared.generated.resources.use_experimental_features_desc
 import dev.johnoreilly.confetti.appconfig.ApplicationInfo
-import dev.johnoreilly.confetti.decompose.ColorStyle
-import dev.johnoreilly.confetti.decompose.DarkThemeConfig
+import dev.johnoreilly.confetti.presentation.ColorStyle
+import dev.johnoreilly.confetti.presentation.DarkThemeConfig
 import dev.johnoreilly.confetti.agent.AssistantEngine
-import dev.johnoreilly.confetti.decompose.DeveloperSettings
-import dev.johnoreilly.confetti.decompose.SettingsComponent
-import dev.johnoreilly.confetti.decompose.UserEditableSettings
+import dev.johnoreilly.confetti.presentation.DeveloperSettings
+import dev.johnoreilly.confetti.presentation.SettingsComponent
+import dev.johnoreilly.confetti.presentation.UserEditableSettings
 import dev.johnoreilly.confetti.permissions.rememberNotificationPermissionState
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols

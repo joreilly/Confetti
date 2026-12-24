@@ -17,10 +17,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.johnoreilly.confetti.ui.HomeScaffold
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.speakers
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsComponent
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
-import dev.johnoreilly.confetti.decompose.SpeakersComponent
-import dev.johnoreilly.confetti.decompose.SpeakersUiState
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsComponent
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsUiState
+import dev.johnoreilly.confetti.presentation.SpeakersComponent
+import dev.johnoreilly.confetti.presentation.SpeakersUiState
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
 import org.jetbrains.compose.resources.stringResource

@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalSettingsApi::class, ExperimentalCoroutinesApi::class)
 
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel

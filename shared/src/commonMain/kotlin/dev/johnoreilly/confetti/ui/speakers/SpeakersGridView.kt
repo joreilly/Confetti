@@ -43,7 +43,7 @@ import dev.johnoreilly.confetti.preview.longNameSpeakers
 import dev.johnoreilly.confetti.preview.sampleSpeakers
 
 
-import dev.johnoreilly.confetti.decompose.ConferencePage
+import dev.johnoreilly.confetti.presentation.ConferencePage
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
 import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents

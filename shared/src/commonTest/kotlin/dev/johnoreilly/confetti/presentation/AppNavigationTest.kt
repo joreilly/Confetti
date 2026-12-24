@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import kotlinx.serialization.json.Json
 import kotlin.test.Test

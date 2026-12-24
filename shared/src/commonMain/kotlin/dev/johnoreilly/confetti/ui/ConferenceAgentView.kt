@@ -103,7 +103,7 @@ import confetti.shared.generated.resources.agent_suggestion_speaker
 import confetti.shared.generated.resources.agent_suggestion_topic
 import confetti.shared.generated.resources.agent_suggestions
 import confetti.shared.generated.resources.agent_tool_calls
-import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
+import dev.johnoreilly.confetti.presentation.ConferenceAgentComponent
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.toChatItem
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols

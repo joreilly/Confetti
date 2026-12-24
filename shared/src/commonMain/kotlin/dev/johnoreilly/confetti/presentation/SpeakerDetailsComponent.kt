@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -11,9 +11,9 @@ import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState.Error
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState.Loading
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState.Success
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsUiState.Error
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsUiState.Loading
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsUiState.Success
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first

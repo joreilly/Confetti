@@ -54,8 +54,8 @@ import confetti.shared.generated.resources.sign_in_lowercase
 import confetti.shared.generated.resources.sign_out
 import confetti.shared.generated.resources.switch_conference
 import confetti.shared.generated.resources.venue
-import dev.johnoreilly.confetti.decompose.AccountComponent
-import dev.johnoreilly.confetti.decompose.AccountUiState
+import dev.johnoreilly.confetti.presentation.AccountComponent
+import dev.johnoreilly.confetti.presentation.AccountUiState
 import dev.johnoreilly.confetti.ui.HomeScaffold
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons

@@ -45,7 +45,7 @@ import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
 import dev.johnoreilly.confetti.BuildConfig
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.decompose.ConferencesComponent
+import dev.johnoreilly.confetti.presentation.ConferencesComponent
 import dev.johnoreilly.confetti.wear.components.PlaceholderButton
 import dev.johnoreilly.confetti.wear.components.ScreenHeader
 import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold

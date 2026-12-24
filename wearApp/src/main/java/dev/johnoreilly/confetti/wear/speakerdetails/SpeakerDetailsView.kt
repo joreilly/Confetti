@@ -39,8 +39,8 @@ import coil3.compose.SubcomposeAsyncImage
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsComponent
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsComponent
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsUiState
 import dev.johnoreilly.confetti.wear.components.InspectionSpeakerImage
 import dev.johnoreilly.confetti.wear.components.bodyTextItems
 import dev.johnoreilly.confetti.wear.components.bodyTextModifier

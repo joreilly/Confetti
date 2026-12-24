@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.johnoreilly.confetti.decompose.SessionDetailsComponent
-import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
+import dev.johnoreilly.confetti.presentation.SessionDetailsComponent
+import dev.johnoreilly.confetti.presentation.SessionDetailsUiState
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.share_session
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols

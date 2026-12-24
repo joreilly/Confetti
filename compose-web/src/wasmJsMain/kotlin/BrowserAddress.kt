@@ -1,6 +1,6 @@
 import androidx.compose.runtime.snapshotFlow
-import dev.johnoreilly.confetti.decompose.AppRoute
-import dev.johnoreilly.confetti.decompose.AppViewModel
+import dev.johnoreilly.confetti.presentation.AppRoute
+import dev.johnoreilly.confetti.presentation.AppViewModel
 import kotlinx.coroutines.flow.filterNotNull
 
 /**

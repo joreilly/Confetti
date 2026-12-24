@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.scene.SceneStrategy
 import androidx.window.core.layout.WindowSizeClass
-import dev.johnoreilly.confetti.decompose.ConferencePage
+import dev.johnoreilly.confetti.presentation.ConferencePage
 
 /**
  * What is open beside the list being drawn, for it to mark and to start at; null when the list has

@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import dev.johnoreilly.confetti.ApolloClientCache
 import dev.johnoreilly.confetti.ConfettiRepository

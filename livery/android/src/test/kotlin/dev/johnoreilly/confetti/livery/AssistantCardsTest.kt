@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import dev.johnoreilly.confetti.analytics.AnalyticsEvent
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
-import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
-import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent.Message
+import dev.johnoreilly.confetti.presentation.ConferenceAgentComponent
+import dev.johnoreilly.confetti.presentation.ConferenceAgentComponent.Message
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.preview.lightningSession
 import dev.johnoreilly.confetti.preview.martinBonninSpeaker

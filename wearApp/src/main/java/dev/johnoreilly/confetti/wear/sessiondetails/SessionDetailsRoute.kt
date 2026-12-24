@@ -4,7 +4,7 @@ import dev.johnoreilly.confetti.wear.components.WearComponents
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.johnoreilly.confetti.decompose.SessionDetailsComponent
+import dev.johnoreilly.confetti.presentation.SessionDetailsComponent
 
 context(components: WearComponents)
 @Composable

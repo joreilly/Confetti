@@ -1,4 +1,4 @@
-package dev.johnoreilly.confetti.decompose
+package dev.johnoreilly.confetti.presentation
 
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -12,10 +12,10 @@ import com.apollographql.cache.normalized.FetchPolicy
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.decompose.ConferencesComponent.Error
-import dev.johnoreilly.confetti.decompose.ConferencesComponent.Loading
-import dev.johnoreilly.confetti.decompose.ConferencesComponent.Success
-import dev.johnoreilly.confetti.decompose.ConferencesComponent.UiState
+import dev.johnoreilly.confetti.presentation.ConferencesComponent.Error
+import dev.johnoreilly.confetti.presentation.ConferencesComponent.Loading
+import dev.johnoreilly.confetti.presentation.ConferencesComponent.Success
+import dev.johnoreilly.confetti.presentation.ConferencesComponent.UiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

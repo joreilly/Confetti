@@ -2,9 +2,9 @@ package dev.johnoreilly.confetti.preview
 
 import dev.johnoreilly.confetti.GetConferenceDataQuery
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.decompose.ConferencesComponent
-import dev.johnoreilly.confetti.decompose.SessionsUiState
-import dev.johnoreilly.confetti.decompose.Venue
+import dev.johnoreilly.confetti.presentation.ConferencesComponent
+import dev.johnoreilly.confetti.presentation.SessionsUiState
+import dev.johnoreilly.confetti.presentation.Venue
 import dev.johnoreilly.confetti.fragment.RoomDetails
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SessionSpeakerDetails

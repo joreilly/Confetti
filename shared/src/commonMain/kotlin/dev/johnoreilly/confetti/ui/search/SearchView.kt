@@ -58,7 +58,7 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.search_placeholder
 import confetti.shared.generated.resources.sessions
 import confetti.shared.generated.resources.speakers
-import dev.johnoreilly.confetti.decompose.ConferencePage
+import dev.johnoreilly.confetti.presentation.ConferencePage
 import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails

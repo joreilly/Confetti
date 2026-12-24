@@ -20,8 +20,8 @@ class SpecificDesignsTest {
         Json { ignoreUnknownKeys = true }.decodeFromString(Manifest.serializer(), dir.resolve("manifest.json").readText())
     }
 
-    // As the app's player (LiveryStyling.InApp): it runs particle systems.
-    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
+    // As the app's player (LiveryStyling.InApp): it runs particle systems and the experimental operations.
+    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx", "experimental"), features = setOf("particles"))
 
     private fun query(tags: Map<String, String> = emptyMap()) =
         TemplateQuery(SessionContract.ref, inApp, widthDp = 360, tags = mapOf(ConferenceSeries.TAG to "kotlinconf") + tags)
@@ -59,6 +59,12 @@ class SpecificDesignsTest {
             .also { assertEquals("kotlinconf-session", it.designId) }.requiresMinor
         assertEquals(3, requires(3))
         assertEquals(1, requires(2))
+    }
+
+    /** The buttons wrap in a flow row, an experimental operation: an app that can't play one keeps the names. */
+    @Test fun anAppWithoutTheExperimentalOperationsKeepsTheCardItHad() {
+        val query = query().copy(caps = inApp.copy(profiles = setOf("androidx")))
+        assertEquals(1, requireNotNull(TemplateSelector.select(manifest, query)).requiresMinor)
     }
 
     @Test fun aTagNoDesignIsMadeForHasNoTemplate() {

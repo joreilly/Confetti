@@ -276,7 +276,9 @@ a template that reads `speakerList` needs minor 1, so an app still on minor 0 is
 
 A session design has two templates in the app: `in-app-photos`, whose speakers are `SpeakerButton`s
 with their photos (minor 3), and `in-app`, with their names alone (`SpeakerLinks`), which an app from
-before minor 3 is given. In an updated app a catalog downloaded earlier doesn't declare the photos,
+before minor 3 is given. The buttons wrap in a flow row, one of Remote Compose's experimental
+operations, so that template's profiles list `experimental` and only an app that says it plays them
+(`LiveryStyling.InApp`) is given it. In an updated app a catalog downloaded earlier doesn't declare the photos,
 so `ConferenceSlot` sends only the values the catalog in use declares.
 
 No contract lists colours. Theme roles (`theme.primary`, …, Livery's `ThemeRoles.MATERIAL3`) are

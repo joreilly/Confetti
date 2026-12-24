@@ -5,7 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.font.FontWeight
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
+import ee.schimke.composeai.rccreation.compose.layout.RemoteBox
 import ee.schimke.composeai.rccreation.compose.layout.RemoteColumn
+import ee.schimke.composeai.rccreation.compose.layout.RemoteFlowRow
 import ee.schimke.composeai.rccreation.compose.layout.RemoteRow
 import ee.schimke.composeai.rccreation.compose.modifier.RemoteModifier
 import ee.schimke.composeai.rccreation.compose.modifier.fillMaxWidth
@@ -24,8 +26,12 @@ import ee.schimke.composeai.rccreation.compose.state.ri
 
 private val LocalSpeakerPhotos = staticCompositionLocalOf { false }
 
-/** [IN_APP], preferred over it where both can play: Livery picks the narrower range of sizes. */
-private const val IN_APP_PHOTOS = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 280, "minHeightDp": 1 } }"""
+/**
+ * [IN_APP], preferred over it where both can play: Livery picks the narrower range of sizes. The
+ * buttons wrap in a flow row, which Remote Compose still counts as experimental, so an app is only
+ * given it if it says it plays those operations (`LiveryStyling.InApp`).
+ */
+private const val IN_APP_PHOTOS = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx", "experimental"], "size": { "minWidthDp": 280, "minHeightDp": 1 } }"""
 
 /** A session card's two templates in the app, [heightDp] tall with its speakers' names alone. */
 internal fun sessionInApp(heightDp: Int, content: @Composable () -> Unit): List<TemplateDef> = listOf(
@@ -41,12 +47,10 @@ private const val PHOTOS_EXTRA_DP = 160
 /** One or two speakers are named on a button each. */
 private const val NAMED = 2
 
-/** The longest `speakers` line whose two buttons fit side by side on a phone, beside the bookmark button. */
-private const val PAIR_CHARS = 21
-
 /**
- * A session's speakers, each opening their page. One or two are a [SpeakerButton] each: side by
- * side when the names together are at most [pairChars] long, else on lines of their own. More are
+ * A session's speakers, each opening their page. One or two are a [SpeakerButton] each, side by side
+ * where they fit and on lines of their own where they don't, whatever the names, the card's width
+ * and the size of the text. More are
  * their photos in a row, with the names in one text under them, since a card can't give four names
  * a line each. In a template without photos, [SpeakerLinks].
  */
@@ -57,7 +61,6 @@ internal fun SessionSpeakers(
     size: Int = 13,
     weight: FontWeight = FontWeight.Normal,
     color: RemoteColor = c.muted,
-    pairChars: Int = PAIR_CHARS,
     modifier: RemoteModifier = RemoteModifier,
 ) {
     if (!LocalSpeakerPhotos.current) return SpeakerLinks(color, size, weight, modifier)
@@ -65,22 +68,19 @@ internal fun SessionSpeakers(
     val count = listCount(C.speakerList)
     val many = count.isGreaterThan(NAMED.ri)
     @Composable fun open(i: Int) = emit(C.openSpeaker, listText(C.speakerList, i, C.speakerId))
-    val stacked = input(C.speakers).length.isGreaterThan(pairChars.ri)
-    @Composable fun named(i: Int, photoDp: Int) = SpeakerButton(
-        look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i]), open(i), photoDp = photoDp,
-        modifier = RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf()),
-    )
-    RemoteColumn(modifier.padding(top = 4.rdp)) {
-        RemoteRow(
-            RemoteModifier.visibility((many or stacked).select(GONE.ri, VISIBLE.ri)),
+    RemoteColumn(modifier.fillMaxWidth()) {
+        // 40dp buttons in 48dp lines, so each has a full touch target that doesn't overlap the next line's.
+        RemoteFlowRow(
+            RemoteModifier.fillMaxWidth().visibility(many.select(GONE.ri, VISIBLE.ri)),
             horizontalArrangement = RemoteArrangement.spacedBy(6.rdp),
-        ) { for (i in 0 until NAMED) named(i, photoDp = 28) }
-        // 40dp buttons 8dp apart, so each has a 48dp touch target that doesn't overlap the other's.
-        RemoteColumn(
-            RemoteModifier.visibility(many.select(GONE.ri, stacked.visibleIf())),
-            verticalArrangement = RemoteArrangement.spacedBy(8.rdp),
-        ) { for (i in 0 until NAMED) named(i, photoDp = 36) }
-        RemoteColumn(RemoteModifier.fillMaxWidth().visibility(many.visibleIf())) {
+        ) {
+            for (i in 0 until NAMED) {
+                RemoteBox(RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf()).padding(vertical = 4.rdp)) {
+                    SpeakerButton(look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i]), open(i), photoDp = 36)
+                }
+            }
+        }
+        RemoteColumn(RemoteModifier.fillMaxWidth().visibility(many.visibleIf()).padding(top = 4.rdp)) {
             RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 for (i in 0 until C.speakerList.max) {
                     SpeakerPhotoButton(

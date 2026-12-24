@@ -35,6 +35,7 @@ class TemplateDef(
     val captureProfile: Profile get() = when {
         "\"glance-wear\"" in target -> wearProfile
         "\"widgets\"" in target -> RcCaptureProfiles.launcherWidgets
+        "\"experimental\"" in target -> RcCaptureProfiles.androidXExperimental
         else -> RcPlatformProfiles.ANDROIDX
     }
 }

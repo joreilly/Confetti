@@ -6,8 +6,6 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +91,7 @@ fun FullScreenPhotoDialog(
                         navigationIcon = {
                             IconButton(onClick = onDismissRequest) {
                                 Icon(
-                                    imageVector = Icons.Filled.Close,
+                                    imageVector = MaterialSymbols.Close,
                                     contentDescription = "Close",
                                     tint = Color.White
                                 )

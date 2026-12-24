@@ -189,7 +189,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling)
     implementation(libs.compose.material)
-    implementation(libs.compose.material.icons.extended)
     implementation(libs.coil3.compose)
     // @ThemeCatalog, for the alternative-theme providers in ConfettiThemeCatalogs.kt — BINARY
     // retention, scanned off the compiled classes by the preview plugin. Mirrors :wearApp.

@@ -18,8 +18,7 @@ import coil3.compose.SubcomposeAsyncImage
 import dev.johnoreilly.confetti.fragment.SessionSpeakerDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.fullNameAndCompany
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 val SpeakerDetails.wearPhotoUrl: String?
     get() = photoUrlThumbnail?.let {
@@ -57,7 +56,7 @@ fun SessionSpeakerChip(
                 },
                 error = {
                     Icon(
-                        imageVector = ConfettiIcons.Person,
+                        imageVector = MaterialSymbols.PersonFilled,
                         contentDescription = speaker.name,
                         modifier = Modifier
                             .size(ButtonDefaults.LargeIconSize)

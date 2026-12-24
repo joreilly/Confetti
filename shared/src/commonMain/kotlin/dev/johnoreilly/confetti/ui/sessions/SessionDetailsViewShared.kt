@@ -26,12 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -71,8 +65,8 @@ import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import dev.johnoreilly.confetti.ui.icons.Facebook
 import dev.johnoreilly.confetti.ui.icons.Github
 import dev.johnoreilly.confetti.ui.icons.Linkedin
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.icons.Twitter
-import dev.johnoreilly.confetti.ui.icons.Web
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import sessionStartDateTimeFormat
@@ -131,7 +125,7 @@ fun SessionDetailViewShared(
                 }
 
                 if (session.speakers.isNotEmpty()) {
-                    components.SectionHeader(conference, stringResource(Res.string.speakers), Icons.Filled.Person)
+                    components.SectionHeader(conference, stringResource(Res.string.speakers), MaterialSymbols.Person)
 
                     Spacer(modifier = Modifier.size(16.dp))
 
@@ -147,7 +141,7 @@ fun SessionDetailViewShared(
                 session.recordingUrl?.let { recordingUrl ->
                     val uriHandler = LocalUriHandler.current
 
-                    components.SectionHeader(conference, "Recording", Icons.Filled.PlayCircle)
+                    components.SectionHeader(conference, "Recording", MaterialSymbols.PlayCircle)
 
                     Spacer(modifier = Modifier.size(16.dp))
 
@@ -187,13 +181,13 @@ fun SessionDetailsHeader(
         Spacer(modifier = Modifier.size(16.dp))
 
         SessionMetadataRow(
-            icon = Icons.Outlined.Schedule,
+            icon = MaterialSymbols.Schedule,
             text = sessionTimeString(session.startsAt, session.endsAt),
         )
 
         session.room?.name?.takeIf { it.isNotBlank() }?.let { roomName ->
             SessionMetadataRow(
-                icon = Icons.Outlined.Place,
+                icon = MaterialSymbols.LocationOn,
                 text = roomName,
                 onClick = onRoomClick,
                 onClickLabel = stringResource(Res.string.show_venue),
@@ -246,7 +240,7 @@ private fun SessionMetadataRow(
         )
         if (onClick != null) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = MaterialSymbols.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = color,
@@ -372,7 +366,7 @@ internal fun SocialIcon(
 
         else -> SocialIcon(
             modifier = modifier,
-            imageVector = ConfettiIcons.Web,
+            imageVector = MaterialSymbols.Language,
             contentDescription = "Web",
             onClick = onClick
         )

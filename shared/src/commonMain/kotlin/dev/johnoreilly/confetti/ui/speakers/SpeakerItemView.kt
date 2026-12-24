@@ -28,8 +28,7 @@ import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.johnOreillySpeaker
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @Composable
 fun SpeakerItemView(
@@ -72,7 +71,7 @@ fun SpeakerItemView(
                 },
                 error = {
                     Icon(
-                        imageVector = ConfettiIcons.Person,
+                        imageVector = MaterialSymbols.PersonFilled,
                         contentDescription = speaker.name,
                         modifier = Modifier
                             .size(56.dp)

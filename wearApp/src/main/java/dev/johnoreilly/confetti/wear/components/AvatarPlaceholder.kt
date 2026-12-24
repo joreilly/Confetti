@@ -18,8 +18,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 /**
  * A speaker image for an **inspection / design-catalog render**, where `LocalInspectionMode` is true
@@ -94,7 +93,7 @@ fun AvatarPlaceholder(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = ConfettiIcons.Person,
+            imageVector = MaterialSymbols.PersonFilled,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.fillMaxSize(0.6f),

@@ -23,11 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
@@ -62,6 +57,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import conferenceDayMonthFormat
@@ -119,13 +115,13 @@ private fun ConferenceListContent(component: ConferencesComponent) {
                     navigationIcon = {
                         component.onBack?.let { onBack ->
                             IconButton(onClick = onBack) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                             }
                         }
                     },
                     actions = {
                         IconButton(onClick = { searchMode = true }) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Search")
+                            Icon(MaterialSymbols.Search, contentDescription = "Search")
                         }
                     },
                     scrollBehavior = scrollBehavior,
@@ -246,7 +242,7 @@ fun ConferenceCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Event,
+                        imageVector = MaterialSymbols.Event,
                         contentDescription = "Event dates",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)

@@ -15,18 +15,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Assistant
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
@@ -57,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlin.coroutines.cancellation.CancellationException
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.agent_assistant
@@ -239,7 +228,7 @@ private fun ConferenceView(
                     windowSizeClass = windowSizeClass,
                     topBarNavigationIcon = {
                         IconButton(onClick = navigation::back) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                         }
                     }
                 )
@@ -300,7 +289,7 @@ private fun HomeView(
                 if (agentEnabled) {
                     IconButton(onClick = component::onAgentClicked) {
                         Icon(
-                            imageVector = Icons.Filled.Assistant,
+                            imageVector = MaterialSymbols.Assistant,
                             contentDescription = stringResource(Res.string.agent_assistant),
                         )
                     }
@@ -309,7 +298,7 @@ private fun HomeView(
 
             val topBarActions: @Composable RowScope.() -> Unit = {
                 IconButton(onClick = { component.onSearchClicked() }) {
-                    Icon(Icons.Outlined.Search, contentDescription = "search")
+                    Icon(MaterialSymbols.Search, contentDescription = "search")
                 }
             }
 
@@ -533,7 +522,7 @@ private fun <T> T.NavigationButtons(
         tab == HomeTab.Sessions,
         {
             Icon(
-                imageVector = if (tab == HomeTab.Sessions) Icons.Filled.CalendarToday else Icons.Outlined.CalendarToday,
+                imageVector = if (tab == HomeTab.Sessions) MaterialSymbols.CalendarTodayFilled else MaterialSymbols.CalendarToday,
                 contentDescription = stringResource(Res.string.schedule),
             )
         },
@@ -546,7 +535,7 @@ private fun <T> T.NavigationButtons(
         tab == HomeTab.Speakers,
         {
             Icon(
-                imageVector = if (tab == HomeTab.Speakers) Icons.Filled.People else Icons.Outlined.People,
+                imageVector = if (tab == HomeTab.Speakers) MaterialSymbols.PeopleFilled else MaterialSymbols.People,
                 contentDescription = stringResource(Res.string.speakers),
             )
         },
@@ -559,7 +548,7 @@ private fun <T> T.NavigationButtons(
         tab == HomeTab.Bookmarks,
         {
             Icon(
-                imageVector = if (tab == HomeTab.Bookmarks) Icons.Filled.Bookmarks else Icons.Outlined.Bookmarks,
+                imageVector = if (tab == HomeTab.Bookmarks) MaterialSymbols.BookmarksFilled else MaterialSymbols.Bookmarks,
                 contentDescription = stringResource(Res.string.bookmarks),
             )
         },
@@ -584,7 +573,7 @@ private fun <T> T.NavigationButtons(
                 )
             } else {
                 Icon(
-                    imageVector = if (isAccountSelected) Icons.Filled.AccountCircle else Icons.Outlined.AccountCircle,
+                    imageVector = if (isAccountSelected) MaterialSymbols.AccountCircleFilled else MaterialSymbols.AccountCircle,
                     contentDescription = "Account",
                 )
             }

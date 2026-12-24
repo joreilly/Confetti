@@ -42,14 +42,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.Assistant
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
@@ -114,6 +106,7 @@ import confetti.shared.generated.resources.agent_tool_calls
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.toChatItem
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -170,7 +163,7 @@ fun ConferenceAgentView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onCloseClick) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
             }
             Text(
                 text = "Assistant",
@@ -180,7 +173,7 @@ fun ConferenceAgentView(
             )
             IconButton(onClick = { component.restartChat() }, enabled = !state.isLoading) {
                 Icon(
-                    imageVector = Icons.Filled.Delete,
+                    imageVector = MaterialSymbols.Delete,
                     contentDescription = stringResource(Res.string.agent_restart),
                 )
             }
@@ -324,7 +317,7 @@ fun ConferenceAgentView(
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Send,
+                            imageVector = MaterialSymbols.Send,
                             contentDescription = stringResource(Res.string.agent_send),
                             modifier = Modifier.size(20.dp)
                         )
@@ -455,7 +448,7 @@ private fun MessageBubble(
         ) {
             if (!isUser && (isAgent || isError)) {
                 MessageAvatar(
-                    imageVector = Icons.Filled.Assistant,
+                    imageVector = MaterialSymbols.Assistant,
                     contentDescription = "Agent",
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     iconColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -506,7 +499,7 @@ private fun MessageBubble(
                     )
                 } else {
                     MessageAvatar(
-                        imageVector = Icons.Filled.Person,
+                        imageVector = MaterialSymbols.PersonFilled,
                         contentDescription = "User",
                         containerColor = MaterialTheme.colorScheme.primary,
                         iconColor = MaterialTheme.colorScheme.onPrimary
@@ -531,7 +524,7 @@ private fun AnswerCards(cards: ConferenceAgentComponent.Message.Cards, component
     Row {
         if (cards.areTheAnswer) {
             MessageAvatar(
-                imageVector = Icons.Filled.Assistant,
+                imageVector = MaterialSymbols.Assistant,
                 contentDescription = "Agent",
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 iconColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -605,7 +598,7 @@ private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = if (expanded) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                imageVector = if (expanded) MaterialSymbols.ArrowDropUp else MaterialSymbols.ArrowDropDown,
                 contentDescription = if (expanded) "Collapse" else "Expand",
                 tint = MaterialTheme.colorScheme.outline
             )
@@ -697,7 +690,7 @@ private fun TypingBubble() {
         verticalAlignment = Alignment.Top
     ) {
         MessageAvatar(
-            imageVector = Icons.Filled.Assistant,
+            imageVector = MaterialSymbols.Assistant,
             contentDescription = "Agent",
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             iconColor = MaterialTheme.colorScheme.onSecondaryContainer

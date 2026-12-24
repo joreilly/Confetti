@@ -4,10 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LteMobiledata
-import androidx.compose.material.icons.filled.NetworkPing
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,6 +42,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import androidx.wear.compose.ui.tooling.preview.WearPreviewLargeRound
 import androidx.wear.compose.ui.tooling.preview.WearPreviewSmallRound
 import coil3.compose.AsyncImage
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
 import dev.johnoreilly.confetti.BuildConfig
@@ -87,7 +84,7 @@ fun SettingsListView(
                 buttonSize = EdgeButtonSize.Small,
             ) {
                 Icon(
-                    imageVector = Icons.Default.Refresh,
+                    imageVector = MaterialSymbols.Refresh,
                     contentDescription = stringResource(R.string.settings_refresh),
                 )
             }
@@ -201,7 +198,7 @@ fun SettingsListView(
                         label = { Text(stringResource(R.string.settings_allow_lte)) },
                         icon = {
                             androidx.wear.compose.material3.Icon(
-                                imageVector = Icons.Default.LteMobiledata,
+                                imageVector = MaterialSymbols.LteMobiledata,
                                 contentDescription = null
                             )
                         },
@@ -242,7 +239,7 @@ fun SettingsListView(
                         },
                         icon = {
                             androidx.wear.compose.material3.Icon(
-                                imageVector = Icons.Default.NetworkPing,
+                                imageVector = MaterialSymbols.NetworkPing,
                                 contentDescription = null
                             )
                         },

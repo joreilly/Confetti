@@ -64,12 +64,10 @@ import dev.johnoreilly.confetti.isLightning
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.sessionsSuccessState
 import dev.johnoreilly.confetti.ui.SignInDialog
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.trackColor
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
-import dev.johnoreilly.confetti.ui.icons.Bolt
-import dev.johnoreilly.confetti.ui.icons.Bookmark
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -499,7 +497,7 @@ private fun SessionGridCard(
                 Row(verticalAlignment = Alignment.Top) {
                     if (isLightning) {
                         Icon(
-                            imageVector = ConfettiIcons.Bolt,
+                            imageVector = MaterialSymbols.BoltFilled,
                             contentDescription = "lightning",
                             modifier = Modifier
                                 .size(if (compact) 12.dp else 16.dp)
@@ -620,7 +618,7 @@ private fun Bookmark(
             // A full IconButton enforces a 48dp minimum touch target, which doesn't fit a
             // lightning-talk-sized card - so trade that down for a small, directly-clickable icon.
             Icon(
-                imageVector = ConfettiIcons.Bookmark,
+                imageVector = MaterialSymbols.BookmarkFilled,
                 contentDescription = "remove bookmark",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = modifier
@@ -634,7 +632,7 @@ private fun Bookmark(
                 onClick = onClick,
             ) {
                 Icon(
-                    imageVector = ConfettiIcons.Bookmark,
+                    imageVector = MaterialSymbols.BookmarkFilled,
                     contentDescription = "remove bookmark",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(8.dp)
@@ -655,7 +653,7 @@ private fun Bookmark(
             }
         ) {
             Icon(
-                imageVector = Icons.Outlined.BookmarkAdd,
+                imageVector = MaterialSymbols.BookmarkAdd,
                 contentDescription = "add bookmark",
                 modifier = Modifier.padding(8.dp)
             )

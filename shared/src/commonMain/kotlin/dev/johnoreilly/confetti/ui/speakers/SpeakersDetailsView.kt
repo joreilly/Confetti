@@ -26,9 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -53,7 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.ui.bookmarks.Bookmark
@@ -62,12 +58,11 @@ import coil3.compose.SubcomposeAsyncImage
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.sessions
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.preview.johnOreillySpeaker
 import dev.johnoreilly.confetti.preview.martinBonninSpeaker
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.sessions.SocialIcon
 import org.jetbrains.compose.resources.stringResource
 
@@ -99,7 +94,7 @@ fun SpeakerDetailsView(
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = { popBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -200,7 +195,7 @@ fun SpeakerDetailsHeader(
             },
             error = {
                 Icon(
-                    imageVector = ConfettiIcons.Person,
+                    imageVector = MaterialSymbols.PersonFilled,
                     contentDescription = null,
                     modifier = Modifier
                         .size(200.dp)
@@ -274,7 +269,7 @@ fun SpeakerTalks(
 
     Column(Modifier.fillMaxWidth()) {
 
-        components.SectionHeader(conference, stringResource(Res.string.sessions), Icons.Filled.Event)
+        components.SectionHeader(conference, stringResource(Res.string.sessions), MaterialSymbols.Event)
 
         Spacer(modifier = Modifier.size(8.dp))
 

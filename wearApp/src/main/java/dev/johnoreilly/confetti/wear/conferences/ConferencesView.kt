@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.size
 import androidx.wear.compose.material3.CircularProgressIndicator
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import kotlin.coroutines.cancellation.CancellationException
 import androidx.compose.ui.Modifier
@@ -192,7 +191,7 @@ fun ConferencesView(
                         ) {
                             FilledIconButton(onClick = onRetry) {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
+                                    imageVector = MaterialSymbols.Refresh,
                                     contentDescription = "Retry",
                                 )
                             }

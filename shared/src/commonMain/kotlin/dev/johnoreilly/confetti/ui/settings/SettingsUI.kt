@@ -27,9 +27,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -100,6 +97,7 @@ import dev.johnoreilly.confetti.decompose.SettingsComponent
 import dev.johnoreilly.confetti.decompose.UserEditableSettings
 import dev.johnoreilly.confetti.permissions.rememberNotificationPermissionState
 import dev.johnoreilly.confetti.preview.MobilePreviews
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -223,7 +221,7 @@ fun SettingsUI(
                 },
                 navigationIcon = {
                     IconButton(onClick = { popBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -727,7 +725,7 @@ private fun TokenSettingsRow(
         if (onInfoClick != null) {
             IconButton(onClick = onInfoClick) {
                 Icon(
-                    imageVector = Icons.Outlined.Info,
+                    imageVector = MaterialSymbols.Info,
                     contentDescription = "Info",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -769,7 +767,7 @@ private fun ActionSettingsRow(
         if (onInfoClick != null) {
             IconButton(onClick = onInfoClick) {
                 Icon(
-                    imageVector = Icons.Outlined.Info,
+                    imageVector = MaterialSymbols.Info,
                     contentDescription = "Info",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BookmarkAdded
-import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -39,6 +36,7 @@ import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.isBreak
 import dev.johnoreilly.confetti.livery.SessionContract
 import dev.johnoreilly.confetti.livery.SlotTracker
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDateTime
@@ -150,7 +148,7 @@ private fun NativeSessionCard(
                         },
                         icon = {
                             Icon(
-                                if (isBookmarked) Icons.Default.BookmarkAdded else Icons.Default.BookmarkBorder,
+                                if (isBookmarked) MaterialSymbols.BookmarkAddedFilled else MaterialSymbols.Bookmark,
                                 contentDescription = if (isBookmarked) "Remove Bookmark" else "Bookmark"
                             )
                         },

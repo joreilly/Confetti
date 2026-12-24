@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -43,6 +41,7 @@ import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.listTags
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -187,7 +186,7 @@ private fun BookmarksHorizontalPager(
 
                 displayedSessions.forEach { (dateTime, sessions) ->
                     stickyHeader {
-                        components.SectionHeader(conference, dateTime.time.toString(), Icons.Filled.AccessTime)
+                        components.SectionHeader(conference, dateTime.time.toString(), MaterialSymbols.Schedule)
                     }
 
                     itemsIndexed(sessions) { _, session ->

@@ -17,15 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.MeetingRoom
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -69,6 +60,7 @@ import dev.johnoreilly.confetti.ui.HomeScaffold
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import dev.johnoreilly.confetti.ui.icons.Github
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.icons.Slack
 import org.jetbrains.compose.resources.stringResource
 
@@ -160,7 +152,7 @@ fun AccountView(
                     AccountGroupItem(
                         title = stringResource(Res.string.venue),
                         subtitle = "Location and venue details",
-                        icon = Icons.Outlined.LocationOn,
+                        icon = MaterialSymbols.LocationOn,
                         onClick = onVenueClicked,
                     )
                     HorizontalDivider(
@@ -172,7 +164,7 @@ fun AccountView(
                 AccountGroupItem(
                     title = stringResource(Res.string.switch_conference),
                     subtitle = "Change selected conference",
-                    icon = Icons.Outlined.MeetingRoom,
+                    icon = MaterialSymbols.MeetingRoom,
                     onClick = onSwitchConferenceClicked,
                 )
 
@@ -184,7 +176,7 @@ fun AccountView(
                 AccountGroupItem(
                     title = stringResource(Res.string.settings_title),
                     subtitle = "Theme and notifications",
-                    icon = Icons.Outlined.Settings,
+                    icon = MaterialSymbols.Settings,
                     onClick = onSettingsClicked,
                 )
             }
@@ -203,8 +195,8 @@ fun AccountView(
             AccountGroupItem(
                 title = stringResource(Res.string.report_issue),
                 subtitle = stringResource(Res.string.report_issue_desc),
-                icon = Icons.Outlined.BugReport,
-                trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
+                icon = MaterialSymbols.BugReport,
+                trailingIcon = MaterialSymbols.OpenInNew,
                 onClick = { uriHandler.openUri("https://github.com/joreilly/Confetti/issues/new") },
             )
         }
@@ -341,7 +333,7 @@ private fun UserAccountCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Filled.AccountCircle,
+                                imageVector = MaterialSymbols.AccountCircleFilled,
                                 contentDescription = null,
                                 modifier = Modifier.size(30.dp),
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -386,7 +378,7 @@ private fun UserAccountCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.AccountCircle,
+                    imageVector = MaterialSymbols.AccountCircle,
                     contentDescription = null,
                     modifier = Modifier.size(44.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -439,7 +431,7 @@ private fun AccountGroupItem(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    trailingIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowForward,
+    trailingIcon: ImageVector = MaterialSymbols.ArrowForward,
 ) {
     Row(
         modifier = modifier

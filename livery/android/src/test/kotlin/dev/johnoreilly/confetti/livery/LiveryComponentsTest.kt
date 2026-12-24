@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.livery
 
 import android.content.Context
 import dev.johnoreilly.confetti.sdui.SduiBindings
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.zacsweers.metro.Provider
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -44,8 +45,6 @@ import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
 import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
 import dev.johnoreilly.confetti.ui.livery.LiveryEvents
 import dev.johnoreilly.confetti.ui.livery.toSeed
-import dev.johnoreilly.confetti.ui.icons.AccessTime
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import dev.johnoreilly.confetti.ui.livery.withHeadingFamily
 import dev.johnoreilly.confetti.ui.livery.withThemePack
 import ee.schimke.livery.client.Bindings
@@ -605,9 +604,9 @@ class LiveryComponentsTest {
         compose.setContent {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 Column {
-                    components.SectionHeader("fosdem2025", "10:30", ConfettiIcons.AccessTime)
-                    components.SectionHeader("droidconlondon2025", "11:00", ConfettiIcons.AccessTime)
-                    components.SectionHeader("kotlinconf2026", "11:30", ConfettiIcons.AccessTime)
+                    components.SectionHeader("fosdem2025", "10:30", MaterialSymbols.Schedule)
+                    components.SectionHeader("droidconlondon2025", "11:00", MaterialSymbols.Schedule)
+                    components.SectionHeader("kotlinconf2026", "11:30", MaterialSymbols.Schedule)
                 }
             }
         }

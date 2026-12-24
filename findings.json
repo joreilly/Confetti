@@ -1,0 +1,142 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A speaker name at forty characters long\" is cut to \"A speaker name at forty charact…\"",
+            "case": {
+                "id": "androidmakers-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "androidmakers-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 19.0,
+                "right": 256.0,
+                "bottom": 33.0
+            },
+            "text": "A speaker name at forty characters long"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"Another speaker name, forty characters l\" is cut to \"Another speaker name, forty cha…\"",
+            "case": {
+                "id": "androidmakers-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "androidmakers-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 51.0,
+                "right": 256.0,
+                "bottom": 65.0
+            },
+            "text": "Another speaker name, forty characters l"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A speaker name at forty characters long\" is cut to \"A speaker name at forty charact…\"",
+            "case": {
+                "id": "confetti-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "confetti-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 19.0,
+                "right": 256.0,
+                "bottom": 33.0
+            },
+            "text": "A speaker name at forty characters long"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"Another speaker name, forty characters l\" is cut to \"Another speaker name, forty cha…\"",
+            "case": {
+                "id": "confetti-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "confetti-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 51.0,
+                "right": 256.0,
+                "bottom": 65.0
+            },
+            "text": "Another speaker name, forty characters l"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"A speaker name at forty characters long\" is cut to \"A speaker name at forty charact…\"",
+            "case": {
+                "id": "devfest-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "devfest-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 19.0,
+                "right": 256.0,
+                "bottom": 33.0
+            },
+            "text": "A speaker name at forty characters long"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "new",
+            "message": "\"Another speaker name, forty characters l\" is cut to \"Another speaker name, forty cha…\"",
+            "case": {
+                "id": "devfest-schedule-card/in-app 60-maxx116-maxdp level-7 androidx host/long",
+                "design": "devfest-schedule-card",
+                "template": "in-app 60-maxx116-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 276,
+                "heightDp": 156,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 44.0,
+                "top": 51.0,
+                "right": 256.0,
+                "bottom": 65.0
+            },
+            "text": "Another speaker name, forty characters l"
+        }
+    ]
+}

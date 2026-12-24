@@ -49,6 +49,12 @@ class PagingTest {
   }
 
   @Test
+  fun theTestConferencesSessionsAreLimitedWhateverIsAskedFor() {
+    assertEquals(1000, source.sessions(first = 2_000, after = "-1000", filter = null, orderBy = null).nodes.size)
+    assertEquals(500, source.sessions(first = Int.MAX_VALUE, after = "500", filter = null, orderBy = null).nodes.size)
+  }
+
+  @Test
   fun theTestConferencesSessionsEnd() {
     val all = source.sessions(first = 5000, after = null, filter = null, orderBy = null)
 

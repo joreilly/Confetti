@@ -56,8 +56,8 @@ class TestDataSource : DataSource {
         filter: SessionFilter?,
         orderBy: SessionOrderBy?
     ): SessionConnection {
-        val from: Int = after?.toIntOrNull() ?: 0
-        val to = minOf(from + first, SESSION_COUNT)
+        val from = (after?.toIntOrNull() ?: 0).coerceIn(0, SESSION_COUNT)
+        val to = from + first.coerceIn(0, SESSION_COUNT - from)
 
         return SessionConnection(
             nodes = from.until(to).map {

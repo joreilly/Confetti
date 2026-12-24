@@ -2,8 +2,6 @@
 
 package dev.johnoreilly.confetti.wear.components
 
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -70,6 +68,7 @@ fun SessionCard(
     },
     placeholderState: PlaceholderState = rememberPlaceholderState(false),
     transformation: SurfaceTransformation? = null,
+    announceLoading: Boolean = true,
 ) {
     // Confetti's own card, its open and bookmark taps reported through the tracker it's drawn with.
     // Inside a Livery slot (its fallback), the slot has already laid out and transformed the item.
@@ -82,7 +81,7 @@ fun SessionCard(
             addBookmark?.let { add -> { id: String -> tracker.action(SessionContract.bookmark); add(id) } },
             removeBookmark?.let { remove -> { id: String -> tracker.action(SessionContract.bookmark); remove(id) } },
             if (inSlot) Modifier.fillMaxWidth() else modifier, timeDisplay, placeholderState,
-            transformation.takeUnless { inSlot },
+            transformation.takeUnless { inSlot }, announceLoading,
         )
     }
     if (session == null || conference == null || session.isBreak()) return native(SlotTracker.None)
@@ -116,6 +115,7 @@ private fun NativeSessionCard(
     timeDisplay: @Composable () -> Unit,
     placeholderState: PlaceholderState,
     transformation: SurfaceTransformation?,
+    announceLoading: Boolean,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val revealState = rememberRevealState()
@@ -131,6 +131,7 @@ private fun NativeSessionCard(
                 placeholderState = placeholderState,
                 timeDisplay = timeDisplay,
                 transformation = transformation,
+                announceLoading = announceLoading,
             )
         }
 
@@ -176,13 +177,13 @@ private fun SessionCardContent(
     placeholderState: PlaceholderState,
     timeDisplay: @Composable () -> Unit,
     transformation: SurfaceTransformation? = null,
+    announceLoading: Boolean = true,
 ) {
-    val loading = stringResource(R.string.loading)
     TitleCard(
         modifier = modifier
             .fillMaxWidth()
             // Nothing to open yet: a screen reader hears that it is loading, not an unnamed button.
-            .then(if (session == null) Modifier.clearAndSetSemantics { contentDescription = loading } else Modifier)
+            .then(if (session == null) Modifier.loadingSemantics(announceLoading) else Modifier)
             .placeholderShimmer(placeholderState),
         transformation = transformation,
         onClick = {

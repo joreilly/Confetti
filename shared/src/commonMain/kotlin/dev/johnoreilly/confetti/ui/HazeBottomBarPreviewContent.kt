@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
@@ -70,7 +71,8 @@ private fun HazeBottomBarPreviewLayout(showContrastTarget: Boolean) {
             ) {
                 Text("KotlinConf 2026", style = MaterialTheme.typography.headlineMedium)
                 repeat(7) { index ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    // Merged, as the app's own session cards are.
+                    Card(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text("${10 + index}:00", color = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.height(4.dp))

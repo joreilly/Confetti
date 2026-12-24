@@ -1,7 +1,5 @@
 package dev.johnoreilly.confetti.wear.home
 
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,6 +57,7 @@ import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.utils.QueryResult
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksUiState
 import dev.johnoreilly.confetti.wear.components.PlaceholderButton
+import dev.johnoreilly.confetti.wear.components.loadingSemantics
 import dev.johnoreilly.confetti.wear.components.bodyTextModifier
 import dev.johnoreilly.confetti.wear.components.ListSectionHeader
 import dev.johnoreilly.confetti.wear.components.SessionCard
@@ -170,7 +169,6 @@ private fun TransformingLazyColumnScope.titleSection(
         is QueryResult.Success, QueryResult.Loading -> {
             item {
                 val success = uiState as? QueryResult.Success
-                val loading = stringResource(R.string.loading)
                 val conferenceTheme = conferenceThemeFor(success?.result?.conference)
                 ListHeader(
                     modifier = Modifier
@@ -206,7 +204,7 @@ private fun TransformingLazyColumnScope.titleSection(
                         Text(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .then(if (success == null) Modifier.clearAndSetSemantics { contentDescription = loading } else Modifier)
+                                .then(if (success == null) Modifier.loadingSemantics() else Modifier)
                                 .placeholderShimmer(placeholderState)
                                 .placeholder(placeholderState),
                             text = success?.result?.conferenceName ?: " \n ",
@@ -351,6 +349,8 @@ private fun TransformingLazyColumnScope.conferenceDaysSection(
                             ButtonDefaults.minimumVerticalListContentPadding
                         ),
                     transformation = SurfaceTransformation(transformationSpec),
+                    // The title already says that it's loading.
+                    announceLoading = false,
                 )
             }
         }

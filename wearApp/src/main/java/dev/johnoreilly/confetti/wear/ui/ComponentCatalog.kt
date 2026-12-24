@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -215,7 +216,11 @@ fun TypographySpecimenPreview() {
 /** A single colour-role swatch: the role colour with its on-role glyph, token name muted below. */
 @Composable
 private fun ColorSwatch(color: Color, onColor: Color, token: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // One item for a screen reader, as the sample text is the same in every swatch.
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Box(
             modifier = Modifier
                 .size(58.dp)

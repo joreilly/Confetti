@@ -37,11 +37,13 @@ public fun PlaceholderButton(
     hasIcon: Boolean = true,
     enabled: Boolean = false,
     transformation: SurfaceTransformation? = null,
+    announceLoading: Boolean = true,
 ) {
     Button(
         modifier = modifier
             .height(ButtonDefaults.Height)
             .fillMaxWidth()
+            .loadingSemantics(announceLoading)
             .placeholderShimmer(placeholderState),
         transformation = transformation,
         onClick = onClick,

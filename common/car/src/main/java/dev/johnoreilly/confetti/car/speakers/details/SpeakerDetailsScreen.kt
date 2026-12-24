@@ -10,7 +10,7 @@ import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsViewModel
+import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
 import dev.johnoreilly.confetti.auth.User
@@ -19,6 +19,7 @@ import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.utils.fetchImage
 import dev.johnoreilly.confetti.car.utils.invalidateOn
 import dev.johnoreilly.confetti.car.utils.screenViewModel
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.launch
 
@@ -31,7 +32,7 @@ class SpeakerDetailsScreen(
 
     private val component =
         screenViewModel {
-            SpeakerDetailsViewModel(
+            carContext.graph<CarGraph>().viewModels.speakerDetails.create(
                 conference = conference,
                 speakerId = speakerId,
                 onSessionSelected = { id ->

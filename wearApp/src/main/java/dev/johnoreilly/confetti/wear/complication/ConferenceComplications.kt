@@ -23,7 +23,10 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import androidx.compose.ui.graphics.asAndroidBitmap
 import dev.johnoreilly.confetti.R
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.wear.di.ComplicationGraph
+import dev.johnoreilly.confetti.wear.di.ConferenceSnapshotGraph
 import dev.johnoreilly.confetti.wear.widget.ConferencePhase
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshot
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
@@ -34,7 +37,6 @@ import dev.johnoreilly.confetti.wear.widget.TimeSlot
 import dev.johnoreilly.confetti.wear.widget.speakerPhotoUrl
 import dev.johnoreilly.confetti.wear.widget.hhmm
 import dev.johnoreilly.confetti.wear.widget.openApp
-import org.koin.android.ext.android.inject
 import java.time.Instant
 
 /**
@@ -43,7 +45,7 @@ import java.time.Instant
  * says why it can't in a "Confetti" short text that opens the app.
  */
 abstract class ConferenceComplicationService : SuspendingComplicationDataSourceService() {
-    private val source: ConferenceSnapshotSource by inject()
+    private val source: ConferenceSnapshotSource by lazy { graph<ConferenceSnapshotGraph>().conferenceSnapshots }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? =
         when (val result = source.load()) {
@@ -118,7 +120,7 @@ class CountdownComplicationService : ConferenceComplicationService() {
  * waking, and what's in it (your bookmark if you have one there).
  */
 class NowNextComplicationService : ConferenceComplicationService() {
-    private val photos: SpeakerPhotos by inject()
+    private val photos: SpeakerPhotos by lazy { graph<ComplicationGraph>().speakerPhotos }
 
     /** Loads the speaker photo of the session it will show, for the types that can draw one. */
     override suspend fun renderRequest(snapshot: ConferenceSnapshot, type: ComplicationType): ComplicationData? {

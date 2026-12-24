@@ -21,22 +21,24 @@ import coil.request.ErrorResult
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import dev.johnoreilly.confetti.ApolloClientCache
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.supervisorScope
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import java.time.Duration
 
+@AssistedInject
 class RefreshWorker(
-    private val appContext: Context,
-    private val workerParams: WorkerParameters
-) : CoroutineWorker(appContext, workerParams), KoinComponent {
-    private val apolloClientCache: ApolloClientCache by inject()
-    private val imageLoader: ImageLoader by inject()
-    private val conferenceSetting: ConferenceSetting by inject()
-    private val avatarType: AvatarType = getKoin().getOrNull<AvatarType>() ?: { photoUrl }
+    @Assisted private val appContext: Context,
+    @Assisted private val workerParams: WorkerParameters,
+    private val apolloClientCache: ApolloClientCache,
+    private val imageLoader: ImageLoader,
+    private val conferenceSetting: ConferenceSetting,
+    private val avatarType: AvatarType,
+) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result = try {
         val conference = workerParams.inputData.getString(ConferenceKey) ?:
@@ -100,6 +102,11 @@ class RefreshWorker(
 
         println("cacheImages cached=$cached fetched=$fetched failed=$failed")
     }
+    @AssistedFactory
+    interface Factory {
+        fun create(appContext: Context, workerParams: WorkerParameters): RefreshWorker
+    }
+
     companion object {
         fun WorkRefresh(conference: String): String = "refresh-$conference"
         val WorkDaily: String = "daily"

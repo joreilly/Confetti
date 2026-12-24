@@ -3,6 +3,7 @@ package dev.johnoreilly.confetti
 import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import dev.johnoreilly.confetti.di.GraphOwner
 import dev.johnoreilly.confetti.livery.FirebaseSduiArms
 import dev.johnoreilly.confetti.livery.NextSession
 import dev.johnoreilly.confetti.livery.NextSessionSource
@@ -10,7 +11,7 @@ import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.sdui.LauncherWidgetGraph
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
 import ee.schimke.composeai.rcplayer.protocol.RcTextData
 import ee.schimke.composeai.rcplayer.protocol.RcTextLayout
@@ -21,23 +22,19 @@ import ee.schimke.livery.widgets.launcher.WidgetSlot
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = Application::class)
+@Config(sdk = [36], application = GraphTestApp::class)
 class NextSessionProviderTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val context: GraphTestApp = ApplicationProvider.getApplicationContext()
     private var next: NextSession = NextSession.Nothing(NextSession.SIGNED_OUT)
 
     private class Provider : NextSessionProvider() {
@@ -49,16 +46,12 @@ class NextSessionProviderTest {
     }
 
     @Before fun start() {
-        startKoin {
-            modules(module {
-                single { FirebaseSduiArms(forced = SduiExperiment.LIVERY) }
-                single<NextSessionSource> { NextSessionSource { next } }
-                single<LiveryStyling> { confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false) }
-            })
+        context.graph = object : LauncherWidgetGraph {
+            override val sduiArms = FirebaseSduiArms(forced = SduiExperiment.LIVERY)
+            override val nextSession = NextSessionSource { next }
+            override val liveryStyling = confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false)
         }
     }
-
-    @After fun stop() = stopKoin()
 
     @Test fun eachSeriesOpensItsDisplayedSession() = runBlocking {
         val provider = Provider()
@@ -117,4 +110,9 @@ class NextSessionProviderTest {
             assertEquals(reason, (provider.render(context) as PlanResult.Fallback).reason)
         }
     }
+}
+
+/** An application whose graph is only what the test gives it. */
+class GraphTestApp : Application(), GraphOwner {
+    override lateinit var graph: Any
 }

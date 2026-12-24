@@ -12,7 +12,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 
 class WorkManagerTest : BaseAppTest() {
     @Before
@@ -22,7 +21,7 @@ class WorkManagerTest : BaseAppTest() {
         // Workmanager uses singleton config
         // So override for tests
         val workConfiguration = Configuration.Builder()
-            .setWorkerFactory(KoinWorkerFactory())
+            .setWorkerFactory(graph.workerFactory)
             .build()
 
         WorkManagerTestInitHelper.initializeTestWorkManager(context, workConfiguration)

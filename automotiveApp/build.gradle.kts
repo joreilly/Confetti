@@ -9,6 +9,7 @@ plugins {
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
 }
 
 configureCompilerOptions()
@@ -131,8 +132,6 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.koin.bom))
-
     implementation(projects.common.car)
     implementation(projects.shared)
 
@@ -151,7 +150,4 @@ dependencies {
     coreLibraryDesugaring(libs.desugar)
 
     implementation(libs.car.app.automotive)
-
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
 }

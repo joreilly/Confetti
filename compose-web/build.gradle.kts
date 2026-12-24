@@ -10,6 +10,7 @@ plugins {
     id("kotlinx-serialization")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
 }
 
 // kotlin-js-store/wasm/package-lock.json names the versions of Livery, Skiko, Coil and Ktor, so each

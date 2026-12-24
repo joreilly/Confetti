@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti
 
+import dev.johnoreilly.confetti.di.PhoneGraph
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import android.content.Intent
 import android.os.Bundle
@@ -20,7 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.decompose.AppRoute
 import dev.johnoreilly.confetti.decompose.AppScreen
 import dev.johnoreilly.confetti.decompose.AppViewModel
@@ -29,19 +30,19 @@ import dev.johnoreilly.confetti.decompose.DarkThemeConfig
 import dev.johnoreilly.confetti.decompose.ThemeBrand
 import dev.johnoreilly.confetti.decompose.UserEditableSettings
 import dev.johnoreilly.confetti.ui.App
-import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import org.koin.android.ext.android.inject
 import kotlin.time.Clock
 
 class MainActivity : ComponentActivity() {
+    private val graph: PhoneGraph by lazy { graph<PhoneGraph>() }
+
     // Read by its factory only when it is first made: after that the user is where they went since.
     private val appViewModel: AppViewModel by viewModels {
         viewModelFactory {
             initializer {
-                AppViewModel(
+                graph.viewModels.app.create(
                     savedStateHandle = createSavedStateHandle(),
                     initialRoute = intent?.data?.extractDeepLinkInfoOrNull()?.toRoute(),
                 )
@@ -63,18 +64,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         var userEditableSettings by mutableStateOf<UserEditableSettings?>(null)
-        val signInProcess: SignInProcess by inject()
+        val signInProcess = graph.signInProcess
 
         if (restartForDeepLink()) return
 
         if (savedInstanceState == null) previewRequest = intent?.data?.liveryPreviewPullRequestOrNull()
-        val appSettings: AppSettings by inject()
+        val appSettings = graph.appSettings
 
         // The splash screen stays until the first screen can draw complete: past initializing, and
         // for a conference, its components prepared (Livery's designs chosen and readied), for at
         // most SPLASH_PREPARE_MS so a slow disk never holds the app back. Past that, the conference
         // draws Confetti's own components until the next launch.
-        val components: ConferenceComponents by inject()
+        val components = graph.conferenceComponents
         var prepared = false
         var preparing: Job? = null
         splashScreen.setKeepOnScreenCondition {
@@ -98,10 +99,10 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            // The screens draw their conference components with the ones bound in Koin.
-            WithConferenceComponents {
+            WithConferenceComponents(graph) {
                 App(
                     viewModel = appViewModel,
+                    viewModels = graph.viewModels,
                     onSignIn = { lifecycleScope.launch { signInProcess.signIn(this@MainActivity) } },
                     onSignOut = { lifecycleScope.launch { signInProcess.signOut() } },
                 )

@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
@@ -14,8 +17,6 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface BookmarksComponent {
 
@@ -32,18 +33,19 @@ interface BookmarksComponent {
     fun onSignInClicked()
 }
 
+@AssistedInject
 class BookmarksViewModel(
-    override val conference: String,
-    private val user: User?,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSignIn: () -> Unit,
-) : ViewModel(), BookmarksComponent, KoinComponent {
-
-    private val repository: ConfettiRepository by inject()
-    private val dateService: DateService by inject()
+    @Assisted override val conference: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    private val repository: ConfettiRepository,
+    private val dateService: DateService,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+) : ViewModel(), BookmarksComponent {
 
     private val sessionsComponent =
-        SessionsSimpleComponent(
+        sessionsFactory.create(
             coroutineScope = viewModelScope,
             conference = conference,
             user = user,
@@ -108,5 +110,15 @@ class BookmarksViewModel(
 
     override fun onSignInClicked() {
         onSignIn()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            user: User?,
+            onSessionSelected: (id: String) -> Unit,
+            onSignIn: () -> Unit,
+        ): BookmarksViewModel
     }
 }

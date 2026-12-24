@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
@@ -10,8 +13,6 @@ import dev.johnoreilly.confetti.BuildKonfig
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 import kotlinx.datetime.LocalDate
 
@@ -38,17 +39,17 @@ sealed interface AccountUiState {
     data object Error : AccountUiState
 }
 
+@AssistedInject
 class AccountViewModel(
-    override val conference: String,
-    override val user: User?,
-    private val onVenueSelected: () -> Unit,
-    private val onSwitchConference: () -> Unit,
-    private val onShowSettings: () -> Unit,
-    private val onSignIn: () -> Unit,
-    private val onSignOut: () -> Unit,
-) : ViewModel(), AccountComponent, KoinComponent {
-
-    private val repository: ConfettiRepository by inject()
+    @Assisted override val conference: String,
+    @Assisted override val user: User?,
+    @Assisted private val onVenueSelected: () -> Unit,
+    @Assisted private val onSwitchConference: () -> Unit,
+    @Assisted private val onShowSettings: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    private val repository: ConfettiRepository,
+) : ViewModel(), AccountComponent {
 
     private val _uiState = MutableStateFlow<AccountUiState>(AccountUiState.Loading)
     override val uiState: StateFlow<AccountUiState> = _uiState
@@ -97,4 +98,17 @@ class AccountViewModel(
     override fun onSettingsClicked() = onShowSettings()
     override fun onSignInClicked() = onSignIn()
     override fun onSignOutClicked() = onSignOut()
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            user: User?,
+            onVenueSelected: () -> Unit,
+            onSwitchConference: () -> Unit,
+            onShowSettings: () -> Unit,
+            onSignIn: () -> Unit,
+            onSignOut: () -> Unit,
+        ): AccountViewModel
+    }
 }

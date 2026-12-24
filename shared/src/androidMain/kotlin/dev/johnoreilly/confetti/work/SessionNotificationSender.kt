@@ -18,6 +18,9 @@ import dev.johnoreilly.confetti.notifications.SummaryNotificationBuilder
 import dev.johnoreilly.confetti.utils.DateService
 import dev.johnoreilly.confetti.utils.nowInstant
 import dev.johnoreilly.confetti.work.NotificationSender.Selector
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -34,6 +37,8 @@ import kotlin.time.Duration.Companion.minutes
  * Observer of user settings, login state, and bookmarks.
  * Coordinate AlarmManager notifications based on settings.
  */
+@SingleIn(AppScope::class)
+@Inject
 class SessionNotificationSender(
     private val context: Context,
     private val repository: ConfettiRepository,

@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,8 +12,6 @@ import com.apollographql.cache.normalized.FetchPolicy
 import dev.johnoreilly.confetti.ConfettiRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 interface VenueComponent {
 
@@ -24,10 +25,11 @@ interface VenueComponent {
     class Success(val data: Venue) : UiState
 }
 
+@AssistedInject
 class VenueViewModel(
-    private val conference: String
-) : ViewModel(), VenueComponent, KoinComponent {
-    val repository: ConfettiRepository = get()
+    @Assisted private val conference: String,
+    val repository: ConfettiRepository,
+) : ViewModel(), VenueComponent {
 
     private var job: Job? = null
 
@@ -73,6 +75,13 @@ class VenueViewModel(
         if (query.isNullOrEmpty()) return null
 
         return "https://www.google.com/maps/search/?api=1&query=$query"
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+        ): VenueViewModel
     }
 }
 

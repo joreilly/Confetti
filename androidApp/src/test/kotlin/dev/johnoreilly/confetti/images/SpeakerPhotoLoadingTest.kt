@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.images
 
+import android.app.Application
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import coil3.SingletonImageLoader
@@ -7,15 +8,12 @@ import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import com.sun.net.httpserver.HttpServer
-import dev.johnoreilly.confetti.di.KoinTestApp
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -31,11 +29,9 @@ import java.net.InetSocketAddress
 @RunWith(RobolectricTestRunner::class)
 // SDK 27: below 28 Coil decodes with BitmapFactory, which Robolectric runs; its ImageDecoder path
 // (28+) throws "Only supported on Android" here, so a newer SDK could check the fetch but not the image.
-@Config(application = KoinTestApp::class, sdk = [27])
+@Config(application = Application::class, sdk = [27])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SpeakerPhotoLoadingTest {
-    @After fun stopKoinAfterTest() = stopKoin()
-
     @Test fun defaultKtorEngineIsOkHttp() {
         HttpClient().use { assertEquals("OkHttpEngine", it.engine::class.simpleName) }
     }

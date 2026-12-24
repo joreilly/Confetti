@@ -33,12 +33,12 @@ class NowNextAdaptiveTest {
         )
         val fixture = ConferenceSnapshotSource { ConferenceSnapshotSource.Result.Ready(Previews.snapshot) }
         val small = object : LiveryNowNextSmallWidget() {
-            override val styling = catalog
-            override val source = fixture
+            override fun styling(context: Context) = catalog
+            override fun source(context: Context) = fixture
         }
         val large = object : LiveryNowNextLargeWidget() {
-            override val styling = catalog
-            override val source = fixture
+            override fun styling(context: Context) = catalog
+            override fun source(context: Context) = fixture
         }
         val regular = WearWidgetParams(
             WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_SMALL, 200f, 60f, 15f, 8f, 999f,

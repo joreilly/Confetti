@@ -63,7 +63,7 @@ class SessionShareCardTest {
         val components = LiveryComponents(styling, TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.LIVERY))
         kotlinx.coroutines.runBlocking { components.prepare(conference) }
         compose.setContent {
-            // Inspection mode around the theme alone: its defaults, without the Koin settings.
+            // Inspection mode around the theme alone: its defaults.
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 components.ConferenceTheme(conference, null) {
                     CompositionLocalProvider(LocalInspectionMode provides false) {

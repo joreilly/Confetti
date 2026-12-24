@@ -3,9 +3,10 @@ package dev.johnoreilly.confetti.decompose
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.auth.User
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.serialization.Serializable
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.utils.DateService
@@ -36,17 +37,20 @@ interface HomeComponent {
     fun onAgentClicked()
 }
 
+@AssistedInject
 class HomeViewModel(
-    override val conference: String,
-    override val user: User?,
-    private val onShowAgent: () -> Unit,
-    private val onShowSearch: () -> Unit,
-) : ViewModel(), HomeComponent, KoinComponent {
-
-    private val dateService: DateService by inject()
+    @Assisted override val conference: String,
+    @Assisted override val user: User?,
+    @Assisted private val onShowAgent: () -> Unit,
+    @Assisted private val onShowSearch: () -> Unit,
+    private val dateService: DateService,
+    private val appSettings: AppSettings,
+    private val conferenceAssistant: ConferenceAssistant?,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+) : ViewModel(), HomeComponent {
 
     private val sessionsComponent =
-        SessionsSimpleComponent(
+        sessionsFactory.create(
             coroutineScope = viewModelScope,
             conference = conference,
             user = user,
@@ -80,10 +84,9 @@ class HomeViewModel(
         .flowOn(Dispatchers.Default)
 
     override suspend fun isAgentEnabled(): Boolean {
-        val appSettings: AppSettings by inject()
         val forceEnable = appSettings.settings.getBoolean(AppSettings.FORCE_ENABLE_ASSISTANT, false)
         if (forceEnable) return true
-        val assistant = getKoin().getOrNull<ConferenceAssistant>() ?: return false
+        val assistant = conferenceAssistant ?: return false
         return assistant.availability() !is ConferenceAssistant.Availability.Unavailable
     }
 
@@ -93,5 +96,15 @@ class HomeViewModel(
 
     override fun onAgentClicked() {
         onShowAgent()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            user: User?,
+            onShowAgent: () -> Unit,
+            onShowSearch: () -> Unit,
+        ): HomeViewModel
     }
 }

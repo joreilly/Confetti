@@ -12,6 +12,9 @@ import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -19,21 +22,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 /** The app's navigation and what moves it: the saved conference, the user, links and addresses. */
+@AssistedInject
 class AppViewModel(
-    savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    initialRoute: AppRoute? = null,
-) : ViewModel(), KoinComponent {
+    @Assisted savedStateHandle: SavedStateHandle,
+    @Assisted initialRoute: AppRoute?,
+    private val authentication: Authentication,
+    private val appSettings: AppSettings,
+    private val repository: ConfettiRepository,
+) : ViewModel() {
 
     /** What only the platform's own screen can do. */
     enum class AuthRequest { SignIn, SignOut }
-
-    private val authentication: Authentication by inject()
-    private val appSettings: AppSettings by inject()
-    private val repository: ConfettiRepository by inject()
 
     val navigation = AppNavigation(
         savedStateHandle.get<SavedState>(KEY_NAVIGATION)
@@ -178,5 +179,13 @@ class AppViewModel(
 
     private companion object {
         const val KEY_NAVIGATION = "navigation"
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            savedStateHandle: SavedStateHandle = SavedStateHandle(),
+            initialRoute: AppRoute? = null,
+        ): AppViewModel
     }
 }

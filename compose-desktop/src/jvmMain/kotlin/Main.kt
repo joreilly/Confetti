@@ -1,4 +1,8 @@
 import androidx.compose.material3.MaterialTheme
+import dev.johnoreilly.confetti.di.AppGraph
+import dev.johnoreilly.confetti.di.JvmBindings
+import dev.johnoreilly.confetti.di.NativeComponentsBindings
+import dev.johnoreilly.confetti.di.NoAssistantBindings
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
@@ -11,26 +15,29 @@ import androidx.compose.ui.window.rememberWindowState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apollographql.apollo.ApolloClient
 import com.russhwolf.settings.ObservableSettings
-import dev.johnoreilly.confetti.decompose.AppViewModel
-import dev.johnoreilly.confetti.di.initKoin
 import dev.johnoreilly.confetti.ui.App
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createGraph
 import kotlinx.coroutines.flow.collectLatest
-import org.koin.dsl.module
 
+/** The desktop app's dependency graph. */
+@DependencyGraph(
+    AppScope::class,
+    bindingContainers = [JvmBindings::class, NativeComponentsBindings::class, NoAssistantBindings::class],
+)
+interface DesktopGraph : AppGraph {
+    val settings: ObservableSettings
 
-private fun mainModule() = module {
-    factory {
-        ApolloClient.Builder()
-            .serverUrl("https://confetti-app.dev/graphql")
-    }
+    @Provides
+    fun apolloClientBuilder(): ApolloClient.Builder =
+        ApolloClient.Builder().serverUrl("https://confetti-app.dev/graphql")
 }
 
-val koin = initKoin {
-    modules(mainModule())
-}.koin
-
 fun main() {
-    val settings = koin.get<ObservableSettings>()
+    val graph = createGraph<DesktopGraph>()
+    val settings = graph.settings
 
     application {
         val windowState = rememberWindowState(
@@ -68,7 +75,9 @@ fun main() {
             title = "Confetti"
         ) {
             MaterialTheme {
-                WithConferenceComponents { App(viewModel { AppViewModel() }) }
+                WithConferenceComponents(graph) {
+                    App(viewModel { graph.viewModels.app.create() }, graph.viewModels)
+                }
             }
         }
     }

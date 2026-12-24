@@ -10,6 +10,7 @@ plugins {
     id("kotlinx-serialization")
     id("io.github.takahirom.roborazzi")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     alias(libs.plugins.screenshot)
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
@@ -145,7 +146,6 @@ dependencies {
 dependencies {
     implementation(enforcedPlatform(libs.compose.bom))
     implementation(platform(libs.coil.bom))
-    implementation(platform(libs.koin.bom))
     implementation(platform(libs.kotlinx.coroutines.bom))
 
     implementation(projects.shared)
@@ -165,13 +165,8 @@ dependencies {
     implementation(libs.wear.compose.material3)
     implementation(libs.androidx.protolayout.material3)
 
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
-    implementation(libs.koin.compose)
-    implementation(libs.koin.workmanager)
 
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.koin.android)
     implementation(libs.androidx.lifecycle.livedata.ktx)
 
     implementation(libs.horologist.tiles)
@@ -242,8 +237,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.koin.test)
-    testImplementation(libs.koin.test.junit4)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.complications.rendering)
     testImplementation(libs.horologist.roboscreenshots)

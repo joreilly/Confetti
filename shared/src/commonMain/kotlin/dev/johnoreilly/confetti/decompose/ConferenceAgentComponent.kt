@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
@@ -21,8 +24,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface ConferenceAgentComponent {
     val conference: String
@@ -77,15 +78,17 @@ interface ConferenceAgentComponent {
 }
 
 @OptIn(DelicateCoroutinesApi::class)
+@AssistedInject
 class ConferenceAgentViewModel(
-    override val conference: String,
-    private val user: User?,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSpeakerSelected: (id: String) -> Unit,
-) : ViewModel(), ConferenceAgentComponent, KoinComponent {
+    @Assisted override val conference: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    private val repository: ConfettiRepository,
+    conferenceAssistant: ConferenceAssistant?,
+) : ViewModel(), ConferenceAgentComponent {
 
-    private val assistant: ConferenceAssistant? = getKoin().getOrNull<ConferenceAssistant>()?.current
-    private val repository: ConfettiRepository by inject()
+    private val assistant: ConferenceAssistant? = conferenceAssistant?.current
 
     private val state = MutableStateFlow(initialState())
 
@@ -260,6 +263,16 @@ class ConferenceAgentViewModel(
     private companion object {
         const val DESCRIPTION =
             "Hi, I'm a conference assistant. Ask me about sessions, speakers and topics at this conference."
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            user: User?,
+            onSessionSelected: (id: String) -> Unit,
+            onSpeakerSelected: (id: String) -> Unit,
+        ): ConferenceAgentViewModel
     }
 }
 

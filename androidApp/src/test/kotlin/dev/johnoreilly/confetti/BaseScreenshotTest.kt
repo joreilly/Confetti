@@ -2,6 +2,7 @@
 
 package dev.johnoreilly.confetti
 
+import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -20,30 +21,25 @@ import coil.test.FakeImageLoaderEngine
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.johnoreilly.confetti.di.KoinTestApp
 import dev.johnoreilly.confetti.ui.ConfettiTheme
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
-import org.junit.After
 import org.junit.Rule
 import org.junit.rules.TestName
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
-import org.koin.test.KoinTest
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
-    application = KoinTestApp::class,
+    application = Application::class,
     sdk = [35],
 )
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-abstract class BaseScreenshotTest(
-) : KoinTest {
+abstract class BaseScreenshotTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
@@ -84,11 +80,6 @@ abstract class BaseScreenshotTest(
     }
 
     open fun filename() = "snapshot/${this.javaClass.simpleName}/${testName.methodName}.png"
-
-    @After
-    fun teardown() {
-        stopKoin()
-    }
 
     @Composable
     open fun TestScaffold(content: @Composable () -> Unit) {

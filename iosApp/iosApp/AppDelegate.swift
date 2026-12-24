@@ -11,12 +11,12 @@ import ConfettiKit
 
 
 class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
+    let graph: IosGraph
     let appViewModel: AppViewModel
     
     override init() {
-        KoinKt.doInitKoin()
-
-        appViewModel = MainViewControllerKt.createAppViewModel()
+        graph = IosGraphKt.createIosGraph()
+        appViewModel = MainViewControllerKt.createAppViewModel(graph: graph)
     }
 
     func signIn() {

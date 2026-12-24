@@ -4,21 +4,19 @@ import android.app.AlarmManager
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import dev.johnoreilly.confetti.di.AndroidGraph
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.work.SessionAlarmReceiver
 import dev.johnoreilly.confetti.work.SessionAlarmManager
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
-import org.koin.core.context.GlobalContext
-import org.koin.core.context.GlobalContext.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -33,13 +31,8 @@ class SessionNotificationTest {
     @Before
     fun stopAppBackgroundWork() {
         shadowOf(Looper.getMainLooper()).idle()
-        val appScope = GlobalContext.get().get<CoroutineScope>()
+        val appScope = ApplicationProvider.getApplicationContext<Context>().graph<AndroidGraph>().appScope
         runBlocking { appScope.coroutineContext[Job]?.cancelAndJoin() }
-    }
-
-    @After
-    fun tearDown() {
-        stopKoin()
     }
 
     @Test

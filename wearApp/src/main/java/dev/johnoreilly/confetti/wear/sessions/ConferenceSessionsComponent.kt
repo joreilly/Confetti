@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.wear.sessions
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
@@ -10,8 +13,6 @@ import dev.johnoreilly.confetti.decompose.SessionsUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Duration.Companion.seconds
 
 interface ConferenceSessionsComponent {
@@ -27,22 +28,23 @@ interface ConferenceSessionsComponent {
     fun refresh() {}
 }
 
+@AssistedInject
 class ConferenceSessionsViewModel(
-    private val conference: String,
-    date: LocalDate,
-    private val user: User?,
-    private val onSessionSelected: (String) -> Unit,
-) : ViewModel(), ConferenceSessionsComponent, KoinComponent {
+    @Assisted private val conference: String,
+    @Assisted date: LocalDate,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (String) -> Unit,
+    val repository: ConfettiRepository,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+) : ViewModel(), ConferenceSessionsComponent {
 
     private val simpleComponent =
-        SessionsSimpleComponent(
+        sessionsFactory.create(
             coroutineScope = viewModelScope,
             conference = conference,
             user = user,
             date = date
         )
-
-    val repository: ConfettiRepository = get()
 
     override val canBookmark: Boolean = user != null
 
@@ -66,5 +68,15 @@ class ConferenceSessionsViewModel(
 
     override fun refresh() {
         simpleComponent.refresh(forceRefresh = true)
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            date: LocalDate,
+            user: User?,
+            onSessionSelected: (String) -> Unit,
+        ): ConferenceSessionsViewModel
     }
 }

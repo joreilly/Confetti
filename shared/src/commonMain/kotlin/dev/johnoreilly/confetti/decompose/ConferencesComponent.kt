@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,8 +19,6 @@ import dev.johnoreilly.confetti.decompose.ConferencesComponent.UiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 interface ConferencesComponent {
 
@@ -38,11 +39,12 @@ interface ConferencesComponent {
     }
 }
 
+@AssistedInject
 class ConferencesViewModel(
-    override val onBack: (() -> Unit)? = null,
-    private val onConferenceSelected: (conference: GetConferencesQuery.Conference) -> Unit,
-) : ViewModel(), ConferencesComponent, KoinComponent {
-    val repository: ConfettiRepository = get()
+    @Assisted override val onBack: (() -> Unit)?,
+    @Assisted private val onConferenceSelected: (conference: GetConferencesQuery.Conference) -> Unit,
+    val repository: ConfettiRepository,
+) : ViewModel(), ConferencesComponent {
 
     private var job: Job? = null
 
@@ -112,5 +114,13 @@ class ConferencesViewModel(
     private companion object {
         const val NETWORK_ATTEMPTS = 3
         const val RETRY_BASE_DELAY_MS = 1_000L
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            onBack: (() -> Unit)? = null,
+            onConferenceSelected: (conference: GetConferencesQuery.Conference) -> Unit,
+        ): ConferencesViewModel
     }
 }

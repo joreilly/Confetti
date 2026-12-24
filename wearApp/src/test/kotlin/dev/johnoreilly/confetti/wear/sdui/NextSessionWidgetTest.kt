@@ -21,7 +21,8 @@ import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.sdui.NextSessionWidgetGraph
+import dev.johnoreilly.confetti.wear.app.GraphTestApp
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
 import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
@@ -36,16 +37,12 @@ import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -54,26 +51,22 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The next-session widget over the bundled catalogs: each series' session design in the watch's
  * container (small and large), written into a Glance Wear document; a line of text when there is
- * nothing to show; and a tap that opens the session it drew. A plain Application: Koin holds only
- * what the widget asks for.
+ * nothing to show; and a tap that opens the session it drew. Its graph holds only what the widget
+ * asks for.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class)
+@Config(sdk = [35], application = GraphTestApp::class)
 class NextSessionWidgetTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val context: GraphTestApp = ApplicationProvider.getApplicationContext()
     private val now = LocalDateTime.parse("2023-04-13T14:10")
     private var next: NextSession = NextSession.Session("droidconlondon2025", sessionDetails, now)
 
-    @Before fun koin() {
-        startKoin {
-            modules(module {
-                single<LiveryStyling> { confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false) }
-                single<NextSessionSource> { NextSessionSource { next } }
-            })
+    @Before fun graph() {
+        context.graph = object : NextSessionWidgetGraph {
+            override val liveryStyling = confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false)
+            override val nextSession = NextSessionSource { next }
         }
     }
-
-    @After fun stop() = stopKoin()
 
     /** The widget, with what a test needs of it open: its plan, its taps, and why it fell back. */
     private class Widget : NextSessionWidget() {

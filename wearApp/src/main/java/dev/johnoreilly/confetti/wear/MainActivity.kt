@@ -1,5 +1,3 @@
-@file:OptIn(KoinInternalApi::class, KoinExperimentalAPI::class)
-
 package dev.johnoreilly.confetti.wear
 
 import android.content.Intent
@@ -17,26 +15,24 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.firebase.FirebaseApp
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
+import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.wear.di.WearGraph
 import dev.johnoreilly.confetti.wear.navigation.WearAppViewModel
 import dev.johnoreilly.confetti.wear.navigation.NavigationHelper.logNavigationEvent
 import dev.johnoreilly.confetti.wear.ui.ConfettiApp
-import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import kotlinx.coroutines.launch
-import org.koin.android.ext.android.inject
-import org.koin.core.context.GlobalContext
-import org.koin.androidx.compose.KoinAndroidContext
-import org.koin.core.annotation.KoinExperimentalAPI
-import org.koin.core.annotation.KoinInternalApi
 
 class MainActivity : ComponentActivity() {
+    private val graph: WearGraph by lazy { graph<WearGraph>() }
+
     internal val appComponent: WearAppViewModel by viewModels {
         viewModelFactory {
-            initializer { WearAppViewModel(createSavedStateHandle(), intent) }
+            initializer { graph.viewModels.app.create(createSavedStateHandle(), intent) }
         }
     }
-    private val analyticsLogger: AnalyticsLogger by inject()
+    private val analyticsLogger: AnalyticsLogger by lazy { graph.analyticsLogger }
 
-    val signInProcess: SignInProcess by inject()
+    val signInProcess: SignInProcess by lazy { graph.signInProcess }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -44,20 +40,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            KoinAndroidContext {
-                splashScreen.setKeepOnScreenCondition {
-                    appComponent.isWaitingOnThemeOrData
-                }
+            splashScreen.setKeepOnScreenCondition {
+                appComponent.isWaitingOnThemeOrData
+            }
 
-                ConfettiApp(
-                    component = appComponent,
-                    onSignIn = { lifecycleScope.launch { signInProcess.signIn(this@MainActivity) } },
-                    onSignOut = { lifecycleScope.launch { signInProcess.signOut() } },
-                )
+            ConfettiApp(
+                component = appComponent,
+                viewModels = graph.viewModels,
+                components = graph.components,
+                onSignIn = { lifecycleScope.launch { signInProcess.signIn(this@MainActivity) } },
+                onSignOut = { lifecycleScope.launch { signInProcess.signOut() } },
+            )
 
-                LaunchedEffect(Unit) {
-                    logNavigationEvents()
-                }
+            LaunchedEffect(Unit) {
+                logNavigationEvents()
             }
         }
     }
@@ -65,8 +61,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // Leaving the app: the schedule and bookmarks may have changed while it was open, so the
-        // widgets and complications redraw from what's now cached. (Koin may be gone in a test.)
-        GlobalContext.getOrNull()?.getOrNull<SurfaceUpdater>()?.updateAll()
+        // widgets and complications redraw from what's now cached.
+        graph.surfaceUpdater.updateAll()
     }
 
     override fun onNewIntent(intent: Intent) {

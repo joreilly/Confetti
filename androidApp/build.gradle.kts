@@ -10,6 +10,7 @@ plugins {
     id("com.google.firebase.crashlytics")
     id("io.github.takahirom.roborazzi")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     alias(libs.plugins.screenshot)
     // Design-catalog sticker sheet: discovers the @Preview functions in ComponentCatalog.kt /
     // AndroidScreenPreviews.kt and renders them for the published mobile catalog (see
@@ -172,7 +173,6 @@ dependencies {
     implementation(enforcedPlatform(libs.compose.bom))
     implementation(platform(libs.coil.bom))
     implementation(platform(libs.coil3.bom))
-    implementation(platform(libs.koin.bom))
 
     implementation(projects.common.car)
     implementation(projects.shared)
@@ -204,9 +204,6 @@ dependencies {
     implementation(libs.material3.core)
     implementation(libs.splash.screen)
 
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
-    implementation(libs.koin.compose)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.appfunctions)
     implementation(libs.mlkit.genai.agent)
@@ -249,7 +246,6 @@ dependencies {
     testCompileOnly(libs.livery.compose)
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.koin.test)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.rule)

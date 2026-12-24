@@ -3,8 +3,6 @@
 package dev.johnoreilly.confetti.di
 
 import com.apollographql.apollo.annotations.ApolloExperimental
-import com.apollographql.cache.normalized.FetchPolicy
-import com.apollographql.cache.normalized.api.NormalizedCacheFactory
 import com.apollographql.cache.normalized.memory.MemoryCacheFactory
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.StorageSettings
@@ -18,19 +16,33 @@ import dev.johnoreilly.confetti.dev.johnoreilly.confetti.work.SessionNotificatio
 import dev.johnoreilly.confetti.utils.DateService
 import dev.johnoreilly.confetti.utils.WasmDateService
 import dev.johnoreilly.confetti.work.NotificationSender
-import org.koin.core.module.dsl.bind
-import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.module
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 
-@OptIn(ExperimentalSettingsApi::class)
-actual fun platformModule() = module {
-    single<Authentication> { Authentication.Disabled }
-    single<FlowSettings> {  StorageSettings().makeObservable().toFlowSettings() }
-    singleOf(::WasmDateService) { bind<DateService>() }
-    single<NotificationSender> { SessionNotificationSender() }
-    single<ApplicationInfo> { ApplicationInfo(BuildKonfig.VERSION_NAME) }
+/** What Confetti needs from a browser: its settings and clock. */
+@BindingContainer
+object WasmJsBindings {
+    @Provides
+    fun authentication(): Authentication = Authentication.Disabled
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun flowSettings(): FlowSettings = StorageSettings().makeObservable().toFlowSettings()
+
+    @Provides
+    fun dateService(): DateService = WasmDateService()
+
+    @Provides
+    fun notificationSender(): NotificationSender = SessionNotificationSender()
+
+    @Provides
+    fun applicationInfo(): ApplicationInfo = ApplicationInfo(BuildKonfig.VERSION_NAME)
+
+    @Provides
+    fun cacheFactory(): ConferenceCacheFactory = ConferenceCacheFactory { _, _ ->
+        MemoryCacheFactory(10 * 1024 * 1024)
+    }
 }
 
-actual fun getNormalizedCacheFactory(conference: String, uid: String?): NormalizedCacheFactory {
-    return MemoryCacheFactory(10 * 1024 * 1024)
-}

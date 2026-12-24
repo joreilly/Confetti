@@ -41,7 +41,7 @@ struct iOSApp: App {
             }
         }
         .backgroundTask(.appRefresh("refreshData")) {
-            JobConferenceRefresh().refresh()
+            await appDelegate.graph.conferenceRefresh.refresh()
         }
     }
 }

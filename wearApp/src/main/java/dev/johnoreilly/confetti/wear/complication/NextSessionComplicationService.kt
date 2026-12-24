@@ -15,13 +15,14 @@ import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.google.android.horologist.tiles.complication.DataComplicationService
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.Authentication
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.toTimeZone
+import dev.johnoreilly.confetti.wear.di.WearGraph
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toLocalDateTime
-import org.koin.android.ext.android.inject
 import java.time.Instant
 import kotlin.time.ExperimentalTime
 import kotlin.time.toKotlinInstant
@@ -30,13 +31,13 @@ class NextSessionComplicationService :
     DataComplicationService<NextSessionComplicationData, NextSessionTemplate>() {
     override val renderer: NextSessionTemplate = NextSessionTemplate(this)
 
-    private val repository: ConfettiRepository by inject()
+    private val repository: ConfettiRepository by lazy { graph<WearGraph>().repository }
 
-    private val phoneSettingsSync: PhoneSettingsSync by inject()
+    private val phoneSettingsSync: PhoneSettingsSync by lazy { graph<WearGraph>().phoneSettingsSync }
 
-    private val authentication: Authentication by inject()
+    private val authentication: Authentication by lazy { graph<WearGraph>().authentication }
 
-    private val wearAppHelper: WearDataLayerAppHelper by inject()
+    private val wearAppHelper: WearDataLayerAppHelper by lazy { graph<WearGraph>().wearAppHelper }
 
     override fun onComplicationActivated(complicationInstanceId: Int, type: ComplicationType) {
         runBlocking {

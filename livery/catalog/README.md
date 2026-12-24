@@ -101,7 +101,7 @@ livery/contracts/   Contracts.kt: the contracts, typed (KMP: Android, iOS, JVM, 
         │
         ├── shared/ui/components  ConferenceComponents: what the screens draw a conference's
         │                     theme, header, session and speaker cards, section headers and promotions with
-        │                     (a context parameter). Koin binds NativeComponents; no Livery
+        │                     (a context parameter). Bound to NativeComponents; no Livery
         │                     types: shared doesn't depend on Livery
         └── livery/android/   (Android library, in every variant of the phone and Wear apps)
                               LiveryComponents: contract-typed slots with the native row as the
@@ -294,7 +294,7 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 | Surface | Status here |
 | --- | --- |
 | Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn unless Remote Config's `livery_enabled` turns it off (see below), then Confetti's own UI |
-| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
+| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation its graph binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
 | Launcher widget | Next bookmarked session on Android 16+ through `NextSessionProvider` for all three catalogs. Earlier versions show a rendered snapshot that opens the session on tap, with a link to Confetti if rendering fails. |
 | Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in every build, offered while Livery is on; otherwise the picker offers Confetti's own widgets (Now & Next, countdown, venue) |
 
@@ -378,10 +378,10 @@ ships it. The renders use the same files.
 as a context parameter (`context(components: ConferenceComponents)`) and call
 `components.SessionCard(…)`, `components.ConferenceHeader(…)`, `components.SpeakerCard(…)` and `components.Promo(…)`. The
 parameter is threaded from `App()` down, with no CompositionLocal: every platform's root calls
-`WithConferenceComponents { App(…) }`, which supplies the implementation Koin binds, and previews
-use `ComponentsPreview { … }`. Shared's Koin module binds `NativeComponents`; the phone app's
-Application adds `sduiModule`, whose later binding replaces it with `SduiComponents`. The interface has
-no Livery types, so:
+`WithConferenceComponents(graph) { App(…) }`, which supplies the implementation the app's dependency
+graph binds, and previews use `ComponentsPreview { … }`. Desktop and iOS bind `NativeComponents`
+(`NativeComponentsBindings`); the phone app's graph takes `SduiBindings`, which binds `SduiComponents`.
+The interface has no Livery types, so:
 
 - `NativeComponents` is Confetti's own composables, and what every other platform uses;
 - `LiveryComponents` draws the conference's designs, falling back to `NativeComponents`;

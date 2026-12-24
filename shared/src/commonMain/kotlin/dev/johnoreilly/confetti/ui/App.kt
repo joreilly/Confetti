@@ -66,27 +66,15 @@ import confetti.shared.generated.resources.speakers
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.hazeBlur
-import dev.johnoreilly.confetti.decompose.AccountViewModel
 import dev.johnoreilly.confetti.decompose.AppScreen
 import dev.johnoreilly.confetti.decompose.AppViewModel
-import dev.johnoreilly.confetti.decompose.BookmarksViewModel
-import dev.johnoreilly.confetti.decompose.ConferenceAgentViewModel
 import dev.johnoreilly.confetti.decompose.ConferenceNavigation
 import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
-import dev.johnoreilly.confetti.decompose.ConferencesViewModel
 import dev.johnoreilly.confetti.decompose.HomeComponent
 import dev.johnoreilly.confetti.decompose.HomeTab
-import dev.johnoreilly.confetti.decompose.HomeViewModel
-import dev.johnoreilly.confetti.decompose.OnboardingViewModel
-import dev.johnoreilly.confetti.decompose.SearchViewModel
-import dev.johnoreilly.confetti.decompose.SessionDetailsViewModel
-import dev.johnoreilly.confetti.decompose.SessionsViewModel
 import dev.johnoreilly.confetti.decompose.SettingsComponent
-import dev.johnoreilly.confetti.decompose.SettingsViewModel
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsViewModel
-import dev.johnoreilly.confetti.decompose.SpeakersViewModel
-import dev.johnoreilly.confetti.decompose.VenueViewModel
+import dev.johnoreilly.confetti.di.ViewModels
 import dev.johnoreilly.confetti.ui.account.AccountUI
 import dev.johnoreilly.confetti.ui.bookmarks.BookmarksUI
 import dev.johnoreilly.confetti.ui.component.LoadingView
@@ -106,6 +94,7 @@ import org.jetbrains.compose.resources.stringResource
 context(components: ConferenceComponents)
 fun App(
     viewModel: AppViewModel,
+    viewModels: ViewModels,
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {},
 ) {
@@ -121,7 +110,7 @@ fun App(
     }
 
     // The app's own, not the settings page's, so the page opens with the settings already read.
-    val settings = viewModel { SettingsViewModel() }
+    val settings = viewModel { viewModels.settings() }
     val navigation = viewModel.navigation
     AppNavDisplay(
         backStack = navigation.stack,
@@ -132,7 +121,7 @@ fun App(
 
             AppScreen.Onboarding -> OnboardingUI(
                 viewModel {
-                    OnboardingViewModel(
+                    viewModels.onboarding.create(
                         onSignInRequested = viewModel::signIn,
                         onFinished = viewModel::onOnboardingFinished,
                     )
@@ -141,7 +130,7 @@ fun App(
 
             is AppScreen.Conferences -> {
                 val conferences = viewModel {
-                    ConferencesViewModel(
+                    viewModels.conferences.create(
                         onBack = if (screen.isSwitching) navigation::back else null,
                         onConferenceSelected = viewModel::onConferenceSelected,
                     )
@@ -153,7 +142,7 @@ fun App(
             is AppScreen.Conference -> {
                 // Remembered: while another conference replaces this one, it stays as it was.
                 val pages = remember { navigation.conference } ?: return@AppNavDisplay
-                ConferenceView(screen, pages, viewModel, settings)
+                ConferenceView(screen, pages, viewModel, viewModels, settings)
             }
         }
     }
@@ -187,6 +176,7 @@ private fun ConferenceView(
     screen: AppScreen.Conference,
     navigation: ConferenceNavigation,
     app: AppViewModel,
+    viewModels: ViewModels,
     settings: SettingsComponent,
 ) {
     val conference = screen.conference
@@ -201,11 +191,11 @@ private fun ConferenceView(
             onBack = navigation::back,
         ) { page ->
             when (page) {
-                is ConferencePage.Home -> HomeView(conference, navigation, app)
+                is ConferencePage.Home -> HomeView(conference, navigation, app, viewModels)
 
                 is ConferencePage.Session -> SessionDetailsUI(
                     viewModel {
-                        SessionDetailsViewModel(
+                        viewModels.sessionDetails.create(
                             conference = conference,
                             sessionId = page.id,
                             user = app.user,
@@ -219,7 +209,7 @@ private fun ConferenceView(
 
                 is ConferencePage.Speaker -> SpeakerDetailsUI(
                     viewModel {
-                        SpeakerDetailsViewModel(
+                        viewModels.speakerDetails.create(
                             conference = conference,
                             speakerId = page.id,
                             user = app.user,
@@ -234,7 +224,7 @@ private fun ConferenceView(
 
                 ConferencePage.Assistant -> ConferenceAgentView(
                     component = viewModel {
-                        ConferenceAgentViewModel(
+                        viewModels.conferenceAgent.create(
                             conference = conference,
                             user = app.user,
                             onSessionSelected = openSession,
@@ -245,7 +235,7 @@ private fun ConferenceView(
                 )
 
                 ConferencePage.Venue -> VenueUI(
-                    component = viewModel { VenueViewModel(conference) },
+                    component = viewModel { viewModels.venue.create(conference) },
                     windowSizeClass = windowSizeClass,
                     topBarNavigationIcon = {
                         IconButton(onClick = navigation::back) {
@@ -256,7 +246,7 @@ private fun ConferenceView(
 
                 ConferencePage.Search -> SearchUI(
                     component = viewModel {
-                        SearchViewModel(
+                        viewModels.search.create(
                             conference = conference,
                             user = app.user,
                             onSessionSelected = openSession,
@@ -275,9 +265,14 @@ private fun ConferenceView(
 
 @Composable
 context(components: ConferenceComponents)
-private fun HomeView(conference: String, navigation: ConferenceNavigation, app: AppViewModel) {
+private fun HomeView(
+    conference: String,
+    navigation: ConferenceNavigation,
+    app: AppViewModel,
+    viewModels: ViewModels,
+) {
     val component = viewModel {
-        HomeViewModel(
+        viewModels.home.create(
             conference = conference,
             user = app.user,
             onShowAgent = { navigation.open(ConferencePage.Assistant) },
@@ -352,7 +347,7 @@ private fun HomeView(conference: String, navigation: ConferenceNavigation, app: 
                                 HomeTab.Sessions ->
                                     SessionsUI(
                                         component = viewModel {
-                                            SessionsViewModel(
+                                            viewModels.sessions.create(
                                                 conference = conference,
                                                 user = app.user,
                                                 onSessionSelected = openSession,
@@ -370,7 +365,7 @@ private fun HomeView(conference: String, navigation: ConferenceNavigation, app: 
                                 HomeTab.Speakers ->
                                     SpeakersUI(
                                         component = viewModel {
-                                            SpeakersViewModel(conference = conference, onSpeakerSelected = openSpeaker)
+                                            viewModels.speakers.create(conference = conference, onSpeakerSelected = openSpeaker)
                                         },
                                         windowSizeClass = windowSizeClass,
                                         topBarNavigationIcon = topBarNavigationIcon,
@@ -380,7 +375,7 @@ private fun HomeView(conference: String, navigation: ConferenceNavigation, app: 
                                 HomeTab.Bookmarks ->
                                     BookmarksUI(
                                         component = viewModel {
-                                            BookmarksViewModel(
+                                            viewModels.bookmarks.create(
                                                 conference = conference,
                                                 user = app.user,
                                                 onSessionSelected = openSession,
@@ -395,7 +390,7 @@ private fun HomeView(conference: String, navigation: ConferenceNavigation, app: 
                                 HomeTab.Account ->
                                     AccountUI(
                                         component = viewModel {
-                                            AccountViewModel(
+                                            viewModels.account.create(
                                                 conference = conference,
                                                 user = app.user,
                                                 onVenueSelected = { navigation.open(ConferencePage.Venue) },

@@ -3,10 +3,10 @@
 package dev.johnoreilly.confetti.wear
 
 import android.app.Application
-import android.content.Context
 import android.content.pm.PackageManager
 import androidx.wear.phone.interactions.notifications.BridgingConfig
 import androidx.wear.phone.interactions.notifications.BridgingManager
+import androidx.work.Configuration
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
@@ -18,25 +18,21 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.BuildConfig
-import dev.johnoreilly.confetti.ConfettiRepository
-import dev.johnoreilly.confetti.di.initKoin
-import dev.johnoreilly.confetti.wear.sdui.wearSduiModule
-import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
-import dev.johnoreilly.confetti.wear.di.appModule
+import dev.johnoreilly.confetti.di.GraphOwner
+import dev.johnoreilly.confetti.wear.di.WearAppGraph
+import dev.johnoreilly.confetti.wear.di.WearGraph
 import dev.johnoreilly.confetti.work.setupDailyRefresh
-import okhttp3.Call
-import org.koin.android.ext.android.get
-import org.koin.android.ext.koin.androidContext
-import org.koin.android.ext.koin.androidLogger
-import org.koin.androidx.workmanager.koin.workManagerFactory
-import org.koin.core.context.GlobalContext
-import org.koin.core.module.Module
-import org.koin.dsl.KoinAppDeclaration
+import dev.zacsweers.metro.createGraphFactory
 import java.net.URL
 
-class ConfettiApplication : Application(), ImageLoaderFactory {
+class ConfettiApplication : Application(), GraphOwner, Configuration.Provider, ImageLoaderFactory {
 
-    override fun newImageLoader(): ImageLoader = get()
+    override val graph: WearGraph by lazy { createGraphFactory<WearAppGraph.Factory>().create(this) }
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(graph.workerFactory).build()
+
+    override fun newImageLoader(): ImageLoader = graph.imageLoader
 
     override fun onCreate() {
         super.onCreate()
@@ -60,14 +56,7 @@ class ConfettiApplication : Application(), ImageLoaderFactory {
             }
         }
 
-        val androidContext = this@ConfettiApplication
-        if (GlobalContext.getOrNull() == null) {
-            initWearApp(androidContext, extraModules = listOf(wearSduiModule)) {
-                workManagerFactory()
-            }
-        }
-
-        val callFactory = get<Call.Factory>()
+        val callFactory = graph.callFactory
         try {
             URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
                 val requestType = if (request.url.pathSegments.contains("firelog")) {
@@ -85,24 +74,9 @@ class ConfettiApplication : Application(), ImageLoaderFactory {
             // but Robolectric (tests, a preview render per activity) creates it again in one JVM.
         }
 
-        setupDailyRefresh(get())
+        setupDailyRefresh(graph.workManager)
 
         // The widgets and complications follow the selected conference.
-        get<ConfettiRepository>().addConferenceListener { _, _ -> get<SurfaceUpdater>().updateAll() }
-    }
-
-    companion object {
-        fun initWearApp(
-            androidContext: Context,
-            extraModules: List<Module> = listOf(),
-            extraDeclaration: KoinAppDeclaration = {}
-        ) {
-            initKoin {
-                androidLogger()
-                androidContext(androidContext)
-                modules(appModule, *extraModules.toTypedArray())
-                extraDeclaration()
-            }
-        }
+        graph.repository.addConferenceListener { _, _ -> graph.surfaceUpdater.updateAll() }
     }
 }

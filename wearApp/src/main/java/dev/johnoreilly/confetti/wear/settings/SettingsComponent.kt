@@ -6,6 +6,9 @@ import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import dev.johnoreilly.confetti.work.WorkManagerConferenceRefresh
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +17,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface SettingsComponent {
     val uiState: StateFlow<SettingsUiState>
@@ -28,18 +29,18 @@ interface SettingsComponent {
     fun updatePreferences(wearPreferences: WearPreferences)
 }
 
+@AssistedInject
 class SettingsViewModel(
-    val onNavigateToConferences: () -> Unit,
-    private val onSignOut: () -> Unit,
-    private val onSignIn: () -> Unit,
-) : ViewModel(), SettingsComponent, KoinComponent {
-    private val appSettings: AppSettings by inject()
-    private val phoneSettingsSync: PhoneSettingsSync by inject()
-    private val workManagerConferenceRefresh: WorkManagerConferenceRefresh by inject()
-    private val wearPreferencesStore: WearPreferencesStore by inject()
-    private val authentication: Authentication by inject()
-    private val phoneRequests: PhoneRequests by inject()
-
+    @Assisted val onNavigateToConferences: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    private val appSettings: AppSettings,
+    private val phoneSettingsSync: PhoneSettingsSync,
+    private val workManagerConferenceRefresh: WorkManagerConferenceRefresh,
+    private val wearPreferencesStore: WearPreferencesStore,
+    private val authentication: Authentication,
+    private val phoneRequests: PhoneRequests,
+) : ViewModel(), SettingsComponent {
 
     override val uiState: StateFlow<SettingsUiState> =
         combine(
@@ -97,5 +98,14 @@ class SettingsViewModel(
                 wearPreferences
             }
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            onNavigateToConferences: () -> Unit,
+            onSignOut: () -> Unit,
+            onSignIn: () -> Unit,
+        ): SettingsViewModel
     }
 }

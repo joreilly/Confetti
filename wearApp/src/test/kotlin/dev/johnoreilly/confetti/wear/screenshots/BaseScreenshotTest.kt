@@ -35,20 +35,18 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.ThresholdValidator
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.johnoreilly.confetti.preview.JohnUrl
-import dev.johnoreilly.confetti.wear.app.KoinTestApp
+import dev.johnoreilly.confetti.wear.app.WearTestApp
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.MartinUrl
 import dev.johnoreilly.confetti.wear.ui.ConfettiTheme
 import dev.johnoreilly.confetti.wear.ui.toColor
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
-import org.junit.After
 import org.junit.Assume
 import org.junit.Before
 import org.junit.Rule
 import org.junit.rules.TestName
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -57,7 +55,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
-    application = KoinTestApp::class,
+    application = WearTestApp::class,
     sdk = [34],
     qualifiers = RobolectricDeviceQualifiers.WearOSLargeRound
 )
@@ -150,11 +148,6 @@ abstract class BaseScreenshotTest {
             WearDevice.GenericLargeRound,
             WearDevice.GooglePixelWatchLargeFont,
         )
-    }
-
-    @After
-    fun teardown() {
-        stopKoin()
     }
 
     open fun SemanticsNodeInteraction.scrollToBottom() {

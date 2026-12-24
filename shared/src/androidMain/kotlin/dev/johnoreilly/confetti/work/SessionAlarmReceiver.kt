@@ -6,26 +6,18 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import com.apollographql.cache.normalized.FetchPolicy
-import dev.johnoreilly.confetti.AppSettings
-import dev.johnoreilly.confetti.ConfettiRepository
-import dev.johnoreilly.confetti.auth.Authentication
+import dev.johnoreilly.confetti.di.AndroidGraph
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.notifications.SessionNotificationBuilder
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import kotlin.random.Random
 
 /**
  * BroadcastReceiver triggered by AlarmManager.
  * Show notification for upcoming bookmarked session.
  */
-class SessionAlarmReceiver : BroadcastReceiver(), KoinComponent {
-    private val repository: ConfettiRepository by inject()
-    private val authentication: Authentication by inject()
-    private val appSettings: AppSettings by inject()
-    private val appScope: CoroutineScope by inject()
+class SessionAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent == null) return
@@ -44,19 +36,20 @@ class SessionAlarmReceiver : BroadcastReceiver(), KoinComponent {
             return
         }
 
+        val graph = context.graph<AndroidGraph>()
         val pendingResult = goAsync()
-        appScope.launch {
-            if (!appSettings.notificationsEnabledFlow.first()) {
+        graph.appScope.launch {
+            if (!graph.appSettings.notificationsEnabledFlow.first()) {
                 Log.d("SessionAlarmReceiver", "App notifications setting is disabled. Skipping.")
                 return@launch
             }
 
-            val user = authentication.currentUser.value ?: run {
+            val user = graph.authentication.currentUser.value ?: run {
                 Log.d("SessionAlarmReceiver", "No signed-in user. Skipping.")
                 return@launch
             }
 
-            val bookmarks = repository.bookmarks(
+            val bookmarks = graph.repository.bookmarks(
                 conference = conferenceId,
                 uid = user.uid,
                 tokenProvider = user,

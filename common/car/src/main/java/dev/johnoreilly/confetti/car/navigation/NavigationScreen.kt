@@ -23,8 +23,8 @@ import androidx.car.app.model.PlaceMarker
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.content.ContextCompat
+import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.decompose.ConferencesVenueComponent
-import dev.johnoreilly.confetti.decompose.ConferencesVenueViewModel
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetVenueQuery
 import dev.johnoreilly.confetti.car.R
@@ -34,6 +34,7 @@ import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.utils.METERS_TO_KMS
 import dev.johnoreilly.confetti.car.utils.invalidateOn
 import dev.johnoreilly.confetti.car.utils.screenViewModel
+import dev.johnoreilly.confetti.di.graph
 import kotlin.math.roundToInt
 
 class NavigationScreen(
@@ -44,7 +45,7 @@ class NavigationScreen(
 
     private val component: ConferencesVenueComponent =
         screenViewModel {
-            ConferencesVenueViewModel(
+            carContext.graph<CarGraph>().viewModels.conferencesVenue.create(
                 onConferenceSelected = { id -> screenManager.push(SessionsScreen(carContext, id)) },
             )
         }

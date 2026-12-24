@@ -1,7 +1,6 @@
 package dev.johnoreilly.confetti.wear.widget
 
 import android.app.Application
-import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.glance.wear.GlanceWearWidget
@@ -17,13 +16,15 @@ import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.data.SmallImageComplicationData
 import androidx.wear.watchface.complications.data.SmallImageType
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
+import dev.johnoreilly.confetti.wear.app.GraphTestApp
 import dev.johnoreilly.confetti.wear.complication.CountdownComplicationService
 import dev.johnoreilly.confetti.wear.complication.NowNextComplicationService
 import dev.johnoreilly.confetti.wear.complication.Previews
 import dev.johnoreilly.confetti.wear.complication.VenueComplicationService
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.wear.di.ComplicationGraph
+import dev.johnoreilly.confetti.wear.di.ConferenceWidgetGraph
 import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import okhttp3.OkHttpClient
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextSmallWidget
@@ -32,16 +33,12 @@ import dev.johnoreilly.confetti.wear.sdui.widget.LiveryCountdownWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueSmallWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueLargeWidget
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -53,28 +50,22 @@ import org.robolectric.annotation.Config
  * Application with local catalogs and a test photo loader.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class)
+@Config(sdk = [35], application = GraphTestApp::class)
 class WidgetsTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val context: GraphTestApp = ApplicationProvider.getApplicationContext()
     private var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
     private var photos: SpeakerPhotos = SpeakerPhotos.None
 
-    @Before fun koin() {
-        startKoin {
-            modules(
-                module {
-                    single<LiveryStyling> {
-                        confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false,
-                            appImages = speakerPhotoImages(context, get()))
-                    }
-                    single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } }
-                    single<SpeakerPhotos> { SpeakerPhotos { context, urls -> photos.load(context, urls) } }
-                }
+    @Before fun graph() {
+        context.graph = object : ConferenceWidgetGraph, ComplicationGraph {
+            override val speakerPhotos = SpeakerPhotos { context, urls -> photos.load(context, urls) }
+            override val liveryStyling = confettiLiveryStyling(
+                context, liveryHttpClient(OkHttpClient()), refresh = false,
+                appImages = speakerPhotoImages(context, speakerPhotos),
             )
+            override val conferenceSnapshots = ConferenceSnapshotSource { result }
         }
     }
-
-    @After fun stop() = stopKoin()
 
     // The Pixel host's frames, as the watch reports them.
     private fun params(small: Boolean, instance: Int = 1) = WearWidgetParams(

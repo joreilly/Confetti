@@ -7,23 +7,23 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
-import dev.johnoreilly.confetti.decompose.ConferencesViewModel
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.ui.MoreScreen
 import dev.johnoreilly.confetti.car.utils.invalidateOn
 import dev.johnoreilly.confetti.car.utils.screenViewModel
-import org.koin.core.component.KoinComponent
+import dev.johnoreilly.confetti.di.graph
 
 class ConferencesScreen(
     carContext: CarContext,
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
     private val component: ConferencesComponent =
         screenViewModel {
-            ConferencesViewModel(
+            carContext.graph<CarGraph>().viewModels.conferences.create(
                 onConferenceSelected = { conference -> screenManager.push(MoreScreen(carContext, conference)) },
             )
         }

@@ -19,7 +19,8 @@ import kotlinx.coroutines.CancellationException
  * "update your watch" prompt stay text, which the oldest renderer can draw.
  */
 abstract class StyledWearWidget : LiveryWearWidget() {
-    protected abstract val styling: LiveryStyling
+    /** The catalogs this widget draws from. */
+    protected abstract fun styling(context: Context): LiveryStyling
 
     /** Whether [slot]'s single-line labels are drawn as images too, to fit their ellipsis. */
     protected open fun fitSingleLine(slot: WearWidgetSlot): Boolean = false
@@ -30,7 +31,7 @@ abstract class StyledWearWidget : LiveryWearWidget() {
         if (!fit && template.assets.none { it.font != null }) return null
         // From the template, not from what this widget last planned: one service can be drawing a
         // preview and a placed widget at once.
-        val catalog = styling.catalogs[template.design?.tags?.get(ConferenceSeries.TAG)] ?: return null
+        val catalog = styling(context).catalogs[template.design?.tags?.get(ConferenceSeries.TAG)] ?: return null
         val loader = try {
             catalog.resources.typefaces(template)
         } catch (e: CancellationException) {

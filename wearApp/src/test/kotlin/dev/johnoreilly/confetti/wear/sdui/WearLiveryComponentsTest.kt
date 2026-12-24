@@ -45,8 +45,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The Wear sdui build's components over the bundled catalogs: each conference's Wear variants
  * (`device=wear`, drawn with Wear's Remote Material 3) on the watch, never its phone designs, and
- * Confetti's own composables where a series has none. A plain Application: Koin and Firebase are
- * the app's, not what's under test.
+ * Confetti's own composables where a series has none. A plain Application: the graph and Firebase
+ * are the app's, not what's under test.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)

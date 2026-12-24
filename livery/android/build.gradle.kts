@@ -4,6 +4,7 @@
 plugins {
     id("com.android.library")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     // Livery's catalog builder, for its BuildLiveryCatalog task type only: the plugin itself bundles
     // one catalog, and Confetti bundles one per series (below).
     alias(libs.plugins.livery.catalog) apply false

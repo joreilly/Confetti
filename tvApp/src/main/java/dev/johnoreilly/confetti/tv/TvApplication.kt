@@ -1,17 +1,9 @@
 package dev.johnoreilly.confetti.tv
 
 import android.app.Application
-import dev.johnoreilly.confetti.di.initKoin
-import dev.johnoreilly.confetti.tv.livery.tvSduiModule
-import org.koin.android.ext.koin.androidContext
+import dev.johnoreilly.confetti.di.GraphOwner
+import dev.zacsweers.metro.createGraphFactory
 
-class TvApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        // The shared module's common + Android modules are enough: the TV app only reads
-        // conference data (no sign-in, bookmarks, notifications or Wear sync).
-        initKoin {
-            androidContext(this@TvApplication)
-        }
-    }
+class TvApplication : Application(), GraphOwner {
+    override val graph: TvGraph by lazy { createGraphFactory<TvGraph.Factory>().create(this) }
 }

@@ -1,48 +1,54 @@
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
+import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.PromptConferenceAssistant
+import dev.johnoreilly.confetti.di.AppGraph
+import dev.johnoreilly.confetti.di.WasmJsBindings
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apollographql.apollo.ApolloClient
-import dev.johnoreilly.confetti.decompose.AppViewModel
-import dev.johnoreilly.confetti.di.initKoin
 import dev.johnoreilly.confetti.ui.App
-import org.koin.dsl.module
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.createGraph
 
+/** The web app's dependency graph. */
+@DependencyGraph(AppScope::class, bindingContainers = [WasmJsBindings::class])
+interface WebGraph : AppGraph {
+    @Provides
+    fun apolloClientBuilder(): ApolloClient.Builder =
+        ApolloClient.Builder().serverUrl("https://confetti-app.dev/graphql")
 
-private fun mainModule() = module {
-    factory {
-        ApolloClient.Builder()
-            .serverUrl("https://confetti-app.dev/graphql")
-    }
     // Hidden where the browser has no model of its own (HomeComponent.isAgentEnabled).
-    single<ConferenceAssistant> {
-        PromptConferenceAssistant(
-            model = ChromeModel(),
-            description = "Hi, I'm a conference assistant. Ask me about sessions, speakers and topics at this " +
-                "conference. I run on your computer with Chrome's built-in model, so I can be wrong: check the cards.",
-            repository = get(),
-        )
-    }
-    single<ConferenceComponents> { A2uiChatComponents() }
-}
+    @Provides
+    @SingleIn(AppScope::class)
+    fun conferenceAssistant(repository: ConfettiRepository): ConferenceAssistant? = PromptConferenceAssistant(
+        model = ChromeModel(),
+        description = "Hi, I'm a conference assistant. Ask me about sessions, speakers and topics at this " +
+            "conference. I run on your computer with Chrome's built-in model, so I can be wrong: check the cards.",
+        repository = repository,
+    )
 
-val koin = initKoin {
-    modules(mainModule())
-}.koin
+    @Provides
+    @SingleIn(AppScope::class)
+    fun conferenceComponents(): ConferenceComponents = A2uiChatComponents()
+}
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
+    val graph = createGraph<WebGraph>()
     ComposeViewport(content = {
-        val viewModel = viewModel { AppViewModel(initialRoute = BrowserAddress.current()) }
+        val viewModel = viewModel { graph.viewModels.app.create(initialRoute = BrowserAddress.current()) }
         LaunchedEffect(viewModel) { BrowserAddress(viewModel).keepInStep() }
 
         MaterialTheme {
-            WithConferenceComponents { App(viewModel) }
+            WithConferenceComponents(graph) { App(viewModel, graph.viewModels) }
         }
     })
 }

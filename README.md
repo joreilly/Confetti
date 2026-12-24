@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 149 preview(s) across 5 module(s) · 0 error(s) · 0 warning(s) · 11 info._
+_Auto-generated from `compose-preview/a11y/pr`. 151 preview(s) across 5 module(s) · 0 error(s) · 4 warning(s) · 0 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -10,7 +10,9 @@ Browse inline; image URLs are pinned to the commit SHA on the baseline branch so
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryDroidconPreview_droidcon-dea0f94d.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
 
 ### `LiveryKotlinConfPreview`
 
@@ -28,19 +30,25 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionConfettiPreview_Confetti-fdd0689e.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
 
 ### `LiverySessionDevFestPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionDevFestPreview_DevFest-c825bcb1.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
 
 ### `LiverySessionDroidconPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiverySessionDroidconPreview_droidcon-b5904ffe.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
 
 ### `LiverySessionFourSpeakersPreview`
 
@@ -150,9 +158,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/HazeBottomNavigationPreview_Dark-98edf98e.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "A session card scrolling behind the navigation bar" is identical to that of 5 other item(s). |
+_No findings._
 
 ### `KotlinConfLauncherPreview`
 
@@ -546,9 +552,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "NEXT · in 40 min" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `HallwayLiveryTwoRoomsPreview` · `spec:width=960dp,height=540dp,dpi=320`
 
@@ -560,9 +564,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/tvApp/HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "NEXT · in 40 min" is identical to that of 1 other item(s). |
+_No findings._
 
 ## wearApp
 
@@ -594,9 +596,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/BookmarksPreviewLoading_Devices_Large_Round-192fee01.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.view.View  desc="Loading…" | This non-clickable item's speakable text: "Loading…" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `BookmarksPreviewLong` · `wearos_large_round`
 
@@ -608,9 +608,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/ColorSchemeSpecimenPreview-8deffbd5.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "Aa" is identical to that of 5 other item(s). |
+_No findings._
 
 ### `Color_0x000080`
 
@@ -622,9 +620,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x000080Swatches-415a9eab.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "onSurfaceVariant / surface" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `Color_0x008000`
 
@@ -636,9 +632,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x008000Swatches-97db5913.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "onSurfaceVariant / surface" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `Color_0x800000`
 
@@ -650,9 +644,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x800000Swatches-9a9417b9.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "onSurfaceVariant / surface" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `ConferenceHomeScreen` · `wearos_large_round`
 
@@ -681,6 +673,12 @@ _No findings._
 ### `ConferencesViewErrorPreview` · `wearos_large_round`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/ConferencesViewErrorPreview_Devices_Large_Round-ece8b9a2.a11y.png" width="400" />
+
+_No findings._
+
+### `ConferencesViewLoadingPreview` · `wearos_large_round`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/ConferencesViewLoadingPreview_Devices_Large_Round-803a87e0.a11y.png" width="400" />
 
 _No findings._
 
@@ -718,9 +716,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/DefaultsSwatches-11a5af85.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "onSurfaceVariant / surface" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `HomeListViewAndroidMakers` · `wearos_large_round`
 
@@ -774,9 +770,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/NotSetSwatches-dc75f430.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "onSurfaceVariant / surface" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `NowNextLargePreview`
 
@@ -838,6 +832,12 @@ _No findings._
 
 _No findings._
 
+### `SessionListViewLoadingPreview` · `wearos_large_round`
+
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/SessionListViewLoadingPreview_Devices_Large_Round-4782d979.a11y.png" width="400" />
+
+_No findings._
+
 ### `SessionListViewLongPreview` · `wearos_large_round`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/dev.johnoreilly.confetti.wear.sessions.SessionsScreenKt.SessionListViewLongPreview_Devices - Large Round.a11y.png" width="400" />
@@ -890,9 +890,7 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/ThemeFoundationConfettiPreview-dedc23f5.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "Confetti" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `ThemeFoundationDevFestPreview`
 

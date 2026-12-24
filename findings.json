@@ -157,15 +157,7 @@
     {
       "annotatedBasename": "HazeBottomNavigationPreview_Dark-98edf98e.a11y.png",
       "cleanBasename": "HazeBottomNavigationPreview_Dark-98edf98e.png",
-      "findings": [
-        {
-          "boundsInScreen": "84,297,994,423",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"A session card scrolling behind the navigation bar\" is identical to that of 5 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "HazeBottomNavigationPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.HazeBottomNavigationPreview_Dark",
@@ -385,7 +377,15 @@
     {
       "annotatedBasename": "LiveryDroidconPreview_droidcon-dea0f94d.a11y.png",
       "cleanBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "48,296,417,397",
+          "level": "WARNING",
+          "message": "This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiveryDroidconPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryDroidconPreview_droidcon",
@@ -418,7 +418,15 @@
     {
       "annotatedBasename": "LiverySessionConfettiPreview_Confetti-fdd0689e.a11y.png",
       "cleanBasename": "LiverySessionConfettiPreview_Confetti-fdd0689e.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "42,190,342,291",
+          "level": "WARNING",
+          "message": "This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiverySessionConfettiPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionConfettiPreview_Confetti",
@@ -429,7 +437,15 @@
     {
       "annotatedBasename": "LiverySessionDevFestPreview_DevFest-c825bcb1.a11y.png",
       "cleanBasename": "LiverySessionDevFestPreview_DevFest-c825bcb1.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "42,188,342,289",
+          "level": "WARNING",
+          "message": "This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiverySessionDevFestPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDevFestPreview_DevFest",
@@ -440,7 +456,15 @@
     {
       "annotatedBasename": "LiverySessionDroidconPreview_droidcon-b5904ffe.a11y.png",
       "cleanBasename": "LiverySessionDroidconPreview_droidcon-b5904ffe.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "48,296,417,397",
+          "level": "WARNING",
+          "message": "This item's height is 38dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiverySessionDroidconPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDroidconPreview_droidcon",
@@ -979,15 +1003,7 @@
     {
       "annotatedBasename": "HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.a11y.png",
       "cleanBasename": "HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.png",
-      "findings": [
-        {
-          "boundsInScreen": "718,921,931,954",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"NEXT \u00b7 in 40 min\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "HallwayLiveryKotlinConfPreview",
       "module": "tvApp",
       "previewId": "dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryKotlinConfPreview_width=960dp,height=540dp,dpi=320",
@@ -1009,15 +1025,7 @@
     {
       "annotatedBasename": "HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.a11y.png",
       "cleanBasename": "HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png",
-      "findings": [
-        {
-          "boundsInScreen": "718,921,931,954",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"NEXT \u00b7 in 40 min\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "HallwayNativePreview",
       "module": "tvApp",
       "previewId": "dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320",
@@ -1072,15 +1080,7 @@
     {
       "annotatedBasename": "BookmarksPreviewLoading_Devices_Large_Round-192fee01.a11y.png",
       "cleanBasename": "BookmarksPreviewLoading_Devices_Large_Round-192fee01.png",
-      "findings": [
-        {
-          "boundsInScreen": "24,161,430,321",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Loading\u2026\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.view.View  desc=\"Loading\u2026\""
-        }
-      ],
+      "findings": [],
       "functionName": "BookmarksPreviewLoading",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.bookmarks.BookmarksScreenKt.BookmarksPreviewLoading_Devices - Large Round",
@@ -1102,15 +1102,7 @@
     {
       "annotatedBasename": "ColorSchemeSpecimenPreview-8deffbd5.a11y.png",
       "cleanBasename": "ColorSchemeSpecimenPreview-8deffbd5.png",
-      "findings": [
-        {
-          "boundsInScreen": "87,89,140,137",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Aa\" is identical to that of 5 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "ColorSchemeSpecimenPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ComponentCatalogKt.ColorSchemeSpecimenPreview",
@@ -1132,15 +1124,7 @@
     {
       "annotatedBasename": "Color_0x000080Swatches-415a9eab.a11y.png",
       "cleanBasename": "Color_0x000080Swatches-415a9eab.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,236,432,276",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"onSurfaceVariant / surface\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "Color_0x000080Swatches",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ThemeSwatchesKt.Color_0x000080Swatches",
@@ -1162,15 +1146,7 @@
     {
       "annotatedBasename": "Color_0x008000Swatches-97db5913.a11y.png",
       "cleanBasename": "Color_0x008000Swatches-97db5913.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,236,432,276",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"onSurfaceVariant / surface\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "Color_0x008000Swatches",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ThemeSwatchesKt.Color_0x008000Swatches",
@@ -1192,15 +1168,7 @@
     {
       "annotatedBasename": "Color_0x800000Swatches-9a9417b9.a11y.png",
       "cleanBasename": "Color_0x800000Swatches-9a9417b9.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,236,432,276",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"onSurfaceVariant / surface\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "Color_0x800000Swatches",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ThemeSwatchesKt.Color_0x800000Swatches",
@@ -1264,6 +1232,17 @@
       "variant": "wearos_large_round"
     },
     {
+      "annotatedBasename": "ConferencesViewLoadingPreview_Devices_Large_Round-803a87e0.a11y.png",
+      "cleanBasename": "ConferencesViewLoadingPreview_Devices_Large_Round-803a87e0.png",
+      "findings": [],
+      "functionName": "ConferencesViewLoadingPreview",
+      "module": "wearApp",
+      "previewId": "dev.johnoreilly.confetti.wear.conferences.ConferencesViewKt.ConferencesViewLoadingPreview_Devices - Large Round",
+      "rendersDir": "wearApp",
+      "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/conferences/ConferencesView.kt",
+      "variant": "wearos_large_round"
+    },
+    {
       "annotatedBasename": "dev.johnoreilly.confetti.wear.conferences.ConferencesViewKt.ConferencesViewLongPreview_Devices - Large Round.a11y.png",
       "cleanBasename": "",
       "findings": [],
@@ -1321,15 +1300,7 @@
     {
       "annotatedBasename": "DefaultsSwatches-11a5af85.a11y.png",
       "cleanBasename": "DefaultsSwatches-11a5af85.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,236,432,276",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"onSurfaceVariant / surface\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "DefaultsSwatches",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ThemeSwatchesKt.DefaultsSwatches",
@@ -1428,15 +1399,7 @@
     {
       "annotatedBasename": "NotSetSwatches-dc75f430.a11y.png",
       "cleanBasename": "NotSetSwatches-dc75f430.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,236,432,276",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"onSurfaceVariant / surface\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "NotSetSwatches",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ThemeSwatchesKt.NotSetSwatches",
@@ -1555,6 +1518,17 @@
       "variant": "wearos_large_round"
     },
     {
+      "annotatedBasename": "SessionListViewLoadingPreview_Devices_Large_Round-4782d979.a11y.png",
+      "cleanBasename": "SessionListViewLoadingPreview_Devices_Large_Round-4782d979.png",
+      "findings": [],
+      "functionName": "SessionListViewLoadingPreview",
+      "module": "wearApp",
+      "previewId": "dev.johnoreilly.confetti.wear.sessions.SessionsScreenKt.SessionListViewLoadingPreview_Devices - Large Round",
+      "rendersDir": "wearApp",
+      "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/sessions/SessionsScreen.kt",
+      "variant": "wearos_large_round"
+    },
+    {
       "annotatedBasename": "dev.johnoreilly.confetti.wear.sessions.SessionsScreenKt.SessionListViewLongPreview_Devices - Large Round.a11y.png",
       "cleanBasename": "",
       "findings": [],
@@ -1645,15 +1619,7 @@
     {
       "annotatedBasename": "ThemeFoundationConfettiPreview-dedc23f5.a11y.png",
       "cleanBasename": "ThemeFoundationConfettiPreview-dedc23f5.png",
-      "findings": [
-        {
-          "boundsInScreen": "32,32,187,81",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Confetti\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "ThemeFoundationConfettiPreview",
       "module": "wearApp",
       "previewId": "dev.johnoreilly.confetti.wear.ui.ThemeFoundationPreviewsKt.ThemeFoundationConfettiPreview",

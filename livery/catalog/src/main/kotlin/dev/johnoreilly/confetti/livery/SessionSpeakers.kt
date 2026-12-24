@@ -36,7 +36,7 @@ internal fun sessionInApp(heightDp: Int, content: @Composable () -> Unit): List<
 )
 
 /** How much taller the buttons are than the names, with room for the longest title and names, which wrap. */
-private const val PHOTOS_EXTRA_DP = 150
+private const val PHOTOS_EXTRA_DP = 160
 
 /** One or two speakers are named on a button each. */
 private const val NAMED = 2
@@ -66,19 +66,20 @@ internal fun SessionSpeakers(
     val many = count.isGreaterThan(NAMED.ri)
     @Composable fun open(i: Int) = emit(C.openSpeaker, listText(C.speakerList, i, C.speakerId))
     val stacked = input(C.speakers).length.isGreaterThan(pairChars.ri)
-    @Composable fun named(i: Int) = SpeakerButton(
-        look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i]), open(i), photoDp = 28,
+    @Composable fun named(i: Int, photoDp: Int) = SpeakerButton(
+        look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i]), open(i), photoDp = photoDp,
         modifier = RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf()),
     )
     RemoteColumn(modifier.padding(top = 4.rdp)) {
         RemoteRow(
             RemoteModifier.visibility((many or stacked).select(GONE.ri, VISIBLE.ri)),
             horizontalArrangement = RemoteArrangement.spacedBy(6.rdp),
-        ) { for (i in 0 until NAMED) named(i) }
+        ) { for (i in 0 until NAMED) named(i, photoDp = 28) }
+        // 40dp buttons 8dp apart, so each has a 48dp touch target that doesn't overlap the other's.
         RemoteColumn(
             RemoteModifier.visibility(many.select(GONE.ri, stacked.visibleIf())),
-            verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
-        ) { for (i in 0 until NAMED) named(i) }
+            verticalArrangement = RemoteArrangement.spacedBy(8.rdp),
+        ) { for (i in 0 until NAMED) named(i, photoDp = 36) }
         RemoteColumn(RemoteModifier.fillMaxWidth().visibility(many.visibleIf())) {
             RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 for (i in 0 until C.speakerList.max) {

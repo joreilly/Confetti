@@ -236,7 +236,7 @@
       "module": "androidApp",
       "previewId": "ScreenshotTest.SessionDetailsPreview",
       "rendersDir": "androidApp",
-      "sourceFile": "src/screenshotTest/kotlin/ScreenshotTest.kt",
+      "sourceFile": "src/test/kotlin/dev/johnoreilly/confetti/BaseScreenshotTest.kt",
       "variant": ""
     },
     {
@@ -713,6 +713,28 @@
       "variant": ""
     },
     {
+      "annotatedBasename": "SessionDetailsUILoadingPreview_Loading-fde6738e.a11y.png",
+      "cleanBasename": "SessionDetailsUILoadingPreview_Loading-fde6738e.png",
+      "findings": [],
+      "functionName": "SessionDetailsUILoadingPreview",
+      "module": "shared",
+      "previewId": "dev.johnoreilly.confetti.ui.sessions.SessionsDetailsUIKt.SessionDetailsUILoadingPreview_Loading",
+      "rendersDir": "shared",
+      "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionsDetailsUI.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "SessionDetailsUIPreview_Phone_large-7cdbb2b5.a11y.png",
+      "cleanBasename": "SessionDetailsUIPreview_Phone_large-7cdbb2b5.png",
+      "findings": [],
+      "functionName": "SessionDetailsUIPreview",
+      "module": "shared",
+      "previewId": "dev.johnoreilly.confetti.ui.sessions.SessionsDetailsUIKt.SessionDetailsUIPreview_Phone (large)",
+      "rendersDir": "shared",
+      "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionsDetailsUI.kt",
+      "variant": ""
+    },
+    {
       "annotatedBasename": "SessionItemViewBreakPreview_Break-c0ba104e.a11y.png",
       "cleanBasename": "SessionItemViewBreakPreview_Break-c0ba104e.png",
       "findings": [],
@@ -798,6 +820,17 @@
       "previewId": "dev.johnoreilly.confetti.ui.sessions.SessionListViewKt.SessionListViewLoadingPreview_Loading",
       "rendersDir": "shared",
       "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionListView.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "SessionSharePreview-f7ec141b.a11y.png",
+      "cleanBasename": "SessionSharePreview-f7ec141b.png",
+      "findings": [],
+      "functionName": "SessionSharePreview",
+      "module": "shared",
+      "previewId": "dev.johnoreilly.confetti.ui.share.SessionShareSheetKt.SessionSharePreview",
+      "rendersDir": "shared",
+      "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/share/SessionShareSheet.kt",
       "variant": ""
     },
     {

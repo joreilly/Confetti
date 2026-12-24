@@ -41,8 +41,8 @@ internal fun initDatastore(): Datastore {
         .setCredentials(googleCredentials("gcp_service_account_key.json")).build().service
 }
 
-class DataStore {
-    private val datastore: Datastore = initDatastore()
+class DataStore internal constructor(private val datastore: Datastore) {
+    constructor() : this(initDatastore())
 
     private val keyFactory: KeyFactory
         get() {
@@ -153,13 +153,14 @@ class DataStore {
             it.write(venues.map { it.toEntity(conf) })
             it.deleteAll(conf, KIND_ROOM)
             it.write(rooms.map { it.toEntity(conf) })
-            it.deleteAll(conf, KIND_SPEAKER)
-            it.deleteAll(conf, KIND_SESSION)
         }
 
-        // This is written outside a transaction because a transaction cannot write more than 500 entities at once
-        datastore.write(sessions.map { it.toEntity(conf) })
+        // This is done outside a transaction because a transaction cannot write or delete more than 500 entities at once
+        // The old entities go last, so that the conference is never empty, even if this fails halfway
         datastore.write(speakers.map { it.toEntity(conf) })
+        datastore.write(sessions.map { it.toEntity(conf) })
+        datastore.deleteAll(conf, KIND_SESSION, except = sessions.map { it.id }.toSet())
+        datastore.deleteAll(conf, KIND_SPEAKER, except = speakers.map { it.id }.toSet())
 
         return sessions.size
     }
@@ -173,24 +174,30 @@ class DataStore {
         }
     }
 
-    private fun DatastoreReaderWriter.deleteAll(conf: String, kind: String) {
-        val query: EntityQuery? = Query.newEntityQueryBuilder()
+    /**
+     * Deletes every entity of [kind] in the conference, 500 at a time, but those with an id in [except].
+     *
+     * The cursor is needed in a transaction: its queries still return the entities it has deleted.
+     */
+    private fun DatastoreReaderWriter.deleteAll(conf: String, kind: String, except: Set<String> = emptySet()) {
+        val query = Query.newKeyQueryBuilder()
             .setKind(kind)
-            .setLimit(100)
+            .setLimit(500)
             .setFilter(
                 StructuredQuery.PropertyFilter.hasAncestor(
                     keyFactory.setKind(KIND_CONF).newKey(conf)
                 )
             )
-            .build()
-        val result = run(query)
 
-        val keys = mutableListOf<Key>()
-        result.forEach {
-            keys.add(it.key)
+        while (true) {
+            val result = run(query.build())
+            val keys = result.asSequence().toList()
+            if (keys.isEmpty()) return
+
+            val deleted = keys.filter { it.name !in except }
+            if (deleted.isNotEmpty()) delete(*deleted.toTypedArray())
+            query.setStartCursor(result.cursorAfter)
         }
-
-        delete(*keys.toTypedArray())
     }
 
     private fun log(message: String) {

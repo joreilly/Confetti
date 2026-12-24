@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed from https://archive.fosdem.org/2023/schedule/xml. Content by FOSDEM and its speakers, CC BY. -->
+<schedule>
+  <conference>
+    <title>FOSDEM 2023</title>
+    <subtitle/>
+    <venue>ULB (Université Libre de Bruxelles)</venue>
+    <city>Brussels</city>
+    <start>2023-02-04</start>
+    <end>2023-02-05</end>
+    <days>2</days>
+    <day_change>09:00:00</day_change>
+    <timeslot_duration>00:05:00</timeslot_duration>
+  </conference>
+  <day index="1" date="2023-02-04">
+    <room name="Janson">
+      <event id="15059">
+        <start>09:30</start>
+        <duration>00:25</duration>
+        <room>Janson</room>
+        <slug>keynotes_welcome</slug>
+        <title>Welcome to FOSDEM 2023</title>
+        <subtitle/>
+        <track>Keynotes</track>
+        <type>keynote</type>
+        <language/>
+        <abstract>&lt;p&gt;FOSDEM welcome and opening talk.&lt;/p&gt;</abstract>
+        <description>&lt;p&gt;Welcome to FOSDEM 2023!&lt;/p&gt;</description>
+        <persons>
+          <person id="6">FOSDEM Staff</person>
+          <person id="497">Richard Hartmann</person>
+        </persons>
+        <attachments>
+          <attachment type="slides" href="https://fosdem.org/2023/schedule/event/keynotes_welcome/attachments/slides/5986/export/events/attachments/keynotes_welcome/slides/5986/2023_02_04_FOSDEM_Welcome_opening_talk.pdf">Slides</attachment>
+        </attachments>
+        <links>
+          <link href="https://chat.fosdem.org/#/room/#2023-janson:fosdem.org">Chat room (web)</link>
+          <link href="https://matrix.to/#/#2023-janson:fosdem.org?web-instance[element.io]=chat.fosdem.org">Chat room (app)</link>
+          <link href="https://submission.fosdem.org/feedback/15059.php">Submit feedback</link>
+        </links>
+      </event>
+    </room>
+  </day>
+  <day index="2" date="2023-02-05">
+    <room name="H.1301 (Cornil)">
+      <event id="15025">
+        <start>09:00</start>
+        <duration>00:05</duration>
+        <room>H.1301 (Cornil)</room>
+        <slug>network_welcome</slug>
+        <title>Welcome to the Network devroom</title>
+        <subtitle/>
+        <track>Network</track>
+        <type>devroom</type>
+        <language/>
+        <abstract>&lt;p&gt;Welcome to the Network devroom&lt;/p&gt;</abstract>
+        <description></description>
+        <persons>
+          <person id="4993">Luca Deri</person>
+          <person id="9043">Alfredo Cardigliano</person>
+        </persons>
+        <attachments>
+        </attachments>
+        <links>
+          <link href="https://video.fosdem.org/2023/H.1301 (Cornil)/network_welcome.webm">Video recording (WebM/VP9)</link>
+          <link href="https://video.fosdem.org/2023/H.1301 (Cornil)/network_welcome.mp4">Video recording (mp4/aac)</link>
+          <link href="https://chat.fosdem.org/#/room/#2023-h.1301_cornil_:fosdem.org">Chat room (web)</link>
+          <link href="https://matrix.to/#/#2023-h.1301_cornil_:fosdem.org?web-instance[element.io]=chat.fosdem.org">Chat room (app)</link>
+          <link href="https://submission.fosdem.org/feedback/15025.php">Submit feedback</link>
+        </links>
+      </event>
+    </room>
+  </day>
+</schedule>
+

@@ -43,4 +43,4 @@ jobs:
     - uses: hashicorp/setup-terraform@v4
 
     - name: Build
-      run: ./gradlew :backend:service-graphql:build :backend:service-import:build
+      run: ./gradlew :backend:service-graphql:build :backend:service-import:build :backend:datastore:build

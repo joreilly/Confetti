@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 
 class DataStoreWriteTest {
     private val fake = FakeDatastore()
-    private val dataStore = DataStore(fake.datastore)
+    private val dataStore = DataStore(fake)
 
     @Test
     fun importingAgainDeletesEveryOldEntity() {

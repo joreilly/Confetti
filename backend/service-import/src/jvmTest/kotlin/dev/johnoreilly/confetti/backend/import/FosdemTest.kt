@@ -3,14 +3,15 @@ package dev.johnoreilly.confetti.backend.import
 import dev.johnoreilly.confetti.backend.datastore.ConferenceId
 import dev.johnoreilly.confetti.backend.datastore.DSession
 import kotlinx.datetime.LocalDateTime
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** The fixtures are real FOSDEM schedules, trimmed to a few events. */
 class FosdemTest {
-    // 2027 has no published schedule yet, and its format is that of 2026
+    // 2027 is not published as XML yet: this expects the format of 2026
     private val xml2026 = resource("fosdem2026.xml")
     private val schedule = Fosdem.parse(xml2026, ConferenceId.Fosdem2027)
 
@@ -64,8 +65,8 @@ class FosdemTest {
         val rooms = schedule.rooms.map { it.id }.toSet()
         val speakers = schedule.speakers.map { it.id }.toSet()
         schedule.sessions.forEach {
-            assertTrue("rooms of ${it.id}", rooms.containsAll(it.rooms))
-            assertTrue("speakers of ${it.id}", speakers.containsAll(it.speakers))
+            assertTrue(rooms.containsAll(it.rooms), "rooms of ${it.id}")
+            assertTrue(speakers.containsAll(it.speakers), "speakers of ${it.id}")
         }
     }
 
@@ -82,7 +83,7 @@ class FosdemTest {
     fun everySessionIsTaggedWithATrack() {
         val tracks = schedule.config.tracks.map { it.name }
         schedule.sessions.forEach {
-            assertEquals("tracks of ${it.id}", 1, it.tags.count { tag -> tag in tracks })
+            assertEquals(1, it.tags.count { tag -> tag in tracks }, "tracks of ${it.id}")
         }
     }
 
@@ -126,20 +127,18 @@ class FosdemTest {
     fun keepsTheTextOfEveryLink() {
         val description = schedule.session("7768").description!!
 
-        assertTrue(
+        assertContains(
             description,
-            description.contains(
-                "fostering modern tooling, introducing new ideas, spawning multiple recent tools from its community"
-            )
+            "fostering modern tooling, introducing new ideas, spawning multiple recent tools from its community"
         )
-        assertFalse(description, description.contains("<"))
+        assertFalse("<" in description, description)
     }
 
     @Test
     fun drawsListsAsText() {
         val description = schedule.session("7392").description!!
 
-        assertTrue(description, description.endsWith("current shape of the network.\n\n- Repo\n- Project"))
+        assertTrue(description.endsWith("current shape of the network.\n\n- Repo\n- Project"), description)
     }
 
     @Test
@@ -158,7 +157,7 @@ class FosdemTest {
     fun keepsLineBreaksInsideAParagraph() {
         val description = schedule.session("7768").description!!
 
-        assertTrue(description, description.contains("such as:\n* How has Mercurial weathered the Git storm?\n* Which"))
+        assertContains(description, "such as:\n* How has Mercurial weathered the Git storm?\n* Which")
     }
 
     @Test
@@ -184,7 +183,7 @@ class FosdemTest {
     private fun FosdemSchedule.session(id: String) = sessions.single { it.id == id }
 
     private fun String.replaceOnce(old: String, new: String): String {
-        assertEquals("occurrences of $old", 2, split(old).size)
+        assertEquals(2, split(old).size, "$old should be there once")
         return replace(old, new)
     }
 

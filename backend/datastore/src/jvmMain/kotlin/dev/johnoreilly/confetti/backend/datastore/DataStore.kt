@@ -155,7 +155,7 @@ class DataStore internal constructor(private val datastore: Datastore) {
             it.write(rooms.map { it.toEntity(conf) })
         }
 
-        // This is done outside a transaction because a transaction cannot write or delete more than 500 entities at once
+        // This is done outside a transaction, in batches, because a large conference may not fit in one
         // The old entities go last, so that the conference is never empty, even if this fails halfway
         datastore.write(speakers.map { it.toEntity(conf) })
         datastore.write(sessions.map { it.toEntity(conf) })
@@ -165,38 +165,29 @@ class DataStore internal constructor(private val datastore: Datastore) {
         return sessions.size
     }
 
-    /**
-     * DataStore cannot write more than 500 entities in a single call
-     */
     private fun DatastoreReaderWriter.write(entities: List<Entity>) {
-        entities.chunked(500).forEach {
+        entities.chunked(BATCH_SIZE).forEach {
             put(*it.toTypedArray())
         }
     }
 
     /**
-     * Deletes every entity of [kind] in the conference, 500 at a time, but those with an id in [except].
-     *
-     * The cursor is needed in a transaction: its queries still return the entities it has deleted.
+     * Deletes every entity of [kind] in the conference, but those with an id in [except].
      */
     private fun DatastoreReaderWriter.deleteAll(conf: String, kind: String, except: Set<String> = emptySet()) {
         val query = Query.newKeyQueryBuilder()
             .setKind(kind)
-            .setLimit(500)
             .setFilter(
                 StructuredQuery.PropertyFilter.hasAncestor(
                     keyFactory.setKind(KIND_CONF).newKey(conf)
                 )
             )
+            .build()
 
-        while (true) {
-            val result = run(query.build())
-            val keys = result.asSequence().toList()
-            if (keys.isEmpty()) return
-
-            val deleted = keys.filter { it.name !in except }
-            if (deleted.isNotEmpty()) delete(*deleted.toTypedArray())
-            query.setStartCursor(result.cursorAfter)
+        // Without a limit, the results have every key: the client gets more of them as needed
+        val keys = run(query).asSequence().filter { it.name !in except }.toList()
+        keys.chunked(BATCH_SIZE).forEach {
+            delete(*it.toTypedArray())
         }
     }
 
@@ -837,6 +828,12 @@ class DataStore internal constructor(private val datastore: Datastore) {
             null
         }
 
+
+        /**
+         * How many entities to write or delete in a single call. A call is limited to 10 MiB, see
+         * https://docs.cloud.google.com/datastore/docs/concepts/limits
+         */
+        private const val BATCH_SIZE = 500
 
         internal const val KIND_SESSION = "Session"
         internal const val KIND_CONF = "Conf"

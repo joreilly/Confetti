@@ -40,12 +40,16 @@ class PromptConferenceAssistant(
 
     override fun download(): Flow<Float> = model.download()
 
-    override fun startChat(conference: String): ConferenceAssistant.Chat = Chat(conference)
+    override fun startChat(conference: String, history: List<ConferenceAssistant.Exchange>): ConferenceAssistant.Chat =
+        Chat(conference, history)
 
-    private inner class Chat(private val conference: String) : ConferenceAssistant.Chat {
+    private inner class Chat(
+        private val conference: String,
+        private val history: List<ConferenceAssistant.Exchange>,
+    ) : ConferenceAssistant.Chat {
         private var programme: ConferenceProgramme? = null
         private var session: PromptModel.Session? = null
-        private var lastQuestion: String? = null
+        private var lastQuestion: String? = history.lastOrNull()?.question
 
         override fun ask(question: String): Flow<Event> = flow {
             val programme = programme ?: load(conference).also { programme = it }
@@ -56,7 +60,9 @@ class PromptConferenceAssistant(
             }
             emit(found.toResult())
             lastQuestion = question
-            val session = session ?: model.open(answerInstructions(programme)).also { session = it }
+            val session = session ?: model.open(
+                listOfNotNull(answerInstructions(programme), recap(history)).joinToString("\n\n")
+            ).also { session = it }
             var answer = ""
             session.stream(answerPrompt(question, found)).collect {
                 if (it.isNotBlank()) {

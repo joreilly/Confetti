@@ -20,6 +20,9 @@ interface ConferenceAssistant {
      */
     val current: ConferenceAssistant get() = this
 
+    /** [current], once it is known which one was chosen: just after launch, [current] can still be the default. */
+    suspend fun chosen(): ConferenceAssistant = current
+
     /** Whether [current] follows the [AssistantEngine] chosen in the developer settings. */
     val offersEngines: Boolean get() = false
 
@@ -39,8 +42,14 @@ interface ConferenceAssistant {
      */
     fun download(): Flow<Float> = emptyFlow()
 
-    /** Starts a conversation about [conference]; close it when done with it. */
-    fun startChat(conference: String): Chat
+    /**
+     * Starts a conversation about [conference]; close it when done with it. [history] is what was
+     * said before, oldest first, when it carries on one that the app had to drop.
+     */
+    fun startChat(conference: String, history: List<Exchange> = emptyList()): Chat
+
+    /** A question and the answer it got. */
+    data class Exchange(val question: String, val answer: String)
 
     interface Chat {
         /** Asks a question; the answer arrives as [Event]s, in the context of earlier questions. */

@@ -95,11 +95,12 @@ class MlKitConferenceAssistant(
         return Availability.Unavailable(reason)
     }
 
-    override fun startChat(conference: String): ConferenceAssistant.Chat =
-        Chat(conference, sessionId = "confetti-$conference-${chatCount.incrementAndGet()}")
+    override fun startChat(conference: String, history: List<ConferenceAssistant.Exchange>): ConferenceAssistant.Chat =
+        Chat(conference, history, sessionId = "confetti-$conference-${chatCount.incrementAndGet()}")
 
     private inner class Chat(
         private val conference: String,
+        private val history: List<ConferenceAssistant.Exchange>,
         private val sessionId: String,
     ) : ConferenceAssistant.Chat {
         private val mutex = Mutex()
@@ -117,7 +118,9 @@ class MlKitConferenceAssistant(
 
         private suspend fun agent(): Agent = Agent.builder()
             .setName("Confetti")
-            .setInstructions(assistantInstructions(repository, conference))
+            .setInstructions(
+                listOfNotNull(assistantInstructions(repository, conference), recap(history)).joinToString("\n\n")
+            )
             // Only these AppFunctions, not every one the app has: listSessions and listSpeakers
             // return the whole conference, more than Gemini Nano's context holds.
             .addAppFunctionIds(AGENT_FUNCTION_IDS)

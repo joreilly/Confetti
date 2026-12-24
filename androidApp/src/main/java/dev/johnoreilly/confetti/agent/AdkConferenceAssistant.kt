@@ -65,11 +65,12 @@ class AdkConferenceAssistant(
             Availability.Unavailable("AppFunctions need Android 16 (API 36); this is API ${Build.VERSION.SDK_INT}.")
         }
 
-    override fun startChat(conference: String): ConferenceAssistant.Chat =
-        Chat(conference, sessionId = "confetti-$conference-${chatCount.incrementAndGet()}")
+    override fun startChat(conference: String, history: List<ConferenceAssistant.Exchange>): ConferenceAssistant.Chat =
+        Chat(conference, history, sessionId = "confetti-$conference-${chatCount.incrementAndGet()}")
 
     private inner class Chat(
         private val conference: String,
+        private val history: List<ConferenceAssistant.Exchange>,
         private val sessionId: String,
     ) : ConferenceAssistant.Chat {
         private val mutex = Mutex()
@@ -93,7 +94,11 @@ class AdkConferenceAssistant(
             // Static, as ADK fills in what the other kind has in braces, and A2UI's catalogs are JSON.
             staticInstruction = Content.fromText(
                 Role.SYSTEM,
-                listOfNotNull(assistantInstructions(repository, conference), assistantUi?.instructions()).joinToString("\n\n"),
+                listOfNotNull(
+                    assistantInstructions(repository, conference),
+                    assistantUi?.instructions(),
+                    recap(history),
+                ).joinToString("\n\n"),
             ),
             tools = listOfNotNull(showUi),
             toolsets = listOf(

@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -206,8 +207,11 @@ private fun RoomCard(conference: String, status: RoomStatus, now: LocalDateTime,
         }
         Spacer(Modifier.weight(1f))
         status.next?.let { next ->
-            Label("NEXT · ${startsIn(next, now)}")
-            Text(next.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Read as one item: rooms often share a start time, so the label alone doesn't say which session.
+            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Label("NEXT · ${startsIn(next, now)}")
+                Text(next.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

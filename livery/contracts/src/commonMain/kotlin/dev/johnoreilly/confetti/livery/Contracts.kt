@@ -118,8 +118,8 @@ abstract class ConfettiContract(
     protected fun int(name: String, default: Int, description: String? = null) =
         add(Input(name, InputType.Int, default = JsonPrimitive(default), description = description))
 
-    protected fun image(name: String, description: String? = null) =
-        add(Input(name, InputType.Image, description = description))
+    protected fun image(name: String, since: Int = 0, description: String? = null) =
+        add(Input(name, InputType.Image, since = since, description = description))
 
     /** Drawn clear where the app sends none. */
     protected fun color(name: String, description: String? = null) =
@@ -261,7 +261,7 @@ object ConferenceContract : ConfettiContract("confetti/conference", 1, 0, "Confe
 }
 
 /** One session: agenda rows, bookmarks, the "next up" widget and tile. */
-object SessionContract : ConfettiContract("confetti/session", 1, 2, "Session card", DataSource.App, "session") {
+object SessionContract : ConfettiContract("confetti/session", 1, 3, "Session card", DataSource.App, "session") {
     val title = string("title", required = true, maxLength = 120)
     val speakers = string("speakers", maxLength = 80, description = "names, comma separated; for templates before minor 1, which read speakerList")
     val room = string("room", maxLength = 30)
@@ -288,6 +288,9 @@ object SessionContract : ConfettiContract("confetti/session", 1, 2, "Session car
 
     /** One speaker tapped: the item's `id`. */
     val openSpeaker = action("openSpeaker", "app:open-speaker", arg = "id", since = 1)
+
+    /** Each speaker's photo: an image is a top-level input, so one each, `photo0` for `speakerList.0`. */
+    val photos = List(MAX_SPEAKERS) { image("photo$it", since = 3, description = "speakerList.$it") }
 
     const val MAX_SPEAKERS = 4
 

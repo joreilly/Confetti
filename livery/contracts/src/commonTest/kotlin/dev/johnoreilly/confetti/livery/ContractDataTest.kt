@@ -10,7 +10,7 @@ class ContractDataTest {
     private val full: List<ContractData> = listOf(
         ConferenceCard("droidcon London", "29–30 OCT 2026", "London", "In person.", live = true, ticketsUrl = "https://london.droidcon.com"),
         SessionCard("Keynote", "Jane Doe", "Hall 1", "09:00 – 09:45", "android", live = true, bookmarked = true,
-            speakerList = listOf(SessionSpeaker("s1", "Jane Doe")), bookmarkable = false),
+            speakerList = List(4) { SessionSpeaker("s$it", "Speaker $it", "https://example.com/$it.png") }, bookmarkable = false),
         SpeakerCard("Jane Doe", "GDE · Acme", "https://example.com/jane.png", "2 sessions"),
         BreakCard("Coffee break", "Foyer", "10:30 – 11:00", coffee = true, live = true),
         TitleCard("KotlinConf 2026"),
@@ -95,6 +95,16 @@ class ContractDataTest {
             photoUrls = listOf("http://insecure.example/p.png", "https://example.com/1.png")).toJson()
         assertEquals("1", json["photoCount"].toString())
         assertEquals("\"https://example.com/1.png\"", json["photo0"].toString())
+        assertFalse("photo1" in json)
+    }
+
+    @Test fun aSessionsPhotosFollowTheSpeakersItShows() {
+        val json = SessionCard("Talk", speakerList = listOf(
+            SessionSpeaker("x".repeat(65), "Left out: the id is too long", "https://example.com/0.png"),
+            SessionSpeaker("a", "Jane", "https://example.com/a.png"),
+            SessionSpeaker("b", "John", "http://example.com/b.png"),
+        )).toJson()
+        assertEquals("\"https://example.com/a.png\"", json["photo0"].toString())
         assertFalse("photo1" in json)
     }
 

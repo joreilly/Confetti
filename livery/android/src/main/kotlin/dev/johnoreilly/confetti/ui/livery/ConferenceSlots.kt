@@ -74,7 +74,8 @@ fun SessionsUiState.Success.toConferenceCard(ticketsUrl: String? = null): Confer
     return ConferenceCard(name = conferenceName, dates = dateText, live = now.date in dates, ticketsUrl = ticketsUrl)
 }
 
-fun SessionDetails.toSessionCard(now: LocalDateTime?, isBookmarked: Boolean) = SessionCard(
+/** [photos]: the speakers' too, for a card in the app. Widgets and watch cards draw no photos. */
+fun SessionDetails.toSessionCard(now: LocalDateTime?, isBookmarked: Boolean, photos: Boolean = false) = SessionCard(
     title = title,
     speakers = speakers.joinToString { it.sessionSpeakerDetails.name },
     room = room?.name,
@@ -82,7 +83,8 @@ fun SessionDetails.toSessionCard(now: LocalDateTime?, isBookmarked: Boolean) = S
     tag = tags.firstOrNull(),
     live = now != null && now >= startsAt && now < endsAt,
     bookmarked = isBookmarked,
-    speakerList = speakers.map { SessionSpeaker(id = it.sessionSpeakerDetails.id, name = it.sessionSpeakerDetails.name) },
+    speakerList = speakers.map { it.sessionSpeakerDetails }
+        .map { SessionSpeaker(id = it.id, name = it.name, photoUrl = if (photos) it.avatarUrl() else null) },
 )
 
 /**
@@ -233,7 +235,7 @@ class LiveryComponents(
         ConferenceSlot(
             styling = styling,
             conference = card.conference,
-            data = card.session.toSessionCard(card.now, card.isBookmarked),
+            data = card.session.toSessionCard(card.now, card.isBookmarked, photos = true),
             identity = card.session.id,
             specific = card.session.designTags(),
             actions = mapOf(

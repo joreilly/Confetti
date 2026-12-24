@@ -61,7 +61,7 @@ fun TvSession.toSessionCard(live: Boolean) = SessionCard(
     time = timeRange(),
     live = live,
     // The TV data has no speaker ids; the TV opens nothing, so the names are enough to show.
-    speakerList = speakers.mapIndexed { i, speaker -> SessionSpeaker(id = "speaker-${i + 1}", name = speaker.name) },
+    speakerList = speakers.mapIndexed { i, speaker -> SessionSpeaker(id = "speaker-${i + 1}", name = speaker.name, photoUrl = speaker.photoUrl) },
     // A display has no bookmarks: the designs hide their bookmark button.
     bookmarkable = false,
 )

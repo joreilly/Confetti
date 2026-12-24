@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -384,7 +385,7 @@ class LiveryComponentsTest {
     }
 
     /**
-     * A design's speaker names are each their own tap target: tapping the second of two speakers
+     * A design's speakers are each their own tap target: tapping the second of two speakers
      * opens that speaker (`openSpeaker` with its `id`), not the session and not the first speaker.
      */
     @Test fun tappingASpeakerInADesignOpensThatSpeaker() {
@@ -401,7 +402,8 @@ class LiveryComponentsTest {
         compose.setContent { MaterialTheme(colorScheme = lightColorScheme()) { components.SessionCard(card) } }
         compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
         val second = sessionDetails.speakers[1].sessionSpeakerDetails
-        val name = hasText(second.name) and hasAnyAncestor(liverySlot)
+        // A button is read as the speaker's name, its photo and text together.
+        val name = hasContentDescription(second.name) and hasAnyAncestor(liverySlot)
         compose.waitUntil(10_000) { compose.onAllNodes(name).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(name).performClick()
         compose.waitUntil(10_000) { speakers.isNotEmpty() }
@@ -964,6 +966,24 @@ class LiveryComponentsTest {
                 talk.toSessionCard(live, false).toJson(), dark = false, app = null,
             )?.plan?.template?.entry?.designId,
         )
+    }
+
+    /**
+     * A catalog downloaded before the app was updated doesn't declare the inputs the update sends,
+     * and Livery refuses a card with one: they're left out, so the card keeps its design.
+     */
+    @Test fun aValueTheCatalogDoesNotDeclareIsLeftOut() {
+        val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
+        val catalog = styling.catalog("droidconlondon2025")!!
+        val card = sessionDetails.toSessionCard(live, false, photos = true).toJson()
+        val later = kotlinx.serialization.json.JsonObject(card + ("laterInput" to kotlinx.serialization.json.JsonPrimitive("x")))
+        val queries = catalog.queries(SessionContract, emptyList())
+        kotlinx.coroutines.runBlocking {
+            assertTrue(catalog.planner.forAppData(queries, later) !is ee.schimke.livery.client.PlanResult.Ready)
+            assertEquals(card, catalog.declared(SessionContract, later))
+            assertTrue(catalog.planner.forAppData(queries, catalog.declared(SessionContract, later)) is ee.schimke.livery.client.PlanResult.Ready)
+        }
+        assertEquals(card, catalog.declaredNow(SessionContract, later))
     }
 
     private fun card(conference: String, session: SessionDetails = sessionDetails) = SessionCardModel(

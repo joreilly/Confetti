@@ -53,6 +53,14 @@ class SpecificDesignsTest {
         assertEquals("kotlinconf-session", TemplateSelector.select(manifest, query())?.designId)
     }
 
+    /** Speakers' photos need minor 3: an app from before it keeps the same design, with their names alone. */
+    @Test fun anAppWithoutSpeakerPhotosKeepsTheCardItHad() {
+        fun requires(minor: Int) = requireNotNull(TemplateSelector.select(manifest, query().copy(minor = minor)))
+            .also { assertEquals("kotlinconf-session", it.designId) }.requiresMinor
+        assertEquals(3, requires(3))
+        assertEquals(1, requires(2))
+    }
+
     @Test fun aTagNoDesignIsMadeForHasNoTemplate() {
         assertNull(TemplateSelector.select(manifest, query(mapOf("tag" to "Workshop"))))
     }

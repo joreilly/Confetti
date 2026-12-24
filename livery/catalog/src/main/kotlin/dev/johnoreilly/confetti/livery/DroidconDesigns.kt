@@ -141,7 +141,7 @@ fun DroidconSession() {
                 SessionRoom(c.muted, RemoteModifier.weight(1f.rf), prefix = "@ ")
             }
             SessionTitle(c.onSurface, size = 17, maxLines = 6)
-            SpeakerLinks(c.muted, size = 13)
+            SessionSpeakers(DroidconSpeakerButton, c)
             Chip("#".rs + input(C.tag), c.tertiary.copy(alpha = 0.18f.rf), c.tertiary, corner = 4)
         }
         RemoteBox(

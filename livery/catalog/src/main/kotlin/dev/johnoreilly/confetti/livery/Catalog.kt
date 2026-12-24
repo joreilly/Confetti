@@ -141,7 +141,7 @@ fun designs(
 ) = listOfNotNull<DesignDef>(
     DesignDef("$id-header", ConferenceContract, brand, "$title header", example, listOf(inApp(headerHeightDp, header))),
     DesignDef("$id-session", SessionContract, brand, "$title session", example,
-        listOfNotNull(inApp(sessionHeightDp, session), sessionWidget?.let(::launcher)) + sessionWear?.let(::wear).orEmpty()),
+        sessionInApp(sessionHeightDp, session) + listOfNotNull(sessionWidget?.let(::launcher)) + sessionWear?.let(::wear).orEmpty()),
     DesignDef("$id-speaker", SpeakerContract, brand, "$title speaker", example, listOf(inApp(speakerHeightDp, speaker))),
     DesignDef("$id-promo", PromoContract, brand, "$title promotion", example, listOf(inApp(promoHeightDp, promo)), install = "OnDemand"),
     breakRow?.let { DesignDef("$id-break", BreakContract, brand, "$title break", example, listOf(inApp(breakHeightDp, it))) },

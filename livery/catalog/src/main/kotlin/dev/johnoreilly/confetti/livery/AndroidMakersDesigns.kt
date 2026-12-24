@@ -157,7 +157,7 @@ fun AndroidMakersSession() {
             verticalArrangement = RemoteArrangement.spacedBy(4.rdp),
         ) {
             Label(text { title }, c.onSurface, size = 16, weight = FontWeight.Bold, maxLines = 7)
-            SpeakerLinks(c.muted, size = 13)
+            SessionSpeakers(AndroidMakersSpeakerButton, c, pairChars = 15)
             Chip(text { tag }, tint(AndroidMakersLook.tertiary, 0.14f), c.tertiary, corner = 6, modifier = RemoteModifier.padding(top = 2.rdp))
         }
         RemoteBox(

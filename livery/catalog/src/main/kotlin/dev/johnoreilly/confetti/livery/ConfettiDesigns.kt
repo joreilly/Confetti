@@ -136,7 +136,7 @@ fun ConfettiSession() {
                 SessionRoom(c.muted, RemoteModifier.weight(1f.rf))
             }
             SessionTitle(c.onSurface, weight = FontWeight.SemiBold, maxLines = 6)
-            SpeakerLinks(c.muted, size = 13)
+            SessionSpeakers(ConfettiSpeakerButton, c)
             Chip(text { tag }, c.tertiary.copy(alpha = 0.15f.rf), c.tertiary, corner = 8)
         }
         RemoteBox(

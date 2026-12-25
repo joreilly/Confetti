@@ -15,6 +15,7 @@ import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.ui.ConferenceMaterialThemeFromSettings
 import dev.johnoreilly.confetti.ui.component.ConfettiHeader
 import dev.johnoreilly.confetti.ui.sessions.SessionDetailsHeader
+import dev.johnoreilly.confetti.ui.sessions.SessionGridCard
 import dev.johnoreilly.confetti.ui.sessions.SessionItemView
 import dev.johnoreilly.confetti.ui.speakers.SpeakerDetailsHeader
 import dev.johnoreilly.confetti.ui.speakers.SpeakerGridItem
@@ -69,6 +70,13 @@ interface ConferenceComponents {
     /** One item in a list of sessions: a talk, or a break, which an implementation may draw as Confetti does. */
     @Composable
     fun SessionCard(card: SessionCardModel)
+
+    /**
+     * One session in the schedule grid of wide windows (rooms across, times down). The grid places
+     * it and [modifier] gives its size: as tall as the session is long.
+     */
+    @Composable
+    fun ScheduleCard(card: ScheduleCardModel, modifier: Modifier)
 
     /** One speaker in the speakers grid. */
     @Composable
@@ -188,6 +196,23 @@ class SessionCardModel(
     }
 }
 
+/** What a session in the schedule grid needs, whoever draws it. */
+class ScheduleCardModel(
+    val conference: String,
+    val session: SessionDetails,
+    val isBookmarked: Boolean,
+    val isLoggedIn: Boolean,
+    val trackColor: Color?,
+    /** The session's length at the grid's scale, the gap around the card included. */
+    val height: Dp,
+    val sessionSelected: (String) -> Unit,
+    val addBookmark: (String) -> Unit,
+    val removeBookmark: (String) -> Unit,
+    val onNavigateToSignIn: () -> Unit,
+    /** Opens a speaker's page by id. */
+    val speakerSelected: (String) -> Unit,
+)
+
 /** What a speaker card needs, whoever draws it. */
 class SpeakerCardModel(
     val conference: String,
@@ -220,6 +245,21 @@ open class NativeComponents : ConferenceComponents {
             tags = card.tags,
         )
     }
+
+    @Composable
+    override fun ScheduleCard(card: ScheduleCardModel, modifier: Modifier) = SessionGridCard(
+        conference = card.conference,
+        session = card.session,
+        trackColor = card.trackColor,
+        isBookmarked = card.isBookmarked,
+        height = card.height,
+        sessionSelected = card.sessionSelected,
+        addBookmark = card.addBookmark,
+        removeBookmark = card.removeBookmark,
+        onNavigateToSignIn = card.onNavigateToSignIn,
+        isLoggedIn = card.isLoggedIn,
+        modifier = modifier,
+    )
 
     @Composable
     override fun SpeakerCard(card: SpeakerCardModel) = SpeakerGridItem(card.speaker, card.speakerSelected)

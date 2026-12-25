@@ -159,6 +159,7 @@ with `since` set to the new minor.
 | `confetti/session-header@1` | app | title, time, room, roomLink | openRoom |
 | `confetti/section@1` | app | title | none |
 | `confetti/chat-item@1` | app | title, time, detail, person, photo, summary, expanded | `open`, `toggle` |
+| `confetti/schedule-card@1` | app | title, bookmarked, trackColor, speakers (name, id), photo0, photo1, more | `open`, `openSpeaker` |
 
 The two page headers are only the top of the session and speaker pages: the bio, description,
 tags, speakers and talks under them stay Confetti's own (long text belongs to the platform, not to
@@ -178,6 +179,14 @@ leads. The designs share a layout and take their surface, time and photo frame f
 conference's session and speaker cards. The arrow (`toggle`) shows the first paragraph of the
 description or bio in place, and the rest of the card opens the page. The app keeps `expanded` and
 binds it back. A catalog without one draws Confetti's own.
+
+**In the schedule grid.** `confetti/schedule-card@1` is a session in the grid that wide windows show
+(rooms across, times down); the grid stays the app's. A card is as tall as its session is long, so a
+design has a template for each of three heights (`in-app`, `in-app-medium`, `in-app-short`,
+`ScheduleCardDesigns.kt`) and the app asks at the card's size. Each speaker is a `SpeakerButton`
+(`SpeakerButton.kt`): photo and name in the conference's look, opening their page. It is an element
+any design that lists speakers can use. Only the web app draws this slot; the others draw Confetti's
+own card, as the web does for a catalog without a design.
 
 **On a watch.** With Livery on, the Wear app draws each conference's session cards, section
 headers and page headers from its catalog too, with Wear designs of its own: a Wear *variant* of
@@ -294,7 +303,7 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 | Surface | Status here |
 | --- | --- |
 | Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn unless Remote Config's `livery_enabled` turns it off (see below), then Confetti's own UI |
-| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
+| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (`NativeComponents` on iOS and desktop). The web app's `WebComponents` draws the schedule grid's cards from the hosted catalog (`LiverySchedule.kt`), and the assistant's sessions (`A2uiCards.kt`) |
 | Launcher widget | Next bookmarked session on Android 16+ through `NextSessionProvider` for all three catalogs. Earlier versions show a rendered snapshot that opens the session on tap, with a link to Confetti if rendering fails. |
 | Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in every build, offered while Livery is on; otherwise the picker offers Confetti's own widgets (Now & Next, countdown, venue) |
 

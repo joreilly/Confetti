@@ -121,6 +121,10 @@ abstract class ConfettiContract(
     protected fun image(name: String, description: String? = null) =
         add(Input(name, InputType.Image, description = description))
 
+    /** Drawn clear where the app sends none. */
+    protected fun color(name: String, description: String? = null) =
+        add(Input(name, InputType.Color, default = JsonPrimitive("#00000000"), description = description))
+
     protected fun action(name: String, kind: String, arg: String? = null, description: String? = null, since: Int = 0) =
         Action(name, kind, arg, description, since).also {
             check(since in 0..minor) { "$id action $name: since $since is not in 0..$minor" }
@@ -616,6 +620,49 @@ object ChatItemContract : ConfettiContract("confetti/chat-item", 1, 0, "Chat ite
 }
 
 /**
+ * A session in the schedule grid (rooms across, time down): the grid's column says the room and its
+ * place says the time, so the card is the title and the speakers, each a small card of their own. It
+ * fills the box the grid gives it, as tall as the session is long, so a design has a template per
+ * height (its target's size) rather than one that is cut.
+ */
+object ScheduleCardContract : ConfettiContract("confetti/schedule-card", 1, 0, "Schedule card", DataSource.App, "schedule-card") {
+    val title = string("title", required = true, maxLength = 120)
+    val bookmarked = bool("bookmarked")
+    val track = color("trackColor", description = "the session's track, as the schedule's filter colours it; clear for none")
+    val more = string("more", maxLength = 8, description = "the speakers past the last one bound, already formatted, e.g. +2")
+
+    /** The speakers, each a tap target: a design draws as many as fit, up to [MAX_SPEAKERS]. */
+    val speakers = list("speakers", max = MAX_SPEAKERS, description = "the speakers, in billing order") {
+        string("name", required = true, maxLength = 40)
+        string("id", required = true, maxLength = 64, description = "what openSpeaker sends back")
+    }
+    val speakerName = speakers.item.getValue("name")
+    val speakerId = speakers.item.getValue("id")
+
+    /** Each speaker's photo: an image is a top-level input, so one per speaker. */
+    val photos = List(MAX_SPEAKERS) { image("photo$it", description = "speakers.$it") }
+
+    val open = action("open", "app:open-session")
+    val openSpeaker = action("openSpeaker", "app:open-speaker", arg = "id")
+
+    const val MAX_SPEAKERS = 2
+
+    private fun people(vararg names: String) = names.mapIndexed { i, n -> mapOf(speakerName to n, speakerId to "speaker-${i + 1}") }
+
+    override val examples get() = mapOf(
+        "default" to mapOf(title to "Building adaptive apps with Compose", bookmarked to true, speakers to people("Jane Doe", "John Smith")),
+        "kotlinconf" to mapOf(title to "What's new in Kotlin 2.4", speakers to people("Alex Kotlin")),
+        "devfest" to mapOf(title to "Gemini in your Android app", bookmarked to true, speakers to people("Sam Rivera")),
+        "androidmakers" to mapOf(title to "Edge-to-edge, for real this time", speakers to people("Camille Martin")),
+        "track" to mapOf(title to "Testing coroutines without tears", track to "#FF1A73E8", speakers to people("John Smith")),
+        // Nobody to show: a break, or a session whose speakers aren't announced.
+        "no-speakers" to mapOf(title to "Registration and coffee"),
+        "long" to mapOf(title to "A very long session title that keeps going to check how the card wraps at its last line and then ellipsizes the rest",
+            bookmarked to true, track to "#FF1A73E8", more to "+4", speakers to people("A speaker name at forty characters long", "Another speaker name, forty characters l")),
+    )
+}
+
+/**
  * The picture a chat or a social site shows for a shared session link (the page's `og:image`),
  * 1200 × 630 pixels, the size one is shown large at everywhere. Drawn by the backend (`LinkImages` in
  * `livery/link-images`), never by the app, so it has no actions: the whole preview is the link.
@@ -658,7 +705,7 @@ object SessionLinkContract : ConfettiContract("confetti/session-link", 1, 0, "Se
 val AllContracts: List<ConfettiContract> = listOf(
     ConferenceContract, SessionContract, SpeakerContract, PromoContract, BreakContract, TitleContract,
     SpeakerHeaderContract, SessionHeaderContract, SectionContract, NowNextContract, CountdownContract, VenueContract,
-    ChatItemContract, SessionLinkContract,
+    ChatItemContract, SessionLinkContract, ScheduleCardContract,
 )
 
 /**

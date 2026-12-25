@@ -29,7 +29,7 @@ private fun mainModule() = module {
             repository = get(),
         )
     }
-    single<ConferenceComponents> { A2uiChatComponents() }
+    single<ConferenceComponents> { WebComponents() }
 }
 
 val koin = initKoin {

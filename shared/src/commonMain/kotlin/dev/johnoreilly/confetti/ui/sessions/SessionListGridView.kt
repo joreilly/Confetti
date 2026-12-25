@@ -61,12 +61,15 @@ import dev.johnoreilly.confetti.fragment.RoomDetails
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.isLightning
+import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.sessionsSuccessState
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.ui.trackColor
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
+import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.icons.Bolt
 import dev.johnoreilly.confetti.ui.icons.Bookmark
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
@@ -95,6 +98,7 @@ private val SpeakersSpacerHeight = 4.dp
 private val CardHorizontalPadding = 8.dp
 
 @Composable
+context(components: ConferenceComponents)
 fun SessionListGridView(
     uiState: SessionsUiState,
     sessionSelected: (id: String) -> Unit,
@@ -104,6 +108,7 @@ fun SessionListGridView(
     isLoggedIn: Boolean,
     onRefresh: () -> Unit,
     onTrackSelectionChanged: (Set<String>) -> Unit,
+    speakerSelected: (id: String) -> Unit,
 ) {
     when (uiState) {
         SessionsUiState.Error -> ErrorView(onRefresh = onRefresh)
@@ -141,6 +146,7 @@ fun SessionListGridView(
                         removeBookmark = removeBookmark,
                         onNavigateToSignIn = onNavigateToSignIn,
                         isLoggedIn = isLoggedIn,
+                        speakerSelected = speakerSelected,
                     )
                 }
             }
@@ -155,6 +161,7 @@ fun SessionListGridView(
  * the same room are placed side-by-side as sub-columns instead of one silently hiding the other.
  */
 @Composable
+context(components: ConferenceComponents)
 private fun SessionScheduleGrid(
     conference: String,
     confDate: LocalDate,
@@ -167,6 +174,7 @@ private fun SessionScheduleGrid(
     removeBookmark: (sessionId: String) -> Unit,
     onNavigateToSignIn: () -> Unit,
     isLoggedIn: Boolean,
+    speakerSelected: (id: String) -> Unit,
 ) {
     val daySessions = remember(sessionsByStartTime) {
         sessionsByStartTime.values.flatten().filter { it.room != null }
@@ -304,17 +312,20 @@ private fun SessionScheduleGrid(
                                 val y = MinuteHeight * (placed.startOffset - gridStart)
                                 val height = MinuteHeight * (placed.endOffset - placed.startOffset)
 
-                                SessionGridCard(
-                                    conference = conference,
-                                    session = placed.session,
-                                    trackColor = placed.session.trackColor(tracks),
-                                    bookmarks = bookmarks,
-                                    height = height,
-                                    sessionSelected = sessionSelected,
-                                    addBookmark = addBookmark,
-                                    removeBookmark = removeBookmark,
-                                    onNavigateToSignIn = onNavigateToSignIn,
-                                    isLoggedIn = isLoggedIn,
+                                components.ScheduleCard(
+                                    ScheduleCardModel(
+                                        conference = conference,
+                                        session = placed.session,
+                                        isBookmarked = placed.session.id in bookmarks,
+                                        isLoggedIn = isLoggedIn,
+                                        trackColor = placed.session.trackColor(tracks),
+                                        height = height,
+                                        sessionSelected = sessionSelected,
+                                        addBookmark = addBookmark,
+                                        removeBookmark = removeBookmark,
+                                        onNavigateToSignIn = onNavigateToSignIn,
+                                        speakerSelected = speakerSelected,
+                                    ),
                                     modifier = Modifier
                                         .offset(x = x, y = y)
                                         .width(columnWidth)
@@ -410,12 +421,13 @@ private fun formatMinuteOfDay(minutes: Int): String {
     return "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
 }
 
+/** Confetti's own card for a session in the grid ([ConferenceComponents.ScheduleCard]). */
 @Composable
-private fun SessionGridCard(
+internal fun SessionGridCard(
     conference: String,
     session: SessionDetails,
     trackColor: Color?,
-    bookmarks: Set<String>,
+    isBookmarked: Boolean,
     height: Dp,
     sessionSelected: (id: String) -> Unit,
     addBookmark: (sessionId: String) -> Unit,
@@ -536,7 +548,7 @@ private fun SessionGridCard(
             Bookmark(
                 modifier = Modifier.align(Alignment.TopEnd),
                 compact = compact,
-                bookmarks = bookmarks,
+                isBookmarked = isBookmarked,
                 session = session,
                 isLoggedIn = isLoggedIn,
                 removeBookmark = removeBookmark,
@@ -598,7 +610,7 @@ private fun Speakers(conference: String, session: SessionDetails, maxVisible: In
 private fun Bookmark(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
-    bookmarks: Set<String>,
+    isBookmarked: Boolean,
     session: SessionDetails,
     isLoggedIn: Boolean,
     removeBookmark: (sessionId: String) -> Unit,
@@ -607,7 +619,6 @@ private fun Bookmark(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    val isBookmarked = bookmarks.contains(session.id)
     if (isBookmarked) {
         val onClick = {
             if (isLoggedIn) {
@@ -674,29 +685,35 @@ private fun Bookmark(
 @MobilePreviews
 @Composable
 internal fun SessionListGridViewLoadedPreview() {
-    SessionListGridView(
-        uiState = sessionsSuccessState,
-        sessionSelected = {},
-        addBookmark = {},
-        removeBookmark = {},
-        onNavigateToSignIn = {},
-        isLoggedIn = false,
-        onRefresh = {},
-        onTrackSelectionChanged = {},
-    )
+    ComponentsPreview {
+        SessionListGridView(
+            uiState = sessionsSuccessState,
+            sessionSelected = {},
+            addBookmark = {},
+            removeBookmark = {},
+            onNavigateToSignIn = {},
+            isLoggedIn = false,
+            onRefresh = {},
+            onTrackSelectionChanged = {},
+            speakerSelected = {},
+        )
+    }
 }
 
 @Preview(name = "Loading", widthDp = 960, heightDp = 600, showBackground = true)
 @Composable
 internal fun SessionListGridViewLoadingPreview() {
-    SessionListGridView(
-        uiState = SessionsUiState.Loading,
-        sessionSelected = {},
-        addBookmark = {},
-        removeBookmark = {},
-        onNavigateToSignIn = {},
-        isLoggedIn = false,
-        onRefresh = {},
-        onTrackSelectionChanged = {},
-    )
+    ComponentsPreview {
+        SessionListGridView(
+            uiState = SessionsUiState.Loading,
+            sessionSelected = {},
+            addBookmark = {},
+            removeBookmark = {},
+            onNavigateToSignIn = {},
+            isLoggedIn = false,
+            onRefresh = {},
+            onTrackSelectionChanged = {},
+            speakerSelected = {},
+        )
+    }
 }

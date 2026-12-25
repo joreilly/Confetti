@@ -31,7 +31,7 @@ import kotlin.js.Promise
  * own card shows until the design is drawn, and stays where it can't be (offline, no WebAssembly
  * features it needs, a catalog without the design).
  */
-class A2uiChatComponents : NativeComponents() {
+open class A2uiChatComponents : NativeComponents() {
 
     override val chatItemsOnTop = true
 
@@ -105,9 +105,10 @@ private fun ChatItemModel.toValues(): JsAny =
 private fun Color.toCss(): String = "#" + (toArgb() and 0xFFFFFF).toString(16).padStart(6, '0')
 
 // Where the released apps read their designs, and the key they trust (livery/android/signing).
-private const val CATALOG_URL = "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs/confetti/"
-private const val KEY_ID = "confetti"
-private const val PUBLIC_KEY = "q4tqwcXBW1Gy9NXBvF1Bn0Rxh+DVQozKE4TXoDnXQXc="
+internal const val CATALOGS_URL = "https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/catalogs"
+private const val CATALOG_URL = "$CATALOGS_URL/confetti/"
+internal const val KEY_ID = "confetti"
+internal const val PUBLIC_KEY = "q4tqwcXBW1Gy9NXBvF1Bn0Rxh+DVQozKE4TXoDnXQXc="
 
 private external interface A2uiCardsModule : JsAny {
     fun showCard(

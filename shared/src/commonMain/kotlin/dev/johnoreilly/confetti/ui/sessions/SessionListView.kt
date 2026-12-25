@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -63,6 +63,7 @@ fun SessionListView(
     onTrackSelectionChanged: (Set<String>) -> Unit,
     isLoggedIn: Boolean,
     speakerSelected: ((speakerId: String) -> Unit)? = null,
+    pagerState: PagerState = rememberSchedulePagerState(uiState),
 ) {
     when (uiState) {
         SessionsUiState.Error -> ErrorView(onRefresh = onRefresh)
@@ -73,11 +74,6 @@ fun SessionListView(
                     derivedStateOf { uiState.confDates.indexOf(uiState.now.date) }
                 }
 
-                val pagerState = rememberPagerState(
-                    if (initialPageIndex == -1) 0 else initialPageIndex
-                ) {
-                    uiState.formattedConfDates.size
-                }
                 val trackNames = remember(uiState.tracks) { uiState.tracks.map { it.name }.toSet() }
                 // Items above the first sticky header: the conference's header and its home-feed
                 // promotion, each when it has one.

@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -109,6 +109,7 @@ fun SessionListGridView(
     onRefresh: () -> Unit,
     onTrackSelectionChanged: (Set<String>) -> Unit,
     speakerSelected: (id: String) -> Unit,
+    pagerState: PagerState = rememberSchedulePagerState(uiState),
 ) {
     when (uiState) {
         SessionsUiState.Error -> ErrorView(onRefresh = onRefresh)
@@ -116,10 +117,6 @@ fun SessionListGridView(
 
         is SessionsUiState.Success -> {
             Column {
-                val pagerState = rememberPagerState {
-                    uiState.formattedConfDates.size
-                }
-
                 AnimatedVisibility(visible = LocalTopBarCollapsedFraction.current < 0.5f) {
                     TrackFilterRow(
                         tracks = uiState.tracks,

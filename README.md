@@ -112,6 +112,34 @@ A2UI v0.9, by calling its `show_ui` tool:
 - AndroidX's A2UI renderer draws it in the chat with Material 3, and Livery draws its cards. A button can ask the model
   the next question, with what the user picked.
 
+### Tools for the visitor's own agent (WebMCP)
+
+Where the browser has [WebMCP](https://github.com/webmachinelearning/webmcp), the web app offers the visitor's agent
+four tools (`ConferenceTools`): `list_conferences`, `search_sessions`, `search_speakers` and `open_session`, which
+shows a session in the app. None of them change bookmarks or an account.
+
+To try them, run `./gradlew :compose-web:wasmJsBrowserDevelopmentRun`, then use one of these with `http://localhost:8080`:
+
+- **Claude Code**, or another MCP client, through
+  [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp), which needs Chrome 150 or later:
+
+  ```
+  claude mcp add confetti-chrome -- npx chrome-devtools-mcp@latest --isolated --categoryExperimentalWebmcp --chromeArg=--enable-features=WebMCP
+  ```
+
+  Then ask: "Open http://localhost:8080 and use the page's WebMCP tools to find a talk on Compose at the latest
+  droidcon London, and open it."
+
+  With Chrome from Flatpak, start it yourself with a profile of its own and `--enable-features=WebMCP
+  --remote-debugging-port=9333`, and give the server `--browserUrl http://127.0.0.1:9333` in place of `--isolated`
+  and `--chromeArg`.
+- **ChatGPT's desktop app** (macOS, Windows and Linux): open the page in its built-in browser and ask the same.
+- **By hand**: turn on `chrome://flags/#enable-webmcp-testing` in Chrome, and in the page's console run
+  `await document.modelContext.getTools()`.
+
+In Chrome, visitors only get the tools with that flag, until the site joins the
+[origin trial](https://developer.chrome.com/blog/ai-webmcp-origin-trial).
+
 ### API
 
 The API is available at https://confetti-app.dev/graphql ([IDE](https://confetti-app.dev/playground)).

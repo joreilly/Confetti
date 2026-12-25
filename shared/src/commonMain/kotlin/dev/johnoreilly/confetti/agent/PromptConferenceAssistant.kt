@@ -112,7 +112,7 @@ fun PromptConferenceAssistant(
     a2uiCapabilities: suspend () -> String?,
 ) = PromptConferenceAssistant(model, description, a2uiCapabilities) { conference -> repository.programme(conference) }
 
-private suspend fun ConfettiRepository.programme(conference: String): ConferenceProgramme {
+internal suspend fun ConfettiRepository.programme(conference: String): ConferenceProgramme {
     val response = conferenceData(conference, FetchPolicy.CacheFirst)
     val data = response.data ?: throw (response.exception ?: IllegalStateException("The conference couldn't be loaded."))
     return ConferenceProgramme(
@@ -212,7 +212,7 @@ internal fun answerPrompt(question: String, found: Found): String = buildString 
     append("Question: $question")
 }
 
-private fun String.short(length: Int): String =
+internal fun String.short(length: Int): String =
     trim().replace(Regex("\\s+"), " ").let { if (it.length <= length) it else it.take(length).trimEnd() + "…" }
 
 private const val ROLE_LENGTH = 100

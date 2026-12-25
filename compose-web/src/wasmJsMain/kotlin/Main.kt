@@ -12,6 +12,7 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.johnoreilly.confetti.decompose.DefaultAppComponent
 import dev.johnoreilly.confetti.di.initKoin
 import dev.johnoreilly.confetti.ui.App
+import kotlinx.coroutines.MainScope
 import org.koin.dsl.module
 
 
@@ -49,6 +50,7 @@ fun main() {
             initialRoute = BrowserAddress.current(),
         )
     BrowserAddress(appComponent).start()
+    WebMcp(appComponent, repository = koin.get(), scope = MainScope()).start()
 
     ComposeViewport(content = {
             MaterialTheme {

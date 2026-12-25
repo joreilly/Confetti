@@ -42,6 +42,8 @@
  * limitations under the License.
  */
 
+/*! markdown-it 15.2.1 https://github.com/markdown-it/markdown-it @license MIT */
+
 /**
  * @copyright (c) 2016, Philipp Thürwächter & Pattrick Hüper
  * @copyright (c) 2007-present, Stephen Colebourne & Michael Nascimento Santos

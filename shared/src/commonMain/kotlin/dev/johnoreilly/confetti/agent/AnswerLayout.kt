@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.agent
 
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -21,15 +22,19 @@ import kotlinx.serialization.json.jsonPrimitive
  * - the app's code makes it from what the answer names ([layoutFor]): for Gemini Nano on Android,
  *   and wherever the model's own is no use.
  */
+@Serializable
 data class AnswerLayout(
     val blocks: List<Block>,
     /** The A2UI catalog the model wrote it for; null leaves the choice to what draws it. */
     val catalogId: String? = null,
 ) {
+    @Serializable
     sealed interface Block
 
     /** The card of a session, or of a speaker. */
+    @Serializable
     data class Card(val id: String, val isSpeaker: Boolean) : Block
+    @Serializable
     data class Heading(val text: String) : Block
 
     val cards: List<Card> get() = blocks.filterIsInstance<Card>()

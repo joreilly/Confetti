@@ -6,12 +6,14 @@ import dev.johnoreilly.confetti.GetVenueQuery
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.serialization.Serializable
 
 /**
  * A UI the assistant's model wrote for an answer, as [A2UI](https://a2ui.org), once the app has
  * checked it ([AssistantUi.check]): the message's [components], and the [data] they are bound to, both
  * JSON. The facts are all in [data], which the app fills.
  */
+@Serializable
 data class AgentUi(val components: String, val data: String)
 
 /**

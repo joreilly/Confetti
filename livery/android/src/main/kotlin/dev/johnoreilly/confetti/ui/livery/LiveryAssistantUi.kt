@@ -186,8 +186,11 @@ internal class LiveryAssistantUi(
         private val processor = MutableStateFlow<A2uiMessageProcessor?>(null)
 
         init {
-            scope.launch(Dispatchers.Default) {
-                val started = A2uiMessageProcessor(listOf(catalog(offers(), effects)))
+            // On the UI thread, but for the catalog: the renderer keeps what it is told in Compose state, and
+            // Compose crashes when it draws a state another thread is still making.
+            scope.launch {
+                val catalog = withContext(Dispatchers.Default) { catalog(offers(), effects) }
+                val started = A2uiMessageProcessor(listOf(catalog))
                 launch(start = CoroutineStart.UNDISPATCHED) {
                     started.outboundEvents.collect { if (it is A2uiClientEventMessage) onEvent(started, it) }
                 }

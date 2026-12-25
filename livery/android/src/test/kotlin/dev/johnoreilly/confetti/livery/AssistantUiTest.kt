@@ -1,7 +1,12 @@
 package dev.johnoreilly.confetti.livery
 
 import android.graphics.Bitmap
+import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -30,6 +35,8 @@ import dev.johnoreilly.confetti.preview.martinBonninSpeaker
 import dev.johnoreilly.confetti.ui.ConferenceAgentView
 import dev.johnoreilly.confetti.ui.livery.AssistantContracts
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
+import java.io.File
+import java.util.Collections
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -40,7 +47,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /** A UI the assistant's model writes in A2UI: what the model is told, what it is held to, and what is drawn. */
 @RunWith(RobolectricTestRunner::class)
@@ -222,6 +228,27 @@ class AssistantUiTest {
         compose.onNode(hasText("Plan my day")).performClick()
         compose.waitUntil(5_000) { assistant.did.isNotEmpty() }
         assertTrue("${assistant.did}", assistant.did.single().let { it.startsWith("asks Plan my day around") && "Compose" in it })
+    }
+
+    /** State built on another thread while the screen is drawn crashes Compose, now and then. */
+    @Test fun aUisStateIsOnlyTouchedOnTheUiThread() {
+        val ui = (check("""[${root("s")},{"id":"s","component":"ConfettiChatItem","title":{"path":"$session/title"}}]""") as AssistantUi.Checked.Ok).ui
+        val elsewhere = Collections.synchronizedSet(mutableSetOf<String>())
+        val main = Looper.getMainLooper().thread
+        val observer = Snapshot.registerGlobalWriteObserver { if (Thread.currentThread() != main) elsewhere += "${Thread.currentThread().name}: $it" }
+        try {
+            compose.setContent {
+                val scope = rememberCoroutineScope()
+                remember { this.ui.surface(ui, scope) }.Content(onAsk = {}, onOpenSession = {}, onOpenSpeaker = {}, modifier = Modifier)
+            }
+            val more = hasContentDescription("Show more about ${lightningSession.title}")
+            compose.waitUntil(20_000) { compose.onAllNodes(more).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(more).performClick()
+            compose.waitUntil(5_000) { compose.onAllNodes(hasText(lightningSession.sessionDescription!!)).fetchSemanticsNodes().isNotEmpty() }
+        } finally {
+            observer.dispose()
+        }
+        assertEquals(emptySet<String>(), elsewhere)
     }
 
     @Test fun aNamedTemplateIsTheOneDrawn() {

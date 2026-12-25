@@ -18,6 +18,7 @@ import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
 import dev.johnoreilly.confetti.wear.WearSettingsSync
+import dev.johnoreilly.confetti.work.ConferenceSetting
 import dev.johnoreilly.confetti.work.WorkManagerConferenceRefresh
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.bind
@@ -38,6 +39,10 @@ val appModule = module {
     single<ConferenceRefresh> { WorkManagerConferenceRefresh(get()) }
 
     singleOf(::WorkManagerConferenceRefresh) { bind<ConferenceRefresh>() }
+
+    // RefreshWorker's daily run names no conference: it refreshes the selected one.
+    singleOf(::ConferenceSetting)
+
     single<Authentication> {
         val wearSettingsSync = get<WearSettingsSync>()
         DefaultAuthentication(

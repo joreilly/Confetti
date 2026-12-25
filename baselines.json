@@ -652,7 +652,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "48bbbf95987c687b0c3a35b26732bb0117248d7b3eac0ddb9f4adae02315480f",
+    "sha256": "32bb35f32e5b273fae78a34a58b1a4f262fcac60df0dcbc7c0876dd92f56fe60",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -668,7 +668,7 @@
     "functionName": "LiverySessionAndroidMakersPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionAndroidMakersPreview_Android_Makers-391a671c.png",
-    "sha256": "b449b64ba6511e292cc9c377ec85560d4f85012c7a1cd2e327f1eb51ce04ac06",
+    "sha256": "f78add4cc5833fe52073993a72cf3c24b17b06a330565c0e965c48303d6c3421",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionConfettiPreview_Confetti": {
@@ -692,7 +692,7 @@
     "functionName": "LiverySessionDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionDroidconPreview_droidcon-b5904ffe.png",
-    "sha256": "4a37c79dd220f6488152655eef35c03afad162206421fd3d8033960106ae2297",
+    "sha256": "6987afcac615a8a6635a9e2d8dde3ab2d07cdf54cdae9184f60a80ea04831dbe",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionFourSpeakersPreview_KotlinConf, four speakers": {
@@ -700,7 +700,7 @@
     "functionName": "LiverySessionFourSpeakersPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.png",
-    "sha256": "b4b5c0c59394b5e8f931690f9fd7ec2039ad94810da9e8162a23f8a0ab7d2590",
+    "sha256": "98b81b0d0e730f5ca30d9d4ecc0fb89070effe6f21dd712296bd3eaefdb67ae4",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKeynotePreview_KotlinConf keynote": {
@@ -708,7 +708,7 @@
     "functionName": "LiverySessionKeynotePreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png",
-    "sha256": "e7bdf9ad86a545c9954150645bd16f87748137cd14d9fb9d407f8c6041bb511d",
+    "sha256": "cb2071d5b87a52faf9efbbf74530573de0fdc2e5f849d20808ec206b752198f3",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKotlinConfPreview_KotlinConf": {
@@ -1287,6 +1287,14 @@
     "sha256": "e1eed2dfa178127179470f47dbfd8066d6c7db0c4f30dc8ff085a544c735a158",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/venue/VenueView.kt"
   },
+  "tvApp/activity__MainActivity": {
+    "captureLabel": "",
+    "functionName": "MainActivity",
+    "module": "tvApp",
+    "renderBasename": "activity__MainActivity.png",
+    "sha256": "c13b0c6fd472593b40e35cc2618505607d7677a93f0b55069beb6866fb755d76",
+    "sourceFile": null
+  },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryKotlinConfPreview_width=960dp,height=540dp,dpi=320": {
     "captureLabel": "",
     "functionName": "HallwayLiveryKotlinConfPreview",
@@ -1300,7 +1308,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "c72cff143b9989c2877e39d8e479dd652b856e092f2f3b8f0cb7e722f4546fcc",
+    "sha256": "8b58340815619116eaae5f057e3fedda95ecf5fca0b6ddfc5ffbb3263897e74c",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {

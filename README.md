@@ -182,6 +182,7 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 
 | Preview | Image |
 |---------|-------|
+| `MainActivity` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/tvApp/activity__MainActivity.png" width="150" /> |
 | `HallwayLiveryKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/tvApp/HallwayLiveryKotlinConfPreview_width_960dp_height_540dp_dpi_320-f7505cd3.png" width="150" /> |
 | `HallwayLiveryTwoRoomsPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png" width="150" /> |
 | `HallwayNativePreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/tvApp/HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png" width="150" /> |

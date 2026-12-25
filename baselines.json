@@ -660,7 +660,7 @@
     "functionName": "LiveryKotlinConfPreview",
     "module": "livery:android",
     "renderBasename": "LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
-    "sha256": "3d1812900a9f8f7a96b6541ac1cd80aff0ff677e80f6ef41dfae87721e392478",
+    "sha256": "27c3318abca3a0bf8b2c9396f6d3896c4e8461f8ac1596d102b0e13aa57569cb",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionAndroidMakersPreview_Android Makers": {
@@ -668,7 +668,7 @@
     "functionName": "LiverySessionAndroidMakersPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionAndroidMakersPreview_Android_Makers-391a671c.png",
-    "sha256": "e8e8b6216dfda5645547abd09c101aff9a00214454888bbba31d89385ce47aa0",
+    "sha256": "ae29401c28ff19b8624d6797a11c37ccf95cc041a62a30bd26c51623f3394995",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionConfettiPreview_Confetti": {
@@ -676,7 +676,7 @@
     "functionName": "LiverySessionConfettiPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionConfettiPreview_Confetti-fdd0689e.png",
-    "sha256": "480b5df4c3847e74779b38ec233d776ab074f749c523864c05add6236f2fce1b",
+    "sha256": "72e5b0fe8b90e39b50efc6affc882e83ee0031ef3393af69b20014da1afc4e62",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDevFestPreview_DevFest": {
@@ -716,7 +716,7 @@
     "functionName": "LiverySessionKotlinConfPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionKotlinConfPreview_KotlinConf-1ea460a1.png",
-    "sha256": "b58a9da1a30e1734817f45af1ea9224402cc70c67852d5a50ef70bdbab5aac42",
+    "sha256": "4b63953fafc28e21ec26dc71a296a1f549d64c1d7b3e2f1f0a32104ff2b88351",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.AccountIconKt.AccountIconSignedInPreview_Signed in": {
@@ -996,7 +996,7 @@
     "functionName": "SessionListGridViewLoadedPreview",
     "module": "shared",
     "renderBasename": "SessionListGridViewLoadedPreview_Phone_large-3c3de344.png",
-    "sha256": "39803885b36eb32b5941e04c0bce40faaf322db82ec2ada338cea88e257f8598",
+    "sha256": "5521866d413fe3d5394c7f4683140e1d6f1530413a8d5dc9ff6e4c314e6202b7",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionListGridView.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.sessions.SessionListGridViewKt.SessionListGridViewLoadedPreview_Phone (small)": {
@@ -1004,7 +1004,7 @@
     "functionName": "SessionListGridViewLoadedPreview",
     "module": "shared",
     "renderBasename": "SessionListGridViewLoadedPreview_Phone_small-d12fb411.png",
-    "sha256": "b483e7f84c805b8124ee2aff20cde170ea28d5c684a61bdef7c920f1a660b8b5",
+    "sha256": "4cd78c585ef4eaaafe3574edab9c082eb4e4301432c26dad49d010161c8c8bdd",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionListGridView.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.sessions.SessionListGridViewKt.SessionListGridViewLoadedPreview_Tablet landscape": {
@@ -1012,7 +1012,7 @@
     "functionName": "SessionListGridViewLoadedPreview",
     "module": "shared",
     "renderBasename": "SessionListGridViewLoadedPreview_Tablet_landscape-2b469c0a.png",
-    "sha256": "7a3c2016838dae949803072262a9e7c2450b1196b30eeb6828f68979a6f80d3c",
+    "sha256": "be24d02ffc14bbf1ae2ad3b5a3f1e9df7491816760097c8ca5f9e30428963b6f",
     "sourceFile": "src/commonMain/kotlin/dev/johnoreilly/confetti/ui/sessions/SessionListGridView.kt"
   },
   "shared/dev.johnoreilly.confetti.ui.sessions.SessionListGridViewKt.SessionListGridViewLoadingPreview_Loading": {

@@ -8,17 +8,20 @@ import androidx.compose.runtime.Composable
 import ee.schimke.livery.capture.CapturedTemplate
 import ee.schimke.livery.capture.CatalogContracts
 import ee.schimke.livery.capture.DesignFolder
+import ee.schimke.livery.protocol.Contract
 import ee.schimke.livery.protocol.SizeRange
 import ee.schimke.livery.protocol.Surfaces
 import ee.schimke.livery.protocol.Target
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okio.ByteString.Companion.toByteString
 import java.io.File
@@ -66,7 +69,7 @@ fun main(args: Array<String>) {
             // has its speakers on one line (no openSpeaker), and it opens no venue map, links or
             // full-screen photo (no openRoom, openSocial, openPhoto).
             check(template.emits.sorted() == slot.emits.sorted()) { "${id(s, slot)} emits ${template.emits}, not ${slot.emits}" }
-            write(File(out, "$s/designs/${id(s, slot)}"), s, slot, contract.ref, template)
+            write(File(out, "$s/designs/${id(s, slot)}"), s, slot, contract, template)
             println("$s/${id(s, slot)}/wear.rc  ${template.bytes.size} bytes  reads=${template.reads.size} emits=${template.emits}")
         }
     }
@@ -90,15 +93,18 @@ fun id(series: String, slot: WearSlot) = "$series-${slot.name}-wear"
 
 private val json = Json { prettyPrint = true }
 
-private fun write(dir: File, series: String, slot: WearSlot, contract: String, template: CapturedTemplate) {
+private fun write(dir: File, series: String, slot: WearSlot, contract: Contract, template: CapturedTemplate) {
     DesignFolder(dir).write(mapOf("wear" to template))
     val design = buildJsonObject {
         put("id", id(series, slot))
-        put("contract", contract)
+        put("contract", contract.ref)
         put("title", "${WearStyle.of(series).title} ${slot.title} (Wear)")
         put("author", "confetti")
         put("variant", "wear")
         put("install", "Always")
+        // The data it is previewed with, as the phone's designs name theirs: the series' own example
+        // where the contract has one. Without a name the Livery review draws every conference's.
+        putJsonArray("examples") { add(if (series in contract.examples) series else "default") }
         putJsonObject("tags") {
             put("series", series)
             put("device", "wear")

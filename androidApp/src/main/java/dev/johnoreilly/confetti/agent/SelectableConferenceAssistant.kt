@@ -24,13 +24,16 @@ class SelectableConferenceAssistant(
 
     override val current: ConferenceAssistant get() = assistant(selected.value)
 
+    override suspend fun chosen(): ConferenceAssistant = assistant(engine.first())
+
     override val offersEngines: Boolean get() = true
 
     override val description: String get() = current.description
 
-    override suspend fun availability(): Availability = assistant(engine.first()).availability()
+    override suspend fun availability(): Availability = chosen().availability()
 
-    override fun startChat(conference: String): ConferenceAssistant.Chat = current.startChat(conference)
+    override fun startChat(conference: String, history: List<ConferenceAssistant.Exchange>): ConferenceAssistant.Chat =
+        current.startChat(conference, history)
 
     private fun assistant(engine: AssistantEngine) = when (engine) {
         AssistantEngine.ON_DEVICE -> onDevice

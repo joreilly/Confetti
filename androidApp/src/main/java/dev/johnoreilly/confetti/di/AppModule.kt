@@ -5,6 +5,7 @@ package dev.johnoreilly.confetti.di
 import androidx.credentials.CredentialManager
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
+import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.R
@@ -58,7 +59,7 @@ val appModule = module {
         SelectableConferenceAssistant(
             engine = get<AppSettings>().assistantEngineFlow,
             onDevice = MlKitConferenceAssistant(androidContext(), get()),
-            cloud = AdkConferenceAssistant(androidContext(), get()),
+            cloud = AdkConferenceAssistant(androidContext(), get(), ui = get<ConferenceComponents>()::assistantUi),
             scope = get(),
         )
     }

@@ -81,8 +81,36 @@ The web app (`compose-web`) shows the conference assistant in desktop Chrome, wh
 (the [Prompt API](https://github.com/webmachinelearning/prompt-api)). It is Chrome's model, not Confetti's: Chrome
 downloads it once, after asking the visitor, and shares it between every site that uses it. It runs on the visitor's
 computer, so there is no key, no cost and no question sent to a server. Other browsers don't
-show the assistant. Under an answer, sessions are [A2UI](https://a2ui.org) surfaces drawn with Confetti's Livery
-designs (`a2ui-cards.mjs`), over https only: on `http://localhost` the app's own cards show instead.
+show the assistant.
+
+The cards under an answer are an [A2UI](https://a2ui.org) v0.9 surface, laid out by the model:
+
+- The page advertises two catalogs (`a2uiClientCapabilities`): Confetti's own, which has A2UI's basic catalog and a
+  component for each of Confetti's Livery contracts, and the [basic catalog](https://a2ui.org) alone.
+- The model writes the components: a `Column` of the cards it picks, of those its search found, with short `Text`
+  headings if it wants them. The app checks them, and wraps them in A2UI's messages.
+- The app adds the cards the model named and their data (`a2ui-cards.mjs`), so a card can't show a session that doesn't
+  exist. Sessions use Confetti's Livery design over https, and basic components on `http://localhost` or where Livery
+  can't draw; speakers always use basic components.
+
+The chat is shared with the Android app, and so is an answer's layout (`AnswerLayout.kt`). There are two ways to make it:
+
+- `ModelLayout`: the model writes it, as above. For models that can, which today means the web app's.
+- `layoutFor`: the app lays out the sessions and speakers the answer names. For Gemini Nano on Android, which is too
+  small to write A2UI, and wherever the model's own layout is no use.
+
+### A UI from cloud Gemini on Android
+
+The Android assistant that uses Gemini in the cloud (`AdkConferenceAssistant`) can answer with a UI of its own, in
+A2UI v0.9, by calling its `show_ui` tool:
+
+- Its instructions hold A2UI's whole basic catalog, a component for each Livery contract the conference's catalog has,
+  and every template it may draw, with its hash and URL (`LiveryAssistantUi.instructions`). Gemini Nano gets none of it.
+- The model writes components only. The app adds the data for every session and speaker they name, and refuses a fact
+  written out in a card, an ID that doesn't exist, a template that isn't in the list, or what the renderer can't draw
+  (`AssistantUiCheck`). The model gets the reasons and may try again; after two refusals it answers in words.
+- AndroidX's A2UI renderer draws it in the chat with Material 3, and Livery draws its cards. A button can ask the model
+  the next question, with what the user picked.
 
 ### API
 

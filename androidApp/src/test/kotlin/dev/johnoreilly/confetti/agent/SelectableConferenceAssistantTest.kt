@@ -3,6 +3,7 @@ package dev.johnoreilly.confetti.agent
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Availability
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,7 @@ class SelectableConferenceAssistantTest {
 
     private class Fake(override val description: String, val available: Availability) : ConferenceAssistant {
         override suspend fun availability() = available
-        override fun startChat(conference: String): ConferenceAssistant.Chat = error("not used")
+        override fun startChat(conference: String, history: List<ConferenceAssistant.Exchange>): ConferenceAssistant.Chat = error("not used")
     }
 
     private val scope = CoroutineScope(Dispatchers.Unconfined)
@@ -43,6 +44,16 @@ class SelectableConferenceAssistantTest {
     @Test
     fun `it is on the device until the choice is read`() {
         assertSame(onDevice, SelectableConferenceAssistant(MutableSharedFlow(), onDevice, cloud, scope).current)
+    }
+
+    @Test
+    fun `chosen waits for the choice`() = runBlocking {
+        val engine = MutableSharedFlow<AssistantEngine>()
+        val chosen = async(Dispatchers.Unconfined) {
+            SelectableConferenceAssistant(engine, onDevice, cloud, scope).chosen()
+        }
+        engine.emit(AssistantEngine.CLOUD)
+        assertSame(cloud, chosen.await())
     }
 
     @Test

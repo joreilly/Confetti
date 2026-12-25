@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798183838611,
-    "generatedAtEpochMs": 1798183838611,
-    "expiresAtEpochMs": 1800775838611,
+    "serial": 1798184276161,
+    "generatedAtEpochMs": 1798184276161,
+    "expiresAtEpochMs": 1800776276161,
     "minClient": 2,
     "contracts": [
         {
@@ -551,6 +551,146 @@
                 }
             },
             "dataSource": "Decision"
+        },
+        {
+            "id": "confetti/schedule-card",
+            "major": 1,
+            "title": "Schedule card",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "bookmarked": {
+                    "type": "bool",
+                    "default": false
+                },
+                "trackColor": {
+                    "type": "color",
+                    "default": "#00000000",
+                    "description": "the session's track, as the schedule's filter colours it; clear for none"
+                },
+                "more": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "description": "the speakers past the last one bound, already formatted, e.g. +2"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speakers.0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speakers.1"
+                }
+            },
+            "lists": {
+                "speakers": {
+                    "item": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 40
+                        },
+                        "id": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 64,
+                            "description": "what openSpeaker sends back"
+                        }
+                    },
+                    "max": 2,
+                    "description": "the speakers, in billing order"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-session"
+                },
+                "openSpeaker": {
+                    "kind": "app:open-speaker",
+                    "args": {
+                        "id": {
+                            "type": "string",
+                            "required": true
+                        }
+                    }
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "speakers": [
+                        {
+                            "name": "Alex Kotlin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Sam Rivera",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "speakers": [
+                        {
+                            "name": "Camille Martin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "track": {
+                    "title": "Testing coroutines without tears",
+                    "trackColor": "#FF1A73E8",
+                    "speakers": [
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "no-speakers": {
+                    "title": "Registration and coffee"
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at its last line and then ellipsizes the rest",
+                    "bookmarked": true,
+                    "trackColor": "#FF1A73E8",
+                    "more": "+4",
+                    "speakers": [
+                        {
+                            "name": "A speaker name at forty characters long",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "Another speaker name, forty characters l",
+                            "id": "speaker-2"
+                        }
+                    ]
+                }
+            }
         },
         {
             "id": "confetti/section",
@@ -1281,6 +1421,19 @@
             ]
         },
         {
+            "id": "droidcon-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "droidcon schedule card",
+            "author": "confetti",
+            "tags": {
+                "series": "droidcon"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
             "id": "droidcon-section",
             "contract": "confetti/section@1",
             "title": "droidcon section header",
@@ -1760,6 +1913,142 @@
             "emits": [
                 "dismiss",
                 "cta"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
+        },
+        {
+            "sha256": "f4d68cdd5a88d3aefc0a572bff9d748c409ebe4e3bb2a53b5f47066988e6ec0e",
+            "bytes": 4493,
+            "designId": "droidcon-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
+        },
+        {
+            "sha256": "934ce9e54ac3d7f91ec4ff6adf5af82f9bc549e3e0e44f75cde8011d34ba0e5f",
+            "bytes": 1616,
+            "designId": "droidcon-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
+        },
+        {
+            "sha256": "c8f0221147ec8f65a309e87c833d9a30d8906016dc1ef75eec189451bec0bad5",
+            "bytes": 4464,
+            "designId": "droidcon-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
             ],
             "assets": [
                 "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",

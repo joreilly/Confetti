@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1798183838940,
-    "generatedAtEpochMs": 1798183838940,
-    "expiresAtEpochMs": 1800775838940,
+    "serial": 1798184276185,
+    "generatedAtEpochMs": 1798184276185,
+    "expiresAtEpochMs": 1800776276185,
     "minClient": 9,
     "contracts": [
         {
@@ -551,6 +551,146 @@
                 }
             },
             "dataSource": "Decision"
+        },
+        {
+            "id": "confetti/schedule-card",
+            "major": 1,
+            "title": "Schedule card",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "bookmarked": {
+                    "type": "bool",
+                    "default": false
+                },
+                "trackColor": {
+                    "type": "color",
+                    "default": "#00000000",
+                    "description": "the session's track, as the schedule's filter colours it; clear for none"
+                },
+                "more": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "description": "the speakers past the last one bound, already formatted, e.g. +2"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speakers.0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speakers.1"
+                }
+            },
+            "lists": {
+                "speakers": {
+                    "item": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 40
+                        },
+                        "id": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 64,
+                            "description": "what openSpeaker sends back"
+                        }
+                    },
+                    "max": 2,
+                    "description": "the speakers, in billing order"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-session"
+                },
+                "openSpeaker": {
+                    "kind": "app:open-speaker",
+                    "args": {
+                        "id": {
+                            "type": "string",
+                            "required": true
+                        }
+                    }
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "speakers": [
+                        {
+                            "name": "Alex Kotlin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Sam Rivera",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "speakers": [
+                        {
+                            "name": "Camille Martin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "track": {
+                    "title": "Testing coroutines without tears",
+                    "trackColor": "#FF1A73E8",
+                    "speakers": [
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "no-speakers": {
+                    "title": "Registration and coffee"
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at its last line and then ellipsizes the rest",
+                    "bookmarked": true,
+                    "trackColor": "#FF1A73E8",
+                    "more": "+4",
+                    "speakers": [
+                        {
+                            "name": "A speaker name at forty characters long",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "Another speaker name, forty characters l",
+                            "id": "speaker-2"
+                        }
+                    ]
+                }
+            }
         },
         {
             "id": "confetti/section",
@@ -1287,6 +1427,27 @@
             ]
         },
         {
+            "id": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "Android Makers schedule card",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
             "id": "androidmakers-section",
             "contract": "confetti/section@1",
             "title": "Android Makers section header",
@@ -1590,6 +1751,19 @@
             ]
         },
         {
+            "id": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "Confetti schedule card",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
             "id": "confetti-section",
             "contract": "confetti/section@1",
             "title": "Confetti section header",
@@ -1843,6 +2017,27 @@
             "tags": {
                 "series": "confetti"
             },
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "DevFest schedule card",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
             "audience": [
                 {
                     "match": {
@@ -2136,6 +2331,121 @@
             "emits": [
                 "dismiss",
                 "cta"
+            ]
+        },
+        {
+            "sha256": "bda1a7d3ac1c4e10db0279625aa64969e55aff2cbecb3a973a68edab50e0423e",
+            "bytes": 4513,
+            "designId": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "032501bd72a58d138c151487c9c495a8975702debd2693542e7fdfb5be9f56bd",
+            "bytes": 1468,
+            "designId": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "b8fc060750094147bdf78506f5c9c38a5cb8afedf643b711411762ecb3ba3094",
+            "bytes": 4484,
+            "designId": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
             ]
         },
         {
@@ -2877,6 +3187,121 @@
             ]
         },
         {
+            "sha256": "bd29489159d428363688dabd49d6654d4aeb35921d2ae04cf16c03a2fd7940cf",
+            "bytes": 4530,
+            "designId": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "13cf569aeabd4dd45e8782fd98f8f85089a9edcbc76ea8ca7c85b2cf8a59f99a",
+            "bytes": 1505,
+            "designId": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "f3393660bb53bad9d8a14867d37a5bcdc92bf0bc8793c0aa07d52b2acee47b63",
+            "bytes": 4501,
+            "designId": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
             "sha256": "1e7bc5cec4511d90b7ea0611f15396feca4956d678557df87811c7e3e9c4e3ae",
             "bytes": 841,
             "designId": "confetti-section",
@@ -3594,6 +4019,121 @@
             "emits": [
                 "dismiss",
                 "cta"
+            ]
+        },
+        {
+            "sha256": "ccb4b24204a133dd20baf26bc8117d460d811c5a1731b140560af6de047abe94",
+            "bytes": 4439,
+            "designId": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "e3cb3350744288193413f3ecdbf0bc090d20d3b0d029bd8daa571cb45e6d9da7",
+            "bytes": 1468,
+            "designId": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "efa592ae2971de56f197c16ffebbda414a737d2ba0740c67d9346e15c3b46421",
+            "bytes": 4410,
+            "designId": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
             ]
         },
         {

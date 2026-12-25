@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798183838658,
-    "generatedAtEpochMs": 1798183838658,
-    "expiresAtEpochMs": 1800775838658,
+    "serial": 1798184276202,
+    "generatedAtEpochMs": 1798184276202,
+    "expiresAtEpochMs": 1800776276202,
     "minClient": 8,
     "contracts": [
         {
@@ -551,6 +551,146 @@
                 }
             },
             "dataSource": "Decision"
+        },
+        {
+            "id": "confetti/schedule-card",
+            "major": 1,
+            "title": "Schedule card",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "bookmarked": {
+                    "type": "bool",
+                    "default": false
+                },
+                "trackColor": {
+                    "type": "color",
+                    "default": "#00000000",
+                    "description": "the session's track, as the schedule's filter colours it; clear for none"
+                },
+                "more": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "description": "the speakers past the last one bound, already formatted, e.g. +2"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speakers.0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speakers.1"
+                }
+            },
+            "lists": {
+                "speakers": {
+                    "item": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 40
+                        },
+                        "id": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 64,
+                            "description": "what openSpeaker sends back"
+                        }
+                    },
+                    "max": 2,
+                    "description": "the speakers, in billing order"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-session"
+                },
+                "openSpeaker": {
+                    "kind": "app:open-speaker",
+                    "args": {
+                        "id": {
+                            "type": "string",
+                            "required": true
+                        }
+                    }
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "speakers": [
+                        {
+                            "name": "Alex Kotlin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Sam Rivera",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "speakers": [
+                        {
+                            "name": "Camille Martin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "track": {
+                    "title": "Testing coroutines without tears",
+                    "trackColor": "#FF1A73E8",
+                    "speakers": [
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "no-speakers": {
+                    "title": "Registration and coffee"
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at its last line and then ellipsizes the rest",
+                    "bookmarked": true,
+                    "trackColor": "#FF1A73E8",
+                    "more": "+4",
+                    "speakers": [
+                        {
+                            "name": "A speaker name at forty characters long",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "Another speaker name, forty characters l",
+                            "id": "speaker-2"
+                        }
+                    ]
+                }
+            }
         },
         {
             "id": "confetti/section",
@@ -1295,6 +1435,19 @@
             ]
         },
         {
+            "id": "kotlinconf-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "KotlinConf schedule card",
+            "author": "confetti",
+            "tags": {
+                "series": "kotlinconf"
+            },
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
+        },
+        {
             "id": "kotlinconf-section",
             "contract": "confetti/section@1",
             "title": "KotlinConf section header",
@@ -1921,6 +2074,148 @@
             "emits": [
                 "dismiss",
                 "cta"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "89d7a49a3df9e289ba8f728b4d04bef136d60d23f6c3abb2019af45277aca92d",
+            "bytes": 4918,
+            "designId": "kotlinconf-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "f03cbc3f55cbc7a11713eec659276f3b5f7d75dc9a1a312fbe14bc7e6d605149",
+            "bytes": 1550,
+            "designId": "kotlinconf-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "b0c642cd99a26ddddb5717cfe5d05a6d8e81fbeef1e55de9165722ab954c0f4a",
+            "bytes": 4889,
+            "designId": "kotlinconf-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
             ],
             "assets": [
                 "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",

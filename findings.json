@@ -1,0 +1,230 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A section title at its forty-char limit!\" is cut to \"A section title at it…\"",
+            "case": {
+                "id": "confetti-section-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-section-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 32,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 16.0,
+                "top": 0.0,
+                "right": 184.0,
+                "bottom": 17.5
+            },
+            "text": "A section title at its forty-char limit!"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the header wraps at thr…\" is cut to \"A very long session title that keeps going to c…\"",
+            "case": {
+                "id": "confetti-session-header-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-session-header-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 140,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 12.0,
+                "right": 186.0,
+                "bottom": 67.0
+            },
+            "text": "A very long session title that keeps going to check how the header wraps at three lines and then ellipsizes it, at 120"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A room with a thirty-char name\" is cut to \"A room with a thir…\"",
+            "case": {
+                "id": "confetti-session-header-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-session-header-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 140,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 130.0,
+                "right": 186.0,
+                "bottom": 148.5
+            },
+            "text": "A room with a thirty-char name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Building adaptive apps with Compose\" is cut to \"Building adaptive apps with Comp…\"",
+            "case": {
+                "id": "confetti-session-wear/in-app 160-279x0-maxdp level-7 androidx host/default",
+                "design": "confetti-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 12.0,
+                "right": 188.0,
+                "bottom": 49.0
+            },
+            "text": "Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Jane Doe, John Smith\" is cut to \"Jane Doe, John…\"",
+            "case": {
+                "id": "confetti-session-wear/in-app 160-279x0-maxdp level-7 androidx host/default",
+                "design": "confetti-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 69.5,
+                "right": 156.0,
+                "bottom": 88.0
+            },
+            "text": "Jane Doe, John Smith"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title tha…\"",
+            "case": {
+                "id": "confetti-session-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 12.0,
+                "right": 188.0,
+                "bottom": 49.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Speaker One, Speaker Two, Speaker Three, Speaker Four\" is cut to \"Speaker One,…\"",
+            "case": {
+                "id": "confetti-session-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 69.5,
+                "right": 156.0,
+                "bottom": 88.0
+            },
+            "text": "Speaker One, Speaker Two, Speaker Three, Speaker Four"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a lo…\"",
+            "case": {
+                "id": "confetti-session-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 88.0,
+                "right": 156.0,
+                "bottom": 106.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A speaker name that runs to sixty characters, just to check!\" is cut to \"A speaker name that runs to sixt…\"",
+            "case": {
+                "id": "confetti-speaker-header-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-speaker-header-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 196,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 94.0,
+                "right": 186.0,
+                "bottom": 131.0
+            },
+            "text": "A speaker name that runs to sixty characters, just to check!"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A job title and a company name that wraps over two lines and keeps on going on.\" is cut to \"A job title and a company name th…\"",
+            "case": {
+                "id": "confetti-speaker-header-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "confetti-speaker-header-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 196,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 135.0,
+                "right": 186.0,
+                "bottom": 172.0
+            },
+            "text": "A job title and a company name that wraps over two lines and keeps on going on."
+        }
+    ]
+}

@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1798064376448,
-    "generatedAtEpochMs": 1798064376448,
-    "expiresAtEpochMs": 1800656376448,
+    "serial": 1798183838940,
+    "generatedAtEpochMs": 1798183838940,
+    "expiresAtEpochMs": 1800775838940,
     "minClient": 9,
     "contracts": [
         {

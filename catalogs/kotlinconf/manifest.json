@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798192755055,
-    "generatedAtEpochMs": 1798192755055,
-    "expiresAtEpochMs": 1800784755055,
+    "serial": 1798194222409,
+    "generatedAtEpochMs": 1798194222409,
+    "expiresAtEpochMs": 1800786222409,
     "minClient": 8,
     "contracts": [
         {
@@ -885,7 +885,7 @@
         {
             "id": "confetti/session",
             "major": 1,
-            "minor": 2,
+            "minor": 3,
             "title": "Session card",
             "inputs": {
                 "title": {
@@ -924,6 +924,26 @@
                     "default": true,
                     "description": "false where the app has no bookmarks (a TV display): hide the bookmark button",
                     "since": 2
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speakerList.0",
+                    "since": 3
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speakerList.1",
+                    "since": 3
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "speakerList.2",
+                    "since": 3
+                },
+                "photo3": {
+                    "type": "image",
+                    "description": "speakerList.3",
+                    "since": 3
                 }
             },
             "lists": {
@@ -2290,6 +2310,69 @@
             }
         },
         {
+            "sha256": "bbdb3f6cf148737ee4c4d1c4c5a3a4b9e3ff89da8eefd66589992b5a8b67df28",
+            "bytes": 11268,
+            "designId": "kotlinconf-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 3,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
             "sha256": "9f7083ed7cb8c6852085d3d63bd2bf4846a9967ce362480fdf646035554795a9",
             "bytes": 5528,
             "designId": "kotlinconf-session",
@@ -2666,6 +2749,68 @@
             }
         },
         {
+            "sha256": "5c4d20ed89bb0802bb77da5644d49d66fbdada2d202d16fe00d7c480275593a8",
+            "bytes": 11570,
+            "designId": "kotlinconf-session-keynote",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "room",
+                "bookmarkable"
+            ],
+            "requiresMinor": 3,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
             "sha256": "00c9b14c30601f00e24ea7ee86a192ed4ef42cf0383d1f4273ed892370ecb89e",
             "bytes": 5809,
             "designId": "kotlinconf-session-keynote",
@@ -2706,6 +2851,69 @@
                 "bookmarkable"
             ],
             "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
+            "sha256": "e265c5095ff0d8d89bda22211827f4e320cd6b5da2b449f37b3643f46df9d6a1",
+            "bytes": 11378,
+            "designId": "kotlinconf-session-lightning",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 3,
             "emits": [
                 "open",
                 "openSpeaker",

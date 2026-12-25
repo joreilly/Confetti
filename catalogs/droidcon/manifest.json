@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798192755020,
-    "generatedAtEpochMs": 1798192755020,
-    "expiresAtEpochMs": 1800784755020,
+    "serial": 1798194222169,
+    "generatedAtEpochMs": 1798194222169,
+    "expiresAtEpochMs": 1800786222169,
     "minClient": 2,
     "contracts": [
         {
@@ -885,7 +885,7 @@
         {
             "id": "confetti/session",
             "major": 1,
-            "minor": 2,
+            "minor": 3,
             "title": "Session card",
             "inputs": {
                 "title": {
@@ -924,6 +924,26 @@
                     "default": true,
                     "description": "false where the app has no bookmarks (a TV display): hide the bookmark button",
                     "since": 2
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speakerList.0",
+                    "since": 3
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speakerList.1",
+                    "since": 3
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "speakerList.2",
+                    "since": 3
+                },
+                "photo3": {
+                    "type": "image",
+                    "description": "speakerList.3",
+                    "since": 3
                 }
             },
             "lists": {
@@ -2115,6 +2135,67 @@
                 "tool": "capture",
                 "design": "droidcon-section-wear"
             }
+        },
+        {
+            "sha256": "bf6166f57bca2ed5fcef77fcaa770520d667294c64d6cc16613ae361e0b6104f",
+            "bytes": 10057,
+            "designId": "droidcon-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 3,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
         },
         {
             "sha256": "4565409bb262bef1e5458f87ef7182e25e1e64b11d502d7b9f3d36b8272228f0",

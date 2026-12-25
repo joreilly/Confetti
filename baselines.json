@@ -652,7 +652,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "04a868536c73b9c4df95d355b5f9242e4a669ca4a16ed1f59959e110426b2f59",
+    "sha256": "f26678401bd84aba67b598cefb31dbb68071cda36a9cb9f95b65cc354a52924a",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -660,7 +660,7 @@
     "functionName": "LiveryKotlinConfPreview",
     "module": "livery:android",
     "renderBasename": "LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
-    "sha256": "27c3318abca3a0bf8b2c9396f6d3896c4e8461f8ac1596d102b0e13aa57569cb",
+    "sha256": "3d1812900a9f8f7a96b6541ac1cd80aff0ff677e80f6ef41dfae87721e392478",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionAndroidMakersPreview_Android Makers": {
@@ -700,7 +700,7 @@
     "functionName": "LiverySessionFourSpeakersPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.png",
-    "sha256": "b4b5c0c59394b5e8f931690f9fd7ec2039ad94810da9e8162a23f8a0ab7d2590",
+    "sha256": "98b81b0d0e730f5ca30d9d4ecc0fb89070effe6f21dd712296bd3eaefdb67ae4",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKeynotePreview_KotlinConf keynote": {
@@ -1300,7 +1300,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "7cc09d099b85f5fdf6744491f7e94bf79989fb0f1dcc99b9b65443739249cca3",
+    "sha256": "e4fb529488752b36b4d6034ca8631f460f68d4397aee42635f871044b3c6ec9d",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {

@@ -652,7 +652,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "f26678401bd84aba67b598cefb31dbb68071cda36a9cb9f95b65cc354a52924a",
+    "sha256": "04a868536c73b9c4df95d355b5f9242e4a669ca4a16ed1f59959e110426b2f59",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -708,7 +708,7 @@
     "functionName": "LiverySessionKeynotePreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png",
-    "sha256": "2b162db96680f9cabb43c217c3394ac0bcea21bb55fa81d7f39e118b02a80602",
+    "sha256": "27cd14753c7bfb1e061cada0ae8038f49e89d2e4d7f7930047b7e10e456cb2a9",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKotlinConfPreview_KotlinConf": {
@@ -1300,7 +1300,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "e4fb529488752b36b4d6034ca8631f460f68d4397aee42635f871044b3c6ec9d",
+    "sha256": "7cc09d099b85f5fdf6744491f7e94bf79989fb0f1dcc99b9b65443739249cca3",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {

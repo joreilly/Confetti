@@ -8,6 +8,8 @@ import dev.johnoreilly.confetti.backend.graphql.DataSource
 import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
 import dev.johnoreilly.confetti.backend.graphql.Session
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
+import dev.johnoreilly.confetti.backend.share.PageStyle.Companion.css
+import dev.johnoreilly.confetti.livery.ConferenceLook
 import dev.johnoreilly.confetti.livery.SessionLinkCard
 import dev.johnoreilly.confetti.livery.SessionLinkContract
 import kotlinx.coroutines.CancellationException
@@ -44,7 +46,7 @@ object SessionSharePage {
     val startsAt: LocalDateTime,
     val endsAt: LocalDateTime,
     val image: PreviewImage?,
-    val themeColor: String?,
+    val style: PageStyle,
   )
 
   /** What a session's picture shows, and the photo to use where it can't be drawn. */
@@ -65,8 +67,8 @@ object SessionSharePage {
   }
 
   /** Loads the session, or returns null when the conference or the session does not exist. */
-  suspend fun load(conference: String, sessionId: String, imageVersion: ImageVersion): Model? =
-    session(conference, sessionId) { conf, session, context -> model(conference, conf, session, context, imageVersion) }
+  suspend fun load(conference: String, sessionId: String, imageVersion: ImageVersion, look: suspend (conference: String) -> ConferenceLook? = { null }): Model? =
+    session(conference, sessionId) { conf, session, context -> model(conference, conf, session, context, imageVersion, look) }
 
   /** What the picture of a session shows, or null when the conference or the session does not exist. */
   suspend fun linkImage(conference: String, sessionId: String): LinkImage? =
@@ -93,6 +95,7 @@ object SessionSharePage {
     session: Session,
     context: ExecutionContext,
     imageVersion: ImageVersion,
+    look: suspend (conference: String) -> ConferenceLook?,
   ): Model {
     val linkImage = linkImage(conferenceId, conference, session, context)
     // Only an extra: whatever goes wrong with it, the page is served.
@@ -121,7 +124,7 @@ object SessionSharePage {
           height = (SessionLinkContract.HEIGHT_DP * SessionLinkContract.DENSITY).toInt(),
         )
       } ?: linkImage.fallback,
-      themeColor = conference.themeColor,
+      style = PageStyle.of(conferenceId, conference.themeColor, look(conferenceId)),
     )
   }
 
@@ -153,9 +156,6 @@ object SessionSharePage {
     }
     val previewDescription = model.description?.let { clip(it, 200) }?.let { "$summary — $it" } ?: summary
     val pageTitle = "${model.title} · ${model.conferenceName}"
-    val accent = model.themeColor?.takeIf { it.matches(Regex("#?[0-9a-fA-F]{6}")) }?.let { if (it.startsWith("#")) it else "#$it" }
-      ?: "#6750A4"
-
     return """
       |<!DOCTYPE html>
       |<html lang="en">
@@ -176,18 +176,26 @@ object SessionSharePage {
       |<meta name="twitter:title" content="${pageTitle.html()}">
       |<meta name="twitter:description" content="${previewDescription.html()}">
       |<meta name="apple-itunes-app" content="app-id=1660211390, app-argument=${model.url.html()}">
-      |<meta name="theme-color" content="${accent.html()}">
+      |<meta name="theme-color" content="${model.style.light.surface.css()}" media="(prefers-color-scheme: light)">
+      |<meta name="theme-color" content="${model.style.dark.surface.css()}" media="(prefers-color-scheme: dark)">
       |<style>
-      |body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f5f8;color:#1c1b1f}
-      |main{max-width:640px;margin:0 auto;padding:32px 20px}
-      |.conf{color:${accent};font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:.85rem}
-      |h1{font-size:1.75rem;line-height:1.25;margin:.4em 0}
-      |.meta{color:#49454f;margin:.2em 0}
-      |.desc{line-height:1.55;white-space:pre-line;margin:1.5em 0}
-      |.actions a{display:inline-block;margin:0 8px 8px 0;padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:600}
-      |.primary{background:${accent};color:#fff}
-      |.secondary{border:1px solid ${accent};color:${accent}}
-      |footer{color:#79747e;font-size:.85rem;margin-top:2em}
+      |${model.style.css()}
+      |*{box-sizing:border-box}
+      |body{font-family:${PageStyle.SYSTEM_FONT};margin:0;min-height:100vh;background:var(--surface);color:var(--on-surface)}
+      |body::before{content:"";position:fixed;inset:0 auto 0 0;width:10px;background:linear-gradient(var(--primary),var(--secondary),var(--tertiary))}
+      |main{max-width:760px;margin:0 auto;padding:40px 24px 40px 34px}
+      |.conf,h1,.meta,.actions{font-family:var(--brand-font)}
+      |.conf{color:var(--primary-text);font-weight:700;font-size:1.1rem}
+      |h1{font-size:clamp(1.6rem,1.1rem + 2.4vw,2.5rem);line-height:1.25;margin:.5em 0 .7em;overflow-wrap:break-word;text-wrap:balance}
+      |.meta{color:var(--muted);margin:.4em 0}
+      |.meta strong{color:var(--on-surface)}
+      |.desc{font-size:1.05rem;line-height:1.6;white-space:pre-line;overflow-wrap:break-word;margin:1.8em 0}
+      |.actions{display:flex;flex-wrap:wrap;gap:12px}
+      |.actions a{padding:12px 20px;border:2px solid var(--primary);border-radius:12px;text-decoration:none;font-weight:700}
+      |.actions a:focus-visible{outline:3px solid var(--on-surface);outline-offset:3px}
+      |.primary{background:var(--primary);color:var(--on-primary)}
+      |.secondary{color:var(--primary-text)}
+      |footer{color:var(--muted);font-size:.9rem;margin-top:2em}
       |</style>
       |</head>
       |<body>
@@ -231,7 +239,7 @@ object SessionSharePage {
     return if (flat.length <= max) flat else flat.take(max - 1).trimEnd() + "…"
   }
 
-  private fun String.urlSegment(): String =
+  internal fun String.urlSegment(): String =
     java.net.URLEncoder.encode(this, Charsets.UTF_8).replace("+", "%20")
 
   internal fun String.html(): String = buildString(length) {

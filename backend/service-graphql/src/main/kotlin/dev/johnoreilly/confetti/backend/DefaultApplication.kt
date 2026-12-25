@@ -14,6 +14,8 @@ import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
 import dev.johnoreilly.confetti.backend.resize.AvatarFetcher
 import dev.johnoreilly.confetti.backend.resize.AvatarSize
+import dev.johnoreilly.confetti.backend.share.pageFont
+import dev.johnoreilly.confetti.backend.share.pageLook
 import dev.johnoreilly.confetti.backend.share.sessionLinkImage
 import dev.johnoreilly.confetti.backend.share.SessionSharePage
 import dev.johnoreilly.confetti.livery.LinkImages
@@ -210,11 +212,17 @@ class DefaultApplication {
             )
         }
 
+        // The typeface of a session's page.
+        GET("/images/font/{conference}/{font}") {
+            linkImages.pageFont(conference = it.pathVariable("conference"), sha256 = it.pathVariable("font"))
+        }
+
         GET("/conference/{conference}/session/{session}") {
             val model = SessionSharePage.load(
                 conference = it.pathVariable("conference"),
                 sessionId = it.pathVariable("session"),
                 imageVersion = linkImages::version,
+                look = linkImages::pageLook,
             )
             if (model == null) {
                 ServerResponse.notFound().buildAndAwait()

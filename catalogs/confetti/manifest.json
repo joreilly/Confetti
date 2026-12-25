@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1798194222492,
-    "generatedAtEpochMs": 1798194222492,
-    "expiresAtEpochMs": 1800786222492,
+    "serial": 1798202080468,
+    "generatedAtEpochMs": 1798202080468,
+    "expiresAtEpochMs": 1800794080468,
     "minClient": 9,
     "contracts": [
         {
@@ -1806,7 +1806,10 @@
                 "series": "confetti",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-session",
@@ -1844,7 +1847,10 @@
                 "series": "confetti",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-session-link",
@@ -1869,7 +1875,10 @@
                 "series": "confetti",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-speaker",
@@ -1937,7 +1946,10 @@
                 "series": "confetti",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "confetti-title",

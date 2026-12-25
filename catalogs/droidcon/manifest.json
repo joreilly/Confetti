@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798194222169,
-    "generatedAtEpochMs": 1798194222169,
-    "expiresAtEpochMs": 1800786222169,
+    "serial": 1798202080143,
+    "generatedAtEpochMs": 1798202080143,
+    "expiresAtEpochMs": 1800794080143,
     "minClient": 2,
     "contracts": [
         {
@@ -1476,7 +1476,10 @@
                 "series": "droidcon",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-session",
@@ -1514,7 +1517,10 @@
                 "series": "droidcon",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-session-link",
@@ -1539,7 +1545,10 @@
                 "series": "droidcon",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-speaker",
@@ -1607,7 +1616,10 @@
                 "series": "droidcon",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
         },
         {
             "id": "droidcon-title",

@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798194222409,
-    "generatedAtEpochMs": 1798194222409,
-    "expiresAtEpochMs": 1800786222409,
+    "serial": 1798202080348,
+    "generatedAtEpochMs": 1798202080348,
+    "expiresAtEpochMs": 1800794080348,
     "minClient": 8,
     "contracts": [
         {
@@ -1490,7 +1490,10 @@
                 "series": "kotlinconf",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-session",
@@ -1543,7 +1546,10 @@
                 "series": "kotlinconf",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-session-keynote",
@@ -1598,7 +1604,10 @@
                 "series": "kotlinconf",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-speaker",
@@ -1666,7 +1675,10 @@
                 "series": "kotlinconf",
                 "device": "wear"
             },
-            "install": "Always"
+            "install": "Always",
+            "examples": [
+                "kotlinconf"
+            ]
         },
         {
             "id": "kotlinconf-title",

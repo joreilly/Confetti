@@ -1,0 +1,1772 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45\" is cut to \"09:00 – 0…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/pixel-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 57.5,
+                "top": 11.5,
+                "right": 142.0,
+                "bottom": 35.0
+            },
+            "text": "09:00 – 09:45"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/pixel-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 35.0,
+                "right": 142.0,
+                "bottom": 63.0
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45\" is cut to \"09:00 – 09:…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy-216dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 29.0,
+                "top": 27.0,
+                "right": 121.0,
+                "bottom": 48.5
+            },
+            "text": "09:00 – 09:45"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new i…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy-216dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 48.5,
+                "right": 136.0,
+                "bottom": 72.0
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45\" is cut to \"09:00 – 09:…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 35.0,
+                "top": 45.5,
+                "right": 125.0,
+                "bottom": 67.0
+            },
+            "text": "09:00 – 09:45"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 67.0,
+                "right": 146.0,
+                "bottom": 90.5
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in K…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/compact-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 40.5,
+                "right": 153.0,
+                "bottom": 64.0
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/compact/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 39.0,
+                "right": 169.0,
+                "bottom": 67.0
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in Kotlin…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/rectangle",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 55.5,
+                "right": 154.0,
+                "bottom": 73.5
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in K…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/rectangle/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 44.5,
+                "right": 154.0,
+                "bottom": 68.0
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45\" is cut to \"09:00 – 09:…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/tile/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 57.5,
+                "top": 13.5,
+                "right": 157.0,
+                "bottom": 37.0
+            },
+            "text": "09:00 – 09:45"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in Kotl…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/pixel-204dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 28.5,
+                "right": 156.0,
+                "bottom": 49.5
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 ·…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/pixel-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 18.5,
+                "right": 156.0,
+                "bottom": 42.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 · What'…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/pixel/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 18.5,
+                "right": 190.0,
+                "bottom": 42.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in Kotli…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy-216dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 15.0,
+                "top": 26.0,
+                "right": 167.0,
+                "bottom": 46.0
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 · W…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy-216dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 15.0,
+                "top": 15.5,
+                "right": 167.0,
+                "bottom": 39.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in Kotlin…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 17.0,
+                "top": 28.5,
+                "right": 183.0,
+                "bottom": 49.5
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 · Wh…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/galaxy/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 17.0,
+                "top": 18.5,
+                "right": 183.0,
+                "bottom": 42.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 · What'…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/compact-204dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 163,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 13.0,
+                "right": 151.0,
+                "bottom": 31.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 ·…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/compact-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 163,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 10.5,
+                "right": 151.0,
+                "bottom": 34.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 · What's ne…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/compact",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 195,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 13.0,
+                "right": 183.0,
+                "bottom": 31.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 · Wha…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/compact/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 195,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 10.5,
+                "right": 183.0,
+                "bottom": 34.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"What's new in Kotlin 2.4\" is cut to \"What's new in Kotlin…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/rectangle",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 192,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 18.0,
+                "top": 30.0,
+                "right": 174.0,
+                "bottom": 48.0
+            },
+            "text": "What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"09:00 – 09:45 · What's new in Kotlin 2.4\" is cut to \"09:00 – 09:45 · W…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/kotlinconf/dark/rectangle/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "kotlinconf",
+                "widthDp": 192,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 18.0,
+                "top": 18.5,
+                "right": 174.0,
+                "bottom": 42.0
+            },
+            "text": "09:00 – 09:45 · What's new in Kotlin 2.4"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 27.5,
+                "right": 142.0,
+                "bottom": 70.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 35.0,
+                "right": 142.0,
+                "bottom": 63.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a lon…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 96,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 63.0,
+                "right": 142.0,
+                "bottom": 84.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps going to che…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 26.5,
+                "right": 176.0,
+                "bottom": 66.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Speaker One, Speaker Two, Speaker Three, Speaker Four\" is cut to \"Speaker One, Speaker Two, S…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 83.0,
+                "right": 176.0,
+                "bottom": 99.5
+            },
+            "text": "Speaker One, Speaker Two, Speaker Three, Speaker Four"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps goi…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 31.5,
+                "right": 176.0,
+                "bottom": 79.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a long na…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 108,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 79.5,
+                "right": 176.0,
+                "bottom": 100.0
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps going to check ho…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 32.5,
+                "right": 136.0,
+                "bottom": 88.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a lo…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 88.5,
+                "right": 136.0,
+                "bottom": 104.0
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title th…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 38.0,
+                "right": 136.0,
+                "bottom": 82.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 150,
+                "heightDp": 120,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 82.0,
+                "right": 136.0,
+                "bottom": 103.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps going to c…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 35.5,
+                "right": 146.0,
+                "bottom": 101.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a lo…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 101.0,
+                "right": 146.0,
+                "bottom": 117.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title th…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 44.0,
+                "right": 146.0,
+                "bottom": 92.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 160,
+                "heightDp": 136,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 92.0,
+                "right": 146.0,
+                "bottom": 113.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps going…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 33.5,
+                "right": 153.0,
+                "bottom": 70.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long sess…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 40.5,
+                "right": 153.0,
+                "bottom": 64.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a long…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 64.0,
+                "right": 153.0,
+                "bottom": 85.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps goin…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 31.5,
+                "right": 169.0,
+                "bottom": 74.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long se…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 39.0,
+                "right": 169.0,
+                "bottom": 67.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a long na…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/compact/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 104,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 67.0,
+                "right": 169.0,
+                "bottom": 88.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps going…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 37.5,
+                "right": 154.0,
+                "bottom": 74.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a long…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 74.5,
+                "right": 154.0,
+                "bottom": 91.0
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long ses…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 44.5,
+                "right": 154.0,
+                "bottom": 68.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 168,
+                "heightDp": 112,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 14.0,
+                "top": 68.0,
+                "right": 154.0,
+                "bottom": 89.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps goin…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 37.5,
+                "right": 157.0,
+                "bottom": 77.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Speaker One, Speaker Two, Speaker Three, Speaker Four\" is cut to \"Speaker One, Speaker Tw…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 94.0,
+                "right": 157.0,
+                "bottom": 110.5
+            },
+            "text": "Speaker One, Speaker Two, Speaker Three, Speaker Four"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title t…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 37.0,
+                "right": 157.0,
+                "bottom": 95.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a long n…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Alarge%20level-7%20glance-wear%20baked%3Adark/long/dark/tile/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:large level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 181,
+                "heightDp": 130,
+                "mode": "dark",
+                "frame": "tile",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 95.0,
+                "right": 157.0,
+                "bottom": 116.5
+            },
+            "text": "Room with a long name"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long sessio…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 28.5,
+                "right": 156.0,
+                "bottom": 49.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A v…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 166,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 18.5,
+                "right": 156.0,
+                "bottom": 42.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 28.5,
+                "right": 190.0,
+                "bottom": 49.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A very l…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/pixel/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "pixel",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 10.0,
+                "top": 18.5,
+                "right": 190.0,
+                "bottom": 42.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 15.0,
+                "top": 26.0,
+                "right": 167.0,
+                "bottom": 46.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A ve…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy-216dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 182,
+                "heightDp": 54,
+                "mode": "dark",
+                "frame": "galaxy-216dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 15.0,
+                "top": 15.5,
+                "right": 167.0,
+                "bottom": 39.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session ti…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 17.0,
+                "top": 28.5,
+                "right": 183.0,
+                "bottom": 49.5
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A very…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/galaxy/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "galaxy",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 17.0,
+                "top": 18.5,
+                "right": 183.0,
+                "bottom": 42.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A very l…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 13.0,
+                "right": 151.0,
+                "bottom": 31.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A v…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/compact-204dp/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 163,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact-204dp",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 10.5,
+                "right": 151.0,
+                "bottom": 34.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A very long s…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/compact",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 13.0,
+                "right": 183.0,
+                "bottom": 31.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A very…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/compact/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 195,
+                "heightDp": 44,
+                "mode": "dark",
+                "frame": "compact",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 10.5,
+                "right": 183.0,
+                "bottom": 34.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 192,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 18.0,
+                "top": 30.0,
+                "right": 174.0,
+                "bottom": 48.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"10:30 – 11:10 · A very long session title that keeps going to check how the car…\" is cut to \"10:30 – 11:10 · A ver…\"",
+            "case": {
+                "id": "kotlinconf-session/wear-widget%2Fwear%3Asmall%20level-7%20glance-wear%20baked%3Adark/long/dark/rectangle/font-130",
+                "design": "kotlinconf-session",
+                "template": "wear-widget/wear:small level-7 glance-wear baked:dark",
+                "example": "long",
+                "widthDp": 192,
+                "heightDp": 60,
+                "mode": "dark",
+                "frame": "rectangle",
+                "fontScale": 1.3
+            },
+            "bounds": {
+                "left": 18.0,
+                "top": 18.5,
+                "right": 174.0,
+                "bottom": 42.0
+            },
+            "text": "10:30 – 11:10 · A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title that keeps going to check how the…\"",
+            "case": {
+                "id": "kotlinconf-session/launcher-widget 110-400x80-400dp level-7 widgets host/long",
+                "design": "kotlinconf-session",
+                "template": "launcher-widget 110-400x80-400dp level-7 widgets host",
+                "example": "long",
+                "widthDp": 250,
+                "heightDp": 120,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 30.0,
+                "right": 238.0,
+                "bottom": 73.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name · Speaker One, Speaker Two, Speaker Three, Speaker Four\" is cut to \"Room with a long name · Speaker One, Speaker Two, Speaker Thre…\"",
+            "case": {
+                "id": "kotlinconf-session/launcher-widget 110-400x80-400dp level-7 widgets host/long",
+                "design": "kotlinconf-session",
+                "template": "launcher-widget 110-400x80-400dp level-7 widgets host",
+                "example": "long",
+                "widthDp": 250,
+                "heightDp": 120,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 53.0,
+                "top": 75.0,
+                "right": 238.0,
+                "bottom": 109.0
+            },
+            "text": "Room with a long name · Speaker One, Speaker Two, Speaker Three, Speaker Four"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Building adaptive apps with Compose\" is cut to \"Building adaptive apps with Comp…\"",
+            "case": {
+                "id": "kotlinconf-session-wear/in-app 160-279x0-maxdp level-7 androidx host/default",
+                "design": "kotlinconf-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 12.0,
+                "right": 188.0,
+                "bottom": 49.0
+            },
+            "text": "Building adaptive apps with Compose"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Jane Doe, John Smith\" is cut to \"Jane Doe, John…\"",
+            "case": {
+                "id": "kotlinconf-session-wear/in-app 160-279x0-maxdp level-7 androidx host/default",
+                "design": "kotlinconf-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "default",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 69.5,
+                "right": 156.0,
+                "bottom": 88.0
+            },
+            "text": "Jane Doe, John Smith"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A very long session title that keeps going to check how the card wraps at two l…\" is cut to \"A very long session title tha…\"",
+            "case": {
+                "id": "kotlinconf-session-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 12.0,
+                "right": 188.0,
+                "bottom": 49.0
+            },
+            "text": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Speaker One, Speaker Two, Speaker Three, Speaker Four\" is cut to \"Speaker One,…\"",
+            "case": {
+                "id": "kotlinconf-session-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 69.5,
+                "right": 156.0,
+                "bottom": 88.0
+            },
+            "text": "Speaker One, Speaker Two, Speaker Three, Speaker Four"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"Room with a long name\" is cut to \"Room with a lo…\"",
+            "case": {
+                "id": "kotlinconf-session-wear/in-app 160-279x0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-session-wear",
+                "template": "in-app 160-279x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 200,
+                "heightDp": 132,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 12.0,
+                "top": 88.0,
+                "right": 156.0,
+                "bottom": 106.5
+            },
+            "text": "Room with a long name"
+        }
+    ]
+}

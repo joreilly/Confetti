@@ -52,9 +52,10 @@ internal fun SpeakerButton(
     photo: RemoteImageBitmap,
     open: RemoteAction,
     photoDp: Int = 24,
+    modifier: RemoteModifier = RemoteModifier,
 ) {
     RemoteRow(
-        modifier = RemoteModifier
+        modifier = modifier
             .clip(look.shape)
             .background(c.primary.copy(alpha = look.tint.rf))
             .widgetAction(open, name)
@@ -62,20 +63,39 @@ internal fun SpeakerButton(
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(6.rdp),
     ) {
-        val framed = look.card.framed
-        val frame = RemoteModifier.size(photoDp.rdp, photoDp.rdp).clip(look.card.frame)
-        val inner = if (framed == null) photoDp else photoDp - 3
-        RemoteBox(modifier = if (framed == null) frame else frame.framed(c), contentAlignment = RemoteAlignment.Center) {
-            RemoteBox(RemoteModifier.size(inner.rdp, inner.rdp).clip(look.card.photo).background(c.surface).silhouette(c.muted)) {
-                RemoteImage(
-                    bitmap = photo,
-                    contentDescription = null,
-                    modifier = RemoteModifier.fillMaxSize(),
-                    contentScale = RemoteContentScale.Crop,
-                    alpha = 1f.rf,
-                )
-            }
-        }
+        SpeakerPhoto(look, c, photo, photoDp)
         Label(name, c.onSurface, size = 12, weight = FontWeight.Medium)
+    }
+}
+
+/** A [SpeakerButton] of the photo alone, for more speakers than there is room to name: [name] is what a screen reader says. */
+@Composable
+internal fun SpeakerPhotoButton(
+    look: SpeakerButtonLook,
+    c: BrandColors,
+    name: RemoteString,
+    photo: RemoteImageBitmap,
+    open: RemoteAction,
+    photoDp: Int = 32,
+    modifier: RemoteModifier = RemoteModifier,
+) {
+    RemoteBox(modifier.clip(look.card.frame).widgetAction(open, name)) { SpeakerPhoto(look, c, photo, photoDp) }
+}
+
+@Composable
+private fun SpeakerPhoto(look: SpeakerButtonLook, c: BrandColors, photo: RemoteImageBitmap, photoDp: Int) {
+    val framed = look.card.framed
+    val frame = RemoteModifier.size(photoDp.rdp, photoDp.rdp).clip(look.card.frame)
+    val inner = if (framed == null) photoDp else photoDp - 3
+    RemoteBox(modifier = if (framed == null) frame else frame.framed(c), contentAlignment = RemoteAlignment.Center) {
+        RemoteBox(RemoteModifier.size(inner.rdp, inner.rdp).clip(look.card.photo).background(c.surface).silhouette(c.muted)) {
+            RemoteImage(
+                bitmap = photo,
+                contentDescription = null,
+                modifier = RemoteModifier.fillMaxSize(),
+                contentScale = RemoteContentScale.Crop,
+                alpha = 1f.rf,
+            )
+        }
     }
 }

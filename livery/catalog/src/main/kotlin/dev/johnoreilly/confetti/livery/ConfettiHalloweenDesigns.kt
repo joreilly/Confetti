@@ -66,9 +66,9 @@ val ConfettiHalloweenDesigns: List<DesignDef> = listOf(
         brand = Confetti,
         title = "Confetti Halloween session",
         example = "default",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 150) {
+        templates = sessionInApp(150) {
             with(ContractScope(SessionContract, Confetti)) { ConfettiHalloweenSession() }
-        }),
+        },
         variant = "halloween",
         automatic = false,
         forkedFrom = "confetti-session",
@@ -198,7 +198,7 @@ fun ConfettiHalloweenSession() {
                 Label(text { room }, c.muted, size = 12, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
             }
             Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 6)
-            SpeakerLinks(c.muted, size = 13)
+            SessionSpeakers(ConfettiSpeakerButton, c)
             Chip(text { tag }, c.secondary.copy(alpha = 0.18f.rf), c.secondary, corner = 4)
         }
         RemoteBox(

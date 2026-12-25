@@ -316,6 +316,30 @@ class LiveryStyling(
             return planner.forAppDataNow(queries, data, extra, lessSpecific = true)
         }
 
+        /** The values each contract of the catalog's current revision declares, by contract ref, once read. */
+        @Volatile private var declared: Pair<Long, Map<String, Set<String>>>? = null
+
+        /**
+         * [data] with only the values this catalog's version of [contract] declares. A catalog
+         * downloaded before an app update knows nothing of the inputs the update added (a session's
+         * photos), and Livery refuses a card with a value it doesn't know: without them the design
+         * draws as it did, until the refresh.
+         */
+        suspend fun declared(contract: ConfettiContract, data: JsonObject): JsonObject {
+            val revision = repository.revision.value
+            if (declared?.first != revision) {
+                val contracts = repository.current()?.contracts ?: return data
+                declared = revision to contracts.associate { it.ref to it.inputs.keys + it.lists.keys }
+            }
+            return declaredNow(contract, data)
+        }
+
+        /** [declared] from memory: [data] as it is while the catalog hasn't been read. */
+        fun declaredNow(contract: ConfettiContract, data: JsonObject): JsonObject {
+            val known = declared?.second?.get(contract.ref) ?: return data
+            return if (data.keys.all { it in known }) data else JsonObject(data.filterKeys { it in known })
+        }
+
         private val refreshLock = Mutex()
         private var lastRefreshEpochMs = Long.MIN_VALUE / 2
 
@@ -516,9 +540,10 @@ class LiveryStyling(
         /**
          * The app's own player: rc-players' Compose player (rc-player-compose, through Livery's
          * LiverySlot), at level 7, which plays Remote Compose particle systems (ParticlesCreate and
-         * the impulses that seed them) on every API level the app runs on.
+         * the impulses that seed them) and the experimental operations (a flow row) on every API
+         * level the app runs on.
          */
-        val InApp = PlayerCapabilities(Surfaces.IN_APP, maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf(PARTICLES))
+        val InApp = PlayerCapabilities(Surfaces.IN_APP, maxRcApiLevel = 7, profiles = setOf("androidx", "experimental"), features = setOf(PARTICLES))
 
         /** Livery's feature for a document with a particle system, as its publisher marks it. */
         const val PARTICLES = "particles"
@@ -592,7 +617,7 @@ fun ConferenceSlot(
     // new answer is ready, never Confetti's in between.
     val key = Triple(json, colors, specific)
     LiverySlot(key = key, host = host, modifier = modifier, slotId = contract.ref, identity = identity ?: key, planNow = {
-        catalog.planNow(queries, json, colors.dark, colors.app)
+        catalog.planNow(queries, catalog.declaredNow(contract, json), colors.dark, colors.app)
     }, fallback = { reason ->
         // Nothing to draw (the header): nothing to see, so no impression either.
         val draw = fallback ?: return@LiverySlot
@@ -609,7 +634,7 @@ fun ConferenceSlot(
         draw(native)
     }) {
         catalog.readSerial()
-        catalog.planner.forAppData(queries, json, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
+        catalog.planner.forAppData(queries, catalog.declared(contract, json), extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
     }
 }
 

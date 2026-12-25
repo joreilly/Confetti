@@ -20,8 +20,8 @@ class SpecificDesignsTest {
         Json { ignoreUnknownKeys = true }.decodeFromString(Manifest.serializer(), dir.resolve("manifest.json").readText())
     }
 
-    // As the app's player (LiveryStyling.InApp): it runs particle systems.
-    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
+    // As the app's player (LiveryStyling.InApp): it runs particle systems and the experimental operations.
+    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx", "experimental"), features = setOf("particles"))
 
     private fun query(tags: Map<String, String> = emptyMap()) =
         TemplateQuery(SessionContract.ref, inApp, widthDp = 360, tags = mapOf(ConferenceSeries.TAG to "kotlinconf") + tags)
@@ -51,6 +51,20 @@ class SpecificDesignsTest {
     @Test fun thePlainQueryNeverPicksATaggedDesign() {
         // Their own variants keep them out: the default design wins the plain query.
         assertEquals("kotlinconf-session", TemplateSelector.select(manifest, query())?.designId)
+    }
+
+    /** Speakers' photos need minor 3: an app from before it keeps the same design, with their names alone. */
+    @Test fun anAppWithoutSpeakerPhotosKeepsTheCardItHad() {
+        fun requires(minor: Int) = requireNotNull(TemplateSelector.select(manifest, query().copy(minor = minor)))
+            .also { assertEquals("kotlinconf-session", it.designId) }.requiresMinor
+        assertEquals(3, requires(3))
+        assertEquals(1, requires(2))
+    }
+
+    /** The buttons wrap in a flow row, an experimental operation: an app that can't play one keeps the names. */
+    @Test fun anAppWithoutTheExperimentalOperationsKeepsTheCardItHad() {
+        val query = query().copy(caps = inApp.copy(profiles = setOf("androidx")))
+        assertEquals(1, requireNotNull(TemplateSelector.select(manifest, query)).requiresMinor)
     }
 
     @Test fun aTagNoDesignIsMadeForHasNoTemplate() {

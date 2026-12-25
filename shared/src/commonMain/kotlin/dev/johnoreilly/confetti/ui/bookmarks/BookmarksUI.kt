@@ -36,6 +36,7 @@ fun BookmarksUI(
         BookmarksView(
             conference = component.conference,
             navigateToSession = component::onSessionClicked,
+            navigateToSpeaker = component::onSpeakerClicked,
             onSignIn = component::onSignInClicked,
             pastSessions = pastSessions,
             upcomingSessions = upcomingSessions,

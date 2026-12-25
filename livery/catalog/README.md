@@ -150,7 +150,7 @@ with `since` set to the new minor.
 | Contract | Data from | Inputs | Actions |
 | --- | --- | --- | --- |
 | `confetti/conference@1` | app | name, dates, location, tagline, live, ticketsUrl | tickets (open-url) |
-| `confetti/session@1` (minor 2) | app | title, speakers, room, time, tag, live, bookmarked, bookmarkable (default true, since 2); list `speakerList` (name, id; up to 4, since 1) | open, bookmark, openSpeaker (`id`, since 1) |
+| `confetti/session@1` (minor 3) | app | title, speakers, room, time, tag, live, bookmarked, bookmarkable (default true, since 2); photo0 to photo3 (since 3); list `speakerList` (name, id; up to 4, since 1) | open, bookmark, openSpeaker (`id`, since 1) |
 | `confetti/speaker@1` | app | name, tagline, photo, sessions | open |
 | `confetti/promo@1` | decision | eyebrow, headline, body, cta, url | cta (open-url), dismiss |
 | `confetti/break@1` | app | title, room, time, coffee, social, live | none |
@@ -268,11 +268,18 @@ the watch already: the bookmarks from Apollo's cache, the templates bundled in t
 
 **Lists.** A list binds as `<list>.count` and `<list>.<i>.<field>` (Livery PROTOCOL §4.1). A design
 unrolls it: one row per index it draws, each shown while its index is below the count. The session
-designs do this for `speakerList` (`SpeakerLinks` in `Common.kt`): each name is its own tap target
+designs do this for `speakerList` (`SessionSpeakers.kt`): each speaker is their own tap target
 and sends `openSpeaker` with that speaker's `id`, so with two speakers, tapping the second opens
 the second. The app opens that speaker's page where the screen can (the agenda and search), and
 the session otherwise. `speakers` (the names as one string) stays for templates from before minor 1;
 a template that reads `speakerList` needs minor 1, so an app still on minor 0 is never given one.
+
+A session design has two templates in the app: `in-app-photos`, whose speakers are `SpeakerButton`s
+with their photos (minor 3), and `in-app`, with their names alone (`SpeakerLinks`), which an app from
+before minor 3 is given. The buttons wrap in a flow row, one of Remote Compose's experimental
+operations, so that template's profiles list `experimental` and only an app that says it plays them
+(`LiveryStyling.InApp`) is given it. In an updated app a catalog downloaded earlier doesn't declare the photos,
+so `ConferenceSlot` sends only the values the catalog in use declares.
 
 No contract lists colours. Theme roles (`theme.primary`, …, Livery's `ThemeRoles.MATERIAL3`) are
 built into Livery: a design reads them with `themeColor(ThemeRoles.PRIMARY, brand.primary)`, the

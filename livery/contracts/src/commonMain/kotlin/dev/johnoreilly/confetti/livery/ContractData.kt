@@ -56,8 +56,11 @@ data class ConferenceCard(
     }
 }
 
-/** A speaker of a [SessionCard]: what the card shows, and what tapping them sends back. */
-data class SessionSpeaker(val id: String, val name: String)
+/**
+ * A speaker of a [SessionCard]: what the card shows, and what tapping them sends back.
+ * @property photoUrl only https binds; anything else draws the design's placeholder.
+ */
+data class SessionSpeaker(val id: String, val name: String, val photoUrl: String? = null)
 
 /** `confetti/session@1`. */
 data class SessionCard(
@@ -80,11 +83,10 @@ data class SessionCard(
         put(c.title, c.title.fit(title))
         putText(c.speakers, speakers)
         // Ids are never trimmed (a cut id opens nobody); a speaker whose id doesn't fit is left out.
-        speakerList.filter { it.name.isNotBlank() && it.id.length <= (c.speakerId.maxLength ?: Int.MAX_VALUE) }
+        val shown = speakerList.filter { it.name.isNotBlank() && it.id.length <= (c.speakerId.maxLength ?: Int.MAX_VALUE) }
             .take(c.speakerList.max)
-            .map { mapOf(c.speakerName to c.speakerName.fit(it.name), c.speakerId to it.id) }
-            .takeIf { it.isNotEmpty() }
-            ?.let { put(c.speakerList, it) }
+        if (shown.isNotEmpty()) put(c.speakerList, shown.map { mapOf(c.speakerName to c.speakerName.fit(it.name), c.speakerId to it.id) })
+        shown.forEachIndexed { i, speaker -> speaker.photoUrl?.takeIf { it.startsWith("https://") }?.let { put(c.photos[i], it) } }
         putText(c.room, room)
         putText(c.time, time)
         putText(c.tag, tag)

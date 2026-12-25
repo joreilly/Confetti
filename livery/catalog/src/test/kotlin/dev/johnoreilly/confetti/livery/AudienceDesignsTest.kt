@@ -22,8 +22,8 @@ class AudienceDesignsTest {
 
     private val manifest: Manifest by lazy { manifest(ConferenceSeries.BASE) }
 
-    // As the app's player (LiveryStyling.InApp): it runs particle systems.
-    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
+    // As the app's player (LiveryStyling.InApp): it runs particle systems and the experimental operations.
+    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx", "experimental"), features = setOf("particles"))
 
     /** As the app asks: each [specific] tag set first, then the series' own (LiveryStyling's queries). */
     private fun design(

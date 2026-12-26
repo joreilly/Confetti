@@ -16,6 +16,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalUriHandler
@@ -28,6 +30,7 @@ import dev.johnoreilly.confetti.livery.ConfettiContract
 import dev.johnoreilly.confetti.livery.ContractData
 import dev.johnoreilly.confetti.livery.PromoContract
 import dev.johnoreilly.confetti.livery.SduiExperiment
+import dev.johnoreilly.confetti.livery.ScheduleCardContract
 import dev.johnoreilly.confetti.livery.SectionContract
 import dev.johnoreilly.confetti.livery.SessionContract
 import dev.johnoreilly.confetti.fragment.SessionDetails
@@ -231,7 +234,12 @@ class LiveryStyling(
             }
             val warmed = try {
                 // With the conference's facts too: a design made for it is the one its slots draw.
-                resources.warmCatalog(planner, WarmContracts.flatMap { listOfNotNull(conference?.let { c -> query(it, conference = c) }, query(it)) })
+                val slots = WarmContracts.map { it to null } +
+                    // A tablet opens on the schedule grid.
+                    if (deviceFacts[ConferenceSeries.FORM_FACT] == ConferenceSeries.TABLET) GridCardSizes.map { ScheduleCardContract to it } else emptyList()
+                resources.warmCatalog(planner, slots.flatMap { (contract, size) ->
+                    listOfNotNull(conference?.let { query(contract, conference = it, size = size) }, query(contract, size = size))
+                })
                 true
             } catch (e: CancellationException) {
                 throw e
@@ -504,11 +512,12 @@ class LiveryStyling(
         /**
          * The series' design for [contract]; with [tags], only one tagged for them too (a keynote's).
          * With [conference], its facts ([ConferenceSeries.facts]): a design made for that
-         * conference (its audience matches) is picked ahead of the one for everyone.
+         * conference (its audience matches) is picked ahead of the one for everyone. With [size], the
+         * template made for a slot that big, where a design has one per size.
          */
-        fun query(contract: ConfettiContract, tags: Map<String, String> = emptyMap(), conference: String? = null) =
+        fun query(contract: ConfettiContract, tags: Map<String, String> = emptyMap(), conference: String? = null, size: DpSize? = null) =
             TemplateQuery(
-                contract.ref, capabilities, tags = mapOf(ConferenceSeries.TAG to series) + tags, minor = contract.minor,
+                contract.ref, capabilities, widthDp = size?.width?.value?.toInt(), heightDp = size?.height?.value?.toInt(), tags = mapOf(ConferenceSeries.TAG to series) + tags, minor = contract.minor,
                 facts = deviceFacts + conference?.let(ConferenceSeries::facts).orEmpty(),
             )
 
@@ -516,8 +525,8 @@ class LiveryStyling(
          * A query per tag set in [specific], most specific first, then the series' own unless
          * [seriesDefault] is false (a watch: the phone's design is no fallback there).
          */
-        fun queries(contract: ConfettiContract, specific: List<Map<String, String>>, seriesDefault: Boolean = true, conference: String? = null) =
-            specific.map { query(contract, it, conference) } + if (seriesDefault) listOf(query(contract, conference = conference)) else emptyList()
+        fun queries(contract: ConfettiContract, specific: List<Map<String, String>>, seriesDefault: Boolean = true, conference: String? = null, size: DpSize? = null) =
+            specific.map { query(contract, it, conference, size) } + if (seriesDefault) listOf(query(contract, conference = conference, size = size)) else emptyList()
 
         /**
          * One slot's events, for [conference] ([eventsFor]), each tagged `exp_sdui=livery`: the arm
@@ -594,6 +603,12 @@ fun ConferenceSlot(
     seriesDefault: Boolean = true,
     actions: ActionHandlers = emptyMap(),
     /**
+     * The slot's size, where the screen sets it (a session in the schedule grid): it picks the
+     * design's template for that size. The slot then stays empty while it plans, as [modifier]
+     * already holds its place, rather than draw Confetti's card for a frame.
+     */
+    size: DpSize? = null,
+    /**
      * Confetti's own composable, drawn where there's no template. Null when Confetti draws nothing
      * there (the header): then nothing is shown and no impression is counted, as in the native arm.
      */
@@ -603,7 +618,7 @@ fun ConferenceSlot(
     LaunchedEffect(catalog) { catalog.refreshIfDue() }
     val contract = data.contract
     val json = remember(data) { data.toJson() }
-    val queries = remember(catalog, contract, specific, seriesDefault, conference) { catalog.queries(contract, specific, seriesDefault, conference) }
+    val queries = remember(catalog, contract, specific, seriesDefault, conference, size) { catalog.queries(contract, specific, seriesDefault, conference, size) }
     val host = rememberHost(styling, catalog, conference, actions)
     val colors = rememberSlotColors()
     // When this conference has no template for the slot, the composable draws, still tracked.
@@ -615,12 +630,13 @@ fun ConferenceSlot(
     // like it chose, with its own data, on its first frame; Confetti's row only before any did.
     // identity: the same item with new data (bookmarked, expanded) keeps its card on screen until the
     // new answer is ready, never Confetti's in between.
-    val key = Triple(json, colors, specific)
+    val key = listOf(json, colors, specific, size)
     LiverySlot(key = key, host = host, modifier = modifier, slotId = contract.ref, identity = identity ?: key, planNow = {
         catalog.planNow(queries, catalog.declaredNow(contract, json), colors.dark, colors.app)
     }, fallback = { reason ->
         // Nothing to draw (the header): nothing to see, so no impression either.
         val draw = fallback ?: return@LiverySlot
+        if (reason == null && size != null) return@LiverySlot
         // A reason means there's no template here, so Confetti's row is what the user sees: its
         // impression counts, once per item, as the native arm's does. None (still planning) is
         // the brief placeholder before a template arrives, and isn't counted.
@@ -692,6 +708,9 @@ private val WarmContracts = listOf(
     SessionContract, BreakContract, ConferenceContract, SectionContract, TitleContract,
     SpeakerContract, SessionHeaderContract, SpeakerHeaderContract, ChatItemContract,
 )
+
+/** A talk's, a short talk's and a lightning talk's card in the schedule grid: one size for each template a design has. */
+private val GridCardSizes = listOf(DpSize(276.dp, 156.dp), DpSize(276.dp, 76.dp), DpSize(276.dp, 36.dp))
 
 /** The series' theme packs [LiveryStyling.SeriesCatalog.warm] read for one catalog revision. */
 

@@ -1,6 +1,5 @@
 package dev.johnoreilly.confetti.ui.sessions
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,9 +26,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -53,7 +55,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
-import dev.johnoreilly.confetti.ui.LocalTopBarCollapsedFraction
 import coil3.compose.AsyncImage
 import dev.johnoreilly.confetti.GetConferenceDataQuery
 import dev.johnoreilly.confetti.decompose.SessionsUiState
@@ -73,6 +74,7 @@ import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.icons.Bolt
 import dev.johnoreilly.confetti.ui.icons.Bookmark
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
+import dev.johnoreilly.confetti.utils.thenNotNull
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -83,6 +85,7 @@ private val RoomColumnWidth = 280.dp
 // Height of the room-name header row, shared by the pinned time axis (as a matching spacer)
 // and the scrollable room columns, so the two stay aligned.
 private val RoomHeaderHeight = 56.dp
+private val ShortRoomHeaderHeight = 40.dp
 
 // Vertical scale of the grid: how tall one minute of conference time renders as.
 private val MinuteHeight = 4.dp
@@ -97,6 +100,7 @@ private val CompactCardThreshold = 80.dp
 private val SpeakersSpacerHeight = 4.dp
 private val CardHorizontalPadding = 8.dp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 context(components: ConferenceComponents)
 fun SessionListGridView(
@@ -110,21 +114,17 @@ fun SessionListGridView(
     onTrackSelectionChanged: (Set<String>) -> Unit,
     speakerSelected: (id: String) -> Unit,
     pagerState: PagerState = rememberSchedulePagerState(uiState),
+    /** Whether the days scroll away with the schedule, for a window too short to keep them. */
+    daysScrollAway: Boolean = false,
 ) {
     when (uiState) {
         SessionsUiState.Error -> ErrorView(onRefresh = onRefresh)
         SessionsUiState.Loading -> LoadingView()
 
         is SessionsUiState.Success -> {
-            Column {
-                AnimatedVisibility(visible = LocalTopBarCollapsedFraction.current < 0.5f) {
-                    TrackFilterRow(
-                        tracks = uiState.tracks,
-                        selectedTracks = uiState.selectedTracks,
-                        onTrackSelectionChanged = onTrackSelectionChanged,
-                    )
-                }
-                SessionListTabRow(pagerState, uiState)
+            val scrollBehavior = if (daysScrollAway) TopAppBarDefaults.enterAlwaysScrollBehavior() else null
+            Column(Modifier.thenNotNull(scrollBehavior) { nestedScroll(it.nestedScrollConnection) }) {
+                ScheduleHeader(pagerState, uiState, onTrackSelectionChanged, scrollBehavior)
 
                 HorizontalPager(
                     state = pagerState,
@@ -144,6 +144,7 @@ fun SessionListGridView(
                         onNavigateToSignIn = onNavigateToSignIn,
                         isLoggedIn = isLoggedIn,
                         speakerSelected = speakerSelected,
+                        roomHeaderHeight = if (daysScrollAway) ShortRoomHeaderHeight else RoomHeaderHeight,
                     )
                 }
             }
@@ -172,6 +173,7 @@ private fun SessionScheduleGrid(
     onNavigateToSignIn: () -> Unit,
     isLoggedIn: Boolean,
     speakerSelected: (id: String) -> Unit,
+    roomHeaderHeight: Dp,
 ) {
     val daySessions = remember(sessionsByStartTime) {
         sessionsByStartTime.values.flatten().filter { it.room != null }
@@ -217,7 +219,7 @@ private fun SessionScheduleGrid(
         // state) but stays put when the room columns scroll horizontally, so you don't lose track
         // of what time you're looking at once you've scrolled past the first couple of rooms.
         Column {
-            Spacer(Modifier.height(RoomHeaderHeight))
+            Spacer(Modifier.height(roomHeaderHeight))
             Box(Modifier.verticalScroll(verticalScrollState)) {
                 Box(
                     Modifier
@@ -253,15 +255,19 @@ private fun SessionScheduleGrid(
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             Column {
                 Row(
-                    modifier = Modifier.height(RoomHeaderHeight),
+                    modifier = Modifier.height(roomHeaderHeight),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     rooms.forEach { room ->
                         Text(
                             modifier = Modifier.width(RoomColumnWidth),
                             textAlign = TextAlign.Center,
+                            // The conference's own typeface, where it has one.
+                            style = MaterialTheme.typography.headlineSmall,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             text = room.name
                         )
                     }

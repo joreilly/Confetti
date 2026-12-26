@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.johnoreilly.confetti.utils.isCompact
 import dev.johnoreilly.confetti.utils.isExpanded
+import dev.johnoreilly.confetti.utils.isShort
 import dev.johnoreilly.confetti.utils.thenNotNull
 import dev.chrisbanes.haze.hazeSource
 
@@ -39,13 +40,13 @@ fun HomeScaffold(
     titleContent: (@Composable () -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val titleFontSize = if (windowSizeClass.isExpanded) {
+    val titleFontSize = if (windowSizeClass.isExpanded && !windowSizeClass.isShort) {
         32.sp
     } else {
         MaterialTheme.typography.titleLarge.fontSize
     }
 
-    val scrollBehavior = if (windowSizeClass.isCompact) {
+    val scrollBehavior = if (windowSizeClass.isCompact || windowSizeClass.isShort) {
         TopAppBarDefaults.enterAlwaysScrollBehavior()
     } else {
         TopAppBarDefaults.pinnedScrollBehavior()

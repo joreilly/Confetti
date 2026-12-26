@@ -65,6 +65,7 @@ import dev.johnoreilly.confetti.preview.johnOreillySpeaker
 import dev.johnoreilly.confetti.preview.martinBonninSpeaker
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.sessions.SocialIcon
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
 import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -204,6 +205,7 @@ fun SpeakerDetailsHeader(
             },
             contentScale = ContentScale.Crop,
             modifier = Modifier
+                .sharedSpeakerPhoto(speaker.id)
                 .size(200.dp)
                 .clip(CircleShape)
                 .clickable(onClickLabel = "View full screen", onClick = onPhotoClick)

@@ -44,6 +44,7 @@ import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.listTags
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.growsInto
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -192,7 +193,13 @@ private fun BookmarksHorizontalPager(
                     }
 
                     itemsIndexed(sessions) { _, session ->
-                        Box(modifier = Modifier.markOpenDetail(ConferencePage.Session(session.id)).padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        val page = ConferencePage.Session(session.id)
+                        Box(
+                            modifier = Modifier
+                                .markOpenDetail(page)
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                                .growsInto(page)
+                        ) {
                             components.SessionCard(
                                 SessionCardModel(
                                     conference = conference,

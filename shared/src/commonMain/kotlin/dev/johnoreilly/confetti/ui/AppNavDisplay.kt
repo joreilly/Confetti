@@ -22,6 +22,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
+import dev.johnoreilly.confetti.presentation.ConferencePage
 
 /**
  * Shows the last of [backStack], each entry with its own saved state and ViewModels, let go when it
@@ -68,6 +69,16 @@ private fun <T : Any> screenPopTransitionSpec(): AnimatedContentTransitionScope<
     if (screensSlide) return defaultPopTransitionSpec()
     return { fadeAndScale(isPop = true) }
 }
+
+/** What opens from a list's item, which grows into it: the rest only fades. */
+internal fun ConferencePage.transitionMetadata(): Map<String, Any> {
+    if (screensSlide || (this !is ConferencePage.Session && this !is ConferencePage.Speaker)) return emptyMap()
+    return NavDisplay.transitionSpec { fade() } +
+        NavDisplay.popTransitionSpec { fade() } +
+        NavDisplay.predictivePopTransitionSpec { fade() }
+}
+
+private fun fade(): ContentTransform = fadeIn(tween()) togetherWith fadeOut(tween())
 
 /** The screen in front comes from, and goes to, a little larger; the one behind a little smaller. */
 private fun fadeAndScale(isPop: Boolean): ContentTransform =

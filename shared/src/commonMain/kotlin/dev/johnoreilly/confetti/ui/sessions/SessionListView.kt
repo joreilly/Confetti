@@ -33,6 +33,7 @@ import dev.johnoreilly.confetti.ui.component.ConfettiHeader
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.growsInto
 import kotlin.math.abs
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -213,6 +214,7 @@ fun SessionListView(
                                             .markOpenDetail(ConferencePage.Session(session.id))
                                             .heightIn(min = 72.dp)
                                             .padding(horizontal = 16.dp, vertical = 6.dp)
+                                            .growsInto(ConferencePage.Session(session.id))
                                     ) {
                                         components.SessionCard(card)
                                     }

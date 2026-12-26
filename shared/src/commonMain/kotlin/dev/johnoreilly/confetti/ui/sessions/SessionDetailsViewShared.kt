@@ -68,6 +68,7 @@ import dev.johnoreilly.confetti.ui.icons.Github
 import dev.johnoreilly.confetti.ui.icons.Linkedin
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.icons.Twitter
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import sessionStartDateTimeFormat
@@ -291,6 +292,7 @@ internal fun SessionSpeakerInfo(
                     },
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
+                        .sharedSpeakerPhoto(speaker.id)
                         .size(56.dp)
                         .clip(CircleShape)
                         .clickable { showFullScreenPhoto = true }

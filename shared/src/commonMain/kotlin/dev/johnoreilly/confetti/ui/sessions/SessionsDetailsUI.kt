@@ -46,7 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 context(components: ConferenceComponents)
-fun SessionDetailsUI(component: SessionDetailsComponent) {
+fun SessionDetailsUI(component: SessionDetailsComponent, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     var showDialog by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
@@ -57,7 +57,7 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             CenterAlignedTopAppBar(
                 title = { },

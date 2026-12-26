@@ -30,6 +30,7 @@ import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.johnOreillySpeaker
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -80,6 +81,7 @@ fun SpeakerItemView(
                 },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .sharedSpeakerPhoto(speaker.id)
                     .size(56.dp)
                     .clip(CircleShape)
                     .clickable { showFullScreenPhoto = true }

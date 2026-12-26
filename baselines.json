@@ -652,7 +652,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "9d3d1933d047c6599810dba4f3be27d677c00aa2d91ff5a4b84e65cfb9b2dbae",
+    "sha256": "c58dd2457b3d146d4502d59af5a47508cacf7afe484d83adad78531ffc443220",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryKotlinConfPreview_KotlinConf": {
@@ -660,7 +660,7 @@
     "functionName": "LiveryKotlinConfPreview",
     "module": "livery:android",
     "renderBasename": "LiveryKotlinConfPreview_KotlinConf-fa3081e5.png",
-    "sha256": "3d1812900a9f8f7a96b6541ac1cd80aff0ff677e80f6ef41dfae87721e392478",
+    "sha256": "4523e6c6c156f0bbfd46f4d6c3f4392f895ff27cde1811904dadeb98d47f49a4",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionAndroidMakersPreview_Android Makers": {
@@ -676,7 +676,7 @@
     "functionName": "LiverySessionConfettiPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionConfettiPreview_Confetti-fdd0689e.png",
-    "sha256": "cc420aa306349fed83d3116867f74b83ec706c13bfb0eb70c822e539f59cca32",
+    "sha256": "6eb2b39729fa4b9f059aa7fbfb821b1bf1de850e90c2b7f9bdab0461784f4028",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDevFestPreview_DevFest": {
@@ -708,7 +708,7 @@
     "functionName": "LiverySessionKeynotePreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png",
-    "sha256": "f6a987f60c7a5c082a0f07db61a36f3464435e8c241664755080a8d6148a172e",
+    "sha256": "cb2071d5b87a52faf9efbbf74530573de0fdc2e5f849d20808ec206b752198f3",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKotlinConfPreview_KotlinConf": {
@@ -1308,7 +1308,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "8b58340815619116eaae5f057e3fedda95ecf5fca0b6ddfc5ffbb3263897e74c",
+    "sha256": "c72cff143b9989c2877e39d8e479dd652b856e092f2f3b8f0cb7e722f4546fcc",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {
@@ -2060,7 +2060,7 @@
     "functionName": "SessionDetailViewPreview",
     "module": "wearApp",
     "renderBasename": "SessionDetailViewPreview_Devices_Large_Round-2d541005.png",
-    "sha256": "61b876d7208d1f27eef588747313df220f53e8bcf6380f402ece76aedcf16b73",
+    "sha256": "9e222b12758f50d2352af8f6cebd5adf7fbffd36b30459ec87123279cfd7cdf0",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/sessiondetails/SessionDetailsView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.sessiondetails.SessionDetailsViewKt.SessionDetailViewPreview_Devices - Large Round#1": {
@@ -2068,7 +2068,7 @@
     "functionName": "SessionDetailViewPreview",
     "module": "wearApp",
     "renderBasename": "SessionDetailViewPreview_Devices_Large_Round-2d541005_SCROLL_long.png",
-    "sha256": "344f0c6b34b2c0db114e888e78dca24eb5a89f4c3b733b1b0cd57ad417b00aee",
+    "sha256": "3990f2966e02b196d672c7440f7787fe65ac5a65fbc20c7a04bc3fcae0db9f20",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/sessiondetails/SessionDetailsView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.sessiondetails.SessionDetailsViewKt.SessionDetailViewPreview_Devices - Small Round": {
@@ -2076,7 +2076,7 @@
     "functionName": "SessionDetailViewPreview",
     "module": "wearApp",
     "renderBasename": "SessionDetailViewPreview_Devices_Small_Round-2788b704.png",
-    "sha256": "bd10b7f152240cc45a9aa22dab58ed4fb353eb9e093ee9e470a8d766e1210e3a",
+    "sha256": "2d42640d3dae9c1cc3ba739967823e07cc5bd59420c06cc507aa97ee683853bc",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/sessiondetails/SessionDetailsView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.sessiondetails.SessionDetailsViewKt.SessionDetailViewPreview_Devices - Small Round#1": {
@@ -2084,7 +2084,7 @@
     "functionName": "SessionDetailViewPreview",
     "module": "wearApp",
     "renderBasename": "SessionDetailViewPreview_Devices_Small_Round-2788b704_SCROLL_long.png",
-    "sha256": "cb15f20af8df927ee1f7fc743f89604e4ef0267a0a2929add04879d1f09f3cbb",
+    "sha256": "8500531e534556775863c3916363bb2093669bad207c0102b0a726ca6a8c6f37",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/sessiondetails/SessionDetailsView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.sessions.SessionsScreenKt.SessionListViewLoadingPreview_Devices - Large Round": {
@@ -2292,7 +2292,7 @@
     "functionName": "SpeakerDetailsViewPreview",
     "module": "wearApp",
     "renderBasename": "SpeakerDetailsViewPreview_Devices_Large_Round-137728c3_SCROLL_long.png",
-    "sha256": "b33207adb5289ba630840dc69ef7711e811a12e14e7cff5accad8da471e4223e",
+    "sha256": "da8e9ac571f673b77645c7965e864ec6f0bb550786aa6f35e1f41ec8531cd55c",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/speakerdetails/SpeakerDetailsView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.speakerdetails.SpeakerDetailsViewKt.SpeakerDetailsViewPreview_Devices - Small Round": {
@@ -2308,7 +2308,7 @@
     "functionName": "SpeakerDetailsViewPreview",
     "module": "wearApp",
     "renderBasename": "SpeakerDetailsViewPreview_Devices_Small_Round-7bd1adb4_SCROLL_long.png",
-    "sha256": "bb4bef083ffa014dcb695ceda2112c6b794c80c6db2fd6e71e95cf950dc3f33f",
+    "sha256": "46be772cd1b775e2b64dfc54b80b7cf18f27af8fbf003c038b69d13b50296d01",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/speakerdetails/SpeakerDetailsView.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.ui.ComponentCatalogKt.ColorSchemeSpecimenPreview": {
@@ -2380,7 +2380,7 @@
     "functionName": "SessionSpeakerChipPreview",
     "module": "wearApp",
     "renderBasename": "SessionSpeakerChipPreview-a82dcb1c.png",
-    "sha256": "9089c9b162917506df57c2c52dcadd41e803df3b99a731ad56aab1b7a02d7851",
+    "sha256": "14702bdcc1cdfc9ef1a41432c84c9ada4423dd6d3ee419c71c415f72e5fea55c",
     "sourceFile": "src/main/java/dev/johnoreilly/confetti/wear/ui/ComponentCatalog.kt"
   },
   "wearApp/dev.johnoreilly.confetti.wear.ui.ComponentCatalogKt.SocialIconPreview": {

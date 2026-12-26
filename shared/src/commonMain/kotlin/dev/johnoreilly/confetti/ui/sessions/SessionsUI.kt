@@ -18,6 +18,7 @@ import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.permissions.rememberNotificationPermissionState
 import dev.johnoreilly.confetti.ui.HomeScaffold
 import dev.johnoreilly.confetti.utils.isExpanded
+import dev.johnoreilly.confetti.utils.isShort
 import kotlinx.coroutines.flow.receiveAsFlow
 
 @Composable
@@ -57,6 +58,7 @@ fun SessionsUI(
                     isLoggedIn = component.isLoggedIn,
                     speakerSelected = component::onSpeakerClicked,
                     pagerState = pagerState,
+                    daysScrollAway = windowSizeClass.isShort,
                 )
             } else {
                 SessionListView(
@@ -74,6 +76,7 @@ fun SessionsUI(
                     isLoggedIn = component.isLoggedIn,
                     speakerSelected = component::onSpeakerClicked,
                     pagerState = pagerState,
+                    daysScrollAway = windowSizeClass.isShort,
                 )
             }
         }

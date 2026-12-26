@@ -1,6 +1,5 @@
 package dev.johnoreilly.confetti.ui.sessions
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,9 +26,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -53,7 +55,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
-import dev.johnoreilly.confetti.ui.LocalTopBarCollapsedFraction
 import coil3.compose.AsyncImage
 import dev.johnoreilly.confetti.GetConferenceDataQuery
 import dev.johnoreilly.confetti.decompose.SessionsUiState
@@ -73,6 +74,7 @@ import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.icons.Bolt
 import dev.johnoreilly.confetti.ui.icons.Bookmark
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
+import dev.johnoreilly.confetti.utils.thenNotNull
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -83,6 +85,7 @@ private val RoomColumnWidth = 280.dp
 // Height of the room-name header row, shared by the pinned time axis (as a matching spacer)
 // and the scrollable room columns, so the two stay aligned.
 private val RoomHeaderHeight = 56.dp
+private val ShortRoomHeaderHeight = 40.dp
 
 // Vertical scale of the grid: how tall one minute of conference time renders as.
 private val MinuteHeight = 4.dp
@@ -97,6 +100,7 @@ private val CompactCardThreshold = 80.dp
 private val SpeakersSpacerHeight = 4.dp
 private val CardHorizontalPadding = 8.dp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 context(components: ConferenceComponents)
 fun SessionListGridView(
@@ -110,21 +114,19 @@ fun SessionListGridView(
     onTrackSelectionChanged: (Set<String>) -> Unit,
     speakerSelected: (id: String) -> Unit,
     pagerState: PagerState = rememberSchedulePagerState(uiState),
+    /** Whether the days scroll away with the schedule, for a window too short to keep them. */
+    daysScrollAway: Boolean = false,
 ) {
     when (uiState) {
         SessionsUiState.Error -> ErrorView(onRefresh = onRefresh)
         SessionsUiState.Loading -> LoadingView()
 
         is SessionsUiState.Success -> {
-            Column {
-                AnimatedVisibility(visible = LocalTopBarCollapsedFraction.current < 0.5f) {
-                    TrackFilterRow(
-                        tracks = uiState.tracks,
-                        selectedTracks = uiState.selectedTracks,
-                        onTrackSelectionChanged = onTrackSelectionChanged,
-                    )
-                }
-                SessionListTabRow(pagerState, uiState)
+            // Every day's grid at the same zoom.
+            val zoom = rememberScheduleZoom()
+            val scrollBehavior = if (daysScrollAway) TopAppBarDefaults.enterAlwaysScrollBehavior() else null
+            Column(Modifier.thenNotNull(scrollBehavior) { nestedScroll(it.nestedScrollConnection) }) {
+                ScheduleHeader(pagerState, uiState, onTrackSelectionChanged, scrollBehavior)
 
                 HorizontalPager(
                     state = pagerState,
@@ -144,6 +146,8 @@ fun SessionListGridView(
                         onNavigateToSignIn = onNavigateToSignIn,
                         isLoggedIn = isLoggedIn,
                         speakerSelected = speakerSelected,
+                        roomHeaderHeight = if (daysScrollAway) ShortRoomHeaderHeight else RoomHeaderHeight,
+                        zoom = zoom,
                     )
                 }
             }
@@ -172,6 +176,8 @@ private fun SessionScheduleGrid(
     onNavigateToSignIn: () -> Unit,
     isLoggedIn: Boolean,
     speakerSelected: (id: String) -> Unit,
+    roomHeaderHeight: Dp,
+    zoom: ScheduleZoom,
 ) {
     val daySessions = remember(sessionsByStartTime) {
         sessionsByStartTime.values.flatten().filter { it.room != null }
@@ -210,15 +216,24 @@ private fun SessionScheduleGrid(
     }
 
     val verticalScrollState = rememberScrollState()
-    val totalHeight = MinuteHeight * (gridEnd - gridStart)
+    val horizontalScrollState = rememberScrollState()
+    val minuteHeight = MinuteHeight * zoom.rows
+    val roomColumnWidth = RoomColumnWidth * zoom.columns
+    val totalHeight = minuteHeight * (gridEnd - gridStart)
 
-    Row {
+    Row(
+        // The whole page, so a pinch may start beside the last room too.
+        Modifier.fillMaxSize().scheduleZoom(
+            zoom, horizontalScrollState, verticalScrollState,
+            left = TimeAxisWidth + 1.dp, top = roomHeaderHeight,
+        )
+    ) {
         // Pinned time axis: scrolls vertically in lockstep with the room columns (shared scroll
         // state) but stays put when the room columns scroll horizontally, so you don't lose track
         // of what time you're looking at once you've scrolled past the first couple of rooms.
         Column {
-            Spacer(Modifier.height(RoomHeaderHeight))
-            Box(Modifier.verticalScroll(verticalScrollState)) {
+            Spacer(Modifier.height(roomHeaderHeight))
+            Box(Modifier.followZoom(zoom, verticalScrollState) { it.y }.verticalScroll(verticalScrollState)) {
                 Box(
                     Modifier
                         .width(TimeAxisWidth)
@@ -227,7 +242,7 @@ private fun SessionScheduleGrid(
                 ) {
                     var slotStart = gridStart
                     while (slotStart <= gridEnd) {
-                        val y = MinuteHeight * (slotStart - gridStart)
+                        val y = minuteHeight * (slotStart - gridStart)
                         Text(
                             text = formatMinuteOfDay(slotStart),
                             modifier = Modifier
@@ -250,39 +265,43 @@ private fun SessionScheduleGrid(
                 .background(MaterialTheme.colorScheme.outlineVariant)
         )
 
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
+        Row(Modifier.followZoom(zoom, horizontalScrollState) { it.x }.horizontalScroll(horizontalScrollState)) {
             Column {
                 Row(
-                    modifier = Modifier.height(RoomHeaderHeight),
+                    modifier = Modifier.height(roomHeaderHeight),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     rooms.forEach { room ->
                         Text(
-                            modifier = Modifier.width(RoomColumnWidth),
+                            modifier = Modifier.width(roomColumnWidth),
                             textAlign = TextAlign.Center,
+                            // The conference's own typeface, where it has one.
+                            style = MaterialTheme.typography.headlineSmall,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             text = room.name
                         )
                     }
                 }
 
-                Box(Modifier.verticalScroll(verticalScrollState)) {
+                Box(Modifier.followZoom(zoom, verticalScrollState) { it.y }.verticalScroll(verticalScrollState)) {
                     Box(
                         Modifier
-                            .width(RoomColumnWidth * rooms.size)
+                            .width(roomColumnWidth * rooms.size)
                             .height(totalHeight)
                             .padding(bottom = 16.dp + LocalBottomNavigationPadding.current)
                     ) {
                         var slotStart = gridStart
                         while (slotStart <= gridEnd) {
-                            val y = MinuteHeight * (slotStart - gridStart)
+                            val y = minuteHeight * (slotStart - gridStart)
                             rooms.forEachIndexed { roomIndex, room ->
                                 if (roomSessionIntervals.getValue(room).any { slotStart in it }) {
                                     Box(
                                         Modifier
-                                            .offset(x = RoomColumnWidth * roomIndex, y = y)
-                                            .width(RoomColumnWidth)
+                                            .offset(x = roomColumnWidth * roomIndex, y = y)
+                                            .width(roomColumnWidth)
                                             .height(1.dp)
                                             .background(MaterialTheme.colorScheme.outlineVariant)
                                     )
@@ -294,7 +313,7 @@ private fun SessionScheduleGrid(
                         rooms.forEachIndexed { roomIndex, _ ->
                             Box(
                                 Modifier
-                                    .offset(x = RoomColumnWidth * roomIndex)
+                                    .offset(x = roomColumnWidth * roomIndex)
                                     .width(1.dp)
                                     .height(totalHeight)
                                     .background(MaterialTheme.colorScheme.outlineVariant)
@@ -303,11 +322,11 @@ private fun SessionScheduleGrid(
 
                         rooms.forEachIndexed { roomIndex, room ->
                             placedSessionsByRoom.getValue(room).forEach { placed ->
-                                val columnWidth = RoomColumnWidth / placed.columnCount
-                                val x = RoomColumnWidth * roomIndex +
+                                val columnWidth = roomColumnWidth / placed.columnCount
+                                val x = roomColumnWidth * roomIndex +
                                     columnWidth * placed.columnIndex
-                                val y = MinuteHeight * (placed.startOffset - gridStart)
-                                val height = MinuteHeight * (placed.endOffset - placed.startOffset)
+                                val y = minuteHeight * (placed.startOffset - gridStart)
+                                val height = minuteHeight * (placed.endOffset - placed.startOffset)
 
                                 components.ScheduleCard(
                                     ScheduleCardModel(
@@ -317,6 +336,7 @@ private fun SessionScheduleGrid(
                                         isLoggedIn = isLoggedIn,
                                         trackColor = placed.session.trackColor(tracks),
                                         height = height,
+                                        resizing = zoom.zooming,
                                         sessionSelected = sessionSelected,
                                         addBookmark = addBookmark,
                                         removeBookmark = removeBookmark,

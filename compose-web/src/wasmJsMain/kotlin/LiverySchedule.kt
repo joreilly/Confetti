@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.DpSize
 import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.ScheduleCard
@@ -123,8 +124,9 @@ private fun ScheduleSlot(slots: WebSlots, card: ScheduleCardModel, native: @Comp
     val colors = remember(slots, scheme) { slots.colors(dark = scheme.surface.luminance() < 0.5f) ?: scheme.toLiveryTheme() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // The design has a template per height: a talk's, a short talk's and a lightning talk's.
-        val query = remember(slots, card.conference, maxWidth, maxHeight) {
-            slots.query(card.conference, maxWidth.value.toInt(), maxHeight.value.toInt())
+        val size = card.rememberSettledSize(DpSize(maxWidth, maxHeight))
+        val query = remember(slots, card.conference, size) {
+            slots.query(card.conference, size.width.value.toInt(), size.height.value.toInt())
         }
         LiverySlot(
             key = Triple(json, colors, query),

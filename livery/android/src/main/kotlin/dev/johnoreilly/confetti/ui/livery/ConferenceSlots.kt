@@ -1,8 +1,11 @@
 package dev.johnoreilly.confetti.ui.livery
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -12,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import dev.johnoreilly.confetti.agent.AnswerLayout
@@ -28,6 +32,9 @@ import dev.johnoreilly.confetti.livery.ChatItemContract
 import dev.johnoreilly.confetti.livery.ConferenceCard
 import dev.johnoreilly.confetti.livery.ConferenceContract
 import dev.johnoreilly.confetti.livery.ConferenceSeries
+import dev.johnoreilly.confetti.livery.ScheduleCard
+import dev.johnoreilly.confetti.livery.ScheduleCardContract
+import dev.johnoreilly.confetti.livery.ScheduleSpeaker
 import dev.johnoreilly.confetti.livery.SectionCard
 import dev.johnoreilly.confetti.livery.SessionCard
 import dev.johnoreilly.confetti.livery.SessionHeaderCard
@@ -44,6 +51,7 @@ import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.livery.TrackedNativeComponents
 import dev.johnoreilly.confetti.avatarUrl
+import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
@@ -85,6 +93,14 @@ fun SessionDetails.toSessionCard(now: LocalDateTime?, isBookmarked: Boolean, pho
     bookmarked = isBookmarked,
     speakerList = speakers.map { it.sessionSpeakerDetails }
         .map { SessionSpeaker(id = it.id, name = it.name, photoUrl = if (photos) it.avatarUrl() else null) },
+)
+
+/** A session in the schedule grid, breaks included: the grid's column and row say its room and time. */
+fun ScheduleCardModel.toScheduleCard() = ScheduleCard(
+    title = session.title,
+    speakers = session.speakers.map { it.sessionSpeakerDetails }.map { ScheduleSpeaker(it.id, it.name, it.avatarUrl()) },
+    bookmarked = isBookmarked,
+    trackArgb = trackColor?.toArgb(),
 )
 
 /**
@@ -252,6 +268,28 @@ class LiveryComponents(
         if (askToSignIn) {
             SignInDialog(onDismissRequest = { askToSignIn = false }, onSignInClicked = card.onNavigateToSignIn)
         }
+    }
+
+    /**
+     * A session in the schedule grid, which wide windows show. The grid sets its size, and a design
+     * has a template per height: a talk's, a short talk's and a lightning talk's.
+     */
+    @Composable
+    override fun ScheduleCard(card: ScheduleCardModel, modifier: Modifier) = BoxWithConstraints(modifier) {
+        val warmHeader = rememberSessionHeaderWarmer(styling, card.conference, card.session)
+        ConferenceSlot(
+            styling = styling,
+            conference = card.conference,
+            data = card.toScheduleCard(),
+            modifier = Modifier.fillMaxSize(),
+            identity = card.session.id,
+            specific = card.session.designTags(),
+            size = card.rememberSettledSize(DpSize(maxWidth, maxHeight)),
+            actions = mapOf(
+                ScheduleCardContract.open to { _ -> warmHeader(); card.sessionSelected(card.session.id) },
+                ScheduleCardContract.openSpeaker to { args -> args["id"]?.let(card.speakerSelected) },
+            ),
+        ) { _ -> native.ScheduleCard(card, Modifier.fillMaxSize()) }
     }
 
     /**

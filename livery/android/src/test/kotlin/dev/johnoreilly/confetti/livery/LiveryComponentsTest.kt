@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -25,12 +26,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -41,7 +44,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.analytics.AnalyticsEvent
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
@@ -58,6 +63,7 @@ import ee.schimke.livery.client.Bindings
 import ee.schimke.livery.protocol.NamedValue
 import ee.schimke.livery.protocol.ThemeRoles
 import dev.johnoreilly.confetti.ui.components.NativeComponents
+import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.livery.ConferenceSlot
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
@@ -315,6 +321,39 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
             compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
             assertEquals(listOf("devfest-session", "androidmakers-session", "confetti-session"), tags.map { it.substringAfterLast(':') })
+        }
+
+        /**
+         * The schedule grid's sessions draw the conference's design, in the template for the card's
+         * height, and a tap on a card or one of its speakers opens that page.
+         */
+        test("theScheduleGridDrawsTheConferencesCards") {
+            val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
+            val opened = mutableListOf<String>()
+            compose.setContent {
+                MaterialTheme(colorScheme = lightColorScheme()) {
+                    Column {
+                        for (conference in listOf("droidconlondon2025", "kotlinconf2026", "devfestlyon2026")) {
+                            components.ScheduleCard(scheduleCard(conference, opened), Modifier.size(276.dp, 120.dp))
+                        }
+                        components.ScheduleCard(scheduleCard("fosdem2025", opened), Modifier.size(276.dp, 36.dp))
+                    }
+                }
+            }
+            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 4 }
+            val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
+            assertEquals(listOf("droidcon", "kotlinconf", "devfest", "confetti").map { "$it-schedule-card" }, tags)
+            assertEquals(0, nativeRows())
+            // The shortest card is its title: the three tall ones name the speaker too.
+            val speaker = sessionDetails.speakers.first().sessionSpeakerDetails
+            assertEquals(3, compose.onAllNodes(hasContentDescription(speaker.name)).fetchSemanticsNodes().size)
+
+            // The card's top edge: its speakers are at the bottom.
+            compose.onAllNodes(liverySlot)[0].performTouchInput { click(topCenter + Offset(0f, 8f)) }
+            compose.waitUntil(10_000) { opened.isNotEmpty() }
+            assertEquals(listOf("session ${sessionDetails.id}"), opened)
+            compose.onAllNodes(hasContentDescription(speaker.name))[0].performClick()
+            compose.waitUntil(10_000) { opened.last() == "speaker ${speaker.id}" }
         }
 
         /**
@@ -990,6 +1029,12 @@ private class LiveryComponentsTestFixture : JUnit4RulesContext() {
     fun card(conference: String, session: SessionDetails = sessionDetails) = SessionCardModel(
         conference = conference, session = session, now = live, isBookmarked = false, isLoggedIn = true,
         trackColor = null, tags = emptyList(), sessionSelected = {}, addBookmark = {}, removeBookmark = {}, onNavigateToSignIn = {},
+    )
+
+    fun scheduleCard(conference: String, opened: MutableList<String>) = ScheduleCardModel(
+        conference = conference, session = sessionDetails, isBookmarked = false, isLoggedIn = true, trackColor = null,
+        height = 160.dp, sessionSelected = { opened += "session $it" }, addBookmark = {}, removeBookmark = {},
+        onNavigateToSignIn = {}, speakerSelected = { opened += "speaker $it" },
     )
 
     /** Confetti's own rows: the title as text outside any template. */

@@ -258,8 +258,12 @@ private fun SessionScheduleGrid(
                         Text(
                             modifier = Modifier.width(RoomColumnWidth),
                             textAlign = TextAlign.Center,
+                            // The conference's own typeface, where it has one.
+                            style = MaterialTheme.typography.headlineSmall,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             text = room.name
                         )
                     }

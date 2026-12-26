@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.wear.app
 
 import android.content.Intent
 import androidx.core.net.toUri
+import dev.johnoreilly.confetti.wear.navigation.Child
 import dev.johnoreilly.confetti.wear.navigation.Config
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDate
@@ -40,6 +41,18 @@ class NavigationTest : BaseAppTest() {
 
         appComponent.handleDeeplink("confetti://confetti/bookmarks/test".toDeepLink())
         assertEquals(Config.Bookmarks(null, "test"), appComponent.config)
+    }
+
+    @Test
+    fun aSessionOnASpeakersPageOpensTheSession() {
+        val appComponent = rule.activity.appComponent
+        rule.waitUntil { appComponent.config !is Config.Loading }
+
+        appComponent.handleDeeplink("confetti://confetti/speaker/test/speaker1".toDeepLink())
+        val speaker = appComponent.stack.value.active.instance as Child.SpeakerDetails
+        rule.runOnUiThread { speaker.component.onSessionClicked("session1") }
+
+        assertEquals(Config.SessionDetails(null, "test", "session1"), appComponent.config)
     }
 }
 

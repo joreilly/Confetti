@@ -284,7 +284,7 @@ class LiveryComponents(
             modifier = Modifier.fillMaxSize(),
             identity = card.session.id,
             specific = card.session.designTags(),
-            size = DpSize(maxWidth, maxHeight),
+            size = card.rememberSettledSize(DpSize(maxWidth, maxHeight)),
             actions = mapOf(
                 ScheduleCardContract.open to { _ -> warmHeader(); card.sessionSelected(card.session.id) },
                 ScheduleCardContract.openSpeaker to { args -> args["id"]?.let(card.speakerSelected) },

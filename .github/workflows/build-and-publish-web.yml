@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-and-publish-web-${{ github.head_ref || github.ref }}
@@ -30,6 +30,8 @@ jobs:
       # Check out current repository
       - name: Fetch Sources
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -45,13 +47,38 @@ jobs:
       - name: Build
         run: ./gradlew :compose-web:wasmJsBrowserDistribution
 
-      # Publish to gh-pages on every push to main, plus on-demand via workflow_dispatch. Never on
-      # pull_request: github.ref there is the PR merge ref, not main, but event_name is checked
-      # explicitly too so a fork PR can never deploy even if that ever changed.
+      - if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-distribution
+          path: compose-web/build/dist/wasmJs/productionExecutable
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
+  # Publish to gh-pages on every push to main, plus on-demand via workflow_dispatch. Never on
+  # pull_request: github.ref there is the PR merge ref, not main, but event_name is checked
+  # explicitly too so a fork PR can never deploy even if that ever changed. A job of its own, so
+  # the token that can push is never beside a Gradle build.
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-distribution
+          path: web-distribution
+
       - name: Deploy
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
         uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           BRANCH: gh-pages # The branch the action should deploy to.
-          FOLDER: compose-web/build/dist/wasmJs/productionExecutable # The folder the action should deploy.
+          FOLDER: web-distribution # The folder the action should deploy.
           CLEAN: true # Automatically remove deleted files from the deploy branch

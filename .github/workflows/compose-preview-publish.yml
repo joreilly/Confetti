@@ -1,7 +1,7 @@
 name: Compose Preview Publish
 
-# Trusted half of the fork-PR preview handoff. It checks out only the base
-# repository's default branch and treats downloaded fork artifacts as data.
+# Trusted half of the pull request preview handoff. It checks out only the base
+# repository's default branch and treats downloaded artifacts as data.
 # Never add a step here that executes files from the handoff artifact.
 on:
   workflow_run:
@@ -21,11 +21,10 @@ concurrency:
 
 jobs:
   publish:
-    name: Publish fork preview comment
+    name: Publish preview comment
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.head_repository.full_name != github.repository
+      github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,11 +45,10 @@ jobs:
           pr-number: ${{ steps.pr.outputs.number }}
 
   publish-a11y:
-    name: Publish fork a11y comment
+    name: Publish a11y comment
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.head_repository.full_name != github.repository
+      github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -31,6 +31,9 @@ jobs:
       id-token: write
       pull-requests: write
       issues: write
+    # The build runs the pull request's code, so nothing it does may be saved for main's jobs to
+    # restore. A run started by hand on main could otherwise write main's Actions cache.
+    cache-mode: read
     uses: yschimke/android-simulator/.github/workflows/sim-publish.yml@v1.22.0
     with:
       # COO_MAVEN_CACHED=false: the shared workflow puts another Maven cache ahead of this build's

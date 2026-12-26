@@ -111,7 +111,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "ConferenceSelectionPreview_Dark-902fcef6.a11y.png",
+      "annotatedBasename": "",
       "cleanBasename": "ConferenceSelectionPreview_Dark-902fcef6.png",
       "findings": [],
       "functionName": "ConferenceSelectionPreview",
@@ -146,15 +146,7 @@
     {
       "annotatedBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.a11y.png",
       "cleanBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.png",
-      "findings": [
-        {
-          "boundsInScreen": "42,497,1036,514",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "HazeBottomNavigationDetailPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.HazeBottomNavigationDetailPreview_Dark - high contrast blur target",
@@ -1087,7 +1079,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "Color_0x000080-db54a72c.a11y.png",
+      "annotatedBasename": "",
       "cleanBasename": "Color_0x000080-db54a72c.png",
       "findings": [],
       "functionName": "Color_0x000080",
@@ -1109,7 +1101,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "Color_0x008000-c396c847.a11y.png",
+      "annotatedBasename": "",
       "cleanBasename": "Color_0x008000-c396c847.png",
       "findings": [],
       "functionName": "Color_0x008000",
@@ -1131,7 +1123,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "Color_0x800000-5f8e75cc.a11y.png",
+      "annotatedBasename": "",
       "cleanBasename": "Color_0x800000-5f8e75cc.png",
       "findings": [],
       "functionName": "Color_0x800000",
@@ -1263,7 +1255,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "Defaults-dbbe8909.a11y.png",
+      "annotatedBasename": "",
       "cleanBasename": "Defaults-dbbe8909.png",
       "findings": [],
       "functionName": "Defaults",
@@ -1362,7 +1354,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "NotSet-5c6e4f51.a11y.png",
+      "annotatedBasename": "",
       "cleanBasename": "NotSet-5c6e4f51.png",
       "findings": [],
       "functionName": "NotSet",

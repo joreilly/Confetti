@@ -5,7 +5,6 @@ package dev.johnoreilly.confetti.wear.di
 import android.content.Context
 import android.net.ConnectivityManager
 import androidx.credentials.CredentialManager
-import androidx.room.Room
 import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
@@ -15,9 +14,8 @@ import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.google.android.horologist.networks.battery.BatteryStatusMonitor
 import com.google.android.horologist.networks.data.DataRequestRepository
+import com.google.android.horologist.networks.data.InMemoryDataRequestRepository
 import com.google.android.horologist.networks.data.RequestType
-import com.google.android.horologist.networks.db.DBDataRequestRepository
-import com.google.android.horologist.networks.db.NetworkUsageDatabase
 import com.google.android.horologist.networks.highbandwidth.HighBandwidthNetworkMediator
 import com.google.android.horologist.networks.highbandwidth.StandardHighBandwidthNetworkMediator
 import com.google.android.horologist.networks.logging.NetworkStatusLogger
@@ -153,14 +151,6 @@ object WearNetworkBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun networkUsageDatabase(context: Context): NetworkUsageDatabase = Room.databaseBuilder(
-        context,
-        NetworkUsageDatabase::class.java,
-        "NetworkUsageDatabase",
-    ).build()
-
-    @Provides
-    @SingleIn(AppScope::class)
     fun networkRepository(context: Context, coroutineScope: CoroutineScope): NetworkRepository =
         NetworkRepositoryImpl.fromContext(application = context, coroutineScope = coroutineScope)
 
@@ -178,10 +168,7 @@ object WearNetworkBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun dataRequestRepository(
-        database: NetworkUsageDatabase,
-        coroutineScope: CoroutineScope,
-    ): DataRequestRepository = DBDataRequestRepository(database.networkUsageDao(), coroutineScope)
+    fun dataRequestRepository(): DataRequestRepository = InMemoryDataRequestRepository()
 
     @Provides
     @SingleIn(AppScope::class)

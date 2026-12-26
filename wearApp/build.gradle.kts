@@ -188,7 +188,6 @@ dependencies {
     implementation(libs.horologist.datalayer)
     implementation(libs.horologist.datalayer.watch)
     implementation(libs.horologist.networkawareness.core)
-    implementation(libs.horologist.networkawareness.db)
     implementation(libs.horologist.networkawareness.okhttp)
 
     implementation(libs.material3.core)
@@ -208,7 +207,6 @@ dependencies {
     implementation(libs.firebase.performance, excludeCrashlyticsConflicts)
     implementation(libs.firebase.auth, excludeCrashlyticsConflicts)
 
-    implementation(libs.room.runtime)
     implementation(libs.coil3.network.okhttp)
 
     implementation(libs.androidx.protolayout.material)

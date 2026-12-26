@@ -1,0 +1,5005 @@
+{
+    "catalog": "confetti-confetti",
+    "serial": 1798296864525,
+    "generatedAtEpochMs": 1798296864525,
+    "expiresAtEpochMs": 1800888864525,
+    "minClient": 9,
+    "contracts": [
+        {
+            "id": "confetti/break",
+            "major": 1,
+            "title": "Agenda break",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 60
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "time": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "description": "already formatted, e.g. 10:30 – 11:10"
+                },
+                "coffee": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "a break between talks (coffee, lunch)"
+                },
+                "social": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "a party or reception; neither flag is an information item, e.g. registration"
+                },
+                "live": {
+                    "type": "bool",
+                    "default": false
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Coffee break",
+                    "room": "Foyer",
+                    "time": "10:30 – 11:00",
+                    "coffee": true,
+                    "live": true
+                },
+                "kotlinconf": {
+                    "title": "Break",
+                    "room": "Keynote, Room 14",
+                    "time": "10:00 – 10:15",
+                    "coffee": true
+                },
+                "devfest": {
+                    "title": "Lunch",
+                    "room": "Hall",
+                    "time": "12:30 – 13:30",
+                    "coffee": true
+                },
+                "androidmakers": {
+                    "title": "Coffee break",
+                    "room": "Foyer",
+                    "time": "10:40 – 11:00",
+                    "coffee": true
+                },
+                "social": {
+                    "title": "Conference party",
+                    "room": "Main hall",
+                    "time": "19:00 – 23:00",
+                    "social": true
+                },
+                "long": {
+                    "title": "Registration and badge pickup, with breakfast at the door xx",
+                    "room": "Room with a long name x",
+                    "time": "07:30 – 09:00"
+                }
+            }
+        },
+        {
+            "id": "confetti/chat-item",
+            "major": 1,
+            "title": "Chat item",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120,
+                    "description": "a session's title or a speaker's name"
+                },
+                "time": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "description": "a session's time, already formatted, e.g. Apr 13 14:00 - 14:40; blank for a speaker"
+                },
+                "detail": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "a session's room, or a speaker's job title and company"
+                },
+                "person": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "a speaker: draw the photo"
+                },
+                "photo": {
+                    "type": "image",
+                    "description": "a speaker's photo"
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "description": "the first paragraph of the session's description or the speaker's bio; blank: nothing to expand"
+                },
+                "expanded": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "the summary is showing"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-chat-item",
+                    "description": "the session's or speaker's page"
+                },
+                "toggle": {
+                    "kind": "app:toggle-chat-item",
+                    "description": "show or hide the summary"
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Oct 29 10:30 - 11:10",
+                    "detail": "Hall 1",
+                    "summary": "One layout for phones, foldables and tablets: how the adaptive APIs choose panes, and what to do when they choose wrong.",
+                    "expanded": true
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "May 21 09:00 - 09:45",
+                    "detail": "Auditorium",
+                    "summary": "The language features that are now stable, the ones to try next, and what the compiler does faster.",
+                    "expanded": true
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "time": "Oct 15 14:00 - 14:40",
+                    "detail": "Amphi A",
+                    "summary": "From a first prompt to a feature people use every day, with the parts that were harder than they looked.",
+                    "expanded": true
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Apr 9 11:00 - 11:40",
+                    "detail": "Moebius",
+                    "summary": "Insets, keyboards and cutouts: what the framework does for you now, and what is still yours to do.",
+                    "expanded": true
+                },
+                "speaker": {
+                    "title": "Jane Doe",
+                    "detail": "Android GDE · Acme",
+                    "person": true,
+                    "summary": "Jane builds design systems and writes about Compose."
+                },
+                "no-summary": {
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Oct 29 10:30 - 11:10",
+                    "detail": "Hall 1"
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest of it",
+                    "time": "Sep 21 14:50 - 15:05",
+                    "detail": "A room with a name so long that the line has to be cut before the arrow",
+                    "summary": "A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. A first paragraph at its limit. It ends here.",
+                    "expanded": true
+                }
+            }
+        },
+        {
+            "id": "confetti/conference",
+            "major": 1,
+            "title": "Conference header",
+            "inputs": {
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                },
+                "dates": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 32,
+                    "description": "already formatted for the locale"
+                },
+                "location": {
+                    "type": "string",
+                    "maxLength": 60
+                },
+                "tagline": {
+                    "type": "string",
+                    "maxLength": 90
+                },
+                "live": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "the conference is on today"
+                },
+                "ticketsUrl": {
+                    "type": "string",
+                    "maxLength": 200
+                }
+            },
+            "actions": {
+                "tickets": {
+                    "kind": "open-url",
+                    "args": {
+                        "url": {
+                            "type": "string",
+                            "required": true
+                        }
+                    }
+                }
+            },
+            "examples": {
+                "default": {
+                    "name": "droidcon London",
+                    "dates": "29–30 OCT 2026",
+                    "location": "Business Design Centre, London",
+                    "tagline": "The Android developer community, in person.",
+                    "live": true,
+                    "ticketsUrl": "https://london.droidcon.com"
+                },
+                "kotlinconf": {
+                    "name": "KotlinConf 2026",
+                    "dates": "May 21–23, 2026",
+                    "location": "Messe München, Munich",
+                    "tagline": "The Kotlin conference, by JetBrains.",
+                    "live": true,
+                    "ticketsUrl": "https://kotlinconf.com"
+                },
+                "devfest": {
+                    "name": "DevFest Lyon 2026",
+                    "dates": "Oct 15–16, 2026",
+                    "location": "Lyon",
+                    "tagline": "Your local Google Developer Group's festival.",
+                    "live": true,
+                    "ticketsUrl": "https://gdg.community.dev"
+                },
+                "androidmakers": {
+                    "name": "Android Makers 2026",
+                    "dates": "Apr 9–10, 2026",
+                    "location": "Paris",
+                    "tagline": "The Android conference in Paris, by droidcon.",
+                    "live": true,
+                    "ticketsUrl": "https://androidmakers.droidcon.com"
+                },
+                "long": {
+                    "name": "A conference name that is forty chars xx",
+                    "dates": "Thirty-two characters of dates x",
+                    "location": "A venue name that runs on for quite a while, sixty chars xx",
+                    "tagline": "A tagline at its ninety character limit, to check that the header wraps and stays legibl",
+                    "ticketsUrl": "https://example.com/tickets"
+                }
+            }
+        },
+        {
+            "id": "confetti/countdown",
+            "major": 1,
+            "title": "Conference countdown",
+            "inputs": {
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                },
+                "value": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 24,
+                    "description": "already formatted, e.g. in 12 days or Day 2 of 3"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-conference"
+                }
+            },
+            "examples": {
+                "default": {
+                    "name": "droidcon London",
+                    "value": "in 12 days"
+                },
+                "kotlinconf": {
+                    "name": "KotlinConf 2026",
+                    "value": "Day 2 of 3"
+                },
+                "long": {
+                    "name": "A conference name that is forty chars xx",
+                    "value": "Twenty-four chars of day"
+                }
+            }
+        },
+        {
+            "id": "confetti/now-next",
+            "major": 1,
+            "title": "Now & Next",
+            "inputs": {
+                "label": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 12,
+                    "description": "how the slot relates to now: Now, Next, Earlier or Later"
+                },
+                "time": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 20,
+                    "description": "the slot's start, already formatted, e.g. 10:30"
+                },
+                "canStepBack": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "there is an earlier slot to step back to"
+                },
+                "canStepForward": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "there is a later slot to step forward to"
+                },
+                "more": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "description": "the sessions not drawn, already formatted, e.g. +2 more"
+                },
+                "startMinute": {
+                    "type": "int",
+                    "default": -1,
+                    "description": "the slot's start as a minute of the watch's day (0-1439) while it is ahead today there, else -1"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "the first speaker of sessions.0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "the first speaker of sessions.1"
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "the first speaker of sessions.2"
+                }
+            },
+            "lists": {
+                "sessions": {
+                    "item": {
+                        "title": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 120,
+                            "description": "a bookmarked session's starts with ★"
+                        },
+                        "room": {
+                            "type": "string",
+                            "maxLength": 30
+                        },
+                        "speakers": {
+                            "type": "string",
+                            "maxLength": 80,
+                            "description": "names, comma separated"
+                        }
+                    },
+                    "max": 3,
+                    "description": "bookmarked first, then by room"
+                }
+            },
+            "actions": {
+                "previous": {
+                    "kind": "app:previous-slot",
+                    "description": "the slot before this one"
+                },
+                "next": {
+                    "kind": "app:next-slot",
+                    "description": "the slot after this one"
+                },
+                "agenda": {
+                    "kind": "app:open-agenda",
+                    "description": "the day's agenda, at this slot"
+                },
+                "open0": {
+                    "kind": "app:open-session",
+                    "description": "sessions.0"
+                },
+                "open1": {
+                    "kind": "app:open-session",
+                    "description": "sessions.1"
+                },
+                "open2": {
+                    "kind": "app:open-session",
+                    "description": "sessions.2"
+                }
+            },
+            "examples": {
+                "default": {
+                    "label": "Now",
+                    "time": "10:30",
+                    "canStepBack": true,
+                    "canStepForward": true,
+                    "more": "+2 more",
+                    "sessions": [
+                        {
+                            "title": "★ Building adaptive apps with Compose",
+                            "room": "Hall 1",
+                            "speakers": "Jane Doe"
+                        },
+                        {
+                            "title": "Testing coroutines without tears",
+                            "room": "Hall 2",
+                            "speakers": "John Smith"
+                        },
+                        {
+                            "title": "Gradle builds at scale",
+                            "room": "Room 3",
+                            "speakers": "Ana Lima"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "label": "Next",
+                    "time": "11:15",
+                    "startMinute": 675,
+                    "canStepBack": true,
+                    "canStepForward": true,
+                    "sessions": [
+                        {
+                            "title": "★ What's new in Kotlin 2.4",
+                            "room": "Auditorium",
+                            "speakers": "Alex Kotlin"
+                        },
+                        {
+                            "title": "Compose Multiplatform on iOS",
+                            "room": "Room 14",
+                            "speakers": "Sam Jet"
+                        }
+                    ]
+                },
+                "long": {
+                    "label": "Earlier",
+                    "time": "Twenty characters xx",
+                    "canStepForward": true,
+                    "more": "+12 more",
+                    "sessions": [
+                        {
+                            "title": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #0",
+                            "room": "Room with a long name x",
+                            "speakers": "Speaker One, Speaker Two, Speaker Three"
+                        },
+                        {
+                            "title": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #1",
+                            "room": "Room with a long name x",
+                            "speakers": "Speaker One, Speaker Two, Speaker Three"
+                        },
+                        {
+                            "title": "A very long session title that keeps going to check how the row ellipsizes the rest of it, at its limit #2",
+                            "room": "Room with a long name x",
+                            "speakers": "Speaker One, Speaker Two, Speaker Three"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "confetti/promo",
+            "major": 1,
+            "title": "Conference promotion",
+            "inputs": {
+                "eyebrow": {
+                    "type": "string",
+                    "maxLength": 20
+                },
+                "headline": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 48
+                },
+                "body": {
+                    "type": "string",
+                    "maxLength": 120
+                },
+                "cta": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 20
+                },
+                "url": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 200
+                }
+            },
+            "actions": {
+                "cta": {
+                    "kind": "open-url",
+                    "args": {
+                        "url": {
+                            "type": "string",
+                            "required": true
+                        }
+                    }
+                },
+                "dismiss": {
+                    "kind": "dismiss"
+                }
+            },
+            "examples": {
+                "default": {
+                    "eyebrow": "TONIGHT",
+                    "headline": "Community party at 7pm",
+                    "body": "Drinks, demos and the famous droidcon quiz. Badge required.",
+                    "cta": "SEE DETAILS",
+                    "url": "https://london.droidcon.com"
+                },
+                "kotlinconf": {
+                    "eyebrow": "Workshops",
+                    "headline": "Hands-on Compose Multiplatform",
+                    "body": "A full-day workshop the day before the conference. 12 seats left.",
+                    "cta": "Book a seat",
+                    "url": "https://kotlinconf.com/workshops"
+                },
+                "devfest": {
+                    "eyebrow": "Codelabs",
+                    "headline": "Build with Gemini, hands on",
+                    "body": "Bring your laptop: codelabs run all afternoon in room B.",
+                    "cta": "See codelabs",
+                    "url": "https://gdg.community.dev"
+                },
+                "androidmakers": {
+                    "eyebrow": "Tonight",
+                    "headline": "Makers party on the rooftop",
+                    "body": "Drinks and demos after the last talk. Badge required.",
+                    "cta": "See details",
+                    "url": "https://androidmakers.droidcon.com"
+                },
+                "long": {
+                    "eyebrow": "Twenty chars eyebrow",
+                    "headline": "A headline that runs to forty-eight characters x",
+                    "body": "A body that runs on for all of the one hundred and twenty characters it may use, to check that the whole promotion fits.",
+                    "cta": "Twenty-char CTA text",
+                    "url": "https://kotlinconf.com/workshops"
+                }
+            },
+            "dataSource": "Decision"
+        },
+        {
+            "id": "confetti/schedule-card",
+            "major": 1,
+            "title": "Schedule card",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "bookmarked": {
+                    "type": "bool",
+                    "default": false
+                },
+                "trackColor": {
+                    "type": "color",
+                    "default": "#00000000",
+                    "description": "the session's track, as the schedule's filter colours it; clear for none"
+                },
+                "more": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "description": "the speakers past the last one bound, already formatted, e.g. +2"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speakers.0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speakers.1"
+                }
+            },
+            "lists": {
+                "speakers": {
+                    "item": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 40
+                        },
+                        "id": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 64,
+                            "description": "what openSpeaker sends back"
+                        }
+                    },
+                    "max": 2,
+                    "description": "the speakers, in billing order"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-session"
+                },
+                "openSpeaker": {
+                    "kind": "app:open-speaker",
+                    "args": {
+                        "id": {
+                            "type": "string",
+                            "required": true
+                        }
+                    }
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "speakers": [
+                        {
+                            "name": "Alex Kotlin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "bookmarked": true,
+                    "speakers": [
+                        {
+                            "name": "Sam Rivera",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "speakers": [
+                        {
+                            "name": "Camille Martin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "track": {
+                    "title": "Testing coroutines without tears",
+                    "trackColor": "#FF1A73E8",
+                    "speakers": [
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "no-speakers": {
+                    "title": "Registration and coffee"
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at its last line and then ellipsizes the rest",
+                    "bookmarked": true,
+                    "trackColor": "#FF1A73E8",
+                    "more": "+4",
+                    "speakers": [
+                        {
+                            "name": "A speaker name at forty characters long",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "Another speaker name, forty characters l",
+                            "id": "speaker-2"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "confetti/section",
+            "major": 1,
+            "title": "Section header",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40,
+                    "description": "already formatted, e.g. 10:30 or Speakers"
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "10:30"
+                },
+                "kotlinconf": {
+                    "title": "Speakers"
+                },
+                "devfest": {
+                    "title": "14:00"
+                },
+                "androidmakers": {
+                    "title": "11:00"
+                },
+                "long": {
+                    "title": "A section title at its forty-char limit!"
+                }
+            }
+        },
+        {
+            "id": "confetti/session-header",
+            "major": 1,
+            "title": "Session page header",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "time": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 32,
+                    "description": "already formatted, e.g. Apr 13 14:00 - 14:40"
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "roomLink": {
+                    "type": "bool",
+                    "default": false,
+                    "description": "the room opens the venue map: draw it as a link"
+                }
+            },
+            "actions": {
+                "openRoom": {
+                    "kind": "app:open-room",
+                    "description": "the venue map, at the room"
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Oct 29 10:30 - 11:10",
+                    "room": "Hall 1",
+                    "roomLink": true
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "May 21 09:00 - 09:45",
+                    "room": "Auditorium"
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "time": "Oct 15 14:00 - 14:40",
+                    "room": "Amphi A",
+                    "roomLink": true
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Apr 9 11:00 - 11:40",
+                    "room": "Moebius",
+                    "roomLink": true
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the header wraps at three lines and then ellipsizes it, at 120",
+                    "time": "Thirty-two characters of time xx",
+                    "room": "A room with a thirty-char name",
+                    "roomLink": true
+                }
+            }
+        },
+        {
+            "id": "confetti/session-link",
+            "major": 1,
+            "title": "Session link preview",
+            "inputs": {
+                "conference": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                },
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "time": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 32,
+                    "description": "already formatted, e.g. Thu 29 Oct, 10:30–11:10"
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "speakers": {
+                    "type": "string",
+                    "maxLength": 90,
+                    "description": "names, comma separated"
+                },
+                "photoCount": {
+                    "type": "int",
+                    "default": 0,
+                    "description": "how many of photo0.. are bound: a design draws that many"
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speaker 0"
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speaker 1"
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "speaker 2"
+                }
+            },
+            "examples": {
+                "default": {
+                    "conference": "droidcon London 2026",
+                    "title": "Building adaptive apps with Compose",
+                    "time": "Thu 29 Oct, 10:30–11:10",
+                    "room": "Hall 1",
+                    "speakers": "Jane Doe, John Smith",
+                    "photoCount": 2
+                },
+                "kotlinconf": {
+                    "conference": "KotlinConf 2026",
+                    "title": "What's new in Kotlin 2.4",
+                    "time": "Thu 21 May, 09:00–09:45",
+                    "room": "Auditorium",
+                    "speakers": "Alex Kotlin",
+                    "photoCount": 1
+                },
+                "devfest": {
+                    "conference": "DevFest Lyon 2026",
+                    "title": "Gemini in your Android app",
+                    "time": "Thu 15 Oct, 14:00–14:40",
+                    "room": "Amphi A",
+                    "speakers": "Sam Rivera",
+                    "photoCount": 1
+                },
+                "androidmakers": {
+                    "conference": "Android Makers 2026",
+                    "title": "Edge-to-edge, for real this time",
+                    "time": "Thu 9 Apr, 11:00–11:40",
+                    "room": "Moebius",
+                    "speakers": "Camille Martin",
+                    "photoCount": 1
+                },
+                "no-photos": {
+                    "conference": "droidcon London 2026",
+                    "title": "Lightning talks",
+                    "time": "Thu 29 Oct, 16:00–17:00"
+                },
+                "long": {
+                    "conference": "A conference name that is forty chars xx",
+                    "title": "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120",
+                    "time": "Thirty-two characters of time xx",
+                    "room": "A room with a thirty-char name",
+                    "speakers": "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety",
+                    "photoCount": 3
+                }
+            }
+        },
+        {
+            "id": "confetti/session",
+            "major": 1,
+            "minor": 3,
+            "title": "Session card",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 120
+                },
+                "speakers": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "names, comma separated; for templates before minor 1, which read speakerList"
+                },
+                "room": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "time": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "description": "already formatted, e.g. 10:30 – 11:10"
+                },
+                "tag": {
+                    "type": "string",
+                    "maxLength": 24
+                },
+                "live": {
+                    "type": "bool",
+                    "default": false
+                },
+                "bookmarked": {
+                    "type": "bool",
+                    "default": false
+                },
+                "bookmarkable": {
+                    "type": "bool",
+                    "default": true,
+                    "description": "false where the app has no bookmarks (a TV display): hide the bookmark button",
+                    "since": 2
+                },
+                "photo0": {
+                    "type": "image",
+                    "description": "speakerList.0",
+                    "since": 3
+                },
+                "photo1": {
+                    "type": "image",
+                    "description": "speakerList.1",
+                    "since": 3
+                },
+                "photo2": {
+                    "type": "image",
+                    "description": "speakerList.2",
+                    "since": 3
+                },
+                "photo3": {
+                    "type": "image",
+                    "description": "speakerList.3",
+                    "since": 3
+                }
+            },
+            "lists": {
+                "speakerList": {
+                    "item": {
+                        "name": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 40
+                        },
+                        "id": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 64,
+                            "description": "what openSpeaker sends back"
+                        }
+                    },
+                    "max": 4,
+                    "description": "the speakers, in billing order",
+                    "since": 1
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-session"
+                },
+                "bookmark": {
+                    "kind": "app:toggle-bookmark"
+                },
+                "openSpeaker": {
+                    "kind": "app:open-speaker",
+                    "args": {
+                        "id": {
+                            "type": "string",
+                            "required": true
+                        }
+                    },
+                    "since": 1
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "Building adaptive apps with Compose",
+                    "speakers": "Jane Doe, John Smith",
+                    "room": "Hall 1",
+                    "time": "10:30 – 11:10",
+                    "tag": "compose",
+                    "live": true,
+                    "bookmarked": true,
+                    "speakerList": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "title": "What's new in Kotlin 2.4",
+                    "speakers": "Alex Kotlin",
+                    "room": "Auditorium",
+                    "time": "09:00 – 09:45",
+                    "tag": "language",
+                    "live": true,
+                    "bookmarked": false,
+                    "speakerList": [
+                        {
+                            "name": "Alex Kotlin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "devfest": {
+                    "title": "Gemini in your Android app",
+                    "speakers": "Sam Rivera",
+                    "room": "Amphi A",
+                    "time": "14:00 – 14:40",
+                    "tag": "AI",
+                    "live": true,
+                    "bookmarked": true,
+                    "speakerList": [
+                        {
+                            "name": "Sam Rivera",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "title": "Edge-to-edge, for real this time",
+                    "speakers": "Camille Martin",
+                    "room": "Moebius",
+                    "time": "11:00 – 11:40",
+                    "tag": "UI",
+                    "live": false,
+                    "bookmarked": true,
+                    "speakerList": [
+                        {
+                            "name": "Camille Martin",
+                            "id": "speaker-1"
+                        }
+                    ]
+                },
+                "long": {
+                    "title": "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest",
+                    "speakers": "Speaker One, Speaker Two, Speaker Three, Speaker Four",
+                    "room": "Room with a long name",
+                    "time": "10:30 – 11:10",
+                    "tag": "multiplatform",
+                    "speakerList": [
+                        {
+                            "name": "A speaker name at forty characters long",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "Speaker Two",
+                            "id": "speaker-2"
+                        },
+                        {
+                            "name": "Speaker Three",
+                            "id": "speaker-3"
+                        },
+                        {
+                            "name": "Speaker Four",
+                            "id": "speaker-4"
+                        }
+                    ]
+                },
+                "no-bookmarks": {
+                    "title": "Building adaptive apps with Compose",
+                    "speakers": "Jane Doe, John Smith",
+                    "room": "Hall 1",
+                    "time": "10:30 – 11:10",
+                    "tag": "compose",
+                    "live": true,
+                    "bookmarkable": false,
+                    "speakerList": [
+                        {
+                            "name": "Jane Doe",
+                            "id": "speaker-1"
+                        },
+                        {
+                            "name": "John Smith",
+                            "id": "speaker-2"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "confetti/speaker-header",
+            "major": 1,
+            "title": "Speaker page header",
+            "inputs": {
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 60
+                },
+                "tagline": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "job title and company"
+                },
+                "photo": {
+                    "type": "image"
+                }
+            },
+            "lists": {
+                "socials": {
+                    "item": {
+                        "label": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 12,
+                            "description": "already a display name, e.g. GitHub"
+                        },
+                        "url": {
+                            "type": "string",
+                            "required": true,
+                            "maxLength": 200,
+                            "description": "what openSocial sends back"
+                        }
+                    },
+                    "max": 6,
+                    "description": "the speaker's links, in the order they gave them"
+                }
+            },
+            "actions": {
+                "openPhoto": {
+                    "kind": "app:open-photo",
+                    "description": "the photo, full screen"
+                },
+                "openSocial": {
+                    "kind": "app:open-social",
+                    "args": {
+                        "url": {
+                            "type": "string",
+                            "required": true
+                        }
+                    }
+                }
+            },
+            "examples": {
+                "default": {
+                    "name": "Jane Doe",
+                    "tagline": "Android GDE · Acme",
+                    "socials": [
+                        {
+                            "label": "GitHub",
+                            "url": "https://github.com/janedoe"
+                        },
+                        {
+                            "label": "LinkedIn",
+                            "url": "https://www.linkedin.com/in/janedoe"
+                        }
+                    ]
+                },
+                "kotlinconf": {
+                    "name": "Alex Kotlin",
+                    "tagline": "Kotlin team · JetBrains",
+                    "socials": [
+                        {
+                            "label": "Web",
+                            "url": "https://kotlinlang.org"
+                        }
+                    ]
+                },
+                "devfest": {
+                    "name": "Sam Rivera",
+                    "tagline": "GDE, Android · Studio Nord",
+                    "socials": [
+                        {
+                            "label": "GitHub",
+                            "url": "https://github.com"
+                        },
+                        {
+                            "label": "Web",
+                            "url": "https://developers.google.com"
+                        }
+                    ]
+                },
+                "androidmakers": {
+                    "name": "Camille Martin",
+                    "tagline": "Android engineer · Atelier",
+                    "socials": [
+                        {
+                            "label": "Bluesky",
+                            "url": "https://bsky.app"
+                        },
+                        {
+                            "label": "GitHub",
+                            "url": "https://github.com"
+                        }
+                    ]
+                },
+                "long": {
+                    "name": "A speaker name that runs to sixty characters, just to check!",
+                    "tagline": "A job title and a company name that wraps over two lines and keeps on going on.",
+                    "socials": [
+                        {
+                            "label": "Twelve ch #1",
+                            "url": "https://example.com/0"
+                        },
+                        {
+                            "label": "Twelve ch #2",
+                            "url": "https://example.com/1"
+                        },
+                        {
+                            "label": "Twelve ch #3",
+                            "url": "https://example.com/2"
+                        },
+                        {
+                            "label": "Twelve ch #4",
+                            "url": "https://example.com/3"
+                        },
+                        {
+                            "label": "Twelve ch #5",
+                            "url": "https://example.com/4"
+                        },
+                        {
+                            "label": "Twelve ch #6",
+                            "url": "https://example.com/5"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "confetti/speaker",
+            "major": 1,
+            "title": "Speaker card",
+            "inputs": {
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 60
+                },
+                "tagline": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "job title and company"
+                },
+                "photo": {
+                    "type": "image"
+                },
+                "sessions": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "description": "already formatted, e.g. 2 sessions"
+                }
+            },
+            "actions": {
+                "open": {
+                    "kind": "app:open-speaker"
+                }
+            },
+            "examples": {
+                "default": {
+                    "name": "Jane Doe",
+                    "tagline": "Android GDE · Acme",
+                    "sessions": "2 sessions"
+                },
+                "kotlinconf": {
+                    "name": "Alex Kotlin",
+                    "tagline": "Kotlin team · JetBrains",
+                    "sessions": "Keynote"
+                },
+                "devfest": {
+                    "name": "Sam Rivera",
+                    "tagline": "GDE, Android · Studio Nord",
+                    "sessions": "1 session"
+                },
+                "androidmakers": {
+                    "name": "Camille Martin",
+                    "tagline": "Android engineer · Atelier",
+                    "sessions": "2 sessions"
+                },
+                "creator": {
+                    "name": "John O'Reilly",
+                    "tagline": "Creator of Confetti",
+                    "sessions": "1 session"
+                },
+                "long": {
+                    "name": "A speaker name that runs to sixty characters, just to check!",
+                    "tagline": "A job title and a company name that wraps over two lines and keeps on going on.",
+                    "sessions": "Twenty-char sessions"
+                }
+            }
+        },
+        {
+            "id": "confetti/title",
+            "major": 1,
+            "title": "Top bar title",
+            "inputs": {
+                "title": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 40
+                }
+            },
+            "examples": {
+                "default": {
+                    "title": "droidcon London 2026"
+                },
+                "kotlinconf": {
+                    "title": "KotlinConf 2026"
+                },
+                "devfest": {
+                    "title": "DevFest Lyon 2026"
+                },
+                "androidmakers": {
+                    "title": "Android Makers 2026"
+                },
+                "long": {
+                    "title": "A conference name that is forty chars xx"
+                }
+            }
+        },
+        {
+            "id": "confetti/venue",
+            "major": 1,
+            "title": "Conference venue",
+            "inputs": {
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "maxLength": 60
+                },
+                "address": {
+                    "type": "string",
+                    "maxLength": 120
+                }
+            },
+            "actions": {
+                "directions": {
+                    "kind": "app:directions",
+                    "description": "the watch's maps app, at the venue"
+                }
+            },
+            "examples": {
+                "default": {
+                    "name": "Business Design Centre",
+                    "address": "52 Upper Street, London N1 0QH"
+                },
+                "kotlinconf": {
+                    "name": "Messe München",
+                    "address": "Am Messesee, 81829 München"
+                },
+                "long": {
+                    "name": "A venue name that runs on for quite a while, sixty chars xx",
+                    "address": "An address that runs to the full one hundred and twenty characters it may use, over three lines on a watch, at most!"
+                }
+            }
+        }
+    ],
+    "designs": [
+        {
+            "id": "androidmakers-break",
+            "contract": "confetti/break@1",
+            "title": "Android Makers break",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-chat-item",
+            "contract": "confetti/chat-item@1",
+            "title": "Android Makers chat item",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-header",
+            "contract": "confetti/conference@1",
+            "title": "Android Makers header",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-promo",
+            "contract": "confetti/promo@1",
+            "title": "Android Makers promotion",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "Android Makers schedule card",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-section",
+            "contract": "confetti/section@1",
+            "title": "Android Makers section header",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-session",
+            "contract": "confetti/session@1",
+            "title": "Android Makers session",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-session-confetti-talk",
+            "contract": "confetti/session@1",
+            "title": "Android Makers: the Confetti talk",
+            "author": "confetti",
+            "variant": "confetti-talk",
+            "tags": {
+                "series": "confetti",
+                "session": "450710"
+            },
+            "install": "Always",
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-session-header",
+            "contract": "confetti/session-header@1",
+            "title": "Android Makers session page",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "Android Makers session link preview",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-speaker",
+            "contract": "confetti/speaker@1",
+            "title": "Android Makers speaker",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-speaker-header",
+            "contract": "confetti/speaker-header@1",
+            "title": "Android Makers speaker page",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "androidmakers-title",
+            "contract": "confetti/title@1",
+            "title": "Android Makers title",
+            "author": "confetti",
+            "variant": "androidmakers",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "examples": [
+                "androidmakers"
+            ]
+        },
+        {
+            "id": "confetti-break",
+            "contract": "confetti/break@1",
+            "title": "Confetti break",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-chat-item",
+            "contract": "confetti/chat-item@1",
+            "title": "Confetti chat item",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-countdown",
+            "contract": "confetti/countdown@1",
+            "title": "Confetti countdown",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-halloween-break",
+            "contract": "confetti/break@1",
+            "title": "Confetti Halloween break",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-break",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-halloween-header",
+            "contract": "confetti/conference@1",
+            "title": "Confetti Halloween header",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-header",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-halloween-session",
+            "contract": "confetti/session@1",
+            "title": "Confetti Halloween session",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-session",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-halloween-speaker",
+            "contract": "confetti/speaker@1",
+            "title": "Confetti Halloween speaker",
+            "author": "confetti",
+            "variant": "halloween",
+            "tags": {
+                "series": "confetti"
+            },
+            "forkedFrom": "confetti-speaker",
+            "install": "Always",
+            "automatic": false,
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-header",
+            "contract": "confetti/conference@1",
+            "title": "Confetti header",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-now-next",
+            "contract": "confetti/now-next@1",
+            "title": "Confetti Now & Next",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-promo",
+            "contract": "confetti/promo@1",
+            "title": "Confetti promotion",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "Confetti schedule card",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-section",
+            "contract": "confetti/section@1",
+            "title": "Confetti section header",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-section-wear",
+            "contract": "confetti/section@1",
+            "title": "Confetti section header (Wear)",
+            "author": "confetti",
+            "variant": "wear",
+            "tags": {
+                "series": "confetti",
+                "device": "wear"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-session",
+            "contract": "confetti/session@1",
+            "title": "Confetti session",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-session-header",
+            "contract": "confetti/session-header@1",
+            "title": "Confetti session page",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-session-header-wear",
+            "contract": "confetti/session-header@1",
+            "title": "Confetti session page (Wear)",
+            "author": "confetti",
+            "variant": "wear",
+            "tags": {
+                "series": "confetti",
+                "device": "wear"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "Confetti session link preview",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-session-wear",
+            "contract": "confetti/session@1",
+            "title": "Confetti session (Wear)",
+            "author": "confetti",
+            "variant": "wear",
+            "tags": {
+                "series": "confetti",
+                "device": "wear"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-speaker",
+            "contract": "confetti/speaker@1",
+            "title": "Confetti speaker",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator",
+            "tags": {
+                "series": "confetti",
+                "speaker": "0392772c-28d4-47f6-bd39-47d743fb4a81"
+            },
+            "install": "Always",
+            "examples": [
+                "creator"
+            ]
+        },
+        {
+            "id": "confetti-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "title": "John O'Reilly's card",
+            "author": "confetti",
+            "variant": "creator-1",
+            "tags": {
+                "series": "confetti",
+                "speaker": "DZDWL8"
+            },
+            "install": "Always",
+            "examples": [
+                "creator"
+            ]
+        },
+        {
+            "id": "confetti-speaker-header",
+            "contract": "confetti/speaker-header@1",
+            "title": "Confetti speaker page",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-speaker-header-wear",
+            "contract": "confetti/speaker-header@1",
+            "title": "Confetti speaker page (Wear)",
+            "author": "confetti",
+            "variant": "wear",
+            "tags": {
+                "series": "confetti",
+                "device": "wear"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-title",
+            "contract": "confetti/title@1",
+            "title": "Confetti title",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "confetti-venue",
+            "contract": "confetti/venue@1",
+            "title": "Confetti venue",
+            "author": "confetti",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "examples": [
+                "default"
+            ]
+        },
+        {
+            "id": "devfest-break",
+            "contract": "confetti/break@1",
+            "title": "DevFest break",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-chat-item",
+            "contract": "confetti/chat-item@1",
+            "title": "DevFest chat item",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-header",
+            "contract": "confetti/conference@1",
+            "title": "DevFest header",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-promo",
+            "contract": "confetti/promo@1",
+            "title": "DevFest promotion",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "title": "DevFest schedule card",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-section",
+            "contract": "confetti/section@1",
+            "title": "DevFest section header",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-session",
+            "contract": "confetti/session@1",
+            "title": "DevFest session",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-session-header",
+            "contract": "confetti/session-header@1",
+            "title": "DevFest session page",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-session-link",
+            "contract": "confetti/session-link@1",
+            "title": "DevFest session link preview",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-speaker",
+            "contract": "confetti/speaker@1",
+            "title": "DevFest speaker",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-speaker-header",
+            "contract": "confetti/speaker-header@1",
+            "title": "DevFest speaker page",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        },
+        {
+            "id": "devfest-title",
+            "contract": "confetti/title@1",
+            "title": "DevFest title",
+            "author": "confetti",
+            "variant": "devfest",
+            "tags": {
+                "series": "confetti"
+            },
+            "install": "Always",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                }
+            ],
+            "examples": [
+                "devfest"
+            ]
+        }
+    ],
+    "templates": [
+        {
+            "sha256": "f7412bb95fa7f1371109fc4e0fec9be2af3227d6af862bbf5a3e948160796b99",
+            "bytes": 3511,
+            "designId": "androidmakers-break",
+            "contract": "confetti/break@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "coffee",
+                "social",
+                "title",
+                "live",
+                "time",
+                "room"
+            ]
+        },
+        {
+            "sha256": "3d335ca5545d3e5d76f700d7deb002b081f412a401d6d29eb6d92001c9588c90",
+            "bytes": 3187,
+            "designId": "androidmakers-chat-item",
+            "contract": "confetti/chat-item@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 200
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title",
+                "time",
+                "detail",
+                "summary",
+                "expanded",
+                "person",
+                "photo"
+            ],
+            "emits": [
+                "open",
+                "toggle"
+            ]
+        },
+        {
+            "sha256": "ccd0b42683b6c80c439a19b3bec504f5c67344f1452d2eec8bd0749dc0087813",
+            "bytes": 3453,
+            "designId": "androidmakers-header",
+            "contract": "confetti/conference@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "dates",
+                "live",
+                "name",
+                "tagline",
+                "location",
+                "ticketsUrl"
+            ],
+            "emits": [
+                "tickets"
+            ]
+        },
+        {
+            "sha256": "f0156996593ace14aa1956240e3c2c41d7bcab2045dc26433c9e14ca7f6fcead",
+            "bytes": 2410,
+            "designId": "androidmakers-promo",
+            "contract": "confetti/promo@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "eyebrow",
+                "headline",
+                "body",
+                "url",
+                "cta"
+            ],
+            "emits": [
+                "dismiss",
+                "cta"
+            ]
+        },
+        {
+            "sha256": "5a76a04e43a2e786f71a2be65d2832734433e9f1d064d931adf20cf646a8b48b",
+            "bytes": 1429,
+            "designId": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 27
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "bda1a7d3ac1c4e10db0279625aa64969e55aff2cbecb3a973a68edab50e0423e",
+            "bytes": 4513,
+            "designId": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "032501bd72a58d138c151487c9c495a8975702debd2693542e7fdfb5be9f56bd",
+            "bytes": 1468,
+            "designId": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 28,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "b8fc060750094147bdf78506f5c9c38a5cb8afedf643b711411762ecb3ba3094",
+            "bytes": 4484,
+            "designId": "androidmakers-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "b61a1e7e05096bc1f03d2b1d5dcbda71893b26b9a321c4b392a753eef2dd8367",
+            "bytes": 758,
+            "designId": "androidmakers-section",
+            "contract": "confetti/section@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title"
+            ]
+        },
+        {
+            "sha256": "3b7c8b1de30a8df0eee610fc904c9cdced4718e46de86bc0a2d1d1d6d004e451",
+            "bytes": 10346,
+            "designId": "androidmakers-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "tag"
+            ],
+            "requiresMinor": 3,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "45401a0044b4196a512dfbbd581430c0f6dacd32380fbe51a8f0f5093dcbd57d",
+            "bytes": 5218,
+            "designId": "androidmakers-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakers",
+                "speakerList.0.name",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "speakerList.3.id",
+                "tag"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "6c97f5707272722a85299bd7949f4ec9a791ccddb9562e7b47fafd93d472cbbb",
+            "bytes": 6278,
+            "designId": "androidmakers-session-confetti-talk",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "maxWidthDp": 4000
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakers",
+                "speakerList.0.name",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "speakerList.3.id",
+                "tag"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ],
+            "features": [
+                "particles"
+            ]
+        },
+        {
+            "sha256": "c8451c6caf31e74ea37e672042f5f81a1cc0b0033bee74139c38e96d292579f1",
+            "bytes": 13967,
+            "designId": "androidmakers-session-confetti-talk",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakers",
+                "speakerList.0.name",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "speakerList.3.id",
+                "tag"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "40dee28d670ef22cf7f9564bb18e21430136ccaf3475b3d9105a227d40dda130",
+            "bytes": 2263,
+            "designId": "androidmakers-session-header",
+            "contract": "confetti/session-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "roomLink",
+                "room",
+                "title",
+                "time"
+            ],
+            "emits": [
+                "openRoom"
+            ]
+        },
+        {
+            "sha256": "f30d15a113f8fcc408f4e384456c942577d32f0aa2dbcbefa01ce95b9799df93",
+            "bytes": 3239,
+            "designId": "androidmakers-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
+            ]
+        },
+        {
+            "sha256": "9d9c2f7cee4e65a8e40eed0b23a3ea5eae4b704fc2986c478917e241634e709d",
+            "bytes": 1881,
+            "designId": "androidmakers-speaker",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "7220049a3537516aa7be08aa53f2a6907f3bd6c0532113ae261ea6630361f7b2",
+            "bytes": 4238,
+            "designId": "androidmakers-speaker-header",
+            "contract": "confetti/speaker-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "socials.count",
+                "socials.0.url",
+                "socials.0.label",
+                "socials.1.url",
+                "socials.1.label",
+                "socials.2.url",
+                "socials.2.label",
+                "socials.3.url",
+                "socials.3.label",
+                "socials.4.url",
+                "socials.4.label",
+                "socials.5.url",
+                "socials.5.label"
+            ],
+            "emits": [
+                "openPhoto",
+                "openSocial"
+            ]
+        },
+        {
+            "sha256": "c0176894b0fe56403b24a1ff7e7a9720aead5110234efdbd788aa908ecaba9d7",
+            "bytes": 797,
+            "designId": "androidmakers-title",
+            "contract": "confetti/title@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 120
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title"
+            ]
+        },
+        {
+            "sha256": "4d24cf04ca0268c69e2b6220daf5415fe3d9e437f89b1283b898a804949b19b6",
+            "bytes": 3815,
+            "designId": "confetti-break",
+            "contract": "confetti/break@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "coffee",
+                "social",
+                "title",
+                "live",
+                "time",
+                "room"
+            ]
+        },
+        {
+            "sha256": "1020f765657ce247033156ffd9b64f3ad93a140072d89d6de2559abfc7a03047",
+            "bytes": 2941,
+            "designId": "confetti-chat-item",
+            "contract": "confetti/chat-item@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 200
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title",
+                "time",
+                "detail",
+                "summary",
+                "expanded",
+                "person",
+                "photo"
+            ],
+            "emits": [
+                "open",
+                "toggle"
+            ]
+        },
+        {
+            "sha256": "6c3efc06561006a891dd6d061e360d5b44a9629ba7e700f3a75fa7f28f77b7ca",
+            "bytes": 3398,
+            "designId": "confetti-countdown",
+            "contract": "confetti/countdown@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:small"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "name",
+                "value"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "87950eca673c893eef1aba5c657c40a968761222899706e6d6616c67bf5def1f",
+            "bytes": 3823,
+            "designId": "confetti-halloween-break",
+            "contract": "confetti/break@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "coffee",
+                "social",
+                "title",
+                "live",
+                "time",
+                "room"
+            ]
+        },
+        {
+            "sha256": "742379c057b6bf48385038adee219a7a68d93d1e0fdba98ebe19bb22cfbbaaae",
+            "bytes": 3775,
+            "designId": "confetti-halloween-header",
+            "contract": "confetti/conference@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "dates",
+                "live",
+                "name",
+                "tagline",
+                "location",
+                "ticketsUrl"
+            ],
+            "emits": [
+                "tickets"
+            ]
+        },
+        {
+            "sha256": "a62353dc369d5802daf14af0c481ce70a2ed36b70c72d686f032f5eb7a035c59",
+            "bytes": 10384,
+            "designId": "confetti-halloween-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 3,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "be86043878d361cb7ff558e69e59a91b60539eeddb58ffb25b899cdb4dbd02bd",
+            "bytes": 5457,
+            "designId": "confetti-halloween-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakers",
+                "speakerList.0.name",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "speakerList.3.id",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "c5ded08860126061f444bb994b9d0d8f29a1a705b34189fbc1a2e4347623bfd4",
+            "bytes": 1745,
+            "designId": "confetti-halloween-speaker",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "08627b4c63a1eb79e2e0670ec861bd103938cea9dbcf1a1e1c1417d39e78c2cb",
+            "bytes": 3353,
+            "designId": "confetti-header",
+            "contract": "confetti/conference@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "dates",
+                "live",
+                "name",
+                "tagline",
+                "location",
+                "ticketsUrl"
+            ],
+            "emits": [
+                "tickets"
+            ]
+        },
+        {
+            "sha256": "0f66c25bda08df08ecc902d6f1f5f48c1f9f6455abd2482c5f379130b6e37318",
+            "bytes": 8598,
+            "designId": "confetti-now-next",
+            "contract": "confetti/now-next@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:large"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "sessions.count",
+                "label",
+                "time",
+                "more",
+                "startMinute",
+                "sessions.0.title",
+                "sessions.0.room",
+                "sessions.0.speakers",
+                "photo0",
+                "sessions.1.title",
+                "sessions.1.room",
+                "sessions.1.speakers",
+                "photo1",
+                "sessions.2.title",
+                "sessions.2.room",
+                "sessions.2.speakers",
+                "photo2",
+                "canStepBack",
+                "canStepForward"
+            ],
+            "emits": [
+                "agenda",
+                "open0",
+                "open1",
+                "open2",
+                "previous",
+                "next"
+            ]
+        },
+        {
+            "sha256": "dd8bfd3aa6af0484c4c3ff1bb19798b13a445ef7d0209fbd47e12d9d876dbbf1",
+            "bytes": 6822,
+            "designId": "confetti-now-next",
+            "contract": "confetti/now-next@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:small"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "sessions.count",
+                "label",
+                "time",
+                "more",
+                "startMinute",
+                "sessions.0.title",
+                "sessions.0.room",
+                "sessions.0.speakers",
+                "photo0",
+                "canStepBack",
+                "canStepForward"
+            ],
+            "emits": [
+                "agenda",
+                "open0",
+                "previous",
+                "next"
+            ]
+        },
+        {
+            "sha256": "c99014186768b511342cbba03aae95a3b0d6a33fc61d60ce61f0b6cf416bb4d4",
+            "bytes": 2227,
+            "designId": "confetti-promo",
+            "contract": "confetti/promo@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "eyebrow",
+                "headline",
+                "body",
+                "url",
+                "cta"
+            ],
+            "emits": [
+                "dismiss",
+                "cta"
+            ]
+        },
+        {
+            "sha256": "d264668bdd558b2dbac3929a2dcf4a296b88e8521ca5a0ecb69baa9e62768a24",
+            "bytes": 1466,
+            "designId": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 27
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "bd29489159d428363688dabd49d6654d4aeb35921d2ae04cf16c03a2fd7940cf",
+            "bytes": 4530,
+            "designId": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "13cf569aeabd4dd45e8782fd98f8f85089a9edcbc76ea8ca7c85b2cf8a59f99a",
+            "bytes": 1505,
+            "designId": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 28,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "f3393660bb53bad9d8a14867d37a5bcdc92bf0bc8793c0aa07d52b2acee47b63",
+            "bytes": 4501,
+            "designId": "confetti-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "1e7bc5cec4511d90b7ea0611f15396feca4956d678557df87811c7e3e9c4e3ae",
+            "bytes": 841,
+            "designId": "confetti-section",
+            "contract": "confetti/section@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title"
+            ]
+        },
+        {
+            "sha256": "175ad9af1cb04c80084a2b9efe181a4f648685a236b96801c74b5acb6761eb00",
+            "bytes": 1580,
+            "designId": "confetti-section-wear",
+            "contract": "confetti/section@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 160,
+                    "maxWidthDp": 279
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.secondary",
+                "theme.tertiary",
+                "title"
+            ],
+            "source": {
+                "tool": "capture",
+                "design": "confetti-section-wear"
+            }
+        },
+        {
+            "sha256": "503d787875c380a9482ac9c4f512f912586d809de83ecf50463ab826ae4f47d9",
+            "bytes": 10340,
+            "designId": "confetti-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 3,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "dfe4323cc466cc058d219bf19b09b537392bb3cfa7e7da0af56641240c1f6876",
+            "bytes": 5380,
+            "designId": "confetti-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakers",
+                "speakerList.0.name",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "speakerList.3.id",
+                "tag",
+                "bookmarkable"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "c5136eb52c443edcab4ea8017580a24692ea69f12ec62d9f421b3ac224674487",
+            "bytes": 2982,
+            "designId": "confetti-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "launcher-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "widgets"
+                ],
+                "size": {
+                    "minWidthDp": 110,
+                    "maxWidthDp": 400,
+                    "minHeightDp": 80,
+                    "maxHeightDp": 400
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "live",
+                "bookmarked",
+                "time",
+                "room",
+                "speakers",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "8338c0b218986f01d2840622f674ca906a00cd4673d0a6a17c3005cf96885be5",
+            "bytes": 7470,
+            "designId": "confetti-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:large"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "live",
+                "title",
+                "time",
+                "room",
+                "speakers"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "f3fdc9bb83b69d48b771465184c94ad6e37de4357ab7320d510ecbc70146cbf8",
+            "bytes": 4047,
+            "designId": "confetti-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:small"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "live",
+                "title",
+                "time",
+                "room",
+                "speakers"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "a3d314d14ddd2cb7b8fcd45abec1a0fefe14e76c440d8ddfb9cef5060b4bb3c8",
+            "bytes": 1989,
+            "designId": "confetti-session-header",
+            "contract": "confetti/session-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "roomLink",
+                "room",
+                "title",
+                "time"
+            ],
+            "emits": [
+                "openRoom"
+            ]
+        },
+        {
+            "sha256": "6b3aa5e34bc8f8d455a4f574d3a0640d275c048de09bdd909d637b1b52869755",
+            "bytes": 2541,
+            "designId": "confetti-session-header-wear",
+            "contract": "confetti/session-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 160,
+                    "maxWidthDp": 279
+                }
+            },
+            "reads": [
+                "room",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "theme.primary",
+                "theme.secondary",
+                "theme.surface",
+                "theme.tertiary",
+                "time",
+                "title"
+            ],
+            "source": {
+                "tool": "capture",
+                "design": "confetti-session-header-wear"
+            }
+        },
+        {
+            "sha256": "c00d814a4a0d9ed0a7be78628e0bfa5289fa8a7b5303210620f1cc8512515090",
+            "bytes": 3279,
+            "designId": "confetti-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
+            ]
+        },
+        {
+            "sha256": "ccdd36ebca3246169215d3249953e22f109a8cfe91842885c7053157a4bd27f2",
+            "bytes": 3588,
+            "designId": "confetti-session-wear",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 160,
+                    "maxWidthDp": 279
+                }
+            },
+            "reads": [
+                "bookmarked",
+                "room",
+                "speakers",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "theme.primary",
+                "theme.secondary",
+                "theme.surface",
+                "theme.tertiary",
+                "time",
+                "title"
+            ],
+            "emits": [
+                "bookmark",
+                "open"
+            ],
+            "source": {
+                "tool": "capture",
+                "design": "confetti-session-wear"
+            }
+        },
+        {
+            "sha256": "53cd9f7220a0166652a74e5cd5fbfb19fae39757d57ad0d918272615f5b82e9b",
+            "bytes": 1580,
+            "designId": "confetti-speaker",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "26d3e67b4a8ebcf47fd8f648edb9812c8c4da183a60f0883e3ec580d6f700ab7",
+            "bytes": 3766,
+            "designId": "confetti-speaker-creator",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "26d3e67b4a8ebcf47fd8f648edb9812c8c4da183a60f0883e3ec580d6f700ab7",
+            "bytes": 3766,
+            "designId": "confetti-speaker-creator-1",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "60111cbfbd3158824b0a5dfe410306ad8316cd4a338605c9e4ee46173d2866f9",
+            "bytes": 4079,
+            "designId": "confetti-speaker-header",
+            "contract": "confetti/speaker-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "socials.count",
+                "socials.0.url",
+                "socials.0.label",
+                "socials.1.url",
+                "socials.1.label",
+                "socials.2.url",
+                "socials.2.label",
+                "socials.3.url",
+                "socials.3.label",
+                "socials.4.url",
+                "socials.4.label",
+                "socials.5.url",
+                "socials.5.label"
+            ],
+            "emits": [
+                "openPhoto",
+                "openSocial"
+            ]
+        },
+        {
+            "sha256": "695914a8b66d12fce68d1dfe374d8236c0061b331afb608403d589bbe86ca0fe",
+            "bytes": 2952,
+            "designId": "confetti-speaker-header-wear",
+            "contract": "confetti/speaker-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 160,
+                    "maxWidthDp": 279
+                }
+            },
+            "reads": [
+                "name",
+                "photo",
+                "tagline",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "theme.primary",
+                "theme.secondary",
+                "theme.surface",
+                "theme.tertiary"
+            ],
+            "source": {
+                "tool": "capture",
+                "design": "confetti-speaker-header-wear"
+            }
+        },
+        {
+            "sha256": "16faea7271eb66362b2ef76e8f8f1082f2ff976af95175eab0495d4917d02eda",
+            "bytes": 552,
+            "designId": "confetti-title",
+            "contract": "confetti/title@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 120
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title"
+            ]
+        },
+        {
+            "sha256": "77d806ce8797f611e4cbcf238ca9ee49b7297b83b8200cff74f4dc21ce2206e7",
+            "bytes": 3890,
+            "designId": "confetti-venue",
+            "contract": "confetti/venue@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:large"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "name",
+                "address"
+            ],
+            "emits": [
+                "directions"
+            ]
+        },
+        {
+            "sha256": "56f76a35e163c783ce9645039e4cd3c44f5d0958b6ecac37888824686b7dec51",
+            "bytes": 3454,
+            "designId": "confetti-venue",
+            "contract": "confetti/venue@1",
+            "target": {
+                "surface": "wear-widget",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "glance-wear"
+                ],
+                "theme": "baked:dark",
+                "container": "wear:small"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "name",
+                "address"
+            ],
+            "emits": [
+                "directions"
+            ]
+        },
+        {
+            "sha256": "170532cd9562bf51368066017144e12db3d90f53b2912ed362bc44eee8655a6a",
+            "bytes": 3597,
+            "designId": "devfest-break",
+            "contract": "confetti/break@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "coffee",
+                "social",
+                "title",
+                "live",
+                "time",
+                "room"
+            ]
+        },
+        {
+            "sha256": "385e5ee0f61561a781b84421f2673e5abbf1c12a636180ab3907ff559910aa7f",
+            "bytes": 3809,
+            "designId": "devfest-chat-item",
+            "contract": "confetti/chat-item@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 200
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title",
+                "time",
+                "detail",
+                "summary",
+                "expanded",
+                "person",
+                "photo"
+            ],
+            "emits": [
+                "open",
+                "toggle"
+            ]
+        },
+        {
+            "sha256": "8aa311c213697d6ddc2bdc9ab471bcda15c983bcf2e317616b26113928354aa7",
+            "bytes": 3921,
+            "designId": "devfest-header",
+            "contract": "confetti/conference@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "dates",
+                "live",
+                "name",
+                "tagline",
+                "location",
+                "ticketsUrl"
+            ],
+            "emits": [
+                "tickets"
+            ]
+        },
+        {
+            "sha256": "4949a4b8ead9805b5c88389812c34e51bb982e705b6b56365a648af9bf7bccc5",
+            "bytes": 2809,
+            "designId": "devfest-promo",
+            "contract": "confetti/promo@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "eyebrow",
+                "headline",
+                "body",
+                "url",
+                "cta"
+            ],
+            "emits": [
+                "dismiss",
+                "cta"
+            ]
+        },
+        {
+            "sha256": "bf3047a6f1c294cb510a1d7eb3eb4e66a760152a4ad45cb54402a993715d5196",
+            "bytes": 1429,
+            "designId": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 27
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "ccb4b24204a133dd20baf26bc8117d460d811c5a1731b140560af6de047abe94",
+            "bytes": 4439,
+            "designId": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 74,
+                    "maxHeightDp": 115
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "e3cb3350744288193413f3ecdbf0bc090d20d3b0d029bd8daa571cb45e6d9da7",
+            "bytes": 1468,
+            "designId": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 28,
+                    "maxHeightDp": 73
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "efa592ae2971de56f197c16ffebbda414a737d2ba0740c67d9346e15c3b46421",
+            "bytes": 4410,
+            "designId": "devfest-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "minHeightDp": 116
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title",
+                "speakers.count",
+                "speakers.0.name",
+                "photo0",
+                "speakers.0.id",
+                "speakers.1.name",
+                "photo1",
+                "speakers.1.id",
+                "more"
+            ],
+            "emits": [
+                "open",
+                "openSpeaker"
+            ]
+        },
+        {
+            "sha256": "cc816311a7347df93e78ef01f0b6e75a02368205220a0f3ea86d873f75071b67",
+            "bytes": 1459,
+            "designId": "devfest-section",
+            "contract": "confetti/section@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title"
+            ]
+        },
+        {
+            "sha256": "72bb3c2351e9745dc572378fe28b97f9ac53f149a64d1caa4c53401e5a8b1623",
+            "bytes": 10101,
+            "designId": "devfest-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx",
+                    "experimental"
+                ],
+                "size": {
+                    "minWidthDp": 280,
+                    "minHeightDp": 1
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakerList.0.name",
+                "photo0",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "photo1",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "photo2",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "photo3",
+                "speakerList.3.id",
+                "speakers",
+                "tag"
+            ],
+            "requiresMinor": 3,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "b1340aef7730dd6046f32062059c0cd70f9ce694c0906724c789237b01949042",
+            "bytes": 5195,
+            "designId": "devfest-session",
+            "contract": "confetti/session@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "live",
+                "time",
+                "room",
+                "title",
+                "speakerList.count",
+                "speakers",
+                "speakerList.0.name",
+                "speakerList.0.id",
+                "speakerList.1.name",
+                "speakerList.1.id",
+                "speakerList.2.name",
+                "speakerList.2.id",
+                "speakerList.3.name",
+                "speakerList.3.id",
+                "tag"
+            ],
+            "requiresMinor": 1,
+            "emits": [
+                "open",
+                "openSpeaker",
+                "bookmark"
+            ]
+        },
+        {
+            "sha256": "606522d326a4d5b77c044cf44913bead871147b2ae3dc1fb34c6f463de1e5b5f",
+            "bytes": 2662,
+            "designId": "devfest-session-header",
+            "contract": "confetti/session-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "roomLink",
+                "room",
+                "title",
+                "time"
+            ],
+            "emits": [
+                "openRoom"
+            ]
+        },
+        {
+            "sha256": "7613467c37e96e006a7bd7bcf4f5bd7ac3998860ac5d80dd940acb98dfd979db",
+            "bytes": 3638,
+            "designId": "devfest-session-link",
+            "contract": "confetti/session-link@1",
+            "target": {
+                "surface": "snapshot",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 600,
+                    "maxWidthDp": 600,
+                    "minHeightDp": 315,
+                    "maxHeightDp": 315
+                },
+                "theme": "baked:light"
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "room",
+                "speakers",
+                "conference",
+                "title",
+                "time",
+                "photoCount",
+                "photo0",
+                "photo1",
+                "photo2"
+            ]
+        },
+        {
+            "sha256": "3195f4cc8f4fbca90ba382eb40701b193b6475800b205c490ef5f19149b38d2d",
+            "bytes": 1676,
+            "designId": "devfest-speaker",
+            "contract": "confetti/speaker@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "sessions"
+            ],
+            "emits": [
+                "open"
+            ]
+        },
+        {
+            "sha256": "c1f0f73de5c5fff7e2f16c8bc59048458fad8056d353cf3c3cea7734a49676d5",
+            "bytes": 4597,
+            "designId": "devfest-speaker-header",
+            "contract": "confetti/speaker-header@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 280
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "photo",
+                "name",
+                "tagline",
+                "socials.count",
+                "socials.0.url",
+                "socials.0.label",
+                "socials.1.url",
+                "socials.1.label",
+                "socials.2.url",
+                "socials.2.label",
+                "socials.3.url",
+                "socials.3.label",
+                "socials.4.url",
+                "socials.4.label",
+                "socials.5.url",
+                "socials.5.label"
+            ],
+            "emits": [
+                "openPhoto",
+                "openSocial"
+            ]
+        },
+        {
+            "sha256": "1805aa0da2b0707ca7a988ebe7eb3060f93f1a48fb0513cc806ced18e60e86ac",
+            "bytes": 552,
+            "designId": "devfest-title",
+            "contract": "confetti/title@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 120
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "title"
+            ]
+        }
+    ],
+    "themes": [
+        {
+            "id": "confetti-dark",
+            "title": "Confetti (dark)",
+            "mode": "dark",
+            "values": {
+                "theme.primary": {
+                    "type": "color",
+                    "argb": 4294945023
+                },
+                "theme.onPrimary": {
+                    "type": "color",
+                    "argb": 4283828829
+                },
+                "theme.secondary": {
+                    "type": "color",
+                    "argb": 4294948249
+                },
+                "theme.tertiary": {
+                    "type": "color",
+                    "argb": 4284339452
+                },
+                "theme.surface": {
+                    "type": "color",
+                    "argb": 4281148720
+                },
+                "theme.onSurface": {
+                    "type": "color",
+                    "argb": 4293713893
+                },
+                "theme.onSurfaceVariant": {
+                    "type": "color",
+                    "argb": 4291871692
+                }
+            }
+        },
+        {
+            "id": "confetti-light",
+            "title": "Confetti (light)",
+            "values": {
+                "theme.primary": {
+                    "type": "color",
+                    "argb": 4287381904
+                },
+                "theme.onPrimary": {
+                    "type": "color",
+                    "argb": 4294967295
+                },
+                "theme.secondary": {
+                    "type": "color",
+                    "argb": 4288823062
+                },
+                "theme.tertiary": {
+                    "type": "color",
+                    "argb": 4278216577
+                },
+                "theme.surface": {
+                    "type": "color",
+                    "argb": 4293779176
+                },
+                "theme.onSurface": {
+                    "type": "color",
+                    "argb": 4280293915
+                },
+                "theme.onSurfaceVariant": {
+                    "type": "color",
+                    "argb": 4283319372
+                }
+            }
+        },
+        {
+            "id": "halloween-dark",
+            "title": "Halloween (dark)",
+            "mode": "dark",
+            "values": {
+                "theme.primary": {
+                    "type": "color",
+                    "argb": 4294937408
+                },
+                "theme.onPrimary": {
+                    "type": "color",
+                    "argb": 4280222976
+                },
+                "theme.secondary": {
+                    "type": "color",
+                    "argb": 4291727103
+                },
+                "theme.onSecondary": {
+                    "type": "color",
+                    "argb": 4281734997
+                },
+                "theme.tertiary": {
+                    "type": "color",
+                    "argb": 4286504065
+                },
+                "theme.surface": {
+                    "type": "color",
+                    "argb": 4280096550
+                },
+                "theme.onSurface": {
+                    "type": "color",
+                    "argb": 4294503141
+                },
+                "theme.onSurfaceVariant": {
+                    "type": "color",
+                    "argb": 4292197050
+                },
+                "theme.shape.extraSmall": {
+                    "type": "float",
+                    "value": 0.0
+                },
+                "theme.shape.small": {
+                    "type": "float",
+                    "value": 2.0
+                },
+                "theme.shape.medium": {
+                    "type": "float",
+                    "value": 4.0
+                },
+                "theme.shape.large": {
+                    "type": "float",
+                    "value": 6.0
+                },
+                "theme.shape.extraLarge": {
+                    "type": "float",
+                    "value": 8.0
+                },
+                "theme.font.display": {
+                    "type": "string",
+                    "value": "serif"
+                },
+                "theme.font.body": {
+                    "type": "string",
+                    "value": "sans-serif"
+                }
+            },
+            "fonts": [
+                "serif",
+                "sans-serif"
+            ],
+            "group": "halloween",
+            "automatic": false
+        },
+        {
+            "id": "halloween-light",
+            "title": "Halloween (light)",
+            "values": {
+                "theme.primary": {
+                    "type": "color",
+                    "argb": 4292558848
+                },
+                "theme.onPrimary": {
+                    "type": "color",
+                    "argb": 4294967295
+                },
+                "theme.secondary": {
+                    "type": "color",
+                    "argb": 4285150351
+                },
+                "theme.onSecondary": {
+                    "type": "color",
+                    "argb": 4294967295
+                },
+                "theme.tertiary": {
+                    "type": "color",
+                    "argb": 4281235232
+                },
+                "theme.surface": {
+                    "type": "color",
+                    "argb": 4294963949
+                },
+                "theme.onSurface": {
+                    "type": "color",
+                    "argb": 4280489500
+                },
+                "theme.onSurfaceVariant": {
+                    "type": "color",
+                    "argb": 4283712329
+                },
+                "theme.shape.extraSmall": {
+                    "type": "float",
+                    "value": 0.0
+                },
+                "theme.shape.small": {
+                    "type": "float",
+                    "value": 2.0
+                },
+                "theme.shape.medium": {
+                    "type": "float",
+                    "value": 4.0
+                },
+                "theme.shape.large": {
+                    "type": "float",
+                    "value": 6.0
+                },
+                "theme.shape.extraLarge": {
+                    "type": "float",
+                    "value": 8.0
+                },
+                "theme.font.display": {
+                    "type": "string",
+                    "value": "serif"
+                },
+                "theme.font.body": {
+                    "type": "string",
+                    "value": "sans-serif"
+                }
+            },
+            "fonts": [
+                "serif",
+                "sans-serif"
+            ],
+            "group": "halloween",
+            "automatic": false
+        },
+        {
+            "id": "halloween-own-look-dark",
+            "title": "Halloween, conferences with their own look (dark)",
+            "mode": "dark",
+            "values": {},
+            "group": "halloween",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                },
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "automatic": false
+        },
+        {
+            "id": "halloween-own-look-light",
+            "title": "Halloween, conferences with their own look (light)",
+            "values": {},
+            "group": "halloween",
+            "audience": [
+                {
+                    "match": {
+                        "conference": "devfest*"
+                    }
+                },
+                {
+                    "match": {
+                        "conference": "androidmakers*"
+                    }
+                }
+            ],
+            "automatic": false
+        }
+    ],
+    "experiments": [
+        {
+            "id": "halloween_2027",
+            "arms": [
+                {
+                    "id": "on",
+                    "variants": {
+                        "confetti/conference@1": "halloween",
+                        "confetti/session@1": "halloween",
+                        "confetti/speaker@1": "halloween",
+                        "confetti/break@1": "halloween"
+                    },
+                    "theme": "halloween"
+                }
+            ],
+            "startEpochMs": 1824422400000,
+            "endEpochMs": 1825113600000
+        }
+    ]
+}

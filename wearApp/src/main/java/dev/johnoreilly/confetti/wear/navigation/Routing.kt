@@ -64,7 +64,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
                     conference = config.conference,
                     speakerId = config.speaker,
                     onSessionSelected = {
-                        navigation.push(Config.SpeakerDetails(user?.uid, config.conference, it))
+                        navigation.push(Config.SessionDetails(user?.uid, config.conference, it))
                     },
                 )
             )

@@ -82,13 +82,13 @@ private val White = Color.White
 val KotlinConfKeynoteDesigns: List<DesignDef> = listOf(
     DesignDef(
         "kotlinconf-session-keynote", SessionContract, KotlinConf, "KotlinConf opening keynote", "kotlinconf",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 200) { KotlinConfKeynoteSession() }),
+        templates = sessionInApp(200) { KotlinConfKeynoteSession() },
         variant = "keynote",
         tags = mapOf("session" to KOTLINCONF_2026_KEYNOTE),
     ),
     DesignDef(
         "kotlinconf-session-lightning", SessionContract, KotlinConf, "KotlinConf lightning talk", "kotlinconf",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 200) { KotlinConfSession(badge = "⚡ Lightning talk") }),
+        templates = sessionInApp(200) { KotlinConfSession(badge = "⚡ Lightning talk") },
         variant = "lightning",
         tags = mapOf("tag" to "Lightning talk"),
     ),
@@ -127,7 +127,10 @@ fun KotlinConfKeynoteSession() {
             }
             Label(input(C.title), onBrand, size = 22, weight = FontWeight.Black, maxLines = 6)
             // Clear of the room below, which would cover the bottom of the names' touch targets.
-            SpeakerLinks(onBrand, size = 15, weight = FontWeight.SemiBold, modifier = RemoteModifier.padding(bottom = 8.rdp))
+            SessionSpeakers(
+                KotlinConfSpeakerButton, BrandColors(onBrand, c.primary, onBrand, onBrand, c.surface, onSurface = onBrand, muted = c.muted),
+                size = 15, weight = FontWeight.SemiBold, color = onBrand, modifier = RemoteModifier.padding(bottom = 8.rdp),
+            )
             Label(input(C.room), onBrand, size = 13, weight = FontWeight.Medium)
         }
         RemoteBox(
@@ -262,7 +265,7 @@ fun KotlinConfSession(
                 SessionRoom(c.muted, RemoteModifier.weight(1f.rf), size = 13)
             }
             SessionTitle(c.onSurface, size = 18, maxLines = 6)
-            SpeakerLinks(c.muted, size = 14)
+            SessionSpeakers(KotlinConfSpeakerButton, c, size = 14)
             Label(input(C.tag), c.secondary, size = 12, weight = FontWeight.SemiBold)
         }
         RemoteBox(

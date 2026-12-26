@@ -33,7 +33,7 @@ val ContractsTest by testSuite {
 
     test("contractJsonDeclaresListsAndWhenTheyCame") {
         val json = SessionContract.toJson()
-        assertEquals(2, json["minor"].toString().toInt())
+        assertEquals(3, json["minor"].toString().toInt())
         val list = json["lists"].toString()
         assertTrue("\"speakerList\"" in list && "\"max\":4" in list && "\"since\":1" in list, list)
         val action = json["actions"].toString()

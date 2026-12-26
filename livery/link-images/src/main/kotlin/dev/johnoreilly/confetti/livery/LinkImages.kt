@@ -101,19 +101,55 @@ class LinkImages(
         }
     }
 
-    private suspend fun plan(conference: String, session: String, card: SessionLinkCard): Plan? {
+    /**
+     * What a web page about [conference] is styled with, as the apps' own screens are: its series'
+     * theme packs and typeface. Null for a conference on the base catalog, whose colours are its
+     * own data and not a catalog's, and where the catalog can't be had.
+     */
+    suspend fun look(conference: String): ConferenceLook? {
         val series = ConferenceSeries.catalogFor(conference, catalogs.keys)
+        if (series == ConferenceSeries.BASE) return null
+        val catalog = refreshed(series)
+        suspend fun colors(dark: Boolean) = catalog.theme(ConferenceSeries.themePack(series, dark))?.let(ConferenceLook.Colors::of)
+        return ConferenceLook(
+            light = colors(dark = false) ?: return null,
+            dark = colors(dark = true) ?: return null,
+            fonts = fontAssets(catalog, series, conference).map { (sha256, face) -> ConferenceLook.Font(sha256, face.weight, face.italic) },
+        )
+    }
+
+    /** A font file [look] names, or null for anything that isn't one of [conference]'s. */
+    suspend fun font(conference: String, sha256: String): ByteArray? {
+        val series = ConferenceSeries.catalogFor(conference, catalogs.keys)
+        val catalog = refreshed(series)
+        if (fontAssets(catalog, series, conference).none { it.first == sha256 }) return null
+        return catalog.asset(sha256)?.toByteArray()
+    }
+
+    /** The faces of the series' typeface: those its link design ships. */
+    private suspend fun fontAssets(catalog: TemplateRepository, series: String, conference: String) =
+        catalog.resolve(query(series, conference))?.assets.orEmpty()
+            .mapNotNull { asset -> asset.font?.let { asset.sha256 to it } }
+            .let { fonts -> fonts.filter { it.second.family == fonts.first().second.family } }
+
+    private suspend fun refreshed(series: String): TemplateRepository {
         val catalog = catalogs.getValue(series)
         val refresh = scope.async { catalog.refresh() }
         withTimeoutOrNull(refreshTimeout) { refresh.await() }
+        return catalog
+    }
+
+    private fun query(series: String, conference: String, specific: Map<String, String> = emptyMap()) = TemplateQuery(
+        SessionLinkContract.ref, PLAYER,
+        widthDp = SessionLinkContract.WIDTH_DP, heightDp = SessionLinkContract.HEIGHT_DP,
+        tags = mapOf(ConferenceSeries.TAG to series) + specific, facts = ConferenceSeries.facts(conference),
+    )
+
+    private suspend fun plan(conference: String, session: String, card: SessionLinkCard): Plan? {
+        val series = ConferenceSeries.catalogFor(conference, catalogs.keys)
+        val catalog = refreshed(series)
         // A design made for this session first, then its conference's, then everyone's.
-        val queries = listOf(mapOf("session" to session), emptyMap()).map { specific ->
-            TemplateQuery(
-                SessionLinkContract.ref, PLAYER,
-                widthDp = SessionLinkContract.WIDTH_DP, heightDp = SessionLinkContract.HEIGHT_DP,
-                tags = mapOf(ConferenceSeries.TAG to series) + specific, facts = ConferenceSeries.facts(conference),
-            )
-        }
+        val queries = listOf(mapOf("session" to session), emptyMap()).map { query(series, conference, it) }
         // Only the photos it can show count: the rest are neither fetched nor part of the version.
         val shown = card.copy(photoUrls = card.photoUrls.filter { it.startsWith("https://") }.take(SessionLinkContract.photos.size))
         return catalog.resolveFirst(queries)?.value?.let { Plan(it, catalog, shown) }

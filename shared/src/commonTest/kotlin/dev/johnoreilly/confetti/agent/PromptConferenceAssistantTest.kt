@@ -80,6 +80,24 @@ val PromptConferenceAssistantTest by testSuite {
             assertEquals(0, model.open)
         }
 
+        test("theModelLaysOutTheCardsUnderItsAnswer") {
+            val firstDay = { """{"keywords":"","day":"$FIRST","find":"sessions"}""" }
+            val second = { """[{"id":"root","component":"Column","children":["session-2"]}]""" }
+            val model = FakeModel(firstDay, "Kotlin.", second)
+            assertEquals(
+                AnswerLayout(listOf(AnswerLayout.Card("2", isSpeaker = false)), A2ui.BASIC_CATALOG),
+                layout(model, "What's on?"),
+            )
+            // Only the answers' own conversation is left.
+            assertEquals(1, model.open)
+
+            // The app's layout is used instead without A2UI, and when the model's is none.
+            assertNull(layout(FakeModel(firstDay, "Kotlin.", second), "What's on?", capabilities = null))
+            listOf({ "no json" }, { error("busy") }).forEach { assertNull(layout(FakeModel(firstDay, "Kotlin.", it), "What's on?")) }
+            // One result leaves nothing to choose, so the model isn't asked.
+            assertNull(layout(FakeModel({ """{"keywords":"compose","day":"any","find":"sessions"}""" }), "Compose?"))
+        }
+
         test("aModelToDownloadIsNotAvailableYet") {
             val model = object : PromptModel {
                 override suspend fun status() = PromptModel.Status.Downloadable
@@ -114,11 +132,23 @@ private class PromptConferenceAssistantTestFixture {
     suspend fun ask(model: PromptModel, question: String): List<Event> =
         PromptConferenceAssistant(model, "Hi") { programme }.startChat("example").ask(question).toList()
 
+    /** Asks [question] and lays its answer out, for a renderer with [capabilities]. */
+    suspend fun layout(model: PromptModel, question: String, capabilities: String? = BASIC): AnswerLayout? {
+        val chat = PromptConferenceAssistant(model, "Hi", { capabilities }) { programme }.startChat("example")
+        val events = chat.ask(question).toList()
+        val answer = events.filterIsInstance<Event.Answer>().last().text
+        return chat.layout(question, answer, events.filterIsInstance<Event.ToolResult>())
+    }
+
     fun List<Event>.found() = filterIsInstance<Event.ToolResult>().single()
 }
 
-/** Says [lookup] when asked what to look up, and answers with [answer]. */
-private class FakeModel(private val lookup: () -> String, private val answer: String = "Here.") : PromptModel {
+/** Says [lookup] when asked what to look up, answers with [answer] and lays it out as [layout]. */
+private class FakeModel(
+    private val lookup: () -> String,
+    private val answer: String = "Here.",
+    private val layout: () -> String = { error("not asked") },
+) : PromptModel {
     val prompts = mutableListOf<String>()
     var open = 0
 
@@ -127,7 +157,8 @@ private class FakeModel(private val lookup: () -> String, private val answer: St
     override suspend fun open(instructions: String): PromptModel.Session {
         open++
         return object : PromptModel.Session {
-            override suspend fun prompt(text: String, jsonSchema: String) = lookup()
+            override suspend fun prompt(text: String, jsonSchema: String) =
+                if ("Column" in jsonSchema) layout() else lookup()
             override fun stream(text: String): Flow<String> {
                 prompts += text
                 return flowOf(answer.take(2), answer)
@@ -139,3 +170,4 @@ private class FakeModel(private val lookup: () -> String, private val answer: St
 
 private const val FIRST = "2026-12-10"
 private const val SECOND = "2026-12-11"
+private const val BASIC = """{"v0.9":{"supportedCatalogIds":["${A2ui.BASIC_CATALOG}"]}}"""

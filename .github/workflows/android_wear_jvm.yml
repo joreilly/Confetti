@@ -75,11 +75,14 @@ jobs:
         retention-days: 7
         if-no-files-found: ignore
 
+    # One app per invocation: the phone and Wear apps carry Livery, and merging two apps' dex files
+    # at once peaks at about 3.9 GB of the runner's 4 GB heap, against 2.5 GB for one.
     - name: Build
-      run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug
+      run: ./gradlew :androidApp:assembleDebug
 
-    # A separate invocation: three apps' dex merges and packaging in one build (the phone and
-    # Wear apps now carry Livery) ran the runner's 4 GB heap out.
+    - name: Build Wear
+      run: ./gradlew :wearApp:assembleDebug
+
     - name: Build TV
       run: ./gradlew :tvApp:assembleDebug
 

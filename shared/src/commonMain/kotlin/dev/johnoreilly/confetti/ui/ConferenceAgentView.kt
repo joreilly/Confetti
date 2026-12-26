@@ -58,6 +58,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.animation.core.*
+import dev.johnoreilly.confetti.agent.AgentUi
+import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.ui.component.FullScreenPhotoDialog
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeInput
@@ -66,9 +68,9 @@ import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -133,6 +135,9 @@ fun ConferenceAgentView(
 
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    // Kept here rather than in the list, which forgets what scrolls away: a form half filled in, a card opened.
+    val surfaceScope = rememberCoroutineScope()
+    val surfaces = remember(component) { mutableMapOf<AgentUi, AssistantUi.Surface?>() }
     val ask = { question: String ->
         followEnd.follow()
         // Put the keyboard away once a question is asked: left open, it covers most of the
@@ -208,6 +213,14 @@ fun ConferenceAgentView(
                         )
                         is RenderMessage.ToolCallGroup -> ToolCallGroupBubble(renderMessage)
                         is RenderMessage.Cards -> AnswerCards(renderMessage.cards, component)
+                        is RenderMessage.Ui -> surfaces.getOrPut(renderMessage.ui) {
+                            components.assistantUi(component.conference)?.surface(renderMessage.ui, surfaceScope)
+                        }?.Content(
+                            onAsk = { if (state.isInputEnabled && !state.isLoading) ask(it) },
+                            onOpenSession = component::onSessionClicked,
+                            onOpenSpeaker = component::onSpeakerClicked,
+                            modifier = Modifier.padding(start = AVATAR_SIZE + AVATAR_GAP).widthIn(max = 660.dp),
+                        )
                     }
                 }
 
@@ -416,7 +429,8 @@ private fun MessageBubble(
         is ConferenceAgentComponent.Message.User -> MaterialTheme.colorScheme.primary
         is ConferenceAgentComponent.Message.Agent -> MaterialTheme.colorScheme.surfaceContainerHigh
         is ConferenceAgentComponent.Message.System -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        is ConferenceAgentComponent.Message.ToolCall, is ConferenceAgentComponent.Message.Cards -> Color.Transparent
+        is ConferenceAgentComponent.Message.ToolCall, is ConferenceAgentComponent.Message.Cards,
+        is ConferenceAgentComponent.Message.Ui -> Color.Transparent
         is ConferenceAgentComponent.Message.Error -> MaterialTheme.colorScheme.errorContainer
     }
 
@@ -481,7 +495,8 @@ private fun MessageBubble(
                             fontStyle = FontStyle.Italic,
                         )
                     // Cards have no bubble (AnswerCards).
-                    is ConferenceAgentComponent.Message.System, is ConferenceAgentComponent.Message.Cards -> {}
+                    is ConferenceAgentComponent.Message.System, is ConferenceAgentComponent.Message.Cards,
+                    is ConferenceAgentComponent.Message.Ui -> {}
                 }
             }
 
@@ -537,22 +552,20 @@ private fun AnswerCards(cards: ConferenceAgentComponent.Message.Cards, component
             modifier = Modifier.weight(1f, fill = false).widthIn(max = 660.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            cards.sessions.forEach { session ->
-                val key = "session ${session.id}"
-                key(key) {
-                    components.ChatItem(session.toChatItem(
+            components.ChatItems(
+                cards.sessions.map { session ->
+                    val key = "session ${session.id}"
+                    session.toChatItem(
                         component.conference, expanded == key, { component.onSessionClicked(session.id) }, { toggle(key) },
-                    ))
-                }
-            }
-            cards.speakers.forEach { speaker ->
-                val key = "speaker ${speaker.id}"
-                key(key) {
-                    components.ChatItem(speaker.toChatItem(
+                    )
+                } + cards.speakers.map { speaker ->
+                    val key = "speaker ${speaker.id}"
+                    speaker.toChatItem(
                         component.conference, expanded == key, { component.onSpeakerClicked(speaker.id) }, { toggle(key) },
-                    ))
-                }
-            }
+                    )
+                },
+                cards.layout,
+            )
         }
     }
 }
@@ -654,6 +667,7 @@ private fun Suggestions(suggestions: List<String>, title: String, onPick: (Strin
 
 private sealed interface RenderMessage {
     data class Cards(val cards: ConferenceAgentComponent.Message.Cards) : RenderMessage
+    data class Ui(val ui: AgentUi) : RenderMessage
     data class Single(val message: ConferenceAgentComponent.Message) : RenderMessage
     data class ToolCallGroup(val toolCalls: List<ConferenceAgentComponent.Message.ToolCall>) : RenderMessage
 }
@@ -671,8 +685,11 @@ private fun groupMessages(messages: List<ConferenceAgentComponent.Message>): Lis
                 currentToolCalls.clear()
             }
             result.add(
-                if (message is ConferenceAgentComponent.Message.Cards) RenderMessage.Cards(message)
-                else RenderMessage.Single(message)
+                when (message) {
+                    is ConferenceAgentComponent.Message.Cards -> RenderMessage.Cards(message)
+                    is ConferenceAgentComponent.Message.Ui -> RenderMessage.Ui(message.ui)
+                    else -> RenderMessage.Single(message)
+                }
             )
         }
     }

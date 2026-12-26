@@ -71,10 +71,23 @@ val LinkImagesTest by testSuite {
             assertEquals(pictures.size, pictures.distinct().size)
         }
 
+        test("aPageGetsItsSeriesColoursAndTypeface") {
+            val images = images()
+            val look = assertNotNull(images.look(conference))
+            assertNotEquals(look.light, look.dark)
+            assertEquals(listOf(400, 700), look.fonts.map { it.weight }.sorted())
+            assertTrue(assertNotNull(images.font(conference, look.fonts.first().sha256)).size > 10_000)
+            // Only that conference's fonts, and nothing else in the store.
+            assertNull(images.font("kotlinconf2026", look.fonts.first().sha256))
+            assertNull(images.font(conference, "../manifest"))
+            assertNull(images.look("fosdem2026"))
+        }
+
         test("onlyAPublishedCatalogIsDrawnWith") {
             // This checkout's channels aren't signed, or not by the workflow.
             val images = LinkImages(channels.toURI().toString(), store, fetcher = LocalFetcher(), refreshTimeout = 30.seconds) { null }
             assertNull(images.version())
+            assertNull(runBlocking { images.look(conference) })
             assertNull(runBlocking { images.draw(conference, "1", card) })
         }
 

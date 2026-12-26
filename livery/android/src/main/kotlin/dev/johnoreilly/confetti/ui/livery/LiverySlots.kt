@@ -39,8 +39,10 @@ import dev.johnoreilly.confetti.livery.TitleContract
 import dev.johnoreilly.confetti.ui.LocalDynamicColorInUse
 import ee.schimke.livery.compose.material3.toLiveryTheme
 import ee.schimke.livery.client.ActionRouter
+import ee.schimke.livery.client.BindResult
 import ee.schimke.livery.client.Bindings
 import ee.schimke.livery.client.Clock
+import ee.schimke.livery.client.ContractBinder
 import ee.schimke.livery.client.DecisionContext
 import ee.schimke.livery.client.EventSink
 import ee.schimke.livery.client.Experiments
@@ -49,6 +51,7 @@ import ee.schimke.livery.client.LocalBucketing
 import ee.schimke.livery.client.LocalRulesDecider
 import ee.schimke.livery.client.MemoryFrequencyStore
 import ee.schimke.livery.client.PlanResult
+import ee.schimke.livery.client.RenderPlan
 import ee.schimke.livery.client.SlotPlanner
 import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.client.TemplateRepository
@@ -59,6 +62,7 @@ import ee.schimke.livery.compose.LiverySlot
 import ee.schimke.livery.protocol.PlayerCapabilities
 import ee.schimke.livery.protocol.Surfaces
 import ee.schimke.livery.protocol.TemplateEvent
+import ee.schimke.livery.protocol.TemplateRef
 import kotlin.coroutines.cancellation.CancellationException
 import ee.schimke.livery.client.RefreshResult
 import ee.schimke.livery.compose.material3.LiveryThemeState
@@ -312,6 +316,30 @@ class LiveryStyling(
             return planner.forAppDataNow(queries, data, extra, lessSpecific = true)
         }
 
+        /** The values each contract of the catalog's current revision declares, by contract ref, once read. */
+        @Volatile private var declared: Pair<Long, Map<String, Set<String>>>? = null
+
+        /**
+         * [data] with only the values this catalog's version of [contract] declares. A catalog
+         * downloaded before an app update knows nothing of the inputs the update added (a session's
+         * photos), and Livery refuses a card with a value it doesn't know: without them the design
+         * draws as it did, until the refresh.
+         */
+        suspend fun declared(contract: ConfettiContract, data: JsonObject): JsonObject {
+            val revision = repository.revision.value
+            if (declared?.first != revision) {
+                val contracts = repository.current()?.contracts ?: return data
+                declared = revision to contracts.associate { it.ref to it.inputs.keys + it.lists.keys }
+            }
+            return declaredNow(contract, data)
+        }
+
+        /** [declared] from memory: [data] as it is while the catalog hasn't been read. */
+        fun declaredNow(contract: ConfettiContract, data: JsonObject): JsonObject {
+            val known = declared?.second?.get(contract.ref) ?: return data
+            return if (data.keys.all { it in known }) data else JsonObject(data.filterKeys { it in known })
+        }
+
         private val refreshLock = Mutex()
         private var lastRefreshEpochMs = Long.MIN_VALUE / 2
 
@@ -512,9 +540,10 @@ class LiveryStyling(
         /**
          * The app's own player: rc-players' Compose player (rc-player-compose, through Livery's
          * LiverySlot), at level 7, which plays Remote Compose particle systems (ParticlesCreate and
-         * the impulses that seed them) on every API level the app runs on.
+         * the impulses that seed them) and the experimental operations (a flow row) on every API
+         * level the app runs on.
          */
-        val InApp = PlayerCapabilities(Surfaces.IN_APP, maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf(PARTICLES))
+        val InApp = PlayerCapabilities(Surfaces.IN_APP, maxRcApiLevel = 7, profiles = setOf("androidx", "experimental"), features = setOf(PARTICLES))
 
         /** Livery's feature for a document with a particle system, as its publisher marks it. */
         const val PARTICLES = "particles"
@@ -588,7 +617,7 @@ fun ConferenceSlot(
     // new answer is ready, never Confetti's in between.
     val key = Triple(json, colors, specific)
     LiverySlot(key = key, host = host, modifier = modifier, slotId = contract.ref, identity = identity ?: key, planNow = {
-        catalog.planNow(queries, json, colors.dark, colors.app)
+        catalog.planNow(queries, catalog.declaredNow(contract, json), colors.dark, colors.app)
     }, fallback = { reason ->
         // Nothing to draw (the header): nothing to see, so no impression either.
         val draw = fallback ?: return@LiverySlot
@@ -605,7 +634,56 @@ fun ConferenceSlot(
         draw(native)
     }) {
         catalog.readSerial()
-        catalog.planner.forAppData(queries, json, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
+        catalog.planner.forAppData(queries, catalog.declared(contract, json), extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
+    }
+}
+
+/**
+ * A slot of a UI the assistant's model wrote: [contract] drawn from [data], which the app filled, in
+ * the exact [template] (a SHA-256) or the [design] the model named, or else the one the conference's
+ * own slots draw. [onAction] gets every action of the contract, by name.
+ */
+@Composable
+internal fun AssistantSlot(
+    styling: LiveryStyling,
+    catalog: LiveryStyling.SeriesCatalog,
+    conference: String,
+    contract: ConfettiContract,
+    data: JsonObject,
+    identity: Any,
+    design: String?,
+    variant: String?,
+    template: String?,
+    /** The template for when the catalog picks none by itself: one it only fetches once something needs it. */
+    usual: String?,
+    onAction: (action: Action, args: Map<String, String>) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+) {
+    val currentOnAction by rememberUpdatedState(onAction)
+    val actions: ActionHandlers = remember(contract) {
+        contract.actions.values.associateWith { action -> { args -> currentOnAction(action, args) } }
+    }
+    val host = rememberHost(styling, catalog, conference, actions)
+    val colors = rememberSlotColors()
+    val named = Triple(design, variant, template)
+    LiverySlot(key = Triple(data, colors, named), host = host, modifier = modifier, identity = identity to named) {
+        catalog.readSerial()
+        val extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY
+        val query = catalog.query(contract, conference = conference)
+        suspend fun exactly(sha256: String): PlanResult? {
+            val loaded = catalog.repository.ensure(TemplateRef(sha256 = sha256), query) ?: return null
+            val published = loaded.contract ?: return null
+            val bound = ContractBinder.bind(published, data) as? BindResult.Ok ?: return null
+            return PlanResult.Ready(RenderPlan(loaded, published, bound.bindings + extra))
+        }
+        template?.let { exactly(it) }?.let { return@LiverySlot it }
+        val preferred = when {
+            design != null -> query.copy(designId = design)
+            variant != null -> query.copy(variant = variant)
+            else -> null
+        }
+        val planned = catalog.planner.forAppData(listOfNotNull(preferred, query), data, extra)
+        if (planned is PlanResult.Ready) planned else usual?.let { exactly(it) } ?: planned
     }
 }
 

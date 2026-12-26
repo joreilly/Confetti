@@ -45,16 +45,31 @@ kotlin {
                 implementation(libs.jetbrains.compose.material3)
                 implementation(libs.jetbrains.compose.components.resources)
                 implementation(projects.shared)
+                implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
+                implementation(libs.kotlinx.serialization)
             }
         }
         wasmJsMain {
             dependencies {
+                // The schedule grid's cards: Confetti's Livery designs, played in the app's canvas
+                // (LiverySchedule.kt).
+                implementation(projects.livery.contracts)
+                implementation(project.dependencies.platform(libs.livery.bom))
+                implementation(project.dependencies.platform(libs.rc.players.bom))
+                implementation(libs.livery.client)
+                implementation(libs.livery.compose)
+                implementation(libs.livery.compose.material3)
+                implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
+                implementation(libs.kotlinx.serialization)
                 // The assistant's cards: A2UI, drawn with Confetti's Livery designs (a2ui-cards.mjs).
                 implementation(npm("@yschimke/livery-a2ui", libs.versions.livery.get()))
                 // The versions livery-a2ui pins, imported directly by a2ui-cards.mjs: another copy
                 // would register A2UI's elements twice.
                 implementation(npm("@a2ui/lit", "0.15.0"))
                 implementation(npm("@a2ui/web_core", "0.15.0"))
+                // What the basic catalog's Text and Icon need: Markdown, and the font of its icon names.
+                implementation(npm("markdown-it", "15.2.1"))
+                implementation(npm("@fontsource/material-icons", "5.3.1"))
                 // The font the app draws with, for the cards the page draws.
                 implementation(npm("@fontsource-variable/roboto", "5.3.1"))
             }

@@ -96,6 +96,15 @@ fun themeColor(role: String, initial: Color): RemoteColor {
     return rememberNamedRemoteColor(role, RemoteColor(initial.toArgb()))
 }
 
+/** A colour input, starting at its default until the host binds it. */
+@Composable
+fun inputColor(input: Input): RemoteColor {
+    require(input.type == InputType.Color) { "${input.name} is ${input.type}" }
+    LocalTemplateScope.current.read(input)
+    val initial = input.default?.jsonPrimitive?.contentOrNull ?: "#00000000"
+    return rememberNamedRemoteColor(input.name, RemoteColor(initial.removePrefix("#").toLong(16).toInt()))
+}
+
 /** An int input, starting at its default until the host binds it. */
 @Composable
 fun inputInt(input: Input): RemoteInt {

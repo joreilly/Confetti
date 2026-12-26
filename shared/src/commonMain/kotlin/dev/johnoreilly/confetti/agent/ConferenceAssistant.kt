@@ -20,6 +20,9 @@ interface ConferenceAssistant {
      */
     val current: ConferenceAssistant get() = this
 
+    /** [current], once it is known which one was chosen: just after launch, [current] can still be the default. */
+    suspend fun chosen(): ConferenceAssistant = current
+
     /** Whether [current] follows the [AssistantEngine] chosen in the developer settings. */
     val offersEngines: Boolean get() = false
 
@@ -39,12 +42,25 @@ interface ConferenceAssistant {
      */
     fun download(): Flow<Float> = emptyFlow()
 
-    /** Starts a conversation about [conference]; close it when done with it. */
-    fun startChat(conference: String): Chat
+    /**
+     * Starts a conversation about [conference]; close it when done with it. [history] is what was
+     * said before, oldest first, when it carries on one that the app had to drop.
+     */
+    fun startChat(conference: String, history: List<Exchange> = emptyList()): Chat
+
+    /** A question and the answer it got. */
+    data class Exchange(val question: String, val answer: String)
 
     interface Chat {
         /** Asks a question; the answer arrives as [Event]s, in the context of earlier questions. */
         fun ask(question: String): Flow<Event>
+
+        /**
+         * The cards to show under [answer], of what the tools found for [question], where this
+         * assistant's model can choose and lay them out itself ([ModelLayout]). Null leaves it to the
+         * app ([layoutFor]): always for a model too small for it, and when what it wrote is no use.
+         */
+        suspend fun layout(question: String, answer: String, results: List<Event.ToolResult>): AnswerLayout? = null
 
         /** Forgets the conversation and releases what it holds. */
         suspend fun close()
@@ -67,8 +83,17 @@ interface ConferenceAssistant {
             val isListing: Boolean = false,
         ) : Event
 
-        /** A session a tool found. [speakers] are names. */
-        data class Session(val id: String, val title: String, val speakers: List<String>, val tags: List<String>)
+        /** The UI the model wrote for this reply, checked: shown under the answer, in place of the app's own cards. */
+        data class Ui(val ui: AgentUi) : Event
+
+        /** A session a tool found. [speakers] are names, [time] is formatted, where the tool's result has it so. */
+        data class Session(
+            val id: String,
+            val title: String,
+            val speakers: List<String>,
+            val tags: List<String>,
+            val time: String? = null,
+        )
 
         /** A speaker a tool found. [sessions] are titles, empty when the tool doesn't give them. */
         data class Speaker(val id: String, val name: String, val sessions: List<String>)

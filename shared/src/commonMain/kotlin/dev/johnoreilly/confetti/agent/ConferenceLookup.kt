@@ -44,7 +44,7 @@ internal class Found(
 ) {
     /** The rest of the app's view of it, which decides the cards and the follow-up questions. */
     fun toResult() = Event.ToolResult(
-        sessions = talks.map { Event.Session(it.id, it.title, it.speakers, it.tags) },
+        sessions = talks.map { Event.Session(it.id, it.title, it.speakers, it.tags, it.time) },
         speakers = people.map { Event.Speaker(it.id, it.name, it.talks) },
     )
 }
@@ -66,23 +66,26 @@ internal fun ConferenceProgramme.named(question: String): Found? {
     )
 }
 
-internal fun ConferenceProgramme.search(lookup: Lookup): Found {
+/** The best [limit] of what [lookup] matches, after the first [offset]. */
+internal fun ConferenceProgramme.search(lookup: Lookup, limit: Int = MAX_FOUND, offset: Int = 0): Found {
+    // A name only finds that person, below, and not everyone who shares a session with them.
+    val byName = !lookup.people || lookup.day != null
     val ranked = talks.filter { lookup.day == null || it.day == lookup.day }.rankByQuery(lookup.keywords) {
         listOf(
             it.title weighted 3,
             it.tags.joinToString(" ") weighted 3,
-            it.speakers.joinToString(" ") weighted 3,
+            it.speakers.takeIf { byName }?.joinToString(" ") weighted 3,
             it.description weighted 1,
         )
     }
-    if (!lookup.people) return Found(ranked.take(MAX_FOUND), total = ranked.size)
+    if (!lookup.people) return Found(ranked.drop(offset).take(limit), total = ranked.size)
     // Who speaks about something is best told by the talks on it; a company or job only by the people.
     val speaking = ranked.flatMap { it.speakers }.distinct().mapNotNull { name -> people.find { it.name == name } }
     val matching = people.rankByQuery(lookup.keywords) {
         listOf(it.name weighted 3, it.role weighted 2, it.bio weighted 1)
     }
-    val found = if (lookup.day == null) (speaking.take(MAX_FOUND / 2) + matching + speaking).distinct() else speaking
-    return Found(people = found.take(MAX_FOUND), total = found.size)
+    val found = if (lookup.day == null) (speaking.take(limit / 2) + matching + speaking).distinct() else speaking
+    return Found(people = found.drop(offset).take(limit), total = found.size)
 }
 
 private fun String.wordCount() = trim().split(' ').size

@@ -74,12 +74,15 @@ androidx-appfunctions = "1.0.0"
 mlkit-genai-agent = "1.0.0-alpha2"
 adk = "2.2.0"
 jetbrains-navigation3 = "1.2.0"
+# AndroidX's A2UI renderer: it draws the UI the cloud assistant writes. alpha03 needs Android Gradle plugin 9.3.1.
+a2ui = "1.0.0-alpha02"
 
 [libraries]
 livery-bom = { module = "ee.schimke.composeai:livery-bom", version.ref = "livery" }
 livery-compose = { module = "ee.schimke.composeai:livery-compose" }
 livery-compose-material3 = { module = "ee.schimke.composeai:livery-compose-material3" }
 livery-share = { module = "ee.schimke.composeai:livery-share" }
+livery-a2ui = { module = "ee.schimke.composeai:livery-a2ui" }
 livery-client = { module = "ee.schimke.composeai:livery-client" }
 livery-render = { module = "ee.schimke.composeai:livery-render" }
 livery-publish = { module = "ee.schimke.composeai:livery-publish" }
@@ -95,6 +98,8 @@ rc-creation-wear-material3 = { module = "ee.schimke.composeai:rc-creation-wear-m
 rc-widget-launcher-core = { module = "ee.schimke.composeai:rc-widget-launcher-core" }
 rc-widget-creation = { module = "ee.schimke.composeai:rc-widget-creation" }
 androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "androidx-appfunctions" }
+a2ui-compose-ui = { module = "androidx.a2ui.compose:compose-ui", version.ref = "a2ui" }
+a2ui-material3 = { module = "androidx.compose.material3:material3-a2ui", version.ref = "a2ui" }
 adk-core = { module = "com.google.adk:google-adk-kotlin-core-android", version.ref = "adk" }
 adk-firebase = { module = "com.google.adk:google-adk-kotlin-firebase-android", version.ref = "adk" }
 mlkit-genai-agent = { module = "com.google.mlkit:genai-agent", version.ref = "mlkit-genai-agent" }

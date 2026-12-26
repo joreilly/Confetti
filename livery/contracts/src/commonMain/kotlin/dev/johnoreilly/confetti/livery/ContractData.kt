@@ -56,8 +56,11 @@ data class ConferenceCard(
     }
 }
 
-/** A speaker of a [SessionCard]: what the card shows, and what tapping them sends back. */
-data class SessionSpeaker(val id: String, val name: String)
+/**
+ * A speaker of a [SessionCard]: what the card shows, and what tapping them sends back.
+ * @property photoUrl only https binds; anything else draws the design's placeholder.
+ */
+data class SessionSpeaker(val id: String, val name: String, val photoUrl: String? = null)
 
 /** `confetti/session@1`. */
 data class SessionCard(
@@ -80,11 +83,10 @@ data class SessionCard(
         put(c.title, c.title.fit(title))
         putText(c.speakers, speakers)
         // Ids are never trimmed (a cut id opens nobody); a speaker whose id doesn't fit is left out.
-        speakerList.filter { it.name.isNotBlank() && it.id.length <= (c.speakerId.maxLength ?: Int.MAX_VALUE) }
+        val shown = speakerList.filter { it.name.isNotBlank() && it.id.length <= (c.speakerId.maxLength ?: Int.MAX_VALUE) }
             .take(c.speakerList.max)
-            .map { mapOf(c.speakerName to c.speakerName.fit(it.name), c.speakerId to it.id) }
-            .takeIf { it.isNotEmpty() }
-            ?.let { put(c.speakerList, it) }
+        if (shown.isNotEmpty()) put(c.speakerList, shown.map { mapOf(c.speakerName to c.speakerName.fit(it.name), c.speakerId to it.id) })
+        shown.forEachIndexed { i, speaker -> speaker.photoUrl?.takeIf { it.startsWith("https://") }?.let { put(c.photos[i], it) } }
         putText(c.room, room)
         putText(c.time, time)
         putText(c.tag, tag)
@@ -341,5 +343,40 @@ data class SessionLinkCard(
         val shown = photoUrls.filter { it.startsWith("https://") }.take(c.photos.size)
         put(c.photoCount, shown.size)
         shown.forEachIndexed { i, url -> put(c.photos[i], url) }
+    }
+}
+
+/** A speaker of a [ScheduleCard]. */
+data class ScheduleSpeaker(
+    val id: String,
+    val name: String,
+    /** Only https binds (Livery PROTOCOL §6.1); anything else draws the design's placeholder. */
+    val photoUrl: String? = null,
+)
+
+/** `confetti/schedule-card@1`. */
+data class ScheduleCard(
+    val title: String,
+    /** Everyone: those past [ScheduleCardContract.MAX_SPEAKERS] are counted in "more". */
+    val speakers: List<ScheduleSpeaker> = emptyList(),
+    val bookmarked: Boolean = false,
+    /** The track's colour as ARGB; null for a session without one. */
+    val trackArgb: Int? = null,
+) : ContractData {
+    override val contract get() = ScheduleCardContract
+
+    override fun values(): Map<Field, Any> = buildMap {
+        val c = ScheduleCardContract
+        put(c.title, c.title.fit(title))
+        put(c.bookmarked, bookmarked)
+        trackArgb?.let { put(c.track, "#" + it.toUInt().toString(16).padStart(8, '0')) }
+        // Ids are never trimmed (a cut id opens nobody); a speaker whose id doesn't fit is left out.
+        val known = speakers.filter { it.name.isNotBlank() && it.id.length <= (c.speakerId.maxLength ?: Int.MAX_VALUE) }
+        val shown = known.take(c.speakers.max)
+        if (shown.isNotEmpty()) put(c.speakers, shown.map { mapOf(c.speakerName to c.speakerName.fit(it.name), c.speakerId to it.id) })
+        shown.forEachIndexed { i, speaker ->
+            speaker.photoUrl?.takeIf { it.startsWith("https://") }?.let { put(c.photos[i], it) }
+        }
+        (known.size - shown.size).takeIf { it > 0 }?.let { put(c.more, "+$it") }
     }
 }

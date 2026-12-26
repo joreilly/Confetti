@@ -38,11 +38,12 @@ interface WebGraph : AppGraph {
         description = "Hi, I'm a conference assistant. Ask me about sessions, speakers and topics at this " +
             "conference. I run on your computer with Chrome's built-in model, so I can be wrong: check the cards.",
         repository = repository,
+        a2uiCapabilities = ::a2uiCapabilities,
     )
 
     @Provides
     @SingleIn(AppScope::class)
-    fun conferenceComponents(): ConferenceComponents = A2uiChatComponents()
+    fun conferenceComponents(): ConferenceComponents = WebComponents()
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -51,6 +52,7 @@ fun main() {
     ComposeViewport(content = {
         val viewModel = viewModel { graph.appViewModel.create(initialRoute = BrowserAddress.current()) }
         LaunchedEffect(viewModel) { BrowserAddress(viewModel).keepInStep() }
+        LaunchedEffect(viewModel) { WebMcp(viewModel, graph.repository).offerTools() }
 
         MaterialTheme {
             WithConferenceComponents(graph) { App(viewModel, graph.metroViewModelFactory) }

@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.ui
 
+import androidx.lifecycle.createSavedStateHandle
 import dev.johnoreilly.confetti.presentation.AccountViewModel
 import dev.johnoreilly.confetti.presentation.BookmarksViewModel
 import dev.johnoreilly.confetti.presentation.ConferenceAgentViewModel
@@ -268,10 +269,11 @@ private fun ConferenceView(
                         ConferencePage.Settings -> SettingsUI(settings, navigation::back)
 
                         ConferencePage.Assistant -> ConferenceAgentView(
-                            component = assistedMetroViewModel<ConferenceAgentViewModel, ConferenceAgentViewModel.Factory> {
+                            component = assistedMetroViewModel<ConferenceAgentViewModel, ConferenceAgentViewModel.Factory> { extras ->
                                 create(
                                     conference = conference,
                                     user = app.user,
+                                    savedStateHandle = extras.createSavedStateHandle(),
                                     onSessionSelected = openSession,
                                     onSpeakerSelected = openSpeaker,
                                 )
@@ -429,6 +431,7 @@ private fun HomeView(
                                                 user = app.user,
                                                 onSessionSelected = openSession,
                                                 onSignIn = app::signIn,
+                                                onSpeakerSelected = openSpeaker,
                                             )
                                         },
                                         windowSizeClass = windowSizeClass,

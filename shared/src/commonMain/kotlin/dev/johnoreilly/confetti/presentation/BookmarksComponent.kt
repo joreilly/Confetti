@@ -34,6 +34,7 @@ interface BookmarksComponent {
     fun addBookmark(sessionId: String)
     fun removeBookmark(sessionId: String)
     fun onSessionClicked(id: String)
+    fun onSpeakerClicked(id: String)
     fun onSignInClicked()
 }
 
@@ -43,6 +44,7 @@ class BookmarksViewModel(
     @Assisted private val user: User?,
     @Assisted private val onSessionSelected: (id: String) -> Unit,
     @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
     private val repository: ConfettiRepository,
     private val dateService: DateService,
     sessionsFactory: SessionsSimpleComponent.Factory,
@@ -112,6 +114,10 @@ class BookmarksViewModel(
         onSessionSelected(id)
     }
 
+    override fun onSpeakerClicked(id: String) {
+        onSpeakerSelected(id)
+    }
+
     override fun onSignInClicked() {
         onSignIn()
     }
@@ -125,6 +131,7 @@ class BookmarksViewModel(
             user: User?,
             onSessionSelected: (id: String) -> Unit,
             onSignIn: () -> Unit,
+            onSpeakerSelected: (id: String) -> Unit = {},
         ): BookmarksViewModel
     }
 }

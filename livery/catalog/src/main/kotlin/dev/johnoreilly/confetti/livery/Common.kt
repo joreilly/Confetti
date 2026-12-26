@@ -95,8 +95,8 @@ fun lookColors(look: ConferenceBrand): BrandColors {
 fun tint(color: Color, alpha: Float): RemoteColor = RemoteColor(color.copy(alpha = alpha).toArgb())
 
 // Remote Compose's Component.Visibility values.
-private const val GONE = 0
-private const val VISIBLE = 1
+internal const val GONE = 0
+internal const val VISIBLE = 1
 
 fun RemoteBoolean.visibleIf(): RemoteInt = select(VISIBLE.ri, GONE.ri)
 

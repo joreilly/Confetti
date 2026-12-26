@@ -17,15 +17,20 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * A conference assistant over a model that can't call tools itself ([PromptModel]): each question
- * is answered in two steps. The model first says what to look up, held to a JSON schema; the app
+ * is answered in steps. The model first says what to look up, held to a JSON schema; the app
  * looks it up, and the model answers from what was found. A question that names a session or a
- * speaker skips the first step.
+ * speaker skips the first step. Where the app can draw A2UI, the model then also lays out the cards
+ * under its answer ([ModelLayout]).
  */
 class PromptConferenceAssistant(
     private val model: PromptModel,
     override val description: String,
+    /** The `a2uiClientCapabilities` of what draws the answers, or null where nothing draws A2UI. */
+    a2uiCapabilities: suspend () -> String? = { null },
     private val load: suspend (conference: String) -> ConferenceProgramme,
 ) : ConferenceAssistant {
+
+    private val layouts = ModelLayout(model, a2uiCapabilities)
 
     override suspend fun availability(): Availability = when (model.status()) {
         PromptModel.Status.Available -> Availability.Available
@@ -35,12 +40,16 @@ class PromptConferenceAssistant(
 
     override fun download(): Flow<Float> = model.download()
 
-    override fun startChat(conference: String): ConferenceAssistant.Chat = Chat(conference)
+    override fun startChat(conference: String, history: List<ConferenceAssistant.Exchange>): ConferenceAssistant.Chat =
+        Chat(conference, history)
 
-    private inner class Chat(private val conference: String) : ConferenceAssistant.Chat {
+    private inner class Chat(
+        private val conference: String,
+        private val history: List<ConferenceAssistant.Exchange>,
+    ) : ConferenceAssistant.Chat {
         private var programme: ConferenceProgramme? = null
         private var session: PromptModel.Session? = null
-        private var lastQuestion: String? = null
+        private var lastQuestion: String? = history.lastOrNull()?.question
 
         override fun ask(question: String): Flow<Event> = flow {
             val programme = programme ?: load(conference).also { programme = it }
@@ -51,16 +60,21 @@ class PromptConferenceAssistant(
             }
             emit(found.toResult())
             lastQuestion = question
-            val session = session ?: model.open(answerInstructions(programme)).also { session = it }
-            var answered = false
+            val session = session ?: model.open(
+                listOfNotNull(answerInstructions(programme), recap(history)).joinToString("\n\n")
+            ).also { session = it }
+            var answer = ""
             session.stream(answerPrompt(question, found)).collect {
                 if (it.isNotBlank()) {
-                    answered = true
+                    answer = it
                     emit(Event.Answer(it))
                 }
             }
-            check(answered) { "The model gave no answer." }
+            check(answer.isNotEmpty()) { "The model gave no answer." }
         }
+
+        override suspend fun layout(question: String, answer: String, results: List<Event.ToolResult>) =
+            layouts.write(question, answer, results)
 
         /**
          * What the model says to look up; the question's own words when it can't say, since the
@@ -91,10 +105,14 @@ class PromptConferenceAssistant(
 }
 
 /** The assistant over [model] with the conferences [repository] reads. */
-fun PromptConferenceAssistant(model: PromptModel, description: String, repository: ConfettiRepository) =
-    PromptConferenceAssistant(model, description) { conference -> repository.programme(conference) }
+fun PromptConferenceAssistant(
+    model: PromptModel,
+    description: String,
+    repository: ConfettiRepository,
+    a2uiCapabilities: suspend () -> String?,
+) = PromptConferenceAssistant(model, description, a2uiCapabilities) { conference -> repository.programme(conference) }
 
-private suspend fun ConfettiRepository.programme(conference: String): ConferenceProgramme {
+internal suspend fun ConfettiRepository.programme(conference: String): ConferenceProgramme {
     val response = conferenceData(conference, FetchPolicy.CacheFirst)
     val data = response.data ?: throw (response.exception ?: IllegalStateException("The conference couldn't be loaded."))
     return ConferenceProgramme(
@@ -194,7 +212,7 @@ internal fun answerPrompt(question: String, found: Found): String = buildString 
     append("Question: $question")
 }
 
-private fun String.short(length: Int): String =
+internal fun String.short(length: Int): String =
     trim().replace(Regex("\\s+"), " ").let { if (it.length <= length) it else it.take(length).trimEnd() + "…" }
 
 private const val ROLE_LENGTH = 100

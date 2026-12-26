@@ -22,6 +22,7 @@ import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.sdui.LauncherWidgetGraph
 import dev.johnoreilly.confetti.sdui.SduiBindings
+import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.wear.WearSettingsSync
 import dev.johnoreilly.confetti.work.AvatarType
 import dev.zacsweers.metro.AppScope
@@ -79,11 +80,12 @@ object PhoneBindings {
         context: Context,
         settings: AppSettings,
         repository: ConfettiRepository,
+        components: ConferenceComponents,
         coroutineScope: CoroutineScope,
     ): ConferenceAssistant? = SelectableConferenceAssistant(
         engine = settings.assistantEngineFlow,
         onDevice = MlKitConferenceAssistant(context, repository),
-        cloud = AdkConferenceAssistant(context, repository),
+        cloud = AdkConferenceAssistant(context, repository, ui = components::assistantUi),
         scope = coroutineScope,
     )
 

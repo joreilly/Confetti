@@ -6,7 +6,9 @@ import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Availability
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -32,6 +34,17 @@ val SelectableConferenceAssistantTest by testSuite(testConfig = TestConfig.testS
             assertSame(onDevice, SelectableConferenceAssistant(MutableSharedFlow(), onDevice, cloud, scope).current)
         }
 
+        test("chosen waits for the choice") {
+            coroutineScope {
+                val engine = MutableSharedFlow<AssistantEngine>()
+                val chosen = async(Dispatchers.Unconfined) {
+                    SelectableConferenceAssistant(engine, onDevice, cloud, scope).chosen()
+                }
+                engine.emit(AssistantEngine.CLOUD)
+                assertSame(cloud, chosen.await())
+            }
+        }
+
         test("an unknown stored engine is the default") {
             assertEquals(AssistantEngine.ON_DEVICE, AssistantEngine.fromString("SOMETHING_ELSE"))
             assertEquals(AssistantEngine.ON_DEVICE, AssistantEngine.fromString(null))
@@ -49,5 +62,5 @@ private class SelectableConferenceAssistantTestFixture {
 
 private class Fake(override val description: String, val available: Availability) : ConferenceAssistant {
     override suspend fun availability() = available
-    override fun startChat(conference: String): ConferenceAssistant.Chat = error("not used")
+    override fun startChat(conference: String, history: List<ConferenceAssistant.Exchange>): ConferenceAssistant.Chat = error("not used")
 }

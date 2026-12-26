@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import dev.johnoreilly.confetti.presentation.SessionsUiState
 import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
@@ -67,6 +68,8 @@ class PreviewSwitchingComponents(
 
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
+    override fun assistantUi(conference: String) = pick(conference).assistantUi(conference)
+
     override fun notPreparedInTime(conference: String) = pick(conference).notPreparedInTime(conference)
 
     @Composable
@@ -80,6 +83,9 @@ class PreviewSwitchingComponents(
 
     @Composable
     override fun SessionCard(card: SessionCardModel) = pick(card.conference).SessionCard(card)
+
+    @Composable
+    override fun ScheduleCard(card: ScheduleCardModel, modifier: Modifier) = pick(card.conference).ScheduleCard(card, modifier)
 
     @Composable
     override fun SpeakerCard(card: SpeakerCardModel) = pick(card.conference).SpeakerCard(card)

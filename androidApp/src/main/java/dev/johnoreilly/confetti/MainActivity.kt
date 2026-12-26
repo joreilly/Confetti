@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
     private val appViewModel: AppViewModel by viewModels {
         viewModelFactory {
             initializer {
-                graph.viewModels.app.create(
+                graph.appViewModel.create(
                     savedStateHandle = createSavedStateHandle(),
                     initialRoute = intent?.data?.extractDeepLinkInfoOrNull()?.toRoute(),
                 )
@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
             WithConferenceComponents(graph) {
                 App(
                     viewModel = appViewModel,
-                    viewModels = graph.viewModels,
+                    viewModelFactory = graph.metroViewModelFactory,
                     onSignIn = { lifecycleScope.launch { signInProcess.signIn(this@MainActivity) } },
                     onSignOut = { lifecycleScope.launch { signInProcess.signOut() } },
                 )

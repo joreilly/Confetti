@@ -9,8 +9,12 @@ import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.LiveryPreview
 import dev.johnoreilly.confetti.agent.AssistantEngine
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
+import dev.johnoreilly.confetti.di.AppUiScope
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.time.Clock
@@ -110,6 +114,8 @@ interface SettingsComponent {
 
 @OptIn(ExperimentalSettingsApi::class)
 @Inject
+@ViewModelKey
+@ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
 class SettingsViewModel(
     private val appSettings: AppSettings,
     private val authentication: Authentication,

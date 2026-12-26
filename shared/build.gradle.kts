@@ -78,6 +78,7 @@ kotlin {
 
                 api(libs.jetbrains.lifecycle.viewmodel.compose)
                 api(libs.jetbrains.lifecycle.viewmodel.savedstate)
+                api(libs.metrox.viewmodel.compose)
                 implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
                 implementation(libs.jetbrains.navigation3.ui)
 

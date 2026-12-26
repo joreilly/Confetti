@@ -4,6 +4,7 @@ import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.PromptConferenceAssistant
 import dev.johnoreilly.confetti.di.AppGraph
+import dev.johnoreilly.confetti.di.AppUiScope
 import dev.johnoreilly.confetti.di.WasmJsBindings
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
@@ -19,7 +20,11 @@ import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraph
 
 /** The web app's dependency graph. */
-@DependencyGraph(AppScope::class, bindingContainers = [WasmJsBindings::class])
+@DependencyGraph(
+    AppScope::class,
+    additionalScopes = [AppUiScope::class],
+    bindingContainers = [WasmJsBindings::class],
+)
 interface WebGraph : AppGraph {
     @Provides
     fun apolloClientBuilder(): ApolloClient.Builder =
@@ -44,11 +49,11 @@ interface WebGraph : AppGraph {
 fun main() {
     val graph = createGraph<WebGraph>()
     ComposeViewport(content = {
-        val viewModel = viewModel { graph.viewModels.app.create(initialRoute = BrowserAddress.current()) }
+        val viewModel = viewModel { graph.appViewModel.create(initialRoute = BrowserAddress.current()) }
         LaunchedEffect(viewModel) { BrowserAddress(viewModel).keepInStep() }
 
         MaterialTheme {
-            WithConferenceComponents(graph) { App(viewModel, graph.viewModels) }
+            WithConferenceComponents(graph) { App(viewModel, graph.metroViewModelFactory) }
         }
     })
 }

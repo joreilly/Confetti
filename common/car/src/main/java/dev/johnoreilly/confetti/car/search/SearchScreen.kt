@@ -9,15 +9,14 @@ import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.SearchTemplate.SearchCallback
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
 import dev.johnoreilly.confetti.car.speakers.details.SpeakerDetailsScreen
 import dev.johnoreilly.confetti.car.utils.formatDateTime
 import dev.johnoreilly.confetti.car.utils.screenViewModel
-import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.presentation.SearchViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -29,8 +28,8 @@ class SearchScreen(
 ) : Screen(carContext) {
 
     private val component =
-        screenViewModel {
-            carContext.graph<CarGraph>().viewModels.search.create(
+        screenViewModel<SearchViewModel, SearchViewModel.Factory> {
+            create(
                 conference = conference,
                 user = user,
                 onSessionSelected = { id ->

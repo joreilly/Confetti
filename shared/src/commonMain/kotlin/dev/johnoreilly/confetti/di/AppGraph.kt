@@ -5,12 +5,14 @@ import dev.johnoreilly.confetti.ApolloClientCache
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
+import dev.johnoreilly.confetti.presentation.AppViewModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 
 /**
  * What every Confetti app's dependency graph has. Each app declares its own graph
@@ -24,9 +26,9 @@ interface ConfettiGraph {
 }
 
 /** The graph of an app that draws the shared interface (`App`). */
-interface AppGraph : ConfettiGraph {
+interface AppGraph : ConfettiGraph, ViewModelGraph {
     val conferenceComponents: ConferenceComponents
-    val viewModels: ViewModels
+    val appViewModel: AppViewModel.Factory
 }
 
 /** Where a conference's responses are kept on this platform. */

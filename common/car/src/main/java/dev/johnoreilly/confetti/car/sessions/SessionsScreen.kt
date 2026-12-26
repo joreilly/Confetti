@@ -18,6 +18,7 @@ import dev.johnoreilly.confetti.car.utils.invalidateOn
 import dev.johnoreilly.confetti.car.utils.screenViewModel
 import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.presentation.SessionsViewModel
 
 class SessionsScreen(
     carContext: CarContext,
@@ -27,8 +28,8 @@ class SessionsScreen(
     private val authentication: Authentication = carContext.graph<CarGraph>().authentication
 
     private val component =
-        screenViewModel {
-            carContext.graph<CarGraph>().viewModels.sessions.create(
+        screenViewModel<SessionsViewModel, SessionsViewModel.Factory> {
+            create(
                 conference = conference,
                 user = authentication.currentUser.value,
                 onSessionSelected = { id ->

@@ -34,6 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 /** The phone app's dependency graph, which also serves its car screens and launcher widget. */
 @DependencyGraph(
     AppScope::class,
+    additionalScopes = [AppUiScope::class],
     bindingContainers = [
         AndroidBindings::class, DirectNetworkBindings::class, PhoneBindings::class, SduiBindings::class,
     ],

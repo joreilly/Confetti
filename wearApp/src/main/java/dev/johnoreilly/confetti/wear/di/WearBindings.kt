@@ -32,6 +32,9 @@ import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.DefaultAuthentication
+import dev.johnoreilly.confetti.presentation.ConferencesViewModel
+import dev.johnoreilly.confetti.presentation.SessionDetailsViewModel
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsViewModel
 import dev.johnoreilly.confetti.wear.auth.WearAuthentication
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
 import dev.johnoreilly.confetti.wear.networks.WearNetworkingRules
@@ -46,9 +49,13 @@ import dev.johnoreilly.confetti.work.AvatarType
 import dev.johnoreilly.confetti.work.ConferenceSetting
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Binds
+import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.map
 import okhttp3.Call
@@ -110,6 +117,25 @@ object WearBindings {
 
     @Provides
     fun avatarType(): AvatarType = { wearPhotoUrl }
+}
+
+/** The shared interface's ViewModels that the watch's screens use too. */
+@BindingContainer
+interface WearViewModelBindings {
+    @Binds
+    @IntoMap
+    @ManualViewModelAssistedFactoryKey(ConferencesViewModel.Factory::class)
+    val ConferencesViewModel.Factory.bind: ManualViewModelAssistedFactory
+
+    @Binds
+    @IntoMap
+    @ManualViewModelAssistedFactoryKey(SessionDetailsViewModel.Factory::class)
+    val SessionDetailsViewModel.Factory.bind: ManualViewModelAssistedFactory
+
+    @Binds
+    @IntoMap
+    @ManualViewModelAssistedFactoryKey(SpeakerDetailsViewModel.Factory::class)
+    val SpeakerDetailsViewModel.Factory.bind: ManualViewModelAssistedFactory
 }
 
 /** Requests over the network the watch's rules choose for each kind of them, counting what they use. */

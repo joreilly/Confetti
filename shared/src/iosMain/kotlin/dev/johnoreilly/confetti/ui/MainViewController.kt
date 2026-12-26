@@ -6,7 +6,7 @@ import dev.johnoreilly.confetti.di.IosGraph
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 
 /** The app's one [AppViewModel], which the iOS app keeps for as long as it runs. */
-fun createAppViewModel(graph: IosGraph): AppViewModel = graph.viewModels.app.create()
+fun createAppViewModel(graph: IosGraph): AppViewModel = graph.appViewModel.create()
 
 fun MainViewController(
     graph: IosGraph,
@@ -14,5 +14,5 @@ fun MainViewController(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
 ) = ComposeUIViewController {
-    WithConferenceComponents(graph) { App(viewModel, graph.viewModels, onSignIn = onSignIn, onSignOut = onSignOut) }
+    WithConferenceComponents(graph) { App(viewModel, graph.metroViewModelFactory, onSignIn = onSignIn, onSignOut = onSignOut) }
 }

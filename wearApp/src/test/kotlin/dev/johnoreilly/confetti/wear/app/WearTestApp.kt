@@ -8,6 +8,7 @@ import dev.johnoreilly.confetti.wear.components.WearComponents
 import dev.johnoreilly.confetti.wear.di.WearBindings
 import dev.johnoreilly.confetti.wear.di.WearGraph
 import dev.johnoreilly.confetti.wear.di.WearNetworkBindings
+import dev.johnoreilly.confetti.wear.di.WearViewModelBindings
 import dev.johnoreilly.confetti.wear.sdui.WearLiveryBindings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -23,7 +24,8 @@ class WearTestApp : Application(), GraphOwner {
 @DependencyGraph(
     AppScope::class,
     bindingContainers = [
-        AndroidBindings::class, WearBindings::class, WearNetworkBindings::class, WearLiveryBindings::class,
+        AndroidBindings::class, WearBindings::class, WearViewModelBindings::class,
+        WearNetworkBindings::class, WearLiveryBindings::class,
         NativeWearComponentsBindings::class,
     ],
 )

@@ -1,5 +1,6 @@
 import androidx.compose.material3.MaterialTheme
 import dev.johnoreilly.confetti.di.AppGraph
+import dev.johnoreilly.confetti.di.AppUiScope
 import dev.johnoreilly.confetti.di.JvmBindings
 import dev.johnoreilly.confetti.di.NativeComponentsBindings
 import dev.johnoreilly.confetti.di.NoAssistantBindings
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.collectLatest
 /** The desktop app's dependency graph. */
 @DependencyGraph(
     AppScope::class,
+    additionalScopes = [AppUiScope::class],
     bindingContainers = [JvmBindings::class, NativeComponentsBindings::class, NoAssistantBindings::class],
 )
 interface DesktopGraph : AppGraph {
@@ -76,7 +78,7 @@ fun main() {
         ) {
             MaterialTheme {
                 WithConferenceComponents(graph) {
-                    App(viewModel { graph.viewModels.app.create() }, graph.viewModels)
+                    App(viewModel { graph.appViewModel.create() }, graph.metroViewModelFactory)
                 }
             }
         }

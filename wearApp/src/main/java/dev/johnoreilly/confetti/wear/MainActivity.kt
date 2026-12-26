@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
 
     internal val appComponent: WearAppViewModel by viewModels {
         viewModelFactory {
-            initializer { graph.viewModels.app.create(createSavedStateHandle(), intent) }
+            initializer { graph.appViewModel.create(createSavedStateHandle(), intent) }
         }
     }
     private val analyticsLogger: AnalyticsLogger by lazy { graph.analyticsLogger }
@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
 
             ConfettiApp(
                 component = appComponent,
-                viewModels = graph.viewModels,
+                viewModelFactory = graph.metroViewModelFactory,
                 components = graph.components,
                 onSignIn = { lifecycleScope.launch { signInProcess.signIn(this@MainActivity) } },
                 onSignOut = { lifecycleScope.launch { signInProcess.signOut() } },

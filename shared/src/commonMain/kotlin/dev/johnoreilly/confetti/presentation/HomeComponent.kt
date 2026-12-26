@@ -3,9 +3,13 @@ package dev.johnoreilly.confetti.presentation
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.auth.User
+import dev.johnoreilly.confetti.di.AppUiScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.serialization.Serializable
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
@@ -99,7 +103,9 @@ class HomeViewModel(
     }
 
     @AssistedFactory
-    interface Factory {
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppUiScope::class)
+    interface Factory : ManualViewModelAssistedFactory {
         fun create(
             conference: String,
             user: User?,

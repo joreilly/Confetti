@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 /** The car app's dependency graph. */
 @DependencyGraph(
     AppScope::class,
+    additionalScopes = [AppUiScope::class],
     bindingContainers = [
         AndroidBindings::class, DirectNetworkBindings::class, NativeComponentsBindings::class,
         NoAssistantBindings::class,

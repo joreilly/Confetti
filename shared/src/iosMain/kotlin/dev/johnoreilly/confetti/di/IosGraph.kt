@@ -29,6 +29,7 @@ import platform.Foundation.NSUserDefaults
 /** The iOS app's dependency graph. */
 @DependencyGraph(
     AppScope::class,
+    additionalScopes = [AppUiScope::class],
     bindingContainers = [IosBindings::class, NativeComponentsBindings::class, NoAssistantBindings::class],
 )
 interface IosGraph : AppGraph {

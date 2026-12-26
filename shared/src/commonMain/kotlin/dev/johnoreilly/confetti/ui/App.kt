@@ -1,5 +1,18 @@
 package dev.johnoreilly.confetti.ui
 
+import dev.johnoreilly.confetti.presentation.AccountViewModel
+import dev.johnoreilly.confetti.presentation.BookmarksViewModel
+import dev.johnoreilly.confetti.presentation.ConferenceAgentViewModel
+import dev.johnoreilly.confetti.presentation.ConferencesViewModel
+import dev.johnoreilly.confetti.presentation.HomeViewModel
+import dev.johnoreilly.confetti.presentation.OnboardingViewModel
+import dev.johnoreilly.confetti.presentation.SearchViewModel
+import dev.johnoreilly.confetti.presentation.SessionDetailsViewModel
+import dev.johnoreilly.confetti.presentation.SessionsViewModel
+import dev.johnoreilly.confetti.presentation.SettingsViewModel
+import dev.johnoreilly.confetti.presentation.SpeakerDetailsViewModel
+import dev.johnoreilly.confetti.presentation.SpeakersViewModel
+import dev.johnoreilly.confetti.presentation.VenueViewModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -44,9 +57,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlin.coroutines.cancellation.CancellationException
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.agent_assistant
@@ -65,7 +81,6 @@ import dev.johnoreilly.confetti.presentation.ConferencesComponent
 import dev.johnoreilly.confetti.presentation.HomeComponent
 import dev.johnoreilly.confetti.presentation.HomeTab
 import dev.johnoreilly.confetti.presentation.SettingsComponent
-import dev.johnoreilly.confetti.di.ViewModels
 import dev.johnoreilly.confetti.ui.account.AccountUI
 import dev.johnoreilly.confetti.ui.bookmarks.BookmarksUI
 import dev.johnoreilly.confetti.ui.component.LoadingView
@@ -80,15 +95,26 @@ import dev.johnoreilly.confetti.utils.currentWindowSizeClass
 import dev.johnoreilly.confetti.utils.isCompact
 import org.jetbrains.compose.resources.stringResource
 
-/** The whole app. [onSignIn] and [onSignOut] show and undo the platform's own sign-in. */
+/**
+ * The whole app, its screens' ViewModels made by [viewModelFactory]. [onSignIn] and [onSignOut] show
+ * and undo the platform's own sign-in.
+ */
 @Composable
 context(components: ConferenceComponents)
 fun App(
     viewModel: AppViewModel,
-    viewModels: ViewModels,
+    viewModelFactory: MetroViewModelFactory,
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {},
 ) {
+    CompositionLocalProvider(LocalMetroViewModelFactory provides viewModelFactory) {
+        AppScreens(viewModel, onSignIn, onSignOut)
+    }
+}
+
+@Composable
+context(components: ConferenceComponents)
+private fun AppScreens(viewModel: AppViewModel, onSignIn: () -> Unit, onSignOut: () -> Unit) {
     val currentOnSignIn by rememberUpdatedState(onSignIn)
     val currentOnSignOut by rememberUpdatedState(onSignOut)
     LaunchedEffect(viewModel) {
@@ -101,7 +127,7 @@ fun App(
     }
 
     // The app's own, not the settings page's, so the page opens with the settings already read.
-    val settings = viewModel { viewModels.settings() }
+    val settings = metroViewModel<SettingsViewModel>()
     val navigation = viewModel.navigation
     AppNavDisplay(
         backStack = navigation.stack,
@@ -111,8 +137,8 @@ fun App(
             AppScreen.Loading -> LoadingView()
 
             AppScreen.Onboarding -> OnboardingUI(
-                viewModel {
-                    viewModels.onboarding.create(
+                assistedMetroViewModel<OnboardingViewModel, OnboardingViewModel.Factory> {
+                    create(
                         onSignInRequested = viewModel::signIn,
                         onFinished = viewModel::onOnboardingFinished,
                     )
@@ -120,8 +146,8 @@ fun App(
             )
 
             is AppScreen.Conferences -> {
-                val conferences = viewModel {
-                    viewModels.conferences.create(
+                val conferences = assistedMetroViewModel<ConferencesViewModel, ConferencesViewModel.Factory> {
+                    create(
                         onBack = if (screen.isSwitching) navigation::back else null,
                         onConferenceSelected = viewModel::onConferenceSelected,
                     )
@@ -133,7 +159,7 @@ fun App(
             is AppScreen.Conference -> {
                 // Remembered: while another conference replaces this one, it stays as it was.
                 val pages = remember { navigation.conference } ?: return@AppNavDisplay
-                ConferenceView(screen, pages, viewModel, viewModels, settings)
+                ConferenceView(screen, pages, viewModel, settings)
             }
         }
     }
@@ -167,7 +193,6 @@ private fun ConferenceView(
     screen: AppScreen.Conference,
     navigation: ConferenceNavigation,
     app: AppViewModel,
-    viewModels: ViewModels,
     settings: SettingsComponent,
 ) {
     val conference = screen.conference
@@ -193,11 +218,11 @@ private fun ConferenceView(
             val openDetail = navigation.openedFrom(page).takeIf { showsTwoPanes && !page.isDetail }
             CompositionLocalProvider(LocalOpenDetail provides openDetail) {
                 when (page) {
-                    is ConferencePage.Home -> HomeView(page, conference, navigation, app, viewModels, windowSizeClass)
+                    is ConferencePage.Home -> HomeView(page, conference, navigation, app, windowSizeClass)
 
                     is ConferencePage.Session -> SessionDetailsUI(
-                        viewModel {
-                            viewModels.sessionDetails.create(
+                        assistedMetroViewModel<SessionDetailsViewModel, SessionDetailsViewModel.Factory> {
+                            create(
                                 conference = conference,
                                 sessionId = page.id,
                                 user = app.user,
@@ -210,8 +235,8 @@ private fun ConferenceView(
                     )
 
                     is ConferencePage.Speaker -> SpeakerDetailsUI(
-                        viewModel {
-                            viewModels.speakerDetails.create(
+                        assistedMetroViewModel<SpeakerDetailsViewModel, SpeakerDetailsViewModel.Factory> {
+                            create(
                                 conference = conference,
                                 speakerId = page.id,
                                 user = app.user,
@@ -225,8 +250,8 @@ private fun ConferenceView(
                     ConferencePage.Settings -> SettingsUI(settings, navigation::back)
 
                     ConferencePage.Assistant -> ConferenceAgentView(
-                        component = viewModel {
-                            viewModels.conferenceAgent.create(
+                        component = assistedMetroViewModel<ConferenceAgentViewModel, ConferenceAgentViewModel.Factory> {
+                            create(
                                 conference = conference,
                                 user = app.user,
                                 onSessionSelected = openSession,
@@ -237,7 +262,7 @@ private fun ConferenceView(
                     )
 
                     ConferencePage.Venue -> VenueUI(
-                        component = viewModel { viewModels.venue.create(conference) },
+                        component = assistedMetroViewModel<VenueViewModel, VenueViewModel.Factory> { create(conference) },
                         windowSizeClass = windowSizeClass,
                         topBarNavigationIcon = {
                             IconButton(onClick = navigation::back) {
@@ -247,8 +272,8 @@ private fun ConferenceView(
                     )
 
                     ConferencePage.Search -> SearchUI(
-                        component = viewModel {
-                            viewModels.search.create(
+                        component = assistedMetroViewModel<SearchViewModel, SearchViewModel.Factory> {
+                            create(
                                 conference = conference,
                                 user = app.user,
                                 onSessionSelected = openSession,
@@ -273,12 +298,11 @@ private fun HomeView(
     conference: String,
     navigation: ConferenceNavigation,
     app: AppViewModel,
-    viewModels: ViewModels,
     /** Of the pane this is in, which is not the whole window while something is open beside it. */
     windowSizeClass: WindowSizeClass,
 ) {
-    val component = viewModel {
-        viewModels.home.create(
+    val component = assistedMetroViewModel<HomeViewModel, HomeViewModel.Factory> {
+        create(
             conference = conference,
             user = app.user,
             onShowAgent = { navigation.open(ConferencePage.Assistant, from = page) },
@@ -352,8 +376,8 @@ private fun HomeView(
                             when (tab) {
                                 HomeTab.Sessions ->
                                     SessionsUI(
-                                        component = viewModel {
-                                            viewModels.sessions.create(
+                                        component = assistedMetroViewModel<SessionsViewModel, SessionsViewModel.Factory> {
+                                            create(
                                                 conference = conference,
                                                 user = app.user,
                                                 onSessionSelected = openSession,
@@ -370,8 +394,8 @@ private fun HomeView(
 
                                 HomeTab.Speakers ->
                                     SpeakersUI(
-                                        component = viewModel {
-                                            viewModels.speakers.create(conference = conference, onSpeakerSelected = openSpeaker)
+                                        component = assistedMetroViewModel<SpeakersViewModel, SpeakersViewModel.Factory> {
+                                            create(conference = conference, onSpeakerSelected = openSpeaker)
                                         },
                                         windowSizeClass = windowSizeClass,
                                         topBarNavigationIcon = topBarNavigationIcon,
@@ -380,8 +404,8 @@ private fun HomeView(
 
                                 HomeTab.Bookmarks ->
                                     BookmarksUI(
-                                        component = viewModel {
-                                            viewModels.bookmarks.create(
+                                        component = assistedMetroViewModel<BookmarksViewModel, BookmarksViewModel.Factory> {
+                                            create(
                                                 conference = conference,
                                                 user = app.user,
                                                 onSessionSelected = openSession,
@@ -395,8 +419,8 @@ private fun HomeView(
 
                                 HomeTab.Account ->
                                     AccountUI(
-                                        component = viewModel {
-                                            viewModels.account.create(
+                                        component = assistedMetroViewModel<AccountViewModel, AccountViewModel.Factory> {
+                                            create(
                                                 conference = conference,
                                                 user = app.user,
                                                 onVenueSelected = { navigation.open(ConferencePage.Venue, from = page) },

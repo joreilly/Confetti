@@ -11,6 +11,7 @@ import dev.johnoreilly.confetti.di.AndroidGraph
 import dev.johnoreilly.confetti.sdui.NextSessionWidgetGraph
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import dev.johnoreilly.confetti.wear.components.WearComponents
+import dev.johnoreilly.confetti.wear.navigation.WearAppViewModel
 import dev.johnoreilly.confetti.wear.sdui.WearSduiBindings
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
@@ -19,12 +20,13 @@ import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
+import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import okhttp3.Call
 
 /** What the watch app takes from its dependency graph, which also serves its widgets and complications. */
 @OptIn(ExperimentalHorologistApi::class)
-interface WearGraph : AndroidGraph, NextSessionWidgetGraph, ConferenceWidgetGraph, ComplicationGraph {
-    val viewModels: WearViewModels
+interface WearGraph : AndroidGraph, NextSessionWidgetGraph, ConferenceWidgetGraph, ComplicationGraph, ViewModelGraph {
+    val appViewModel: WearAppViewModel.Factory
     val components: WearComponents
     val signInProcess: SignInProcess
     val analyticsLogger: AnalyticsLogger
@@ -39,7 +41,8 @@ interface WearGraph : AndroidGraph, NextSessionWidgetGraph, ConferenceWidgetGrap
 @DependencyGraph(
     AppScope::class,
     bindingContainers = [
-        AndroidBindings::class, WearBindings::class, WearNetworkBindings::class, WearSduiBindings::class,
+        AndroidBindings::class, WearBindings::class, WearViewModelBindings::class,
+        WearNetworkBindings::class, WearSduiBindings::class,
     ],
 )
 interface WearAppGraph : WearGraph {

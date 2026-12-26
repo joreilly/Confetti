@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // time, as the apps' do, so a design change reaches link previews without a backend deploy.
 plugins {
     kotlin("jvm")
+    alias(libs.plugins.testballoon)
 }
 
 kotlin {
@@ -25,6 +26,7 @@ dependencies {
     implementation(libs.livery.render)
 
     testImplementation(kotlin("test"))
+    testImplementation(libs.testballoon.core)
 }
 
 // The key the Livery templates workflow signs the catalogs with: the same one release builds trust.

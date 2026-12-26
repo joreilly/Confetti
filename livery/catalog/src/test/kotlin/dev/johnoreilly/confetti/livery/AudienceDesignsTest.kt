@@ -1,11 +1,11 @@
 package dev.johnoreilly.confetti.livery
 
+import de.infix.testBalloon.framework.core.testSuite
 import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.client.TemplateSelector
 import ee.schimke.livery.protocol.Manifest
 import ee.schimke.livery.protocol.PlayerCapabilities
 import java.io.File
-import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlinx.serialization.json.Json
@@ -14,19 +14,19 @@ import kotlinx.serialization.json.Json
  * Designs made for some conferences, in the base catalog: picked by the facts every slot sends
  * (ConferenceSeries.facts), ahead of the base design, and never for an app that sends none.
  */
-class AudienceDesignsTest {
-    private fun manifest(series: String): Manifest {
+val AudienceDesignsTest by testSuite {
+    fun manifest(series: String): Manifest {
         val dir = File(requireNotNull(System.getProperty("livery.channels")) { "run through Gradle" }, series)
         return Json { ignoreUnknownKeys = true }.decodeFromString(Manifest.serializer(), dir.resolve("manifest.json").readText())
     }
 
-    private val manifest: Manifest by lazy { manifest(ConferenceSeries.BASE) }
+    val manifest: Manifest by lazy { manifest(ConferenceSeries.BASE) }
 
     // As the app's player (LiveryStyling.InApp): it runs particle systems.
-    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
+    val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
 
     /** As the app asks: each [specific] tag set first, then the series' own (LiveryStyling's queries). */
-    private fun design(
+    fun design(
         contract: ConfettiContract,
         conference: String?,
         specific: Map<String, String> = emptyMap(),
@@ -40,34 +40,34 @@ class AudienceDesignsTest {
         }?.designId
     }
 
-    @Test fun aDevFestDrawsTheDevFestDesigns() {
+    test("aDevFestDrawsTheDevFestDesigns") {
         assertEquals("devfest-session", design(SessionContract, "devfestlyon2026"))
         assertEquals("devfest-header", design(ConferenceContract, "devfestnantes2025"))
         assertEquals("devfest-chat-item", design(ChatItemContract, "devfestnantes2025"))
     }
 
-    @Test fun androidMakersDrawsItsDesigns() {
+    test("androidMakersDrawsItsDesigns") {
         assertEquals("androidmakers-session", design(SessionContract, "androidmakers2026"))
         assertEquals("androidmakers-session-header", design(SessionHeaderContract, "androidmakers2026"))
         assertEquals("androidmakers-chat-item", design(ChatItemContract, "androidmakers2026"))
     }
 
-    @Test fun anyOtherConferenceDrawsTheBaseDesign() {
+    test("anyOtherConferenceDrawsTheBaseDesign") {
         assertEquals("confetti-session", design(SessionContract, "fosdem2025"))
         assertEquals("confetti-chat-item", design(ChatItemContract, "fosdem2025"))
     }
 
-    @Test fun anAppThatSendsNoFactsDrawsTheBaseDesign() {
+    test("anAppThatSendsNoFactsDrawsTheBaseDesign") {
         // Every installed app before the facts: the audience keeps the designs off it.
         assertEquals("confetti-session", design(SessionContract, null))
     }
 
-    @Test fun aFormFactorFactLeavesTheConferencesDesign() {
+    test("aFormFactorFactLeavesTheConferencesDesign") {
         assertEquals("devfest-session", design(SessionContract, "devfestlyon2026", form = ConferenceSeries.TABLET))
         assertEquals("confetti-session", design(SessionContract, "fosdem2025", form = ConferenceSeries.PHONE))
     }
 
-    @Test fun theConfettiTalksSprinkleConfetti() {
+    test("theConfettiTalksSprinkleConfetti") {
         val talk = mapOf("session" to ANDROIDMAKERS_2023_CONFETTI_TALK)
         assertEquals("androidmakers-session-confetti-talk", design(SessionContract, "androidmakers2023", talk))
         assertEquals("androidmakers-session", design(SessionContract, "androidmakers2023", mapOf("session" to "1")))
@@ -77,7 +77,7 @@ class AudienceDesignsTest {
         )
     }
 
-    @Test fun aPlayerWithParticlesGetsTheParticleBurstAndAnyOtherThePieceByPieceOne() {
+    test("aPlayerWithParticlesGetsTheParticleBurstAndAnyOtherThePieceByPieceOne") {
         fun template(caps: PlayerCapabilities) = assertNotNull(
             TemplateSelector.select(
                 manifest,
@@ -96,7 +96,7 @@ class AudienceDesignsTest {
         assertEquals(emptyList(), template(older).features)
     }
 
-    @Test fun johnOReillyHasHisOwnCardInEveryCatalog() {
+    test("johnOReillyHasHisOwnCardInEveryCatalog") {
         val john = mapOf(ConferenceSeries.SPEAKER_TAG to "0392772c-28d4-47f6-bd39-47d743fb4a81")
         assertEquals("confetti-speaker-creator", design(SpeakerContract, "androidmakers2025", john))
         assertEquals("kotlinconf-speaker-creator", design(SpeakerContract, "kotlinconf2026", john, series = "kotlinconf"))

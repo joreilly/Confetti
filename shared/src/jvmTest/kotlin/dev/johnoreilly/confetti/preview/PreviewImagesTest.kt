@@ -11,9 +11,9 @@ import androidx.compose.ui.unit.dp
 import coil3.BitmapImage
 import coil3.ColorImage
 import coil3.compose.AsyncImage
+import de.infix.testBalloon.framework.core.testSuite
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image as SkiaImage
-import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
@@ -23,9 +23,8 @@ import kotlin.test.assertTrue
  * The preview speakers' photos are compiled in and decoded synchronously, so a preview's first
  * frame already shows them: no resources, LFS checkout or network can make a render differ.
  */
-class PreviewImagesTest {
-    @Test
-    fun bothPreviewSpeakersHaveTheirPhoto() {
+val PreviewImagesTest by testSuite {
+    test("bothPreviewSpeakersHaveTheirPhoto") {
         for (url in listOf(JohnUrl, MartinUrl)) {
             val image = assertIs<BitmapImage>(previewImage(url), url)
             assertEquals(192, image.width)
@@ -33,19 +32,16 @@ class PreviewImagesTest {
         }
     }
 
-    @Test
-    fun anyOtherImageIsThePlaceholder() {
+    test("anyOtherImageIsThePlaceholder") {
         assertIs<ColorImage>(previewImage("https://example.com/someone.jpg"))
         assertIs<ColorImage>(previewImage(null))
     }
 
-    @Test
-    fun aPhotoIsDecodedOnce() {
+    test("aPhotoIsDecodedOnce") {
         assertSame(previewImage(JohnUrl), previewImage(JohnUrl))
     }
 
-    @Test
-    fun thePreviewsFirstFrameDrawsThePhoto() {
+    test("thePreviewsFirstFrameDrawsThePhoto") {
         val scene = ImageComposeScene(width = 100, height = 100, density = Density(1f)) {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 PreviewImages {

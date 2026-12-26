@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti.presentation
 
+import de.infix.testBalloon.framework.core.testSuite
 import kotlinx.serialization.json.Json
-import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
@@ -9,14 +9,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class AppNavigationTest {
-    private val kotlinConf = AppScreen.Conference(uid = null, conference = "kotlinconf", conferenceThemeColor = null)
-    private val droidcon = kotlinConf.copy(conference = "droidcon")
-    private val session = ConferencePage.Session("1")
-    private val speaker = ConferencePage.Speaker("2")
+val AppNavigationTest by testSuite {
+    val kotlinConf = AppScreen.Conference(uid = null, conference = "kotlinconf", conferenceThemeColor = null)
+    val droidcon = kotlinConf.copy(conference = "droidcon")
+    val session = ConferencePage.Session("1")
+    val speaker = ConferencePage.Speaker("2")
 
-    @Test
-    fun startsLoadingWithNoAddress() {
+    test("startsLoadingWithNoAddress") {
         val navigation = AppNavigation()
         assertEquals(AppScreen.Loading, navigation.current)
         assertNull(navigation.route)
@@ -24,8 +23,7 @@ class AppNavigationTest {
         assertEquals(AppScreen.Loading, navigation.current)
     }
 
-    @Test
-    fun switchingConferenceCanBeCancelled() {
+    test("switchingConferenceCanBeCancelled") {
         val navigation = AppNavigation()
         navigation.showConferences()
         assertEquals(listOf<AppScreen>(AppScreen.Conferences()), navigation.stack)
@@ -40,8 +38,7 @@ class AppNavigationTest {
         assertEquals(AppRoute.Conference("kotlinconf", session), navigation.route)
     }
 
-    @Test
-    fun choosingAnotherConferenceStartsAtItsHome() {
+    test("choosingAnotherConferenceStartsAtItsHome") {
         val navigation = AppNavigation()
         navigation.showConference(kotlinConf)
         navigation.conference!!.open(session)
@@ -57,8 +54,7 @@ class AppNavigationTest {
         assertEquals(listOf<AppScreen>(droidcon), navigation.stack)
     }
 
-    @Test
-    fun anAddressOpensItsPageOverTheHomePage() {
+    test("anAddressOpensItsPageOverTheHomePage") {
         val navigation = AppNavigation()
         assertFalse(navigation.returnToConference("kotlinconf", session))
 
@@ -73,8 +69,7 @@ class AppNavigationTest {
         assertEquals(AppRoute.Conference("kotlinconf", ConferencePage.Home(HomeTab.Speakers)), navigation.route)
     }
 
-    @Test
-    fun aPageOpenedAgainMovesToTheFront() {
+    test("aPageOpenedAgainMovesToTheFront") {
         val pages = ConferenceNavigation(session)
         pages.open(speaker)
         pages.open(session)
@@ -83,8 +78,7 @@ class AppNavigationTest {
         assertEquals(listOf<ConferencePage>(ConferencePage.Home()), pages.pages)
     }
 
-    @Test
-    fun anotherChoiceFromAListReplacesWhatWasOpenBesideIt() {
+    test("anotherChoiceFromAListReplacesWhatWasOpenBesideIt") {
         val home = ConferencePage.Home()
         val pages = ConferenceNavigation(home)
         assertNull(pages.openedFrom(home))
@@ -104,8 +98,7 @@ class AppNavigationTest {
         assertEquals(listOf(home, ConferencePage.Search, speaker), pages.pages)
     }
 
-    @Test
-    fun backReturnsThroughTheTabsVisited() {
+    test("backReturnsThroughTheTabsVisited") {
         val pages = ConferenceNavigation(ConferencePage.Home())
         pages.showTab(HomeTab.Speakers)
         pages.showTab(HomeTab.Bookmarks)
@@ -117,8 +110,7 @@ class AppNavigationTest {
         assertEquals(listOf(HomeTab.Sessions), pages.tabs)
     }
 
-    @Test
-    fun signingInKeepsTheTabButNotThePages() {
+    test("signingInKeepsTheTabButNotThePages") {
         val navigation = AppNavigation()
         navigation.showConference(kotlinConf, session)
         navigation.conference!!.showTab(HomeTab.Account)
@@ -132,8 +124,7 @@ class AppNavigationTest {
         assertEquals(AppRoute.Conference("kotlinconf", ConferencePage.Home(HomeTab.Account)), navigation.route)
     }
 
-    @Test
-    fun isRestoredAsItWasSaved() {
+    test("isRestoredAsItWasSaved") {
         val navigation = AppNavigation()
         navigation.showConference(kotlinConf, session)
         navigation.conference!!.showTab(HomeTab.Bookmarks)

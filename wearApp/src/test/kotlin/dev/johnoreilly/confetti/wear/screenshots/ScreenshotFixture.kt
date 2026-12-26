@@ -2,6 +2,14 @@
 
 package dev.johnoreilly.confetti.wear.screenshots
 
+import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import de.infix.testBalloon.framework.core.Test
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.TestFixture
+import de.infix.testBalloon.framework.core.disable
+import de.infix.testBalloon.framework.shared.TestElementName
+import de.infix.testBalloon.framework.shared.TestRegistering
+import de.infix.testBalloon.integration.robolectric.robolectric
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import android.app.Application
@@ -41,74 +49,72 @@ import dev.johnoreilly.confetti.wear.ui.toColor
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
-import org.junit.Assume
-import org.junit.After
-import org.junit.Before
-import org.junit.Rule
-import org.junit.rules.TestName
-import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RobolectricTestRunner
+import org.junit.rules.ExternalResource
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
-@Config(
-    application = WearTestApp::class,
-    sdk = [34],
-    qualifiers = RobolectricDeviceQualifiers.WearOSLargeRound
+/**
+ * The curated triad the hero screens are drawn on. Covers a small round watch, a large round watch,
+ * and a large-font configuration without running every layout through every known device.
+ *
+ * Data-variant tests (loading / error / empty) are drawn on [WearDevice.GenericLargeRound] alone.
+ */
+val wearDevices = listOf(
+    WearDevice.GenericSmallRound,
+    WearDevice.GenericLargeRound,
+    WearDevice.GooglePixelWatchLargeFont,
 )
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-abstract class BaseScreenshotTest {
-    @get:Rule
-    val composeRule = createComposeRule()
 
-    @get:Rule
-    val testName = TestName()
+/** How Robolectric runs the screenshot tests. [WearDevice] is what their suites are given. */
+fun wearScreenshots() = TestConfig.robolectric {
+    application = WearTestApp::class
+    sdk = 34
+    qualifiers = RobolectricDeviceQualifiers.WearOSLargeRound
+    portableClasses += WearDevice::class
+}
 
-    var tolerance: Float = 0.01f
+/** The accessibility tests are off. TODO reenable in follow up PR */
+val a11yTest = TestConfig.disable()
 
-    open var fakeImageLoader: FakeImageLoaderEngine = FakeImageLoaderEngine.Builder()
+/** A test whose screenshots are named after it. */
+@TestRegistering
+fun TestFixture.Scope<suspend ScreenshotFixture.(Test.ExecutionScope) -> Unit>.screenshotTest(
+    @TestElementName name: String,
+    testConfig: TestConfig = TestConfig,
+    action: suspend ScreenshotFixture.() -> Unit,
+) = test(name, testConfig = testConfig) {
+    testName = name
+    action()
+}
+
+/** What each screenshot test draws with. Its pictures are kept in `snapshot/[suiteName]`. */
+class ScreenshotFixture(
+    private val suiteName: String,
+    private val device: WearDevice? = null,
+    var tolerance: Float = 0.01f,
+) : JUnit4RulesContext() {
+    val composeRule = rule(createComposeRule())
+
+    lateinit var testName: String
+
+    private val fakeImageLoader: FakeImageLoaderEngine = FakeImageLoaderEngine.Builder()
         .intercept({ it is String && it.startsWith(JohnUrl) }, loadTestBitmap("john.jpg".toPath()).asImage())
         .intercept({ it is String && it.startsWith(MartinUrl) }, loadTestBitmap("martin.jpg".toPath()).asImage())
         .build()
 
-    open val device: WearDevice? = null
-
-    /**
-     * Screenshot filename. Parameterized runs already contain `[Device]`
-     * inside `testName.methodName`; non-parameterized subclasses don't,
-     * so we append it explicitly to keep the on-disk naming consistent
-     * across tiers.
-     */
-    open fun imageName(suffix: String): String {
-        val methodName = testName.methodName
-        val deviceSuffix = if (device != null && !methodName.contains('[')) {
-            "[${device!!.name}]"
-        } else {
-            ""
+    /** Inside [composeRule], so an activity is there when the device changes. */
+    private val deviceAndImages = rule(object : ExternalResource() {
+        override fun before() {
+            device?.let {
+                RuntimeEnvironment.setQualifiers("+w${it.dp}dp-h${it.dp}dp")
+                RuntimeEnvironment.setFontScale(it.fontScale)
+            }
+            SingletonImageLoader.setUnsafe(
+                ImageLoader.Builder(applicationContext).components { add(fakeImageLoader) }.build()
+            )
         }
-        return "$methodName$deviceSuffix$suffix.png"
-    }
 
-    @Before
-    fun initDevice() {
-        device?.let {
-            RuntimeEnvironment.setQualifiers("+w${it.dp}dp-h${it.dp}dp")
-            RuntimeEnvironment.setFontScale(it.fontScale)
-        }
-    }
-
-    @Before
-    fun initImageLoader() {
-        SingletonImageLoader.setUnsafe(
-            ImageLoader.Builder(applicationContext).components { add(fakeImageLoader) }.build()
-        )
-    }
-
-    @After
-    fun resetImageLoader() = SingletonImageLoader.reset()
+        override fun after() = SingletonImageLoader.reset()
+    })
 
     private val applicationContext: Context
         get() = ApplicationProvider.getApplicationContext<Application>()
@@ -123,14 +129,9 @@ abstract class BaseScreenshotTest {
         BitmapDrawable(resources, bitmap)
     }
 
-    fun enableA11yTest() {
-        // TODO reenable in follow up PR
-        Assume.assumeTrue(false)
-    }
-
     fun takeScreenshot(suffix: String = "") {
         composeRule.onRoot().captureRoboImage(
-            filePath = "snapshot/${this.javaClass.simpleName}/${imageName(suffix)}",
+            filePath = "snapshot/$suiteName/$testName${device?.let { "[${it.name}]" }.orEmpty()}$suffix.png",
             roborazziOptions = RoborazziOptions(
                 recordOptions = RoborazziOptions.RecordOptions(
                     applyDeviceCrop = true
@@ -142,25 +143,7 @@ abstract class BaseScreenshotTest {
         )
     }
 
-    companion object {
-        /**
-         * Curated triad used by parameterized hero tests. Covers a small
-         * round watch, a large round watch, and a large-font configuration
-         * without running every layout through every known device.
-         *
-         * Data-variant tests (loading / error / empty) pin to a single
-         * device via subclasses that do not use [ParameterizedRobolectricTestRunner].
-         */
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun params() = listOf(
-            WearDevice.GenericSmallRound,
-            WearDevice.GenericLargeRound,
-            WearDevice.GooglePixelWatchLargeFont,
-        )
-    }
-
-    open fun SemanticsNodeInteraction.scrollToBottom() {
+    fun SemanticsNodeInteraction.scrollToBottom() {
         performTouchInput {
             repeat(10) {
                 swipeUp(durationMillis = 10)
@@ -168,7 +151,7 @@ abstract class BaseScreenshotTest {
         }
     }
 
-    open fun scrollToBottom() {
+    fun scrollToBottom() {
         composeRule.onNode(hasScrollAction()).scrollToBottom()
         composeRule.waitForIdle()
     }

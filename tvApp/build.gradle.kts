@@ -4,6 +4,7 @@ plugins {
     id("com.google.gms.google-services")
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.metro)
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -87,5 +88,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(kotlin("test"))
 }

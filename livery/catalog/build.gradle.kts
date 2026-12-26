@@ -19,6 +19,7 @@ plugins {
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.livery.catalog)
+    alias(libs.plugins.testballoon)
 }
 
 kotlin {
@@ -51,6 +52,7 @@ dependencies {
     implementation(libs.kotlinx.serialization)
 
     testImplementation(kotlin("test"))
+    testImplementation(libs.testballoon.core)
     testImplementation(platform(libs.livery.bom))
     testImplementation(libs.livery.client)
 }

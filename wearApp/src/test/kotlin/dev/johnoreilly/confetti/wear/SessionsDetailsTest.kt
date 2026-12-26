@@ -5,15 +5,18 @@ package dev.johnoreilly.confetti.wear
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnState
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.presentation.SessionDetailsUiState
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.conference
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.sessionDetails
-import dev.johnoreilly.confetti.wear.screenshots.BaseScreenshotTest
+import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
 import dev.johnoreilly.confetti.wear.screenshots.WearDevice
+import dev.johnoreilly.confetti.wear.screenshots.a11yTest
+import dev.johnoreilly.confetti.wear.screenshots.screenshotTest
+import dev.johnoreilly.confetti.wear.screenshots.wearScreenshots
 import dev.johnoreilly.confetti.wear.sessiondetails.SessionDetailView
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /**
  * Session details is a scrolling detail view — the layout behaviour is
@@ -21,54 +24,49 @@ import org.robolectric.RobolectricTestRunner
  * upstream ([SessionsScreenTest]) exercise font-scale and small-round
  * variants for us.
  */
-@RunWith(RobolectricTestRunner::class)
-class SessionsDetailsTest : BaseScreenshotTest() {
-    init {
-        tolerance = 0.02f
-    }
-
-    override val device: WearDevice = WearDevice.GenericLargeRound
-
-    val uiState = SessionDetailsUiState.Success(
-        conference, sessionDetails
-    )
-
-    @Test
-    fun sessionDetailsScreen() {
-        val columnState = TransformingLazyColumnState()
-
-        composeRule.setContent {
-            TestScaffold {
-                SessionDetailView(
-                    columnState = columnState,
-                    uiState = uiState,
-                    navigateToSpeaker = {},
-                )
-            }
-        }
-        composeRule.onNodeWithText("Thursday 14:00").assertIsDisplayed()
-        takeScreenshot()
-
-        columnState.requestScrollToItem(20, 0)
-        takeScreenshot("_end")
-    }
-
-    @Test
-    fun sessionDetailsScreenA11y() {
-        enableA11yTest()
-
-        composeRule.setContent {
-            TestScaffold {
-                SessionDetailView(
-                    uiState = uiState,
-                    navigateToSpeaker = {},
-                )
-            }
-        }
-        composeRule.onNodeWithText("Thursday 14:00").assertIsDisplayed()
-        takeScreenshot()
-
-        scrollToBottom()
-        takeScreenshot("_end")
-    }
+val SessionsDetailsTest by testSuite {
+    robolectricTestSuite<SessionsDetailsTestContent>("GenericLargeRound", testConfig = wearScreenshots())
 }
+
+private val uiState = SessionDetailsUiState.Success(
+    conference, sessionDetails
+)
+
+internal class SessionsDetailsTestContent : RobolectricTestSuiteContent({
+    testFixture { ScreenshotFixture("SessionsDetailsTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
+        screenshotTest("sessionDetailsScreen") {
+            val columnState = TransformingLazyColumnState()
+
+            composeRule.setContent {
+                TestScaffold {
+                    SessionDetailView(
+                        columnState = columnState,
+                        uiState = uiState,
+                        navigateToSpeaker = {},
+                    )
+                }
+            }
+            composeRule.onNodeWithText("Thursday 14:00").assertIsDisplayed()
+            takeScreenshot()
+
+            columnState.requestScrollToItem(20, 0)
+            takeScreenshot("_end")
+        }
+
+        screenshotTest("sessionDetailsScreenA11y", testConfig = a11yTest) {
+            composeRule.setContent {
+                TestScaffold {
+                    SessionDetailView(
+                        uiState = uiState,
+                        navigateToSpeaker = {},
+                    )
+                }
+            }
+            composeRule.onNodeWithText("Thursday 14:00").assertIsDisplayed()
+            takeScreenshot()
+
+            scrollToBottom()
+            takeScreenshot("_end")
+        }
+    }
+})

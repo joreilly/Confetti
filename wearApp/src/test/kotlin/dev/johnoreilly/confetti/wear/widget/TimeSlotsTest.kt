@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.widget
 
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.wear.complication.Previews
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -8,19 +9,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Test
 
 /** The agenda's slots as the Now/Next widget steps through them, and the countdown's phases. */
-class TimeSlotsTest {
-    private val slots = TimeSlots.of(Previews.sessions)
-    private fun at(time: String) = LocalDateTime.parse("2026-05-21T$time")
+val TimeSlotsTest by testSuite {
+    val slots = TimeSlots.of(Previews.sessions)
+    fun at(time: String) = LocalDateTime.parse("2026-05-21T$time")
 
-    @Test fun groupsSessionsByStart() {
+    test("groupsSessionsByStart") {
         assertEquals(listOf(at("09:00"), at("10:15"), at("11:15")), slots.slots.map { it.start })
         assertEquals(3, slots.slots[1].sessions.size)
     }
 
-    @Test fun currentIsTheRunningSlotElseTheNextElseTheLast() {
+    test("currentIsTheRunningSlotElseTheNextElseTheLast") {
         assertEquals(0, slots.currentIndex(at("08:00")))  // nothing yet: the first
         assertEquals(0, slots.currentIndex(at("09:30")))  // the keynote is on
         assertEquals(1, slots.currentIndex(at("10:05")))  // the break: what's next
@@ -28,7 +28,7 @@ class TimeSlotsTest {
         assertEquals(2, slots.currentIndex(at("18:00")))  // all over: the last
     }
 
-    @Test fun stepsAreClampedToTheAgenda() {
+    test("stepsAreClampedToTheAgenda") {
         val now = at("10:20")
         assertEquals(SlotLabel.Now, slots.at(now, 0)!!.label)
         assertEquals(SlotLabel.Earlier, slots.at(now, -1)!!.label)
@@ -40,12 +40,12 @@ class TimeSlotsTest {
         assertFalse(last.hasNext)
     }
 
-    @Test fun laterSlotsAreLabelledLater() {
+    test("laterSlotsAreLabelledLater") {
         assertEquals(SlotLabel.Next, slots.at(at("08:00"), 0)!!.label)
         assertEquals(SlotLabel.Later, slots.at(at("08:00"), 1)!!.label)
     }
 
-    @Test fun anAllDaySessionDoesNotHoldItsSlotOpen() {
+    test("anAllDaySessionDoesNotHoldItsSlotOpen") {
         val allDay = Previews.sessions.first().copy(
             id = "x", startsAt = at("09:00"), endsAt = at("18:00"),
         )
@@ -53,17 +53,17 @@ class TimeSlotsTest {
         assertEquals(at("10:00"), withAllDay.slots.first().end)
     }
 
-    @Test fun emptyAgendaHasNoSlot() {
+    test("emptyAgendaHasNoSlot") {
         assertNull(TimeSlots(emptyList()).at(at("10:00"), 0))
     }
 
-    @Test fun nextBoundaryIsTheNearestStartOrEnd() {
+    test("nextBoundaryIsTheNearestStartOrEnd") {
         assertEquals(at("11:00"), WidgetRefreshWorker.nextBoundary(slots, at("10:20")))
         assertEquals(at("10:15"), WidgetRefreshWorker.nextBoundary(slots, at("10:00")))
         assertNull(WidgetRefreshWorker.nextBoundary(slots, at("13:00")))
     }
 
-    @Test fun theCountdownStartIsAMinuteOfTheWatchsDay() {
+    test("theCountdownStartIsAMinuteOfTheWatchsDay") {
         // 10:20 in Berlin: the 11:15 slot is 675 on a Berlin watch, 615 on a London one.
         val snapshot = Previews.snapshot
         val next = LocalDateTime.parse("2026-05-21T11:15")
@@ -74,7 +74,7 @@ class TimeSlotsTest {
         assertNull(snapshot.deviceMinuteOfDay(LocalDateTime.parse("2026-05-21T23:30"), TimeZone.of("Asia/Tokyo")))
     }
 
-    @Test fun phases() {
+    test("phases") {
         val days = listOf(LocalDate.parse("2026-05-21"), LocalDate.parse("2026-05-22"))
         assertEquals(ConferencePhase.Before(12), ConferencePhase.of(days, LocalDate.parse("2026-05-09")))
         assertEquals(ConferencePhase.During(1, 2), ConferencePhase.of(days, LocalDate.parse("2026-05-21")))
@@ -83,7 +83,7 @@ class TimeSlotsTest {
         assertNull(ConferencePhase.of(emptyList(), LocalDate.parse("2026-05-23")))
     }
 
-    @Test fun countdownText() {
+    test("countdownText") {
         assertEquals("KotlinConf" to "in 12 days", countdownText("KotlinConf", ConferencePhase.Before(12)))
         assertEquals("KotlinConf" to "Tomorrow", countdownText("KotlinConf", ConferencePhase.Before(1)))
         assertEquals("KotlinConf" to "Day 2 of 3", countdownText("KotlinConf", ConferencePhase.During(2, 3)))

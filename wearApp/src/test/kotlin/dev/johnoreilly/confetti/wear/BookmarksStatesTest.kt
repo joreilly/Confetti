@@ -2,15 +2,17 @@
 
 package dev.johnoreilly.confetti.wear
 
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.utils.QueryResult
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksScreen
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksUiState
-import dev.johnoreilly.confetti.wear.screenshots.BaseScreenshotTest
+import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
 import dev.johnoreilly.confetti.wear.screenshots.WearDevice
+import dev.johnoreilly.confetti.wear.screenshots.screenshotTest
+import dev.johnoreilly.confetti.wear.screenshots.wearScreenshots
 import kotlinx.datetime.toKotlinLocalDateTime
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import java.time.LocalDateTime
 
 /**
@@ -19,57 +21,53 @@ import java.time.LocalDateTime
  * content presence, not layout scaling, so running them across the device
  * triad used by [BookmarksTest] would only duplicate pixels.
  */
-@RunWith(RobolectricTestRunner::class)
-class BookmarksStatesTest : BaseScreenshotTest() {
-    init {
-        tolerance = 0.02f
-    }
-
-    override val device: WearDevice = WearDevice.GenericLargeRound
-
-    @Test
-    fun bookmarksLoading() {
-        composeRule.setContent {
-            TestScaffold {
-                BookmarksScreen(
-                    uiState = QueryResult.Loading,
-                    sessionSelected = {},
-                    addBookmark = {},
-                    removeBookmark = {})
-            }
-        }
-        takeScreenshot()
-    }
-
-    @Test
-    fun bookmarksError() {
-        composeRule.setContent {
-            TestScaffold {
-                BookmarksScreen(
-                    uiState = QueryResult.Error(Exception("Some Error")),
-                    sessionSelected = {},
-                    addBookmark = {},
-                    removeBookmark = {})
-            }
-        }
-        takeScreenshot()
-    }
-
-    @Test
-    fun bookmarksEmpty() {
-        composeRule.setContent {
-            TestScaffold {
-                BookmarksScreen(
-                    uiState = QueryResult.Success(
-                        BookmarksUiState(
-                            conference = "wearconf",
-                            upcoming = emptyList(),
-                            past = emptyList(),
-                            now = LocalDateTime.of(2022, 1, 1, 1, 1).toKotlinLocalDateTime()
-                        )
-                    ), sessionSelected = {}, addBookmark = {}, removeBookmark = {})
-            }
-        }
-        takeScreenshot()
-    }
+val BookmarksStatesTest by testSuite {
+    robolectricTestSuite<BookmarksStatesTestContent>("GenericLargeRound", testConfig = wearScreenshots())
 }
+
+internal class BookmarksStatesTestContent : RobolectricTestSuiteContent({
+    testFixture { ScreenshotFixture("BookmarksStatesTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
+        screenshotTest("bookmarksLoading") {
+            composeRule.setContent {
+                TestScaffold {
+                    BookmarksScreen(
+                        uiState = QueryResult.Loading,
+                        sessionSelected = {},
+                        addBookmark = {},
+                        removeBookmark = {})
+                }
+            }
+            takeScreenshot()
+        }
+
+        screenshotTest("bookmarksError") {
+            composeRule.setContent {
+                TestScaffold {
+                    BookmarksScreen(
+                        uiState = QueryResult.Error(Exception("Some Error")),
+                        sessionSelected = {},
+                        addBookmark = {},
+                        removeBookmark = {})
+                }
+            }
+            takeScreenshot()
+        }
+
+        screenshotTest("bookmarksEmpty") {
+            composeRule.setContent {
+                TestScaffold {
+                    BookmarksScreen(
+                        uiState = QueryResult.Success(
+                            BookmarksUiState(
+                                conference = "wearconf",
+                                upcoming = emptyList(),
+                                past = emptyList(),
+                                now = LocalDateTime.of(2022, 1, 1, 1, 1).toKotlinLocalDateTime()
+                            )
+                        ), sessionSelected = {}, addBookmark = {}, removeBookmark = {})
+                }
+            }
+            takeScreenshot()
+        }
+    }
+})

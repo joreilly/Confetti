@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.wear.auth
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testScope
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.SignInResult
 import dev.johnoreilly.confetti.auth.SignInSuccess
@@ -12,41 +15,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Test
 
-class WearAuthenticationTest {
-
-    private class FakeUser(override val uid: String) : User {
-        override val name: String = "User $uid"
-        override val email: String? = "$uid@example.com"
-        override val photoUrl: String? = null
-        override suspend fun token(forceRefresh: Boolean): String? = uid
-    }
-
-    private class FakeAuthentication(initialUser: User? = null) : Authentication {
-        private val _currentUser = MutableStateFlow(initialUser)
-        override val currentUser: StateFlow<User?> = _currentUser
-
-        val signInTokens = mutableListOf<String>()
-        var signOutCount = 0
-
-        override suspend fun signIn(idToken: String): SignInResult {
-            signInTokens += idToken
-            _currentUser.value = FakeUser(uid = idToken)
-            return SignInSuccess
-        }
-
-        override fun signOut() {
-            signOutCount++
-            _currentUser.value = null
-        }
-    }
-
-    @Test
-    fun signsInOnColdStartWhenPhoneTokenPresent() = runBlocking {
+val WearAuthenticationTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+    test("signsInOnColdStartWhenPhoneTokenPresent") {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
             val defaultAuth = FakeAuthentication()
@@ -64,8 +37,7 @@ class WearAuthenticationTest {
         }
     }
 
-    @Test
-    fun signsInAndSignsOutLiveWhenPhoneTokenChanges() = runBlocking {
+    test("signsInAndSignsOutLiveWhenPhoneTokenChanges") {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
             val defaultAuth = FakeAuthentication()
@@ -90,8 +62,7 @@ class WearAuthenticationTest {
         }
     }
 
-    @Test
-    fun keepsDirectWatchSignInWhenPhoneRemainsSignedOut() = runBlocking {
+    test("keepsDirectWatchSignInWhenPhoneRemainsSignedOut") {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
             val defaultAuth = FakeAuthentication()
@@ -107,5 +78,31 @@ class WearAuthenticationTest {
         } finally {
             scope.cancel()
         }
+    }
+}
+
+private class FakeUser(override val uid: String) : User {
+    override val name: String = "User $uid"
+    override val email: String? = "$uid@example.com"
+    override val photoUrl: String? = null
+    override suspend fun token(forceRefresh: Boolean): String? = uid
+}
+
+private class FakeAuthentication(initialUser: User? = null) : Authentication {
+    private val _currentUser = MutableStateFlow(initialUser)
+    override val currentUser: StateFlow<User?> = _currentUser
+
+    val signInTokens = mutableListOf<String>()
+    var signOutCount = 0
+
+    override suspend fun signIn(idToken: String): SignInResult {
+        signInTokens += idToken
+        _currentUser.value = FakeUser(uid = idToken)
+        return SignInSuccess
+    }
+
+    override fun signOut() {
+        signOutCount++
+        _currentUser.value = null
     }
 }

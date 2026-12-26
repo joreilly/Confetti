@@ -13,6 +13,7 @@ plugins {
     id("kotlinx-serialization")
     alias(libs.plugins.kmmbridge)
     alias(libs.plugins.buildkonfig)
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -110,6 +111,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(kotlin("test"))
+                implementation(libs.testballoon.core)
                 implementation(libs.kotlinx.coroutines.test)
             }
         }

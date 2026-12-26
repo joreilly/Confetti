@@ -1,14 +1,12 @@
 package dev.johnoreilly.confetti.presentation
 
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
 import dev.johnoreilly.confetti.presentation.ConferenceAgentComponent.Message
-import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class ConferenceAgentMessagesTest {
-
-    @Test
-    fun streamedAnswerGrowsInPlaceAfterToolCalls() {
+val ConferenceAgentMessagesTest by testSuite {
+    test("streamedAnswerGrowsInPlaceAfterToolCalls") {
         val messages = listOf(Message.System("Hi"), Message.User("AI talks?"))
             .withEvent(Event.ToolCall("searchSessions(query=AI)"))
             .withEvent(Event.Answer("There are"))
@@ -25,8 +23,7 @@ class ConferenceAgentMessagesTest {
         )
     }
 
-    @Test
-    fun answerToANewQuestionIsANewMessage() {
+    test("answerToANewQuestionIsANewMessage") {
         val messages = listOf(Message.User("First?"), Message.Agent("One."), Message.User("Second?"))
             .withEvent(Event.Answer("Two."))
 
@@ -36,8 +33,7 @@ class ConferenceAgentMessagesTest {
         )
     }
 
-    @Test
-    fun cardsReplaceOnlyTheLatestAnswer() {
+    test("cardsReplaceOnlyTheLatestAnswer") {
         val earlier = listOf(Message.User("First?"), Message.Agent("One."), Message.User("Second?"))
         val call = Message.ToolCall("searchSessions(query=AI)")
 

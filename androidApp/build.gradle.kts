@@ -17,6 +17,7 @@ plugins {
     // catalog.mobile.spec.json + the design-artifacts workflow). Mirrors :wearApp.
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -84,11 +85,6 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // One JVM per test class: SessionNotificationTest (SDK 30) and the native-graphics
-            // screenshot tests (SDK 35) both make Robolectric load its native runtime, and in a shared
-            // JVM the second load fails with FileSystemAlreadyExistsException (maybeCopyFonts) — the
-            // "flaky" SpeakerDetailsScTest, which failed whenever Gradle ran it after the other.
-            all { it.forkEvery = 1 }
         }
     }
 
@@ -241,6 +237,8 @@ dependencies {
     // NextSessionProviderTest calls confettiLiveryStyling, whose signature includes CardFailurePolicy.
     testCompileOnly(libs.livery.compose)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)

@@ -14,6 +14,7 @@ plugins {
     alias(libs.plugins.screenshot)
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -232,6 +233,8 @@ dependencies {
     testImplementation(libs.compose.ui.tooling.preview)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.complications.rendering)

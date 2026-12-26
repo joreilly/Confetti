@@ -46,3 +46,6 @@ jobs:
       timeout-minutes: 45
       # This repository belongs to a personal account, whose collaborators can't hold maintain.
       publishers: write
+      # A fork's code runs only in the build job, which gets no secrets, and only once someone with
+      # write access asks. Fork pull requests get no checkbox: comment `/sim publish` on them.
+      allow-forks: true

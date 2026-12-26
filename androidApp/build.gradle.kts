@@ -250,6 +250,8 @@ dependencies {
     testImplementation(libs.ktor.client.okhttp)
     debugImplementation(libs.compose.ui.manifest)
 
+    // TestBalloon's compiler plugin also runs on the screenshot tests and needs its classes there.
+    screenshotTestImplementation(libs.testballoon.core)
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 }
 

@@ -243,6 +243,8 @@ dependencies {
     testImplementation(libs.coil3.test)
     implementation(kotlin("test"))
 
+    // TestBalloon's compiler plugin also runs on the screenshot tests and needs its classes there.
+    screenshotTestImplementation(libs.testballoon.core)
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 
     // Livery (server-driven conference designs and widgets), in every variant. Whether it draws is

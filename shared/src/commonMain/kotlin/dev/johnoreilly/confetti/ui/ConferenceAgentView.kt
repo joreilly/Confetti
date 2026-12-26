@@ -42,20 +42,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.Assistant
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextField
@@ -66,6 +58,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.animation.core.*
+import dev.johnoreilly.confetti.agent.AgentUi
+import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.ui.component.FullScreenPhotoDialog
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeInput
@@ -91,7 +85,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.rememberMarkdownState
 import confetti.shared.generated.resources.Res
@@ -111,11 +105,10 @@ import confetti.shared.generated.resources.agent_suggestion_speaker
 import confetti.shared.generated.resources.agent_suggestion_topic
 import confetti.shared.generated.resources.agent_suggestions
 import confetti.shared.generated.resources.agent_tool_calls
-import dev.johnoreilly.confetti.agent.AgentUi
-import dev.johnoreilly.confetti.agent.AssistantUi
-import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
+import dev.johnoreilly.confetti.presentation.ConferenceAgentComponent
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.toChatItem
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -128,7 +121,7 @@ fun ConferenceAgentView(
     onCloseClick: () -> Unit,
     bottomContentPadding: Dp = 0.dp
 ) {
-    val state by component.uiState.subscribeAsState()
+    val state by component.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val renderMessages = remember(state.messages) { groupMessages(state.messages) }
     var showPhotoDialogUrl by remember { mutableStateOf<String?>(null) }
@@ -175,7 +168,7 @@ fun ConferenceAgentView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onCloseClick) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
             }
             Text(
                 text = "Assistant",
@@ -185,7 +178,7 @@ fun ConferenceAgentView(
             )
             IconButton(onClick = { component.restartChat() }, enabled = !state.isLoading) {
                 Icon(
-                    imageVector = Icons.Filled.Delete,
+                    imageVector = MaterialSymbols.Delete,
                     contentDescription = stringResource(Res.string.agent_restart),
                 )
             }
@@ -337,7 +330,7 @@ fun ConferenceAgentView(
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Send,
+                            imageVector = MaterialSymbols.Send,
                             contentDescription = stringResource(Res.string.agent_send),
                             modifier = Modifier.size(20.dp)
                         )
@@ -390,8 +383,8 @@ private fun ModelDownload(download: ConferenceAgentComponent.ModelDownload, onDo
         when {
             progress == null -> Button(onClick = onDownload) { Text(stringResource(Res.string.agent_download)) }
             progress > 0f && progress < 1f ->
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-            else -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            else -> LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         if (stalled) Text(stringResource(Res.string.agent_download_stalled))
     }
@@ -469,7 +462,7 @@ private fun MessageBubble(
         ) {
             if (!isUser && (isAgent || isError)) {
                 MessageAvatar(
-                    imageVector = Icons.Filled.Assistant,
+                    imageVector = MaterialSymbols.Assistant,
                     contentDescription = "Agent",
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     iconColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -521,7 +514,7 @@ private fun MessageBubble(
                     )
                 } else {
                     MessageAvatar(
-                        imageVector = Icons.Filled.Person,
+                        imageVector = MaterialSymbols.PersonFilled,
                         contentDescription = "User",
                         containerColor = MaterialTheme.colorScheme.primary,
                         iconColor = MaterialTheme.colorScheme.onPrimary
@@ -546,7 +539,7 @@ private fun AnswerCards(cards: ConferenceAgentComponent.Message.Cards, component
     Row {
         if (cards.areTheAnswer) {
             MessageAvatar(
-                imageVector = Icons.Filled.Assistant,
+                imageVector = MaterialSymbols.Assistant,
                 contentDescription = "Agent",
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 iconColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -618,7 +611,7 @@ private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = if (expanded) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                imageVector = if (expanded) MaterialSymbols.ArrowDropUp else MaterialSymbols.ArrowDropDown,
                 contentDescription = if (expanded) "Collapse" else "Expand",
                 tint = MaterialTheme.colorScheme.outline
             )
@@ -714,7 +707,7 @@ private fun TypingBubble() {
         verticalAlignment = Alignment.Top
     ) {
         MessageAvatar(
-            imageVector = Icons.Filled.Assistant,
+            imageVector = MaterialSymbols.Assistant,
             contentDescription = "Agent",
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             iconColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -741,9 +734,9 @@ private fun TypingIndicator() {
             animationSpec = infiniteRepeatable(
                 animation = keyframes {
                     durationMillis = 600
-                    0.2f at 0 with LinearEasing
-                    1.0f at 200 with LinearEasing
-                    0.2f at 400 with LinearEasing
+                    0.2f at 0 using LinearEasing
+                    1.0f at 200 using LinearEasing
+                    0.2f at 400 using LinearEasing
                 },
                 repeatMode = RepeatMode.Restart,
                 initialStartOffset = StartOffset(index * 150)

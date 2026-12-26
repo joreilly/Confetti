@@ -23,8 +23,7 @@ import androidx.car.app.model.PlaceMarker
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.content.ContextCompat
-import dev.johnoreilly.confetti.decompose.ConferencesVenueComponent
-import dev.johnoreilly.confetti.decompose.DefaultConferencesVenueComponent
+import dev.johnoreilly.confetti.presentation.ConferencesVenueComponent
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetVenueQuery
 import dev.johnoreilly.confetti.car.R
@@ -32,7 +31,9 @@ import dev.johnoreilly.confetti.car.navigation.details.NavigationDetailsScreen
 import dev.johnoreilly.confetti.car.sessions.SessionsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.utils.METERS_TO_KMS
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
+import dev.johnoreilly.confetti.car.utils.invalidateOn
+import dev.johnoreilly.confetti.car.utils.screenViewModel
+import dev.johnoreilly.confetti.presentation.ConferencesVenueViewModel
 import kotlin.math.roundToInt
 
 class NavigationScreen(
@@ -42,13 +43,14 @@ class NavigationScreen(
     private var defaultLocation: Location? = null
 
     private val component: ConferencesVenueComponent =
-        DefaultConferencesVenueComponent(
-            componentContext = defaultComponentContext(),
-            onConferenceSelected = { id -> screenManager.push(SessionsScreen(carContext, id)) },
-        )
+        screenViewModel<ConferencesVenueViewModel, ConferencesVenueViewModel.Factory> {
+            create(
+                onConferenceSelected = { id -> screenManager.push(SessionsScreen(carContext, id)) },
+            )
+        }
 
     init {
-        component.uiState.subscribe { invalidate() }
+        invalidateOn(component.uiState)
     }
 
     override fun onGetTemplate(): Template {

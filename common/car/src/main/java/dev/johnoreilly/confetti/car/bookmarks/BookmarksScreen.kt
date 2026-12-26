@@ -9,42 +9,42 @@ import androidx.car.app.model.Row
 import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultBookmarksComponent
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
 import dev.johnoreilly.confetti.car.utils.formatDateTime
+import dev.johnoreilly.confetti.car.utils.screenViewModel
 import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.presentation.BookmarksViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDateTime
-import org.koin.core.component.KoinComponent
 
 class BookmarksScreen(
     carContext: CarContext,
     private val user: User?,
     private val conference: String,
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
     private val component =
-        DefaultBookmarksComponent(
-            componentContext = defaultComponentContext(),
-            conference = conference,
-            user = user,
-            onSessionSelected = { id ->
-                screenManager.push(
-                    SessionDetailsScreen(
-                        carContext,
-                        conference,
-                        user,
-                        sessionId = id,
+        screenViewModel<BookmarksViewModel, BookmarksViewModel.Factory> {
+            create(
+                conference = conference,
+                user = user,
+                onSessionSelected = { id ->
+                    screenManager.push(
+                        SessionDetailsScreen(
+                            carContext,
+                            conference,
+                            user,
+                            sessionId = id,
+                        )
                     )
-                )
-            },
-            onSignIn = { /* Unused */ },
-        )
+                },
+                onSignIn = { /* Unused */ },
+            )
+        }
 
     private val bookmarksState = component.upcomingSessions.onEach {
         invalidate()

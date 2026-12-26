@@ -4,6 +4,9 @@ import android.content.Context
 import android.util.Log
 import com.google.android.gms.wearable.Wearable
 import dev.johnoreilly.confetti.wear.WearRequests
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -11,6 +14,8 @@ import kotlinx.coroutines.tasks.await
  * settings sync then brings the change back here. Without a reachable phone nothing is sent and
  * the watch's own change stands until the phone's settings next arrive.
  */
+@SingleIn(AppScope::class)
+@Inject
 class PhoneRequests(private val context: Context) {
     suspend fun setConference(conference: String, themeColor: String?): Boolean =
         send(WearRequests.SET_CONFERENCE, WearRequests.encodeConference(conference, themeColor))

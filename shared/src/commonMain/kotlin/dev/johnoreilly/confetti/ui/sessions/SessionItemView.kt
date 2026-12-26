@@ -17,11 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Celebration
-import androidx.compose.material.icons.filled.Coffee
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -38,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
@@ -54,6 +49,7 @@ import dev.johnoreilly.confetti.listTags
 import dev.johnoreilly.confetti.sessionSpeakers
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.ui.bookmarks.Bookmark
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @Composable
 fun SessionItemView(
@@ -93,9 +89,9 @@ private fun BreakSessionItemView(
     modifier: Modifier = Modifier,
 ) {
     val icon = when {
-        session.isCoffeeBreak() -> Icons.Default.Coffee
-        session.isSocial() -> Icons.Default.Celebration
-        else -> Icons.Default.Info
+        session.isCoffeeBreak() -> MaterialSymbols.Coffee
+        session.isSocial() -> MaterialSymbols.Celebration
+        else -> MaterialSymbols.Info
     }
 
     Surface(
@@ -229,7 +225,7 @@ private fun TalkSessionItemView(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Bolt,
+                                        imageVector = MaterialSymbols.BoltFilled,
                                         contentDescription = "lightning",
                                         modifier = Modifier.size(12.dp),
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,

@@ -10,12 +10,14 @@ plugins {
     id("com.google.firebase.crashlytics")
     id("io.github.takahirom.roborazzi")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     alias(libs.plugins.screenshot)
     // Design-catalog sticker sheet: discovers the @Preview functions in ComponentCatalog.kt /
     // AndroidScreenPreviews.kt and renders them for the published mobile catalog (see
     // catalog.mobile.spec.json + the design-artifacts workflow). Mirrors :wearApp.
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -83,11 +85,6 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // One JVM per test class: SessionNotificationTest (SDK 30) and the native-graphics
-            // screenshot tests (SDK 35) both make Robolectric load its native runtime, and in a shared
-            // JVM the second load fails with FileSystemAlreadyExistsException (maybeCopyFonts) — the
-            // "flaky" SpeakerDetailsScTest, which failed whenever Gradle ran it after the other.
-            all { it.forkEvery = 1 }
         }
     }
 
@@ -152,7 +149,6 @@ ksp {
     arg("appfunctions:aggregateAppFunctions", "true")
 }
 
-
 kotlin {
     compilerOptions {
         optIn.add("androidx.compose.material.ExperimentalMaterialApi")
@@ -171,9 +167,7 @@ dependencies {
     baselineProfile(project(":androidBenchmark"))
     implementation(libs.androidx.profileinstaller)
     implementation(enforcedPlatform(libs.compose.bom))
-    implementation(platform(libs.coil.bom))
     implementation(platform(libs.coil3.bom))
-    implementation(platform(libs.koin.bom))
 
     implementation(projects.common.car)
     implementation(projects.shared)
@@ -191,16 +185,10 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling)
     implementation(libs.compose.material)
-    implementation(libs.compose.material.icons.extended)
-    implementation(libs.coil.compose)
-    // coil3 (used by the shared CMP components) — needed for the design-catalog preview image handler.
     implementation(libs.coil3.compose)
     // @ThemeCatalog, for the alternative-theme providers in ConfettiThemeCatalogs.kt — BINARY
     // retention, scanned off the compiled classes by the preview plugin. Mirrors :wearApp.
     implementation(libs.composeai.preview.annotations)
-
-    implementation(libs.decompose.decompose)
-    implementation(libs.decompose.extensions.compose)
 
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
@@ -208,9 +196,6 @@ dependencies {
     implementation(libs.material3.core)
     implementation(libs.splash.screen)
 
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
-    implementation(libs.koin.compose)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.appfunctions)
     implementation(libs.mlkit.genai.agent)
@@ -252,19 +237,21 @@ dependencies {
     // NextSessionProviderTest calls confettiLiveryStyling, whose signature includes CardFailurePolicy.
     testCompileOnly(libs.livery.compose)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.koin.test)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.rule)
-    testImplementation(libs.coil.test)
     // SpeakerPhotoLoadingTest: Coil's ktor3 fetcher uses HttpClient(), whose engine must be OkHttp
     // in every variant (:livery pulls rc-player-compose, which must not add CIO).
     testImplementation(platform(libs.ktor.bom))
     testImplementation(libs.ktor.client.okhttp)
     debugImplementation(libs.compose.ui.manifest)
 
+    // TestBalloon's compiler plugin also runs on the screenshot tests and needs its classes there.
+    screenshotTestImplementation(libs.testballoon.core)
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 }
 

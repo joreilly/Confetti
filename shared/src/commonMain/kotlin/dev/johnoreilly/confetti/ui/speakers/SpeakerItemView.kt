@@ -4,9 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,16 +22,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import dev.johnoreilly.confetti.preview.PreviewImages
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.johnOreillySpeaker
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SpeakerItemView(
     speaker: SpeakerDetails,
@@ -65,14 +67,11 @@ fun SpeakerItemView(
                 model = speaker.avatarUrl(),
                 contentDescription = speaker.name,
                 loading = {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
-                    )
+                    LoadingIndicator(Modifier.size(24.dp))
                 },
                 error = {
                     Icon(
-                        imageVector = ConfettiIcons.Person,
+                        imageVector = MaterialSymbols.PersonFilled,
                         contentDescription = speaker.name,
                         modifier = Modifier
                             .size(56.dp)
@@ -82,6 +81,7 @@ fun SpeakerItemView(
                 },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .sharedSpeakerPhoto(speaker.id)
                     .size(56.dp)
                     .clip(CircleShape)
                     .clickable { showFullScreenPhoto = true }

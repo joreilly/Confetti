@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,14 +21,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @Composable
 fun EmptyView(
     text: String,
     modifier: Modifier = Modifier,
     message: String? = null,
-    icon: ImageVector? = Icons.Outlined.Bookmarks,
+    icon: ImageVector? = MaterialSymbols.Bookmarks,
 ) {
     val bottomNavPadding = LocalBottomNavigationPadding.current
     Box(

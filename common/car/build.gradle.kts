@@ -32,11 +32,11 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.coil.bom))
+    implementation(platform(libs.coil3.bom))
 
     implementation(projects.shared)
 
-    implementation(libs.coil.compose)
+    implementation(libs.coil3.core)
 
     implementation(libs.car.app.auto)
 

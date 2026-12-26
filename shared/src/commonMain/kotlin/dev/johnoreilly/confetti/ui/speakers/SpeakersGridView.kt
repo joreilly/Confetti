@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.ui.speakers
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -15,8 +16,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -40,14 +42,17 @@ import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.longNameSpeakers
 import dev.johnoreilly.confetti.preview.sampleSpeakers
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
 
 
+import dev.johnoreilly.confetti.presentation.ConferencePage
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
+import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
+import dev.johnoreilly.confetti.ui.growsInto
 
 @Composable
 context(components: ConferenceComponents)
@@ -68,13 +73,17 @@ fun SpeakerGridView(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = {
             items(speakers) { speaker ->
-                components.SpeakerCard(SpeakerCardModel(conference, speaker, navigateToSpeaker))
+                val page = ConferencePage.Speaker(speaker.id)
+                Box(modifier = Modifier.markOpenDetail(page, outset = 4.dp).growsInto(page)) {
+                    components.SpeakerCard(SpeakerCardModel(conference, speaker, navigateToSpeaker))
+                }
             }
         }
     )
 }
 
 /** Confetti's own card for a speaker in the grid. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> Unit) {
     Card(
@@ -93,14 +102,11 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 model = speaker.avatarUrl(),
                 contentDescription = speaker.name,
                 loading = {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp
-                    )
+                    LoadingIndicator(Modifier.size(32.dp))
                 },
                 error = {
                     Icon(
-                        imageVector = ConfettiIcons.Person,
+                        imageVector = MaterialSymbols.PersonFilled,
                         contentDescription = speaker.name,
                         modifier = Modifier
                             .size(80.dp)
@@ -110,6 +116,7 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .sharedSpeakerPhoto(speaker.id)
                     .size(80.dp)
                     .clip(CircleShape)
             )

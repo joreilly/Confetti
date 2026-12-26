@@ -1,6 +1,5 @@
 package dev.johnoreilly.confetti.wear.components
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -14,12 +13,11 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.SurfaceTransformation
-import coil.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import dev.johnoreilly.confetti.fragment.SessionSpeakerDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.fullNameAndCompany
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 val SpeakerDetails.wearPhotoUrl: String?
     get() = photoUrlThumbnail?.let {
@@ -42,33 +40,29 @@ fun SessionSpeakerChip(
         modifier = modifier,
         transformation = transformation,
         icon = {
-            SubcomposeAsyncImage(
-                model = speaker.wearPhotoUrl,
-                contentDescription = speaker.name,
-                loading = {
-                    // In a catalog/@Preview render (LocalInspectionMode) Coil never resolves the
-                    // network photo, so show the bundled speaker photo (or a placeholder) rather
-                    // than a stuck spinner.
-                    if (LocalInspectionMode.current) {
-                        InspectionSpeakerImage(speaker.wearPhotoUrl, speaker.name, Modifier.fillMaxSize())
-                    } else {
-                        CircularProgressIndicator()
-                    }
-                },
-                error = {
-                    Icon(
-                        imageVector = ConfettiIcons.Person,
-                        contentDescription = speaker.name,
-                        modifier = Modifier
-                            .size(ButtonDefaults.LargeIconSize)
-                            .clip(CircleShape),
-                    )
-                },
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .size(ButtonDefaults.LargeIconSize)
-                    .clip(CircleShape)
-            )
+            val imageModifier = Modifier
+                .size(ButtonDefaults.LargeIconSize)
+                .clip(CircleShape)
+            if (LocalInspectionMode.current) {
+                // In a catalog/@Preview render Coil can't load the photo, and may draw nothing at
+                // all, so show the bundled speaker photo (or a placeholder).
+                InspectionSpeakerImage(speaker.wearPhotoUrl, speaker.name, imageModifier)
+            } else {
+                SubcomposeAsyncImage(
+                    model = speaker.wearPhotoUrl,
+                    contentDescription = speaker.name,
+                    loading = { CircularProgressIndicator() },
+                    error = {
+                        Icon(
+                            imageVector = MaterialSymbols.PersonFilled,
+                            contentDescription = speaker.name,
+                            modifier = imageModifier,
+                        )
+                    },
+                    contentScale = ContentScale.Fit,
+                    modifier = imageModifier,
+                )
+            }
         },
         secondaryLabel = speaker.tagline?.let {
             {

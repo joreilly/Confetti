@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.images
 
+import android.app.Application
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import coil3.SingletonImageLoader
@@ -7,18 +8,15 @@ import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import com.sun.net.httpserver.HttpServer
-import dev.johnoreilly.confetti.di.KoinTestApp
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
 
@@ -28,19 +26,24 @@ import java.net.InetSocketAddress
  * app's classpath offers. That must be OkHttp, as on main, and only OkHttp. A second engine
  * (rc-player-compose 2.22 declared CIO) makes the choice arbitrary.
  */
-@RunWith(RobolectricTestRunner::class)
-// SDK 27: below 28 Coil decodes with BitmapFactory, which Robolectric runs; its ImageDecoder path
-// (28+) throws "Only supported on Android" here, so a newer SDK could check the fetch but not the image.
-@Config(application = KoinTestApp::class, sdk = [27])
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SpeakerPhotoLoadingTest {
-    @After fun stopKoinAfterTest() = stopKoin()
+val SpeakerPhotoLoadingTest by testSuite {
+    robolectricTestSuite<SpeakerPhotoLoadingTestContent>(
+        "SDK 27",
+        testConfig = TestConfig.robolectric {
+            // SDK 27: below 28 Coil decodes with BitmapFactory, which Robolectric runs; its ImageDecoder path
+            // (28+) throws "Only supported on Android" here, so a newer SDK could check the fetch but not the image.
+            sdk = 27
+            application = Application::class
+        },
+    )
+}
 
-    @Test fun defaultKtorEngineIsOkHttp() {
+internal class SpeakerPhotoLoadingTestContent : RobolectricTestSuiteContent({
+    test("defaultKtorEngineIsOkHttp") {
         HttpClient().use { assertEquals("OkHttpEngine", it.engine::class.simpleName) }
     }
 
-    @Test fun coilSingletonLoadsARemotePhoto() {
+    test("coilSingletonLoadsARemotePhoto") {
         val png = ByteArrayOutputStream().also {
             Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
         }.toByteArray()
@@ -65,4 +68,4 @@ class SpeakerPhotoLoadingTest {
             server.stop(0)
         }
     }
-}
+})

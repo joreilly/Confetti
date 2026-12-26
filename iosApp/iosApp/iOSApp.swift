@@ -41,7 +41,7 @@ struct iOSApp: App {
             }
         }
         .backgroundTask(.appRefresh("refreshData")) {
-            JobConferenceRefresh().refresh()
+            await appDelegate.graph.conferenceRefresh.refresh()
         }
     }
 }
@@ -52,7 +52,7 @@ struct ConfettiIosApp : View {
     
     
     var body: some View {
-        ConfettiApp(component: appDelegate.appComponent, backDispatcher: appDelegate.backDispatcher)
+        ConfettiApp(appDelegate: appDelegate)
     }
 }
 

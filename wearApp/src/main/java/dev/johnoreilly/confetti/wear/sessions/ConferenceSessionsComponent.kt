@@ -1,23 +1,26 @@
 package dev.johnoreilly.confetti.wear.sessions
 
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
-import com.arkivanov.decompose.value.Value
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
-import dev.johnoreilly.confetti.decompose.SessionsSimpleComponent
-import dev.johnoreilly.confetti.decompose.SessionsUiState
-import dev.johnoreilly.confetti.decompose.asValue
-import dev.johnoreilly.confetti.decompose.coroutineScope
+import dev.johnoreilly.confetti.presentation.SessionsSimpleComponent
+import dev.johnoreilly.confetti.presentation.SessionsUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Duration.Companion.seconds
 
 interface ConferenceSessionsComponent {
-    val uiState: Value<SessionsUiState>
+    val uiState: StateFlow<SessionsUiState>
 
     fun onSessionClicked(session: String)
 
@@ -29,46 +32,57 @@ interface ConferenceSessionsComponent {
     fun refresh() {}
 }
 
-class DefaultConferenceSessionsComponent(
-    componentContext: ComponentContext,
-    private val conference: String,
-    date: LocalDate,
-    private val user: User?,
-    private val onSessionSelected: (String) -> Unit,
-) : ConferenceSessionsComponent, KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
+@AssistedInject
+class ConferenceSessionsViewModel(
+    @Assisted private val conference: String,
+    @Assisted date: LocalDate,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (String) -> Unit,
+    val repository: ConfettiRepository,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+) : ViewModel(), ConferenceSessionsComponent {
 
     private val simpleComponent =
-        SessionsSimpleComponent(
-            componentContext = childContext(key = "Sessions"),
+        sessionsFactory.create(
+            coroutineScope = viewModelScope,
             conference = conference,
             user = user,
             date = date
         )
 
-    val repository: ConfettiRepository = get()
-
     override val canBookmark: Boolean = user != null
 
-    override val uiState: Value<SessionsUiState> = simpleComponent.uiState.asValue(lifecycle = lifecycle)
+    override val uiState: StateFlow<SessionsUiState> = simpleComponent.uiState
 
     override fun onSessionClicked(session: String) {
         onSessionSelected(session)
     }
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.addBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun refresh() {
         simpleComponent.refresh(forceRefresh = true)
+    }
+
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    interface Factory : ManualViewModelAssistedFactory {
+        fun create(
+            conference: String,
+            date: LocalDate,
+            user: User?,
+            onSessionSelected: (String) -> Unit,
+        ): ConferenceSessionsViewModel
     }
 }

@@ -16,6 +16,9 @@ import dev.johnoreilly.confetti.wear.complication.CountdownComplicationService
 import dev.johnoreilly.confetti.wear.complication.NextSessionComplicationService
 import dev.johnoreilly.confetti.wear.complication.NowNextComplicationService
 import dev.johnoreilly.confetti.wear.complication.VenueComplicationService
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +31,8 @@ import kotlin.time.Clock
  * Redraws what Confetti puts outside the app (the widgets and complications) after what they show
  * changes: a bookmark, the selected conference, a schedule refresh.
  */
+@SingleIn(AppScope::class)
+@Inject
 class SurfaceUpdater(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

@@ -1,12 +1,13 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
 
+import androidx.compose.runtime.snapshotFlow
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.ConferenceTools
-import dev.johnoreilly.confetti.decompose.AppComponent
-import dev.johnoreilly.confetti.decompose.AppRoute
-import dev.johnoreilly.confetti.decompose.ConferencePage
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
+import dev.johnoreilly.confetti.presentation.AppRoute
+import dev.johnoreilly.confetti.presentation.AppViewModel
+import dev.johnoreilly.confetti.presentation.ConferencePage
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -24,18 +25,15 @@ import kotlin.time.Duration.Companion.seconds
  * Few browsers have it yet, and Chrome only with a flag or an origin trial; elsewhere this does nothing.
  */
 class WebMcp(
-    private val app: AppComponent,
+    private val app: AppViewModel,
     private val repository: ConfettiRepository,
-    private val scope: CoroutineScope,
 ) {
-    private val route = MutableStateFlow<AppRoute?>(null)
-
-    fun start() {
-        if (!hasModelContext()) return
-        app.observeRoute { route.value = it }
+    /** Until cancelled; the app has one, for as long as it runs. */
+    suspend fun offerTools(): Unit = coroutineScope {
+        if (!hasModelContext()) return@coroutineScope
         val tools = ConferenceTools(
             repository = repository,
-            shownConference = { (route.value as? AppRoute.Conference)?.conference },
+            shownConference = { (app.navigation.route as? AppRoute.Conference)?.conference },
             openSession = ::openSession,
         )
         tools.all.forEach { tool ->
@@ -46,7 +44,7 @@ class WebMcp(
                 inputSchema = tool.inputSchema.toString(),
                 isReadOnly = tool.isReadOnly,
             ) { input, resolve ->
-                scope.launch {
+                launch {
                     val result = try {
                         tool.call(Json.parseToJsonElement(input).jsonObject)
                     } catch (e: Exception) {
@@ -57,13 +55,14 @@ class WebMcp(
                 }
             }
         }
+        awaitCancellation()
     }
 
     private suspend fun openSession(conference: String, sessionId: String) {
         val session = AppRoute.Conference(conference, ConferencePage.Session(sessionId))
         app.showRoute(session)
         // Another conference is looked up before it is shown.
-        withTimeout(10.seconds) { route.first { it == session } }
+        withTimeout(10.seconds) { snapshotFlow { app.navigation.route }.first { it == session } }
     }
 }
 

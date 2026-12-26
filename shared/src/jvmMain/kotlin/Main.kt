@@ -8,15 +8,22 @@ import com.apollographql.cache.normalized.FetchPolicy
 import com.benasher44.uuid.uuid4
 import dev.johnoreilly.confetti.builder.Data
 import dev.johnoreilly.confetti.builder.resolver.DefaultFakeResolver
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.ConfettiGraph
+import dev.johnoreilly.confetti.di.JvmBindings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createGraph
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDateTime
-import org.koin.dsl.module
 
 
-private fun testModule() = module {
-    factory {
+/** The console app's dependency graph: its sessions are made up, from the schema. */
+@DependencyGraph(AppScope::class, bindingContainers = [JvmBindings::class])
+internal interface ConsoleGraph : ConfettiGraph {
+    @Provides
+    fun apolloClientBuilder(): ApolloClient.Builder =
         ApolloClient.Builder()
             .networkTransport(MapTestNetworkTransport().apply {
                 register(GetSessionsQuery(), ApolloResponse.Builder(
@@ -35,16 +42,13 @@ private fun testModule() = module {
                     }) {}
                 ).build())
             })
-    }
 }
 
 @Suppress("UNUSED_PARAMETER")
 suspend fun main(args: Array<String>) {
-    val koin = initKoin {
-        modules(testModule())
-    }.koin
-    val repo = koin.get<ConfettiRepository>()
-    val clientCache = koin.get<ApolloClientCache>()
+    val graph = createGraph<ConsoleGraph>()
+    val repo = graph.repository
+    val clientCache = graph.apolloClientCache
 
     try {
         withTimeout(60000L) {

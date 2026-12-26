@@ -2,7 +2,7 @@
 kotlin = "2.5.0"
 ksp = "2.3.14"
 kotlinx-coroutines = "1.11.0"
-kotlinx-datetime = "0.8.0-0.6.x-compat"
+kotlinx-datetime = "0.8.0"
 kotlinx-serialization = "1.13.0"
 ktor = "3.6.1"
 galak = "0.0.0"
@@ -19,23 +19,21 @@ apollo-cache = "1.0.9"
 compose-bom = "2026.11.01"
 composeLifecyleRuntime="2.11.0"
 compose-multiplatform = "1.13.0"
+compose-multiplatform-material3 = "1.13.0"
 composeAdaptive = "1.3.0"
 credentials = "1.6.0"
+testballoon = "1.2.1"
 tv-material = "1.1.0"
-decompose = "3.7.0"
 doistx-normalize = "1.4.0"
-essenty = "2.7.1"
 googleid = "1.2.1"
 horologist = "0.8.3-alpha"
-io-coil-kt = "2.7.0"
 io-coil3-kt = "3.6.3"
 kermit = "2.2.0"
 kmmbridge = "1.2.1"
 kotlin-csv = "2.1.1"
-koin = "4.2.2"
+metro = "1.6.1"
 materialkolor = "5.0.1"
 multiplatform-settings = "1.3.0"
-nav-compose = "2.10.2"
 okhttp = "5.5.1"
 okio = "3.18.2"
 permissions = "0.20.1"
@@ -44,7 +42,6 @@ cache4k = "0.14.0"
 stately = "2.1.0"
 protolayout = "1.4.2"
 robolectric = "4.18.1"
-room = "2.8.5"
 scrimage = "4.6.11"
 tiles-tooling-preview = "1.6.2"
 # Wear Widgets: Glance Wear, drawn with Remote Compose. Livery's Wear widgets build on the same release.
@@ -76,6 +73,7 @@ rc-players = "4.20.0"
 androidx-appfunctions = "1.0.0"
 mlkit-genai-agent = "1.0.0-alpha2"
 adk = "2.2.0"
+jetbrains-navigation3 = "1.2.0"
 # AndroidX's A2UI renderer: it draws the UI the cloud assistant writes. alpha03 needs Android Gradle plugin 9.3.1.
 a2ui = "1.0.0-alpha02"
 
@@ -107,9 +105,7 @@ adk-firebase = { module = "com.google.adk:google-adk-kotlin-firebase-android", v
 mlkit-genai-agent = { module = "com.google.mlkit:genai-agent", version.ref = "mlkit-genai-agent" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
-coil-bom = { module = "io.coil-kt:coil-bom", version.ref = "io-coil-kt" }
 coil3-bom = { module = "io.coil-kt.coil3:coil-bom", version.ref = "io-coil3-kt" }
-koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "kotlinx-coroutines" }
 kotlinx-serialization-bom = { module = "org.jetbrains.kotlinx:kotlinx-serialization-bom", version.ref = "kotlinx-serialization" }
 ktor-bom = { module = "io.ktor:ktor-bom", version.ref = "ktor" }
@@ -125,7 +121,6 @@ androidx-credentials = { module = "androidx.credentials:credentials", version.re
 androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
 androidx-datastore = { module = "androidx.datastore:datastore", version.ref = "androidx-datastore" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
-androidx-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle" }
 androidx-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "protolayout" }
@@ -133,8 +128,6 @@ androidx-protolayout-expression-pipeline = { module = "androidx.wear.protolayout
 androidx-protolayout-material = { module = "androidx.wear.protolayout:protolayout-material", version.ref = "protolayout" }
 androidx-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-material3", version.ref = "protolayout" }
 androidx-protolayout-proto = { module = "androidx.wear.protolayout:protolayout-proto", version.ref = "protolayout" }
-androidx-tiles-tooling-preview = { module = "androidx.wear.tiles:tiles-tooling-preview", version.ref = "tiles-tooling-preview" }
-androidx-tiles-tooling = { module = "androidx.wear.tiles:tiles-tooling", version.ref = "tiles-tooling-preview" }
 androidx-remote-core = { module = "androidx.compose.remote:remote-core", version.ref = "remote-compose" }
 androidx-remote-player-core = { module = "androidx.compose.remote:remote-player-core", version.ref = "remote-compose" }
 androidx-remote-player-view = { module = "androidx.compose.remote:remote-player-view", version.ref = "remote-compose" }
@@ -146,6 +139,10 @@ androidx-wear = { module = "androidx.wear:wear", version.ref = "wear" }
 androidx-wear-phone-interactions = { module = "androidx.wear:wear-phone-interactions", version.ref = "wearPhoneInteractions" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work-runtime-ktx" }
+jetbrains-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "composeLifecyleRuntime" }
+jetbrains-lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "composeLifecyleRuntime" }
+jetbrains-lifecycle-viewmodel-savedstate = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "composeLifecyleRuntime" }
+jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "jetbrains-navigation3" }
 lifecyle-runtime = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "composeLifecyleRuntime" }
 apollo-adapters = { module = "com.apollographql.adapters:apollo-adapters-kotlinx-datetime", version.ref = "apollo-adapters" }
 apollo-normalized-cache-in-memory = { module = "com.apollographql.cache:normalized-cache", version.ref = "apollo-cache" }
@@ -178,32 +175,25 @@ atomicfu = "org.jetbrains.kotlinx:atomicfu:0.33.0"
 bare-graphQL = "net.mbonnin.bare-graphql:bare-graphql:0.0.2"
 car-app-auto = "androidx.car.app:app:1.8.0"
 car-app-automotive = "androidx.car.app:app-automotive:1.8.0"
-coil-base = { module = "io.coil-kt:coil-base" }
-coil-compose = { module = "io.coil-kt:coil-compose" }
-coil-svg = { module = "io.coil-kt:coil-svg" }
-coil-test = { module = "io.coil-kt:coil-test" }
 coil3-compose = { module = "io.coil-kt.coil3:coil-compose" }
+coil3-core = { module = "io.coil-kt.coil3:coil" }
 coil3-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3" }
+coil3-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp" }
+coil3-svg = { module = "io.coil-kt.coil3:coil-svg" }
+coil3-test = { module = "io.coil-kt.coil3:coil-test" }
 ktor-client-java = { module = "io.ktor:ktor-client-java" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp" }
 ktor-client-js = { module = "io.ktor:ktor-client-js" }
 materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 
 compose-material = { module = "androidx.compose.material:material" }
-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
-compose-navigation = { module = "androidx.navigation:navigation-compose", version.ref = "nav-compose" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts" }
-decompose-decompose = { module = "com.arkivanov.decompose:decompose", version.ref = "decompose" }
-decompose-extensions-compose = { module = "com.arkivanov.decompose:extensions-compose", version.ref = "decompose" }
-decompose-extensions-compose-experimental = { module = "com.arkivanov.decompose:extensions-compose-experimental", version.ref = "decompose" }
 doistx-normalize = { module = "com.doist.x:normalize", version.ref = "doistx-normalize" }
-essenty-lifecycle = { module = "com.arkivanov.essenty:lifecycle", version.ref = "essenty" }
-essenty-backhandler = { module = "com.arkivanov.essenty:back-handler", version.ref = "essenty" }
 desugar = "com.android.tools:desugar_jdk_libs:2.1.5"
 firebase-admin = { module = "com.google.firebase:firebase-admin", version = "9.12.0" }
 firebase-ai = { module = "com.google.firebase:firebase-ai" }
@@ -220,28 +210,16 @@ google-cloud-bom = "com.google.cloud:libraries-bom:26.97.0"
 google-cloud-storage = { module = "com.google.cloud:google-cloud-storage" }
 google-cloud-datastore = { module = "com.google.cloud:google-cloud-datastore" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
-horologist-compose-layout = { module = "com.google.android.horologist:horologist-compose-layout", version.ref = "horologist" }
-horologist-compose-tools = { module = "com.google.android.horologist:horologist-compose-tools", version.ref = "horologist" }
 horologist-datalayer = { module = "com.google.android.horologist:horologist-datalayer", version.ref = "horologist" }
 horologist-datalayer-phone = { module = "com.google.android.horologist:horologist-datalayer-phone", version.ref = "horologist" }
 horologist-datalayer-watch = { module = "com.google.android.horologist:horologist-datalayer-watch", version.ref = "horologist" }
-horologist-images-coil = { module = "com.google.android.horologist:horologist-images-coil", version.ref = "horologist" }
 horologist-networkawareness-core = { module = "com.google.android.horologist:horologist-network-awareness", version.ref = "horologist" }
-horologist-networkawareness-db = { module = "com.google.android.horologist:horologist-network-awareness-db", version.ref = "horologist" }
 horologist-networkawareness-okhttp = { module = "com.google.android.horologist:horologist-network-awareness-okhttp", version.ref = "horologist" }
-horologist-tiles = { module = "com.google.android.horologist:horologist-tiles", version.ref = "horologist" }
 horologist-roboscreenshots = { module = "com.google.android.horologist:horologist-roboscreenshots", version.ref = "horologist" }
 jsonpath = "com.eygraber:jsonpathkt-kotlinx:4.0.0"
 jsoup = "org.jsoup:jsoup:1.24.1"
 junit = "junit:junit:4.13.2"
 kaml = "com.charleskorn.kaml:kaml:0.104.0"
-koin-android = { module = "io.insert-koin:koin-android" }
-koin-workmanager = { module = "io.insert-koin:koin-androidx-workmanager" }
-koin-compose = { module = "io.insert-koin:koin-androidx-compose" }
-koin-compose-multiplatform = { module = "io.insert-koin:koin-compose" }
-koin-core = { module = "io.insert-koin:koin-core" }
-koin-test = { module = "io.insert-koin:koin-test" }
-koin-test-junit4 = { module = "io.insert-koin:koin-test-junit4" }
 kotlin-csv = { module = "com.jsoizo:kotlin-csv-jvm", version.ref = "kotlin-csv" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core" }
@@ -256,6 +234,14 @@ ktor-cio = { module = "io.ktor:ktor-server-cio" }
 ktor-status-pages = { module = "io.ktor:ktor-server-status-pages" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 material3-core = { module = "androidx.compose.material3:material3" }
+metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-compose", version.ref = "metro" }
+jetbrains-compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
+jetbrains-compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+jetbrains-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform-material3" }
+jetbrains-compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+jetbrains-compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+jetbrains-compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
+compose-material3-adaptive-navigation3 = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation3", version.ref = "composeAdaptive" }
 compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "composeAdaptive" }
 
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
@@ -289,12 +275,14 @@ stately-common = { module = "co.touchlab:stately-common", version.ref = "stately
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 splash-screen = "androidx.core:core-splashscreen:1.2.0"
 test-espressocore = "androidx.test.espresso:espresso-core:3.7.0"
 test-uiautomator = "androidx.test.uiautomator:uiautomator:2.4.1"
+testballoon-core = { module = "de.infix.testBalloon:testBalloon-framework-core", version.ref = "testballoon" }
+testballoon-robolectric = { module = "de.infix.testBalloon:testBalloon-integration-robolectric", version.ref = "testballoon" }
 wear-complications-data = { module = "androidx.wear.watchface:watchface-complications-data-source-ktx", version.ref = "wear-watchface"}
 wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "wear-compose"}
+wear-compose-navigation3 = { module = "androidx.wear.compose:compose-navigation3", version.ref = "wear-compose" }
 xoxo = "net.mbonnin.xoxo:xoxo:0.4.0"
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 tink = "com.google.crypto.tink:tink:1.24.0"
@@ -320,6 +308,7 @@ livery-catalog = { id = "ee.schimke.composeai.livery.catalog", version.ref = "li
 buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
 kmmbridge = { id = "co.touchlab.kmmbridge", version.ref = "kmmbridge" }
 jetbrainsCompose = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 screenshot = { id = "com.android.compose.screenshot", version.ref = "screenshot"}
 composeai-preview = { id = "ee.schimke.composeai.preview", version.ref = "composeai-preview" }
@@ -327,3 +316,4 @@ kgp-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 gratatouille = { id = "com.gradleup.gratatouille", version = "0.2.3" }
 tapmoc = { id = "com.gradleup.tapmoc", version.ref = "tapmoc" }
+testballoon = { id = "de.infix.testBalloon", version.ref = "testballoon" }

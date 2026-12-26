@@ -7,11 +7,13 @@ plugins {
     id("com.apollographql.apollo")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     id("com.google.devtools.ksp")
     id("maven-publish")
     id("kotlinx-serialization")
     alias(libs.plugins.kmmbridge)
     alias(libs.plugins.buildkonfig)
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -42,10 +44,6 @@ kotlin {
         it.binaries.framework {
             baseName = "ConfettiKit"
             isStatic = true
-
-            export(libs.decompose.decompose)
-            export(libs.essenty.lifecycle)
-            export(libs.essenty.backhandler)
         }
     }
 
@@ -64,7 +62,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(project.dependencies.platform(libs.coil3.bom))
-                api(project.dependencies.platform(libs.koin.bom))
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(project.dependencies.platform(libs.ktor.bom))
@@ -75,34 +72,30 @@ kotlin {
                 api(libs.kotlinx.datetime)
 
                 api(libs.bundles.multiplatform.settings)
-                api(libs.koin.core)
-                implementation(libs.koin.compose.multiplatform)
 
                 api(libs.apollo.runtime)
                 api(libs.bundles.apollo)
 
-                api(libs.decompose.decompose)
-                api(libs.decompose.extensions.compose)
-                api(libs.decompose.extensions.compose.experimental)
-                api(libs.essenty.lifecycle)
-                api(libs.essenty.backhandler)
+                api(libs.jetbrains.lifecycle.viewmodel.compose)
+                api(libs.jetbrains.lifecycle.viewmodel.savedstate)
+                api(libs.metrox.viewmodel.compose)
+                implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+                implementation(libs.jetbrains.navigation3.ui)
 
                 api(libs.kermit)
 
-                implementation(compose.ui)
-                implementation(compose.runtime)
-                implementation(compose.foundation)
-                implementation(compose.material3)
-                implementation(compose.materialIconsExtended)
-                // CMP `@Preview` annotation that compiles across all targets
-                // (Android, JVM, iOS, wasmJs). The plugin discovers the JetBrains
-                // FQN `org.jetbrains.compose.ui.tooling.preview.Preview`.
-                implementation(compose.components.uiToolingPreview)
-                api(compose.components.resources)
+                implementation(libs.jetbrains.compose.ui)
+                implementation(libs.jetbrains.compose.runtime)
+                implementation(libs.jetbrains.compose.foundation)
+                implementation(libs.jetbrains.compose.material3)
+                // `@Preview`, on every target.
+                implementation(libs.jetbrains.compose.ui.tooling.preview)
+                api(libs.jetbrains.compose.components.resources)
                 implementation(libs.coil3.compose)
                 implementation(libs.coil3.network.ktor)
                 api(libs.materialkolor)
                 implementation(libs.compose.material3.adaptive)
+                implementation(libs.compose.material3.adaptive.navigation3)
                 implementation(libs.lifecyle.runtime)
                 // A session's card as a picture in the share sheet. Draws nothing: no Livery player or templates.
                 implementation(project.dependencies.platform(libs.livery.bom))
@@ -119,6 +112,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(kotlin("test"))
+                implementation(libs.testballoon.core)
                 implementation(libs.kotlinx.coroutines.test)
             }
         }
@@ -143,23 +137,20 @@ kotlin {
             // the android target created by the AGP KMP library plugin
             dependsOn(mobileMain)
             dependencies {
-                api(project.dependencies.platform(libs.coil.bom))
+                api(project.dependencies.platform(libs.coil3.bom))
 
                 api(projects.proto)
                 api(libs.androidx.lifecycle.viewmodel.ktx)
                 implementation(libs.okhttp)
                 implementation(libs.okhttp.coroutines)
                 implementation(libs.okhttp.logging.interceptor)
-                api(libs.coil.base)
-                api(libs.koin.android)
-                api(libs.koin.compose.multiplatform)
-                api(libs.koin.workmanager)
+                api(libs.coil3.core)
                 api(libs.okio)
                 implementation(libs.horologist.datalayer)
-                implementation(libs.coil.svg)
+                implementation(libs.coil3.svg)
+                implementation(libs.coil3.network.okhttp)
 
                 implementation(libs.firebase.analytics)
-                implementation(libs.compose.navigation)
 
                 implementation(libs.androidx.wear.phone.interactions)
 

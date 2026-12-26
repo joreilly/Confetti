@@ -14,29 +14,31 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import coil.ImageLoader
-import coil.annotation.ExperimentalCoilApi
-import coil.request.CachePolicy
-import coil.request.ErrorResult
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.ImageLoader
+import coil3.annotation.ExperimentalCoilApi
+import coil3.request.CachePolicy
+import coil3.request.ErrorResult
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import dev.johnoreilly.confetti.ApolloClientCache
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.supervisorScope
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import java.time.Duration
 
+@AssistedInject
 class RefreshWorker(
-    private val appContext: Context,
-    private val workerParams: WorkerParameters
-) : CoroutineWorker(appContext, workerParams), KoinComponent {
-    private val apolloClientCache: ApolloClientCache by inject()
-    private val imageLoader: ImageLoader by inject()
-    private val conferenceSetting: ConferenceSetting by inject()
-    private val avatarType: AvatarType = getKoin().getOrNull<AvatarType>() ?: { photoUrl }
+    @Assisted private val appContext: Context,
+    @Assisted private val workerParams: WorkerParameters,
+    private val apolloClientCache: ApolloClientCache,
+    private val imageLoader: ImageLoader,
+    private val conferenceSetting: ConferenceSetting,
+    private val avatarType: AvatarType,
+) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result = try {
         val conference = workerParams.inputData.getString(ConferenceKey) ?:
@@ -84,7 +86,7 @@ class RefreshWorker(
                     val request = ImageRequest.Builder(appContext)
                         .data(url)
                         .memoryCachePolicy(CachePolicy.DISABLED)
-                        .dispatcher(dispatcher)
+                        .coroutineContext(dispatcher)
                         .build()
                     val result = imageLoader.execute(request)
 
@@ -100,6 +102,11 @@ class RefreshWorker(
 
         println("cacheImages cached=$cached fetched=$fetched failed=$failed")
     }
+    @AssistedFactory
+    interface Factory {
+        fun create(appContext: Context, workerParams: WorkerParameters): RefreshWorker
+    }
+
     companion object {
         fun WorkRefresh(conference: String): String = "refresh-$conference"
         val WorkDaily: String = "daily"

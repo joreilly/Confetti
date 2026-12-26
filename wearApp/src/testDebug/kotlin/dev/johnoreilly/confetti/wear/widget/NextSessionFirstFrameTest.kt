@@ -4,18 +4,26 @@ import android.app.Application
 import android.content.Context
 import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class, qualifiers = "xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class NextSessionFirstFrameTest {
-    @Test fun firstDrawContainsSessionTextAtEveryPreviewSize() {
+val NextSessionFirstFrameTest by testSuite {
+    robolectricTestSuite<NextSessionFirstFrameTestContent>(
+        "SDK 35",
+        testConfig = TestConfig.robolectric {
+            sdk = 35
+            application = Application::class
+            qualifiers = "xhdpi"
+        },
+    )
+}
+
+internal class NextSessionFirstFrameTestContent : RobolectricTestSuiteContent({
+    test("firstDrawContainsSessionTextAtEveryPreviewSize") {
         val context = ApplicationProvider.getApplicationContext<Context>()
         for (params in SessionSmallParams().values + SessionLargeParams().values) {
             val frame = renderSessionPreview(context, params)
@@ -34,4 +42,4 @@ class NextSessionFirstFrameTest {
             assertTrue("Only $textRows text rows at ${params.widthDp} × ${params.heightDp} dp", textRows >= minRows)
         }
     }
-}
+})

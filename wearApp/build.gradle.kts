@@ -10,9 +10,11 @@ plugins {
     id("kotlinx-serialization")
     id("io.github.takahirom.roborazzi")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     alias(libs.plugins.screenshot)
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -144,37 +146,28 @@ dependencies {
 
 dependencies {
     implementation(enforcedPlatform(libs.compose.bom))
-    implementation(platform(libs.coil.bom))
-    implementation(platform(libs.koin.bom))
+    implementation(platform(libs.coil3.bom))
     implementation(platform(libs.kotlinx.coroutines.bom))
 
     implementation(projects.shared)
 
     implementation(libs.composeai.preview.annotations)
 
-    implementation(libs.coil.compose)
-    implementation(libs.coil.svg)
+    implementation(libs.coil3.compose)
+    implementation(libs.coil3.svg)
     implementation(libs.compose.ui.tooling)
     implementation(libs.compose.ui.text.google.fonts)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.splash.screen)
-    implementation(libs.compose.material.icons.extended)
     implementation(libs.activity.compose)
     implementation(libs.okio)
     implementation(libs.wear.compose.material3)
     implementation(libs.androidx.protolayout.material3)
 
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
-    implementation(libs.koin.compose)
-    implementation(libs.koin.workmanager)
 
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.koin.android)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
 
-    implementation(libs.horologist.tiles)
     implementation(libs.wear.complications.data)
 
     // Wear Widgets (Glance Wear), which replace the tile.
@@ -195,14 +188,13 @@ dependencies {
     implementation(libs.horologist.datalayer)
     implementation(libs.horologist.datalayer.watch)
     implementation(libs.horologist.networkawareness.core)
-    implementation(libs.horologist.networkawareness.db)
     implementation(libs.horologist.networkawareness.okhttp)
-    api(libs.horologist.images.coil)
 
     implementation(libs.material3.core)
 
-    implementation(libs.decompose.decompose)
-    implementation(libs.decompose.extensions.compose)
+    implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+    implementation(libs.jetbrains.navigation3.ui)
+    implementation(libs.wear.compose.navigation3)
 
     val excludeCrashlyticsConflicts = Action<ExternalModuleDependency> {
         // Crashlytics and PerfMon depend on datastore v1.0 but we're using v1.1
@@ -215,10 +207,7 @@ dependencies {
     implementation(libs.firebase.performance, excludeCrashlyticsConflicts)
     implementation(libs.firebase.auth, excludeCrashlyticsConflicts)
 
-    implementation(libs.decompose.decompose)
-    implementation(libs.decompose.extensions.compose)
-    implementation(libs.room.runtime)
-    api(libs.coil.base)
+    implementation(libs.coil3.network.okhttp)
 
     implementation(libs.androidx.protolayout.material)
 
@@ -242,19 +231,20 @@ dependencies {
     testImplementation(libs.compose.ui.tooling.preview)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.koin.test)
-    testImplementation(libs.koin.test.junit4)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.complications.rendering)
     testImplementation(libs.horologist.roboscreenshots)
-    testImplementation(libs.horologist.images.coil)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.rule)
-    implementation(libs.coil.test)
+    testImplementation(libs.coil3.test)
     implementation(kotlin("test"))
 
+    // TestBalloon's compiler plugin also runs on the screenshot tests and needs its classes there.
+    screenshotTestImplementation(libs.testballoon.core)
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 
     // Livery (server-driven conference designs and widgets), in every variant. Whether it draws is

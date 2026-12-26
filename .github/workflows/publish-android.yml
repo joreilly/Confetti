@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: 17
+          java-version: 21
 
       - name: Setup Gradle
         # setup-gradle@v6 (matches compose-preview.yml / design-artifacts.yml): the deprecated

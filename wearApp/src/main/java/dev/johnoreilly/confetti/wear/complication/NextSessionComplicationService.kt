@@ -7,36 +7,35 @@ import android.app.PendingIntent.FLAG_IMMUTABLE
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT
 import android.content.Intent
 import androidx.core.net.toUri
+import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
+import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import com.apollographql.cache.normalized.FetchPolicy
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
-import com.google.android.horologist.tiles.complication.DataComplicationService
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.Authentication
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.toTimeZone
+import dev.johnoreilly.confetti.wear.di.WearGraph
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toLocalDateTime
-import org.koin.android.ext.android.inject
 import java.time.Instant
 import kotlin.time.ExperimentalTime
 import kotlin.time.toKotlinInstant
 
-class NextSessionComplicationService :
-    DataComplicationService<NextSessionComplicationData, NextSessionTemplate>() {
-    override val renderer: NextSessionTemplate = NextSessionTemplate(this)
+class NextSessionComplicationService : SuspendingComplicationDataSourceService() {
+    private val repository: ConfettiRepository by lazy { graph<WearGraph>().repository }
 
-    private val repository: ConfettiRepository by inject()
+    private val phoneSettingsSync: PhoneSettingsSync by lazy { graph<WearGraph>().phoneSettingsSync }
 
-    private val phoneSettingsSync: PhoneSettingsSync by inject()
+    private val authentication: Authentication by lazy { graph<WearGraph>().authentication }
 
-    private val authentication: Authentication by inject()
-
-    private val wearAppHelper: WearDataLayerAppHelper by inject()
+    private val wearAppHelper: WearDataLayerAppHelper by lazy { graph<WearGraph>().wearAppHelper }
 
     override fun onComplicationActivated(complicationInstanceId: Int, type: ComplicationType) {
         runBlocking {
@@ -50,7 +49,13 @@ class NextSessionComplicationService :
         }
     }
 
-    override suspend fun data(request: ComplicationRequest): NextSessionComplicationData {
+    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData =
+        NextSessionTemplate.render(request.complicationType, data())
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData =
+        NextSessionTemplate.render(type, NextSessionTemplate.previewData)
+
+    private suspend fun data(): NextSessionComplicationData {
         val conference = phoneSettingsSync.conferenceFlow.first().conference
         val user = authentication.currentUser.value
 
@@ -128,7 +133,4 @@ class NextSessionComplicationService :
             FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT
         )
     }
-
-    override fun previewData(type: ComplicationType): NextSessionComplicationData =
-        renderer.previewData()
 }

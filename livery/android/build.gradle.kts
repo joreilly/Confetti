@@ -4,9 +4,11 @@
 plugins {
     id("com.android.library")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
     // Livery's catalog builder, for its BuildLiveryCatalog task type only: the plugin itself bundles
     // one catalog, and Confetti bundles one per series (below).
     alias(libs.plugins.livery.catalog) apply false
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -114,6 +116,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
     // SessionShareCardTest: what the share sheet is given.
     testImplementation(libs.livery.share)

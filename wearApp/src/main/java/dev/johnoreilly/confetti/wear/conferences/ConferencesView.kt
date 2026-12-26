@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.size
 import androidx.wear.compose.material3.CircularProgressIndicator
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import kotlin.coroutines.cancellation.CancellationException
 import androidx.compose.ui.Modifier
@@ -41,12 +40,12 @@ import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import androidx.wear.compose.ui.tooling.preview.WearPreviewLargeRound
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
 import dev.johnoreilly.confetti.BuildConfig
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.decompose.ConferencesComponent
+import dev.johnoreilly.confetti.presentation.ConferencesComponent
 import dev.johnoreilly.confetti.wear.components.PlaceholderButton
 import dev.johnoreilly.confetti.wear.components.ScreenHeader
 import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold
@@ -60,7 +59,7 @@ context(components: WearComponents)
 fun ConferencesRoute(
     component: ConferencesComponent,
 ) {
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
 
     // Gets the listed conferences' designs ready while the list is open, so the one tapped opens
     // without waiting for them (the app waits up to a second for them before showing its home).
@@ -192,7 +191,7 @@ fun ConferencesView(
                         ) {
                             FilledIconButton(onClick = onRetry) {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
+                                    imageVector = MaterialSymbols.Refresh,
                                     contentDescription = "Retry",
                                 )
                             }

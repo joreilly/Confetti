@@ -1,11 +1,18 @@
 package dev.johnoreilly.confetti.wear.settings
 
-import com.arkivanov.decompose.ComponentContext
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.auth.Authentication
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import dev.johnoreilly.confetti.work.WorkManagerConferenceRefresh
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +21,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface SettingsComponent {
     val uiState: StateFlow<SettingsUiState>
@@ -28,20 +33,18 @@ interface SettingsComponent {
     fun updatePreferences(wearPreferences: WearPreferences)
 }
 
-class DefaultSettingsComponent(
-    componentContext: ComponentContext,
-    val onNavigateToConferences: () -> Unit,
-    private val onSignOut: () -> Unit,
-    private val onSignIn: () -> Unit,
-) : SettingsComponent, KoinComponent, ComponentContext by componentContext {
-    private val appSettings: AppSettings by inject()
-    private val phoneSettingsSync: PhoneSettingsSync by inject()
-    private val workManagerConferenceRefresh: WorkManagerConferenceRefresh by inject()
-    private val wearPreferencesStore: WearPreferencesStore by inject()
-    private val authentication: Authentication by inject()
-    private val phoneRequests: PhoneRequests by inject()
-
-    private val coroutineScope = coroutineScope()
+@AssistedInject
+class SettingsViewModel(
+    @Assisted val onNavigateToConferences: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    private val appSettings: AppSettings,
+    private val phoneSettingsSync: PhoneSettingsSync,
+    private val workManagerConferenceRefresh: WorkManagerConferenceRefresh,
+    private val wearPreferencesStore: WearPreferencesStore,
+    private val authentication: Authentication,
+    private val phoneRequests: PhoneRequests,
+) : ViewModel(), SettingsComponent {
 
     override val uiState: StateFlow<SettingsUiState> =
         combine(
@@ -59,12 +62,12 @@ class DefaultSettingsComponent(
                 signedInOnPhone = authUser != null && phoneSignedIn,
             )
         }
-            .stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), SettingsUiState.Loading)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState.Loading)
 
     private fun conferenceIdFlow(): Flow<String> = phoneSettingsSync.conferenceFlow.map { it.conference }
 
     override fun refresh() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             val conference = conferenceIdFlow().first()
 
             if (conference.isNotEmpty()) {
@@ -79,12 +82,12 @@ class DefaultSettingsComponent(
 
     override fun signOut() {
         // Signing out on either device signs out both: the phone owns the sign-in.
-        coroutineScope.launch { phoneRequests.signOut() }
+        viewModelScope.launch { phoneRequests.signOut() }
         onSignOut()
     }
 
     override fun enableDeveloperMode() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setDeveloperMode(true)
         }
     }
@@ -94,10 +97,21 @@ class DefaultSettingsComponent(
     }
 
     override fun updatePreferences(wearPreferences: WearPreferences) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             wearPreferencesStore.dataStore.updateData {
                 wearPreferences
             }
         }
+    }
+
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    interface Factory : ManualViewModelAssistedFactory {
+        fun create(
+            onNavigateToConferences: () -> Unit,
+            onSignOut: () -> Unit,
+            onSignIn: () -> Unit,
+        ): SettingsViewModel
     }
 }

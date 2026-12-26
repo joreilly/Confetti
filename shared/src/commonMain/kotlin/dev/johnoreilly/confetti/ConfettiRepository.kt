@@ -12,14 +12,15 @@ import com.apollographql.cache.normalized.watch
 import com.benasher44.uuid.uuid4
 import dev.johnoreilly.confetti.builder.Data
 import dev.johnoreilly.confetti.builder.buildBookmarks
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 private fun <D : Operation.Data> ApolloCall<D>.tokenProvider(tokenProvider: TokenProvider?) = apply {
     if (tokenProvider != null) {
@@ -27,11 +28,12 @@ private fun <D : Operation.Data> ApolloCall<D>.tokenProvider(tokenProvider: Toke
     }
 }
 
-class ConfettiRepository : KoinComponent {
-
-    private val appSettings: AppSettings by inject()
-
-    private val apolloClientCache: ApolloClientCache by inject()
+@SingleIn(AppScope::class)
+@Inject
+class ConfettiRepository(
+    private val appSettings: AppSettings,
+    private val apolloClientCache: ApolloClientCache,
+) {
 
     private val conferenceListeners: MutableList<suspend (String, String?) -> Unit> = mutableListOf()
 

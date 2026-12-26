@@ -21,14 +21,14 @@ import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
+import dev.johnoreilly.confetti.di.AndroidGraph
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.toJavaLocalDateTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import java.time.LocalDateTime
 
 /**
@@ -40,7 +40,7 @@ import java.time.LocalDateTime
     serviceName = "ConfettiAppFunctionService",
     appFunctionXmlFileName = "confetti_app_function_service",
 )
-abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinComponent {
+abstract class BaseConfettiAppFunctionService : AppFunctionService() {
     private companion object {
         const val TAG = "ConfettiAppFunctions"
         // Small: the on-device agent's model has a short context, and the user wants a few picks.
@@ -48,9 +48,9 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService(), KoinCompon
         const val MAX_RESULT_LIMIT = 20
     }
 
-    private val repository: ConfettiRepository by inject()
-    private val appSettings: AppSettings by inject()
-    private val authentication: Authentication by inject()
+    private val repository: ConfettiRepository by lazy { graph<AndroidGraph>().repository }
+    private val appSettings: AppSettings by lazy { graph<AndroidGraph>().appSettings }
+    private val authentication: Authentication by lazy { graph<AndroidGraph>().authentication }
 
     /**
      * Bookmarks a session for the user. Requires the user to be signed in to Confetti.

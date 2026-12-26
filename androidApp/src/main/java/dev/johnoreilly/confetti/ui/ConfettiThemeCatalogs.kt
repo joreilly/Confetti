@@ -2,7 +2,7 @@ package dev.johnoreilly.confetti.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewWrapperProvider
-import dev.johnoreilly.confetti.decompose.DarkThemeConfig
+import dev.johnoreilly.confetti.presentation.DarkThemeConfig
 import ee.schimke.composeai.preview.ThemeCatalog
 
 /**

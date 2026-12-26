@@ -11,62 +11,40 @@ import ConfettiKit
 
 
 class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
-    let backDispatcher: BackDispatcher = BackDispatcherKt.BackDispatcher()
-    private var applicationLifecycle: ApplicationLifecycle
-    @Published var appComponent: DefaultAppComponent
+    let graph: IosGraph
+    let appViewModel: AppViewModel
     
     override init() {
-        KoinKt.doInitKoin()
+        graph = IosGraphKt.createIosGraph()
+        appViewModel = MainViewControllerKt.createAppViewModel(graph: graph)
+    }
 
-        applicationLifecycle = ApplicationLifecycle()
-        appComponent = DefaultAppComponent(
-            componentContext: DefaultComponentContext(
-                lifecycle: applicationLifecycle,
-                stateKeeper: nil,
-                instanceKeeper: nil,
-                backHandler: backDispatcher
-            ),
-            onSignOut: {
-                Task {
-                    do {
-                        try await Authentication().logout()
-                    } catch let e {
-                        print("Exception logging out, \(e)")
-                    }
-                }
-            },
-            onSignIn: {
-                Task {
-                    do {
-                        try await Authentication().googleOauth()
-                    } catch AuthenticationError.runtimeError(let errorMessage) {
-                        print("Exception logging in, \(errorMessage)")
-                    }
-                }
-            },
-            initialConferenceId: nil,
-            settingsComponent: nil,
-            initialSessionId: nil,
-            initialRoute: nil
-        )
+    func signIn() {
+        Task {
+            do {
+                try await Authentication().googleOauth()
+            } catch AuthenticationError.runtimeError(let errorMessage) {
+                print("Exception logging in, \(errorMessage)")
+            }
+        }
+    }
+
+    func signOut() {
+        Task {
+            do {
+                try await Authentication().logout()
+            } catch let e {
+                print("Exception logging out, \(e)")
+            }
+        }
     }
 
     func onConferenceDeepLink(conferenceId: String, sessionId: String? = nil) {
-        applicationLifecycle.destroy()
-        applicationLifecycle = ApplicationLifecycle()
-        appComponent = DefaultAppComponent(
-            componentContext: DefaultComponentContext(
-                lifecycle: applicationLifecycle,
-                stateKeeper: nil,
-                instanceKeeper: nil,
-                backHandler: backDispatcher
-            ),
-            onSignOut: {},
-            onSignIn: {},
-            initialConferenceId: conferenceId,
-            settingsComponent: nil,
-            initialSessionId: sessionId,
-            initialRoute: nil
-        )
+        let page: ConferencePage = if let sessionId {
+            ConferencePageSession(id: sessionId)
+        } else {
+            ConferencePageHome(tab: .sessions)
+        }
+        appViewModel.showRoute(route: AppRouteConference(conference: conferenceId, page: page))
     }
 }

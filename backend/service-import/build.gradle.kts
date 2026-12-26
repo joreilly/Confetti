@@ -3,6 +3,7 @@ import com.gradleup.tapmoc.configureJavaCompatibility
 plugins {
   kotlin("multiplatform")
   id("org.jetbrains.kotlin.plugin.serialization")
+  alias(libs.plugins.testballoon)
 }
 
 configureJavaCompatibility(17)
@@ -36,11 +37,14 @@ kotlin {
 
     val jvmTest by getting {
       dependencies {
-        implementation(libs.junit)
+        implementation(libs.testballoon.core)
       }
     }
   }
 }
+
+// Its only test is for manual runs, and Gradle takes a disabled test for none at all.
+tasks.named<Test>("jvmTest") { failOnNoDiscoveredTests = false }
 
 abstract class GenerateApiKey : DefaultTask() {
   @get:Input

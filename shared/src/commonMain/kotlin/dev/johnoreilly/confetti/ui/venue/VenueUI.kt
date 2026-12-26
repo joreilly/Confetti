@@ -11,8 +11,8 @@ import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import dev.johnoreilly.confetti.decompose.VenueComponent
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.johnoreilly.confetti.presentation.VenueComponent
 import dev.johnoreilly.confetti.ui.HomeScaffold
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
@@ -25,7 +25,7 @@ fun VenueUI(
     topBarNavigationIcon: @Composable () -> Unit = {},
     topBarActions: @Composable RowScope.() -> Unit = {},
 ) {
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
 
     HomeScaffold(
         title = "Venue",

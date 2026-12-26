@@ -13,45 +13,46 @@ import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultSessionDetailsComponent
 import dev.johnoreilly.confetti.car.R
-import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
+import dev.johnoreilly.confetti.presentation.SessionDetailsUiState
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.speakers.details.SpeakerDetailsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
+import dev.johnoreilly.confetti.car.utils.invalidateOn
+import dev.johnoreilly.confetti.car.utils.screenViewModel
+import dev.johnoreilly.confetti.presentation.SessionDetailsViewModel
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
 
 class SessionDetailsScreen(
     carContext: CarContext,
     conference: String,
     user: User?,
     sessionId: String,
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
     private val component =
-        DefaultSessionDetailsComponent(
-            componentContext = defaultComponentContext(),
-            conference = conference,
-            user = user,
-            sessionId = sessionId,
-            onFinished = { screenManager.pop() },
-            onSignIn = { /* Unused */ },
-            onSpeakerSelected = { id ->
-                screenManager.push(
-                    SpeakerDetailsScreen(
-                        carContext = carContext,
-                        conference = conference,
-                        user = user,
-                        speakerId = id,
+        screenViewModel<SessionDetailsViewModel, SessionDetailsViewModel.Factory> {
+            create(
+                conference = conference,
+                user = user,
+                sessionId = sessionId,
+                onFinished = { screenManager.pop() },
+                onSignIn = { /* Unused */ },
+                onSpeakerSelected = { id ->
+                    screenManager.push(
+                        SpeakerDetailsScreen(
+                            carContext = carContext,
+                            conference = conference,
+                            user = user,
+                            speakerId = id,
+                        )
                     )
-                )
-            },
-        )
+                },
+            )
+        }
 
     init {
-        component.uiState.subscribe { invalidate() }
+        invalidateOn(component.uiState)
     }
 
     override fun onGetTemplate(): Template {

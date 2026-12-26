@@ -20,3 +20,7 @@ val WindowSizeClass.isCompact: Boolean
  */
 @Composable
 fun currentWindowSizeClass(): WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+
+/** Too short to spend its height on headers: a phone on its side. */
+val WindowSizeClass.isShort: Boolean
+    get() = !isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)

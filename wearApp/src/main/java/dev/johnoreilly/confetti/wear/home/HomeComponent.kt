@@ -1,22 +1,27 @@
 package dev.johnoreilly.confetti.wear.home
 
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferenceDataQuery
 import dev.johnoreilly.confetti.auth.User
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.utils.ClientQuery.toUiState
 import dev.johnoreilly.confetti.utils.QueryResult
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksUiState
-import dev.johnoreilly.confetti.wear.bookmarks.DefaultBookmarksComponent.Companion.toUiState
+import dev.johnoreilly.confetti.wear.bookmarks.BookmarksViewModel.Companion.toUiState
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface HomeComponent {
     /** The conference whose home this is. */
@@ -37,18 +42,16 @@ interface HomeComponent {
     fun removeBookmark(sessionId: String)
 }
 
-class DefaultHomeComponent(
-    componentContext: ComponentContext,
-    override val conference: String,
-    private val user: User?,
-    private val onSessionSelected: (String) -> Unit,
-    private val onDaySelected: (LocalDate) -> Unit,
-    private val onSettingsSelected: () -> Unit,
-    private val onBookmarksToggled: () -> Unit,
-) : HomeComponent, KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
-
-    val repository: ConfettiRepository by inject()
+@AssistedInject
+class HomeViewModel(
+    @Assisted override val conference: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (String) -> Unit,
+    @Assisted private val onDaySelected: (LocalDate) -> Unit,
+    @Assisted private val onSettingsSelected: () -> Unit,
+    @Assisted private val onBookmarksToggled: () -> Unit,
+    val repository: ConfettiRepository,
+) : ViewModel(), HomeComponent {
 
     override val canBookmark: Boolean = user != null
 
@@ -56,7 +59,7 @@ class DefaultHomeComponent(
         repository.conferenceHomeData(conference = conference, fetchPolicy = FetchPolicy.CacheFirst).toUiState {
             it.toUiState()
         }
-            .stateIn(coroutineScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
 
     override val bookmarksUiState: StateFlow<QueryResult<BookmarksUiState>> =
         repository.bookmarkedSessionsQuery(
@@ -67,7 +70,7 @@ class DefaultHomeComponent(
         ).toUiState {
             it.toUiState()
         }
-            .stateIn(coroutineScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
 
     override fun onSessionClicked(session: String) {
         onSessionSelected(session)
@@ -86,13 +89,13 @@ class DefaultHomeComponent(
     }
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.addBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
     }
@@ -103,5 +106,19 @@ class DefaultHomeComponent(
             config.name,
             config.days,
         )
+    }
+
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    interface Factory : ManualViewModelAssistedFactory {
+        fun create(
+            conference: String,
+            user: User?,
+            onSessionSelected: (String) -> Unit,
+            onDaySelected: (LocalDate) -> Unit,
+            onSettingsSelected: () -> Unit,
+            onBookmarksToggled: () -> Unit,
+        ): HomeViewModel
     }
 }

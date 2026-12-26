@@ -5,16 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,11 +18,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import dev.johnoreilly.confetti.decompose.SessionDetailsComponent
-import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.johnoreilly.confetti.presentation.SessionDetailsComponent
+import dev.johnoreilly.confetti.presentation.SessionDetailsUiState
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.share_session
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.share.SessionShareSheet
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.ui.bookmarks.Bookmark
@@ -37,44 +34,43 @@ import dev.johnoreilly.confetti.ui.component.LoadingView
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.flow.StateFlow
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.sessionDetails
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 context(components: ConferenceComponents)
-fun SessionDetailsUI(component: SessionDetailsComponent) {
+fun SessionDetailsUI(component: SessionDetailsComponent, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     var showDialog by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
 
-    val uiState by component.uiState.subscribeAsState()
-    val isBookmarked by component.isBookmarked.collectAsState()
-    val conferenceName by component.conferenceName.collectAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
+    val isBookmarked by component.isBookmarked.collectAsStateWithLifecycle()
+    val conferenceName by component.conferenceName.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             CenterAlignedTopAppBar(
                 title = { },
                 navigationIcon = {
                     IconButton(onClick = component::onCloseClicked ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
                     // Nothing to share until the session has loaded.
                     if (uiState is SessionDetailsUiState.Success) {
                         IconButton(onClick = { sharing = true }) {
-                            Icon(Icons.Filled.Share, contentDescription = stringResource(Res.string.share_session))
+                            Icon(MaterialSymbols.Share, contentDescription = stringResource(Res.string.share_session))
                         }
                     }
                     Bookmark(
@@ -131,7 +127,7 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
 private class PreviewSessionDetailsComponent(state: SessionDetailsUiState) : SessionDetailsComponent {
     override val addErrorChannel = Channel<Int>()
     override val removeErrorChannel = Channel<Int>()
-    override val uiState: Value<SessionDetailsUiState> = MutableValue(state)
+    override val uiState: StateFlow<SessionDetailsUiState> = MutableStateFlow(state)
     override val isBookmarked = MutableStateFlow(true)
     override val isLoggedIn: Boolean = true
     override val conferenceName = MutableStateFlow("KotlinConf 2023")

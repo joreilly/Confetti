@@ -23,11 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
@@ -58,15 +53,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import conferenceDayMonthFormat
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.decompose.ConferencesComponent
+import dev.johnoreilly.confetti.presentation.ConferencesComponent
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.previewConferenceListState
 import dev.johnoreilly.confetti.preview.sampleConferences
@@ -119,13 +115,13 @@ private fun ConferenceListContent(component: ConferencesComponent) {
                     navigationIcon = {
                         component.onBack?.let { onBack ->
                             IconButton(onClick = onBack) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                             }
                         }
                     },
                     actions = {
                         IconButton(onClick = { searchMode = true }) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Search")
+                            Icon(MaterialSymbols.Search, contentDescription = "Search")
                         }
                     },
                     scrollBehavior = scrollBehavior,
@@ -136,7 +132,7 @@ private fun ConferenceListContent(component: ConferencesComponent) {
     ) { paddingValues ->
 
         val navigationBarsPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val uiState by component.uiState.subscribeAsState()
+        val uiState by component.uiState.collectAsStateWithLifecycle()
 
         Column(
             modifier = Modifier
@@ -246,7 +242,7 @@ fun ConferenceCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Event,
+                        imageVector = MaterialSymbols.Event,
                         contentDescription = "Event dates",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
@@ -298,7 +294,7 @@ fun YearHeader(
 private class PreviewConferencesComponent(
     state: ConferencesComponent.UiState,
 ) : ConferencesComponent {
-    override val uiState: Value<ConferencesComponent.UiState> = MutableValue(state)
+    override val uiState: StateFlow<ConferencesComponent.UiState> = MutableStateFlow(state)
     override val onBack: (() -> Unit)? = null
     override fun refresh() {}
     override fun onConferenceClicked(conference: GetConferencesQuery.Conference) {}

@@ -3,6 +3,9 @@ package dev.johnoreilly.confetti
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.coroutines.FlowSettings
 import dev.johnoreilly.confetti.agent.AssistantEngine
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -10,6 +13,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalSettingsApi::class)
+@SingleIn(AppScope::class)
+@Inject
 class AppSettings(val settings: FlowSettings) {
 
     suspend fun updateEnableLanguageSetting(language: String, checked: Boolean) {

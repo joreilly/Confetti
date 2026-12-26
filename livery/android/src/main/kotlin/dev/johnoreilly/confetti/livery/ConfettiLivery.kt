@@ -287,7 +287,7 @@ private fun releaseWarmGuardsInBackground(styling: LiveryStyling) {
             scope.launch { styling.releaseWarmGuards() }
         }
     }
-    // Lifecycle observers are added on the main thread; the styling may be built off it (Koin).
+    // Lifecycle observers are added on the main thread; the styling may be built off it.
     Handler(Looper.getMainLooper()).post {
         runCatching { ProcessLifecycleOwner.get().lifecycle.addObserver(observer) }
     }

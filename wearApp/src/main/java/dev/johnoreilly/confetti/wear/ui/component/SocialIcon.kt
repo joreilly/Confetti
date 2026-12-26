@@ -14,8 +14,8 @@ import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import dev.johnoreilly.confetti.ui.icons.Facebook
 import dev.johnoreilly.confetti.ui.icons.Github
 import dev.johnoreilly.confetti.ui.icons.Linkedin
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.icons.Twitter
-import dev.johnoreilly.confetti.ui.icons.Web
 
 @Composable
 fun SocialIcon(
@@ -74,7 +74,7 @@ fun SocialIcon(
 
         else -> SocialIcon(
             modifier = modifier,
-            imageVector = ConfettiIcons.Web,
+            imageVector = MaterialSymbols.Language,
             contentDescription = "Web",
             onClick = onClick
         )

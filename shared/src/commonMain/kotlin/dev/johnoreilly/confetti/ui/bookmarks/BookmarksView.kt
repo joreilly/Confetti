@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -29,7 +27,9 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.bookmarks_past
 import confetti.shared.generated.resources.bookmarks_upcoming
 import confetti.shared.generated.resources.no_bookmarks
-import dev.johnoreilly.confetti.decompose.DateSessionsMap
+import dev.johnoreilly.confetti.presentation.ConferencePage
+import dev.johnoreilly.confetti.ui.markOpenDetail
+import dev.johnoreilly.confetti.presentation.DateSessionsMap
 import dev.johnoreilly.confetti.isBreak
 import dev.johnoreilly.confetti.isService
 import dev.johnoreilly.confetti.preview.MobilePreviews
@@ -43,9 +43,11 @@ import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.listTags
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.growsInto
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 context(components: ConferenceComponents)
@@ -192,11 +194,17 @@ private fun BookmarksHorizontalPager(
 
                 displayedSessions.forEach { (dateTime, sessions) ->
                     stickyHeader {
-                        components.SectionHeader(conference, dateTime.time.toString(), Icons.Filled.AccessTime)
+                        components.SectionHeader(conference, dateTime.time.toString(), MaterialSymbols.Schedule)
                     }
 
                     itemsIndexed(sessions) { _, session ->
-                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        val page = ConferencePage.Session(session.id)
+                        Box(
+                            modifier = Modifier
+                                .markOpenDetail(page)
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                                .growsInto(page)
+                        ) {
                             components.SessionCard(
                                 SessionCardModel(
                                     conference = conference,

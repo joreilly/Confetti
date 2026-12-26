@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.bookmarks
-import dev.johnoreilly.confetti.decompose.BookmarksComponent
+import dev.johnoreilly.confetti.presentation.BookmarksComponent
 import dev.johnoreilly.confetti.ui.HomeScaffold
 import org.jetbrains.compose.resources.stringResource
 

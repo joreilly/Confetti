@@ -4,15 +4,15 @@ package dev.johnoreilly.confetti.wear.navigation
 
 import android.content.Intent
 import android.util.Log
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.router.stack.StackNavigation
-import com.arkivanov.decompose.router.stack.childStack
-import com.arkivanov.decompose.router.stack.navigate
-import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.router.stack.push
-import com.arkivanov.decompose.router.stack.replaceAll
-import com.arkivanov.decompose.value.Value
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.savedstate.SavedState
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.google.android.horologist.networks.data.DataRequestRepository
@@ -21,15 +21,18 @@ import com.google.android.horologist.networks.data.Networks
 import com.google.android.horologist.networks.status.NetworkRepository
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
+import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.wear.AppUiState
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import dev.johnoreilly.confetti.wear.navigation.WearAppComponent.NetworkStatusAppState
 import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.Job
@@ -43,14 +46,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import kotlinx.serialization.builtins.ListSerializer
 
 
 interface WearAppComponent {
     val config: Config
 
-    val stack: Value<ChildStack<Config, Child>>
+    /** The back stack Navigation 3 displays, the screen shown last. */
+    val stack: List<Config>
+
+    val user: User?
 
     val appState: StateFlow<AppUiState?>
     val networkState: StateFlow<NetworkStatusAppState>
@@ -67,6 +72,9 @@ interface WearAppComponent {
 
     fun showConference(conference: String)
 
+    /** The user picked [conference] from the list. */
+    fun onConferenceSelected(conference: GetConferencesQuery.Conference)
+
     fun navigateTo(config: Config)
     suspend fun waitForConference(): String
 
@@ -76,23 +84,20 @@ interface WearAppComponent {
     )
 }
 
-class DefaultWearAppComponent(
-    componentContext: ComponentContext,
-    intent: Intent,
-    val onSignOut: () -> Unit,
-    val onSignIn: () -> Unit,
-) : WearAppComponent, KoinComponent, ComponentContext by componentContext {
-    internal val coroutineScope = coroutineScope()
-    private val authentication: Authentication by inject()
-    internal val repository: ConfettiRepository by inject()
-    internal val navigation = StackNavigation<Config>()
-    val phoneSettingsSync: PhoneSettingsSync by inject()
-    val wearPreferencesStore: WearPreferencesStore by inject()
-    private val networkRepository: NetworkRepository by inject()
-    private val dataRequestRepository: DataRequestRepository by inject()
-    private val wearAppHelper: WearDataLayerAppHelper by inject()
-    internal val phoneRequests: PhoneRequests by inject()
-    private val components: WearComponents by inject()
+@AssistedInject
+class WearAppViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
+    @Assisted intent: Intent,
+    private val authentication: Authentication,
+    private val repository: ConfettiRepository,
+    val phoneSettingsSync: PhoneSettingsSync,
+    val wearPreferencesStore: WearPreferencesStore,
+    private val networkRepository: NetworkRepository,
+    private val dataRequestRepository: DataRequestRepository,
+    private val wearAppHelper: WearDataLayerAppHelper,
+    private val phoneRequests: PhoneRequests,
+    private val components: WearComponents,
+) : ViewModel(), WearAppComponent {
 
     override val appState: StateFlow<AppUiState?> = combine(
         phoneSettingsSync.conferenceFlow,
@@ -106,7 +111,7 @@ class DefaultWearAppComponent(
             seedColor = conferenceData.colorScheme
         )
     }.stateIn(
-            coroutineScope, SharingStarted.Eagerly, null
+            viewModelScope, SharingStarted.Eagerly, null
         )
 
     override val networkState = combine(
@@ -115,7 +120,7 @@ class DefaultWearAppComponent(
     ) { networkStatus, currentPeriodUsage ->
         NetworkStatusAppState(networks = networkStatus, dataUsage = currentPeriodUsage)
     }.stateIn(
-            coroutineScope,
+            viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = NetworkStatusAppState(
                 networks = networkRepository.networkStatus.value,
@@ -143,26 +148,25 @@ class DefaultWearAppComponent(
     override val isWaitingOnThemeOrData: Boolean
         get() = config is Config.Loading || appState.value == null
 
-    internal val user: User? get() = authentication.currentUser.value
+    override val user: User? get() = authentication.currentUser.value
+
+    override var stack: List<Config> by mutableStateOf(
+        savedStateHandle.get<SavedState>(KEY_STACK)?.let { decodeFromSavedState(stackSerializer, it) }
+            ?: deeplinkStack(intent)
+            ?: listOf(Config.Loading)
+    )
+        private set
 
     override val config: Config
-        get() = stack.value.active.configuration
-
-    override val stack: Value<ChildStack<Config, Child>> = childStack(
-        source = navigation,
-        serializer = Config.serializer(),
-        initialStack = { initialConfig(intent) },
-        handleBackButton = true,
-        childFactory = this::buildChild,
-    )
-
-    private fun initialConfig(intent: Intent) = (deeplinkStack(intent) ?: listOf(Config.Loading))
+        get() = stack.last()
 
     init {
-        coroutineScope.launch {
+        savedStateHandle.setSavedStateProvider(KEY_STACK) { encodeToSavedState(stackSerializer, stack) }
+
+        viewModelScope.launch {
             authentication.currentUser.map { it?.uid }.distinctUntilChanged().collect(::onUserChanged)
         }
-        coroutineScope.launch {
+        viewModelScope.launch {
             phoneSettingsSync.phoneConferenceFlow.filterNotNull().collect(::followPhoneConference)
         }
     }
@@ -173,7 +177,6 @@ class DefaultWearAppComponent(
      * the previous conference until the next launch.
      */
     private fun followPhoneConference(conference: String) {
-        val stack = stack.value.items.map { it.configuration }
         // Still starting: the loading screen already waits for the conference.
         if (stack.last() is Config.Loading) return
         val shown = stack.filterIsInstance<Config.ConferenceAware>().firstOrNull()?.conference
@@ -183,18 +186,16 @@ class DefaultWearAppComponent(
     }
 
     override fun onUserChanged(uid: String?) {
-        navigation.navigate { oldStack ->
-            oldStack.map { config ->
-                when (config) {
-                    is Config.UserAware -> config.onUserChanged(uid = uid)
-                    else -> config
-                }
+        stack = stack.map { config ->
+            when (config) {
+                is Config.UserAware -> config.onUserChanged(uid = uid)
+                else -> config
             }
         }
     }
 
     override fun showConferences() {
-        navigation.replaceAll(Config.Conferences)
+        stack = listOf(Config.Conferences)
     }
 
     /** The pending [showConference], waiting for its conference's components. */
@@ -208,22 +209,32 @@ class DefaultWearAppComponent(
     override fun showConference(conference: String) {
         // The latest choice wins: a tap and the phone's switch never both navigate.
         opening?.cancel()
-        opening = coroutineScope.launch {
+        opening = viewModelScope.launch {
             // The warm outlives the wait: what it readies after PREPARE_MS still spares later frames.
-            val prepared = coroutineScope.async { runCatching { components.prepare(conference) } }
+            val prepared = viewModelScope.async { runCatching { components.prepare(conference) } }
             // Not ready in time: one look until the app next starts (Confetti's own), rather than
             // the home's headers and cards changing as the designs arrive.
             if (withTimeoutOrNull(PREPARE_MS) { prepared.await() } == null) components.notPreparedInTime(conference)
-            navigation.replaceAll(Config.Home(uid = user?.uid, conference = conference))
+            stack = listOf(Config.Home(uid = user?.uid, conference = conference))
         }
     }
 
+    override fun onConferenceSelected(conference: GetConferencesQuery.Conference) {
+        viewModelScope.launch {
+            repository.setConference(conference = conference.id, conferenceThemeColor = conference.themeColor)
+            // The phone owns the choice: ask it to switch too, so both devices agree.
+            phoneRequests.setConference(conference.id, conference.themeColor)
+        }
+        showConference(conference = conference.id)
+    }
+
     override fun navigateUp() {
-        navigation.pop()
+        if (stack.size > 1) stack = stack.dropLast(1)
     }
 
     override fun navigateTo(config: Config) {
-        navigation.push(config)
+        // One that is already open further down moves to the front.
+        stack = stack - config + config
     }
 
     private fun buildConfig(user: String?, uri: String): Config? {
@@ -264,13 +275,8 @@ class DefaultWearAppComponent(
     }
 
     override fun handleDeeplink(intent: Intent): Boolean {
-        val stack: List<Config>? = deeplinkStack(intent)
-
-        if (stack != null) {
-            navigation.replaceAll(*stack.toTypedArray())
-        }
-
-        return stack != null
+        stack = deeplinkStack(intent) ?: return false
+        return true
     }
 
     private fun deeplinkStack(intent: Intent): List<Config>? {
@@ -288,6 +294,19 @@ class DefaultWearAppComponent(
             }
         }
         return stack
+    }
+
+    private companion object {
+        const val KEY_STACK = "stack"
+        val stackSerializer = ListSerializer(Config.serializer())
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            savedStateHandle: SavedStateHandle,
+            intent: Intent,
+        ): WearAppViewModel
     }
 }
 

@@ -1,37 +1,37 @@
 package dev.johnoreilly.confetti.livery
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class ContractsTest {
-    @Test fun noContractDeclaresThemeRoles() {
+val ContractsTest by testSuite {
+    test("noContractDeclaresThemeRoles") {
         // Theme roles (`theme.<role>`) are Livery's: the host fills them from its colour scheme and a
         // theme pack replaces them, without any contract listing them.
         AllContracts.forEach { c -> assertTrue(c.inputs.keys.none { it.startsWith("theme.") }, c.ref) }
     }
 
-    @Test fun dataOnlyTakesTheContractsOwnInputs() {
+    test("dataOnlyTakesTheContractsOwnInputs") {
         val data = SessionContract.data(mapOf(SessionContract.title to "Keynote", SessionContract.live to true))
         assertEquals(setOf("title", "live"), data.keys)
         // An input of another contract, even with the same name, is refused.
         assertFailsWith<IllegalArgumentException> { SessionContract.data(mapOf(SpeakerContract.name to "x")) }
     }
 
-    @Test fun conferencesMapToASeries() {
+    test("conferencesMapToASeries") {
         assertEquals("droidcon", ConferenceSeries.of("droidconlondon2025"))
         assertEquals("kotlinconf", ConferenceSeries.of("kotlinconf2026"))
         assertNull(ConferenceSeries.of("devfestnantes2025"))
     }
 
-    @Test fun contractJsonDeclaresActionsWithTheirArgument() {
+    test("contractJsonDeclaresActionsWithTheirArgument") {
         val tickets = ConferenceContract.toJson()["actions"].toString()
         assertTrue("\"url\"" in tickets, tickets)
     }
 
-    @Test fun contractJsonDeclaresListsAndWhenTheyCame() {
+    test("contractJsonDeclaresListsAndWhenTheyCame") {
         val json = SessionContract.toJson()
         assertEquals(3, json["minor"].toString().toInt())
         val list = json["lists"].toString()
@@ -42,7 +42,7 @@ class ContractsTest {
         assertFailsWith<IllegalArgumentException> { SessionContract.speakerList.valueName(4, SessionContract.speakerName) }
     }
 
-    @Test fun bookmarkableIsOptionalSinceMinorTwoAndDefaultsOn() {
+    test("bookmarkableIsOptionalSinceMinorTwoAndDefaultsOn") {
         val input = SessionContract.toJson()["inputs"].toString()
         assertTrue("\"bookmarkable\":{\"type\":\"bool\",\"default\":true," in input && "\"since\":2" in input, input)
         // Sent only when off: older catalogs don't declare it, and the default covers true.
@@ -50,7 +50,7 @@ class ContractsTest {
         assertEquals("false", SessionCard("Talk", bookmarkable = false).toJson()["bookmarkable"].toString())
     }
 
-    @Test fun listItemsTakeOnlyTheirOwnFields() {
+    test("listItemsTakeOnlyTheirOwnFields") {
         assertFailsWith<IllegalArgumentException> {
             SessionContract.data(mapOf(SessionContract.speakerList to listOf(mapOf(SessionContract.title to "x"))))
         }
@@ -59,7 +59,7 @@ class ContractsTest {
         }
     }
 
-    @Test fun themePackNamesTheMode() {
+    test("themePackNamesTheMode") {
         assertEquals("droidcon-dark", ConferenceSeries.themePack("droidcon", dark = true))
     }
 }

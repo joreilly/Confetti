@@ -18,15 +18,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 /**
  * A speaker image for an **inspection / design-catalog render**, where `LocalInspectionMode` is true
- * and Coil never executes the network request (so a `SubcomposeAsyncImage` would sit on its loading
- * spinner — an empty ring — forever). Shows the bundled fixture photo for a known speaker
- * ([bundledSpeakerPhoto]: John / Martin), else an [AvatarPlaceholder]. Call it from a `loading` slot;
- * production is unaffected (real loads still resolve to the network photo).
+ * and Coil can't load the photo (a `SubcomposeAsyncImage` may even draw nothing). Shows the bundled
+ * fixture photo for a known speaker ([bundledSpeakerPhoto]: John / Martin), else an
+ * [AvatarPlaceholder]. Call it in place of the image; production is unaffected.
  */
 @Composable
 fun InspectionSpeakerImage(
@@ -94,7 +92,7 @@ fun AvatarPlaceholder(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = ConfettiIcons.Person,
+            imageVector = MaterialSymbols.PersonFilled,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.fillMaxSize(0.6f),

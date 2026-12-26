@@ -101,7 +101,7 @@ livery/contracts/   Contracts.kt: the contracts, typed (KMP: Android, iOS, JVM, 
         │
         ├── shared/ui/components  ConferenceComponents: what the screens draw a conference's
         │                     theme, header, session and speaker cards, section headers and promotions with
-        │                     (a context parameter). Koin binds NativeComponents; no Livery
+        │                     (a context parameter). Bound to NativeComponents; no Livery
         │                     types: shared doesn't depend on Livery
         └── livery/android/   (Android library, in every variant of the phone and Wear apps)
                               LiveryComponents: contract-typed slots with the native row as the
@@ -185,8 +185,8 @@ binds it back. A catalog without one draws Confetti's own.
 design has a template for each of three heights (`in-app`, `in-app-medium`, `in-app-short`,
 `ScheduleCardDesigns.kt`) and the app asks at the card's size. Each speaker is a `SpeakerButton`
 (`SpeakerButton.kt`): photo and name in the conference's look, opening their page. It is an element
-any design that lists speakers can use. Only the web app draws this slot; the others draw Confetti's
-own card, as the web does for a catalog without a design.
+any design that lists speakers can use. The web and Android apps draw this slot; the others, and
+Android apps from before it did, draw Confetti's own card, as for a catalog without a design.
 
 **On a watch.** With Livery on, the Wear app draws each conference's session cards, section
 headers and page headers from its catalog too, with Wear designs of its own: a Wear *variant* of
@@ -310,7 +310,7 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 | Surface | Status here |
 | --- | --- |
 | Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn unless Remote Config's `livery_enabled` turns it off (see below), then Confetti's own UI |
-| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (`NativeComponents` on iOS and desktop). The web app's `WebComponents` draws the schedule grid's cards from the hosted catalog (`LiverySchedule.kt`), and the assistant's sessions (`A2uiCards.kt`) |
+| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation its graph binds (`NativeComponents` on iOS and desktop). The web app's `WebComponents` draws the schedule grid's cards from the hosted catalog (`LiverySchedule.kt`), and the assistant's sessions (`A2uiCards.kt`) |
 | Launcher widget | Next bookmarked session on Android 16+ through `NextSessionProvider` for all three catalogs. Earlier versions show a rendered snapshot that opens the session on tap, with a link to Confetti if rendering fails. |
 | Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in every build, offered while Livery is on; otherwise the picker offers Confetti's own widgets (Now & Next, countdown, venue) |
 
@@ -394,10 +394,10 @@ ships it. The renders use the same files.
 as a context parameter (`context(components: ConferenceComponents)`) and call
 `components.SessionCard(…)`, `components.ConferenceHeader(…)`, `components.SpeakerCard(…)` and `components.Promo(…)`. The
 parameter is threaded from `App()` down, with no CompositionLocal: every platform's root calls
-`WithConferenceComponents { App(…) }`, which supplies the implementation Koin binds, and previews
-use `ComponentsPreview { … }`. Shared's Koin module binds `NativeComponents`; the phone app's
-Application adds `sduiModule`, whose later binding replaces it with `SduiComponents`. The interface has
-no Livery types, so:
+`WithConferenceComponents(graph) { App(…) }`, which supplies the implementation the app's dependency
+graph binds, and previews use `ComponentsPreview { … }`. Desktop and iOS bind `NativeComponents`
+(`NativeComponentsBindings`); the phone app's graph takes `SduiBindings`, which binds `SduiComponents`.
+The interface has no Livery types, so:
 
 - `NativeComponents` is Confetti's own composables, and what every other platform uses;
 - `LiveryComponents` draws the conference's designs, falling back to `NativeComponents`;

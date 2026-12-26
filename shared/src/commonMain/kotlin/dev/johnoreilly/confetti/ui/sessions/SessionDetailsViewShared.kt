@@ -26,17 +26,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,7 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import confetti.shared.generated.resources.Res
@@ -71,8 +66,9 @@ import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import dev.johnoreilly.confetti.ui.icons.Facebook
 import dev.johnoreilly.confetti.ui.icons.Github
 import dev.johnoreilly.confetti.ui.icons.Linkedin
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.icons.Twitter
-import dev.johnoreilly.confetti.ui.icons.Web
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import sessionStartDateTimeFormat
@@ -131,7 +127,7 @@ fun SessionDetailViewShared(
                 }
 
                 if (session.speakers.isNotEmpty()) {
-                    components.SectionHeader(conference, stringResource(Res.string.speakers), Icons.Filled.Person)
+                    components.SectionHeader(conference, stringResource(Res.string.speakers), MaterialSymbols.Person)
 
                     Spacer(modifier = Modifier.size(16.dp))
 
@@ -147,7 +143,7 @@ fun SessionDetailViewShared(
                 session.recordingUrl?.let { recordingUrl ->
                     val uriHandler = LocalUriHandler.current
 
-                    components.SectionHeader(conference, "Recording", Icons.Filled.PlayCircle)
+                    components.SectionHeader(conference, "Recording", MaterialSymbols.PlayCircle)
 
                     Spacer(modifier = Modifier.size(16.dp))
 
@@ -187,13 +183,13 @@ fun SessionDetailsHeader(
         Spacer(modifier = Modifier.size(16.dp))
 
         SessionMetadataRow(
-            icon = Icons.Outlined.Schedule,
+            icon = MaterialSymbols.Schedule,
             text = sessionTimeString(session.startsAt, session.endsAt),
         )
 
         session.room?.name?.takeIf { it.isNotBlank() }?.let { roomName ->
             SessionMetadataRow(
-                icon = Icons.Outlined.Place,
+                icon = MaterialSymbols.LocationOn,
                 text = roomName,
                 onClick = onRoomClick,
                 onClickLabel = stringResource(Res.string.show_venue),
@@ -246,7 +242,7 @@ private fun SessionMetadataRow(
         )
         if (onClick != null) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = MaterialSymbols.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = color,
@@ -255,6 +251,7 @@ private fun SessionMetadataRow(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SessionSpeakerInfo(
     conference: String,
@@ -291,13 +288,11 @@ internal fun SessionSpeakerInfo(
                     model = url,
                     contentDescription = speaker.name,
                     loading = {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp
-                        )
+                        LoadingIndicator(Modifier.size(24.dp))
                     },
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
+                        .sharedSpeakerPhoto(speaker.id)
                         .size(56.dp)
                         .clip(CircleShape)
                         .clickable { showFullScreenPhoto = true }
@@ -372,7 +367,7 @@ internal fun SocialIcon(
 
         else -> SocialIcon(
             modifier = modifier,
-            imageVector = ConfettiIcons.Web,
+            imageVector = MaterialSymbols.Language,
             contentDescription = "Web",
             onClick = onClick
         )

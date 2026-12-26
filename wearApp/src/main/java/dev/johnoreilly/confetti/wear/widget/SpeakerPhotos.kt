@@ -9,10 +9,11 @@ import android.graphics.Paint
 import android.graphics.Shader
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.graphics.drawable.toBitmap
-import coil.ImageLoader
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.ImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
 import kotlinx.coroutines.async
@@ -61,7 +62,7 @@ class CoilSpeakerPhotos(private val imageLoader: ImageLoader) : SpeakerPhotos {
             .allowHardware(false)
             .build()
         val result = imageLoader.execute(request) as? SuccessResult ?: return null
-        return result.drawable.toBitmap().circleCrop(SpeakerPhotos.SIZE_PX).asImageBitmap()
+        return result.image.toBitmap().circleCrop(SpeakerPhotos.SIZE_PX).asImageBitmap()
     }
 
     private companion object {

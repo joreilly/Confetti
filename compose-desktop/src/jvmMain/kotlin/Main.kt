@@ -1,51 +1,45 @@
 import androidx.compose.material3.MaterialTheme
+import dev.johnoreilly.confetti.di.AppGraph
+import dev.johnoreilly.confetti.di.AppUiScope
+import dev.johnoreilly.confetti.di.JvmBindings
+import dev.johnoreilly.confetti.di.NativeComponentsBindings
+import dev.johnoreilly.confetti.di.NoAssistantBindings
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apollographql.apollo.ApolloClient
-import com.arkivanov.decompose.DefaultComponentContext
-import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.russhwolf.settings.ObservableSettings
-import dev.johnoreilly.confetti.decompose.DefaultAppComponent
-import dev.johnoreilly.confetti.di.initKoin
 import dev.johnoreilly.confetti.ui.App
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createGraph
 import kotlinx.coroutines.flow.collectLatest
-import org.koin.dsl.module
 
+/** The desktop app's dependency graph. */
+@DependencyGraph(
+    AppScope::class,
+    additionalScopes = [AppUiScope::class],
+    bindingContainers = [JvmBindings::class, NativeComponentsBindings::class, NoAssistantBindings::class],
+)
+interface DesktopGraph : AppGraph {
+    val settings: ObservableSettings
 
-private fun mainModule() = module {
-    factory {
-        ApolloClient.Builder()
-            .serverUrl("https://confetti-app.dev/graphql")
-    }
+    @Provides
+    fun apolloClientBuilder(): ApolloClient.Builder =
+        ApolloClient.Builder().serverUrl("https://confetti-app.dev/graphql")
 }
 
-val koin = initKoin {
-    modules(mainModule())
-}.koin
-
 fun main() {
-    val lifecycle = LifecycleRegistry()
-
-    val appComponent =
-        runOnUiThread {
-            DefaultAppComponent(
-                componentContext = DefaultComponentContext(lifecycle),
-                onSignOut = {},
-                onSignIn = {}
-            )
-        }
-
-    val settings = koin.get<ObservableSettings>()
+    val graph = createGraph<DesktopGraph>()
+    val settings = graph.settings
 
     application {
         val windowState = rememberWindowState(
@@ -82,14 +76,10 @@ fun main() {
             state = windowState,
             title = "Confetti"
         ) {
-            LifecycleController(
-                lifecycleRegistry = lifecycle,
-                windowState = windowState,
-                windowInfo = LocalWindowInfo.current,
-            )
-
             MaterialTheme {
-                WithConferenceComponents { App(appComponent) }
+                WithConferenceComponents(graph) {
+                    App(viewModel { graph.appViewModel.create() }, graph.metroViewModelFactory)
+                }
             }
         }
     }

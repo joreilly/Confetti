@@ -5,6 +5,7 @@
 plugins {
     kotlin("multiplatform")
     id("com.android.kotlin.multiplatform.library")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -28,6 +29,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.testballoon.core)
         }
     }
 }

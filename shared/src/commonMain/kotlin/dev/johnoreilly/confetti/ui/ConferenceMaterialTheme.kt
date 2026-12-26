@@ -1,7 +1,8 @@
 package dev.johnoreilly.confetti.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -64,9 +65,7 @@ fun ConferenceMaterialTheme(
         style = colorStyle.toPaletteStyle(),
     )
 
-    MaterialTheme(colorScheme = colorScheme) {
-        content()
-    }
+    MaterialExpressiveTheme(colorScheme, MotionScheme.expressive(), content = content)
 }
 
 /**

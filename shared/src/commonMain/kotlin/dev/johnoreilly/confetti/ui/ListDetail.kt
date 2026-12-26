@@ -51,7 +51,7 @@ internal val ConferencePage.isDetail: Boolean
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun ConferencePage.paneMetadata(): Map<String, Any> = when {
     isDetail -> ListDetailSceneStrategy.detailPane()
-    this is ConferencePage.Home -> ListDetailSceneStrategy.listPane() + ListDetailSceneStrategy.preferredPaneSize(width = 440.dp)
+    this is ConferencePage.Home -> ListDetailSceneStrategy.listPane() + ListDetailSceneStrategy.preferredPaneSize(width = 456.dp)
     else -> ListDetailSceneStrategy.listPane()
 }
 

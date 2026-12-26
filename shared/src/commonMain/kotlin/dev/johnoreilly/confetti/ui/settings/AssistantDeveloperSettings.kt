@@ -5,19 +5,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.johnoreilly.confetti.agent.AssistantEngine
+import dev.johnoreilly.confetti.ui.component.ConnectedChoice
 
 /** Which engine answers the conference assistant's questions. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AssistantEngineSetting(engine: AssistantEngine, onChange: (AssistantEngine) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -31,14 +27,6 @@ internal fun AssistantEngineSetting(engine: AssistantEngine, onChange: (Assistan
         )
         Spacer(Modifier.height(8.dp))
         val options = listOf("On device" to AssistantEngine.ON_DEVICE, "Cloud" to AssistantEngine.CLOUD)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, (label, value) ->
-                SegmentedButton(
-                    selected = engine == value,
-                    onClick = { onChange(value) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                ) { Text(label) }
-            }
-        }
+        ConnectedChoice(options, selected = engine, onSelect = onChange)
     }
 }

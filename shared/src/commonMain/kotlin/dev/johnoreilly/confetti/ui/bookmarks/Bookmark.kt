@@ -1,8 +1,6 @@
 package dev.johnoreilly.confetti.ui.bookmarks
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
@@ -20,10 +18,7 @@ fun Bookmark(
 ) {
     val scale by animateFloatAsState(
         targetValue = if (isBookmarked) 1.15f else 1.0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "BookmarkScale"
     )
 

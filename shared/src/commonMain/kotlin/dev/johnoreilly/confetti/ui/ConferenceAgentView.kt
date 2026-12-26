@@ -47,7 +47,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextField
@@ -370,8 +370,8 @@ private fun ModelDownload(download: ConferenceAgentComponent.ModelDownload, onDo
         when {
             progress == null -> Button(onClick = onDownload) { Text(stringResource(Res.string.agent_download)) }
             progress > 0f && progress < 1f ->
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-            else -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            else -> LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         if (stalled) Text(stringResource(Res.string.agent_download_stalled))
     }

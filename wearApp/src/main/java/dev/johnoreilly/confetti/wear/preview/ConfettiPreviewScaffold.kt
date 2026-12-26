@@ -49,7 +49,7 @@ fun ConfettiPreviewScaffold(
                 .background(MaterialTheme.colorScheme.background),
             timeText = { TimeText(timeSource = FixedTimeSource) },
         ) {
-            content(components)
+            PreviewSpeakerPhotos { content(components) }
         }
     }
 }

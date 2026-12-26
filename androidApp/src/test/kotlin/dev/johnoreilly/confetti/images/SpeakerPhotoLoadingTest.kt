@@ -1,26 +1,33 @@
 package dev.johnoreilly.confetti.images
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import coil3.SingletonImageLoader
+import coil3.decode.DataSource
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
+import coil3.request.ImageResult
 import coil3.request.SuccessResult
 import com.sun.net.httpserver.HttpServer
 import dev.johnoreilly.confetti.di.KoinTestApp
+import dev.johnoreilly.confetti.work.PhotoCache
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Speaker photos in the shared Compose screens are coil3 `AsyncImage`s on Coil's default
@@ -40,11 +47,39 @@ class SpeakerPhotoLoadingTest {
         HttpClient().use { assertEquals("OkHttpEngine", it.engine::class.simpleName) }
     }
 
-    @Test fun coilSingletonLoadsARemotePhoto() {
+    @Test fun coilSingletonLoadsARemotePhoto() = withPhotoServer { url, hits, _ ->
+        val result = load(url)
+        assertEquals(1, hits.get())
+        assertTrue("$result ${(result as? ErrorResult)?.throwable}", result is SuccessResult)
+        assertEquals(4, (result as SuccessResult).image.width)
+    }
+
+    /** The refresh saves photos where the screens look for them, so they show with no network. */
+    @Test fun photosTheRefreshSavedShowOffline() = withPhotoServer { url, hits, stopServer ->
+        val cache = GlobalContext.get().get<PhotoCache>()
+        assertFalse(cache.contains(url))
+        assertTrue(runBlocking { cache.fetch(url) })
+        assertTrue(cache.contains(url))
+
+        stopServer()
+        val result = load(url)
+        assertTrue("$result ${(result as? ErrorResult)?.throwable}", result is SuccessResult)
+        assertEquals(DataSource.DISK, (result as SuccessResult).dataSource)
+        assertEquals(1, hits.get())
+    }
+
+    /** Loads [url] as the shared screens' `AsyncImage`s do. */
+    private fun load(url: String): ImageResult {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        return runBlocking { SingletonImageLoader.get(context).execute(ImageRequest.Builder(context).data(url).build()) }
+    }
+
+    /** Serves a photo, at an address of its own, for as long as [block] runs or until it stops it. */
+    private fun withPhotoServer(block: (url: String, hits: AtomicInteger, stopServer: () -> Unit) -> Unit) {
         val png = ByteArrayOutputStream().also {
             Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
         }.toByteArray()
-        val hits = java.util.concurrent.atomic.AtomicInteger()
+        val hits = AtomicInteger()
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             createContext("/image/speaker.png") { exchange ->
                 hits.incrementAndGet()
@@ -55,12 +90,7 @@ class SpeakerPhotoLoadingTest {
             start()
         }
         try {
-            val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-            val url = "http://127.0.0.1:${server.address.port}/image/speaker.png"
-            val result = runBlocking { SingletonImageLoader.get(context).execute(ImageRequest.Builder(context).data(url).build()) }
-            assertEquals(1, hits.get())
-            assertTrue("$result ${(result as? ErrorResult)?.throwable}", result is SuccessResult)
-            assertEquals(4, (result as SuccessResult).image.width)
+            block("http://127.0.0.1:${server.address.port}/image/speaker.png", hits) { server.stop(0) }
         } finally {
             server.stop(0)
         }

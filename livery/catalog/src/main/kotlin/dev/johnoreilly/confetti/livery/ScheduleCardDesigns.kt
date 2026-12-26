@@ -29,9 +29,9 @@ import ee.schimke.composeai.rccreation.compose.state.ri
  * layout and take their surface, type and photo frame from the same cards their chat items do
  * ([ChatItemLook]).
  *
- * A card is as tall as its session is long, so a design has a template for each of three heights,
+ * A card is as tall as its session is long, so a design has a template for each of four heights,
  * and the app asks for the one that fits: a talk stacks its speakers, a 20-minute one puts them side
- * by side, and a lightning talk is its title.
+ * by side, a lightning talk is its title, and a 5-minute one is a single line of it.
  */
 
 private class ScheduleLook(
@@ -68,7 +68,10 @@ val ScheduleCardDesigns: List<DesignDef> = listOf(
 private const val TALL_DP = 116
 private const val MEDIUM_DP = 74
 
-private enum class Height { Tall, Medium, Short }
+/** The shortest card with room for a line of its title and the padding round it. */
+private const val SHORT_DP = 28
+
+private enum class Height { Tall, Medium, Short, Line }
 
 /** [id]: null for a series' own design, else the look's name, also its variant and its conferences' id prefix. */
 private fun scheduleCard(brand: ConferenceBrand, title: String, example: String, look: ScheduleLook, id: String? = null): DesignDef {
@@ -80,7 +83,8 @@ private fun scheduleCard(brand: ConferenceBrand, title: String, example: String,
         listOf(
             template("in-app", inAppGrid(minHeightDp = TALL_DP), 156, Height.Tall),
             template("in-app-medium", inAppGrid(minHeightDp = MEDIUM_DP, maxHeightDp = TALL_DP - 1), 76, Height.Medium),
-            template("in-app-short", inAppGrid(maxHeightDp = MEDIUM_DP - 1), 36, Height.Short),
+            template("in-app-short", inAppGrid(minHeightDp = SHORT_DP, maxHeightDp = MEDIUM_DP - 1), 36, Height.Short),
+            template("in-app-line", inAppGrid(maxHeightDp = SHORT_DP - 1), 16, Height.Line),
         ),
         variant = id ?: "default",
         audience = id?.let { mapOf(ConferenceSeries.CONFERENCE_FACT to "$it*") }.orEmpty(),
@@ -97,6 +101,7 @@ private fun ScheduleTile(look: ScheduleLook, height: Height) {
         Height.Tall -> 8
         Height.Medium -> 6
         Height.Short -> 4
+        Height.Line -> 0
     }
     RemoteBox(
         modifier = RemoteModifier
@@ -111,7 +116,14 @@ private fun ScheduleTile(look: ScheduleLook, height: Height) {
         if (look.rule) RemoteBox(RemoteModifier.width(4.rdp).fillMaxSize().background(c.primary)) {}
         // The session's track down the edge: clear without one.
         RemoteBox(RemoteModifier.width(4.rdp).fillMaxSize().background(inputColor(ScheduleCardContract.track))) {}
-        RemoteColumn(RemoteModifier.fillMaxSize().padding(start = 12.rdp, top = vertical.rdp, end = 10.rdp, bottom = vertical.rdp)) {
+        if (height == Height.Line) {
+            RemoteBox(
+                RemoteModifier.fillMaxSize().padding(start = 12.rdp, end = 18.rdp),
+                contentAlignment = RemoteAlignment.CenterStart,
+            ) {
+                Label(text { title }, c.onSurface, size = 10, weight = look.card.titleWeight)
+            }
+        } else RemoteColumn(RemoteModifier.fillMaxSize().padding(start = 12.rdp, top = vertical.rdp, end = 10.rdp, bottom = vertical.rdp)) {
             Label(
                 text { title }, c.onSurface,
                 size = if (height == Height.Tall) 15 else if (height == Height.Medium) 13 else 12,
@@ -123,7 +135,7 @@ private fun ScheduleTile(look: ScheduleLook, height: Height) {
             when (height) {
                 Height.Tall -> StackedSpeakers(look, c)
                 Height.Medium -> SpeakerRow(look, c)
-                Height.Short -> {}
+                Height.Short, Height.Line -> {}
             }
         }
     }

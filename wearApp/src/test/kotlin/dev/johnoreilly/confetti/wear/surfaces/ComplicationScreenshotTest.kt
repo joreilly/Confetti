@@ -1,12 +1,9 @@
  @file:Suppress("UnstableApiUsage")
- @file:OptIn(ExperimentalHorologistApi::class)
 
  package dev.johnoreilly.confetti.wear.surfaces
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import dev.johnoreilly.confetti.wear.app.WearTestApp
 import dev.johnoreilly.confetti.wear.complication.ComplicationRendererPreview
 import dev.johnoreilly.confetti.wear.complication.NextSessionComplicationData
@@ -41,12 +38,6 @@ class ComplicationScreenshotTest : BaseScreenshotTest() {
 
     @Composable
     private fun ComplicationPreview(data: NextSessionComplicationData) {
-        val context = LocalContext.current
-
-        val renderer = remember {
-            NextSessionTemplate(context)
-        }
-
-        ComplicationRendererPreview(renderer, data)
+        ComplicationRendererPreview(NextSessionTemplate.supportedTypes, { NextSessionTemplate.render(it, data) })
     }
 }

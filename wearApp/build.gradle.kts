@@ -167,7 +167,6 @@ dependencies {
 
     implementation(libs.androidx.work.runtime.ktx)
 
-    implementation(libs.horologist.tiles)
     implementation(libs.wear.complications.data)
 
     // Wear Widgets (Glance Wear), which replace the tile.

@@ -159,32 +159,37 @@ fun SpeakerDetailsView(
                             // Null on every slot also keeps the a11y tree stable: which of
                             // loading/error/success has settled when the tree is scanned is a race, so a
                             // name on only some of them made the finding appear and disappear between runs.
-                            val photoShape = RoundedCornerShape(16.dp)
-                            val photoModifier = Modifier.size(80.dp).clip(photoShape)
-                            if (LocalInspectionMode.current) {
-                                // In a catalog/@Preview render Coil can't load the photo, and may draw
-                                // nothing at all, so show the bundled speaker photo (or a placeholder).
-                                InspectionSpeakerImage(
-                                    photoUrl = speaker?.photoUrl,
-                                    contentDescription = null,
-                                    modifier = photoModifier,
-                                    shape = photoShape,
-                                )
-                            } else {
-                                SubcomposeAsyncImage(
-                                    model = speaker?.photoUrl,
-                                    contentDescription = null,
-                                    loading = { CircularProgressIndicator() },
-                                    error = {
-                                        Icon(
-                                            imageVector = ConfettiIcons.Person,
+                            SubcomposeAsyncImage(
+                                model = speaker?.photoUrl,
+                                contentDescription = null,
+                                loading = {
+                                    // Catalog/@Preview render (LocalInspectionMode): Coil can't fetch the
+                                    // photo, so show the bundled speaker photo (or a placeholder) rather
+                                    // than a stuck spinner.
+                                    if (LocalInspectionMode.current) {
+                                        InspectionSpeakerImage(
+                                            photoUrl = speaker?.photoUrl,
                                             contentDescription = null,
-                                            modifier = photoModifier,
+                                            modifier = Modifier.fillMaxSize(),
+                                            shape = RoundedCornerShape(16.dp),
                                         )
-                                    },
-                                    modifier = photoModifier,
-                                )
-                            }
+                                    } else {
+                                        CircularProgressIndicator()
+                                    }
+                                },
+                                error = {
+                                    Icon(
+                                        imageVector = ConfettiIcons.Person,
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .size(80.dp)
+                                            .clip(RoundedCornerShape(16.dp)),
+                                    )
+                                },
+                                modifier = Modifier
+                                    .size(80.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                            )
                             SectionHeader(
                                 modifier = Modifier.fillMaxWidth(),
                                 text = speaker?.name ?: "",

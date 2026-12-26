@@ -97,6 +97,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material3.core)
+    // The window size class the shared screens take.
+    implementation(libs.compose.material3.adaptive)
     implementation(libs.livery.compose.material3)
     implementation(libs.kotlinx.datetime)
     // Drops Livery's crash markers written ahead of a card when the app leaves the foreground (ConfettiLivery.kt).

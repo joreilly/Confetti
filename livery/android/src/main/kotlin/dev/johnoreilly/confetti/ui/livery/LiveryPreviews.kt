@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.window.core.layout.WindowSizeClass
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
@@ -16,8 +17,12 @@ import dev.johnoreilly.confetti.preview.MartinBonnin
 import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.preview.lightningSession
 import dev.johnoreilly.confetti.preview.sessionDetails
+import dev.johnoreilly.confetti.preview.sessionsSuccessState
 import dev.johnoreilly.confetti.livery.TrackedNativeComponents
+import dev.johnoreilly.confetti.ui.HomeScaffold
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
+import dev.johnoreilly.confetti.ui.sessions.SessionListGridView
+import dev.johnoreilly.confetti.utils.isShort
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
 
@@ -65,6 +70,46 @@ internal fun LiverySessionDevFestPreview() = LiverySessionPreview("devfestlondon
 @Composable
 internal fun LiverySessionFourSpeakersPreview() = LiveryPreviewColumn { components ->
     SessionCard(components, "kotlinconf2026", sessionDetails.copy(speakers = sessionDetails.speakers + sessionDetails.speakers))
+}
+
+/** The schedule grid on a tablet: each look's cards for a talk, a lightning talk and a break, and its room names. */
+@Preview(name = "Confetti", widthDp = 960, heightDp = 600, showBackground = true)
+@Composable
+internal fun LiveryGridConfettiPreview() = LiveryGridPreview("fosdem2026", "FOSDEM 2026")
+
+@Preview(name = "KotlinConf", widthDp = 960, heightDp = 600, showBackground = true)
+@Composable
+internal fun LiveryGridKotlinConfPreview() = LiveryGridPreview("kotlinconf2026", "KotlinConf 2026")
+
+@Preview(name = "droidcon", widthDp = 960, heightDp = 600, showBackground = true)
+@Composable
+internal fun LiveryGridDroidconPreview() = LiveryGridPreview("droidconlondon2026", "droidcon London 2026")
+
+@Preview(name = "DevFest", widthDp = 960, heightDp = 600, showBackground = true)
+@Composable
+internal fun LiveryGridDevFestPreview() = LiveryGridPreview("devfestlondon2026", "DevFest London 2026")
+
+/** A phone on its side, before any scrolling: the title and the days then scroll away, and the rooms stay. */
+@Preview(name = "Phone landscape", widthDp = 914, heightDp = 411, showBackground = true)
+@Composable
+internal fun LiveryGridPhoneLandscapePreview() = LiveryGridPreview("kotlinconf2026", "KotlinConf 2026", heightDp = 411)
+
+/** The schedule tab as SessionsUI lays it out in a 960dp wide window, or a phone's when [heightDp] is short. */
+@Composable
+private fun LiveryGridPreview(conference: String, name: String, heightDp: Int = 600) = LiveryPreviewColumn { components ->
+    val window = WindowSizeClass(minWidthDp = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND, minHeightDp = heightDp)
+    components.ConferenceTheme(conference, themeColor = null) {
+        HomeScaffold(title = name, windowSizeClass = window, titleContent = { components.TopBarTitle(conference, name) }) {
+            with(components) {
+                SessionListGridView(
+                    uiState = sessionsSuccessState.copy(conference = conference, conferenceName = name),
+                    sessionSelected = {}, addBookmark = {}, removeBookmark = {}, onNavigateToSignIn = {},
+                    isLoggedIn = true, onRefresh = {}, onTrackSelectionChanged = {}, speakerSelected = {},
+                    daysScrollAway = window.isShort,
+                )
+            }
+        }
+    }
 }
 
 @Composable

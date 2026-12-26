@@ -86,9 +86,8 @@ private fun HazeBottomBarPreviewLayout(showContrastTarget: Boolean) {
 
         HazeBottomBar(
             hazeState = hazeState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth(),
+            // The bar fills the width itself: a minimum width here would make its first item that wide.
+            modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             PreviewNavigationItem(
                 selected = true,

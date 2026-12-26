@@ -57,22 +57,28 @@ fun ConfettiApp(
         // The conference's restyled cards and headers, where Livery is on.
         WithWearComponents(components) {
             AppScaffold(timeText = { TimeText() }) {
-                NavDisplay(
-                    backStack = component.stack,
-                    onBack = component::navigateUp,
-                    sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                    entryProvider = { key ->
-                        NavEntry(key) {
-                            CompositionLocalProvider(LocalMetroViewModelFactory provides viewModelFactory) {
-                                ConfettiScreen(it, component, onSignIn, onSignOut)
+                // Behind the splash screen, and outside NavDisplay so that the first screen is simply
+                // there when it lifts, rather than sliding in.
+                if (component.config is Config.Loading) {
+                    LoadingScreen(component)
+                } else {
+                    NavDisplay(
+                        backStack = component.stack,
+                        onBack = component::navigateUp,
+                        sceneStrategies = listOf(rememberSwipeDismissableSceneStrategy()),
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                        entryProvider = { key ->
+                            NavEntry(key) {
+                                CompositionLocalProvider(LocalMetroViewModelFactory provides viewModelFactory) {
+                                    ConfettiScreen(it, component, onSignIn, onSignOut)
+                                }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
         }
     }
@@ -89,7 +95,8 @@ private fun ConfettiScreen(
 ) {
     val uid = app.user?.uid
     when (config) {
-        is Config.Loading -> LoadingScreen(app)
+        // ConfettiApp shows it in place of the back stack.
+        is Config.Loading -> Unit
 
         is Config.Conferences -> ConferencesRoute(
             assistedMetroViewModel<ConferencesViewModel, ConferencesViewModel.Factory> { create(onConferenceSelected = app::onConferenceSelected) }

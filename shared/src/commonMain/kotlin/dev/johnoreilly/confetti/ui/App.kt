@@ -33,6 +33,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -54,6 +55,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.arkivanov.decompose.ExperimentalDecomposeApi
@@ -80,6 +82,7 @@ import dev.johnoreilly.confetti.decompose.DefaultAppComponent
 import dev.johnoreilly.confetti.decompose.HomeComponent
 import dev.johnoreilly.confetti.ui.bookmarks.BookmarksUI
 import dev.johnoreilly.confetti.ui.component.LoadingView
+import dev.johnoreilly.confetti.ui.component.ShrinkToFit
 import dev.johnoreilly.confetti.ui.search.SearchUI
 import dev.johnoreilly.confetti.ui.sessions.SessionDetailsUI
 import dev.johnoreilly.confetti.ui.sessions.SessionsUI
@@ -327,7 +330,7 @@ private fun NavigationRail(component: HomeComponent) {
                         }
                     }
                 },
-                label = { Text(text) },
+                label = { NavigationLabel(text) },
             )
         }
     }
@@ -386,11 +389,27 @@ private fun RowScope.BottomBarItems(component: HomeComponent) {
                     }
                 }
             },
-            label = { Text(text) },
+            label = { NavigationLabel(text) },
         )
     }
 }
 
+
+/**
+ * A tab's name in the conference's typeface: the one its theme gives titles, as Material's label
+ * styles keep the default. It shrinks to stay on one line where a wide typeface or a large font
+ * size wouldn't fit.
+ */
+@Composable
+private fun NavigationLabel(text: String) {
+    val style = LocalTextStyle.current.copy(fontFamily = MaterialTheme.typography.titleSmall.fontFamily)
+    Text(
+        text = text,
+        style = style,
+        maxLines = 1,
+        autoSize = ShrinkToFit(min = 8.sp, max = style.fontSize, lines = 1),
+    )
+}
 
 @Composable
 private fun <T> T.NavigationButtons(

@@ -4,6 +4,7 @@ import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -194,7 +195,9 @@ fun HomeView(component: HomeComponent) {
     val hazeState = remember { HazeState() }
 
     CompositionLocalProvider(LocalHazeState provides hazeState) {
-        Row {
+        // The rail and the insets around it are clear: without this they show the window's own colour,
+        // not the conference's.
+        Row(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             if (shouldShowNavRail) {
                 NavigationRail(component)
             }

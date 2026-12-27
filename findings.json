@@ -1,0 +1,76 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A conference name that is forty chars xx\" is cut to \"A conference name that is forty chars…\"",
+            "case": {
+                "id": "confetti-header/in-app 280-maxx0-maxdp level-7 androidx host/long",
+                "design": "confetti-header",
+                "template": "in-app 280-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 250,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 20.0,
+                "top": 41.0,
+                "right": 340.0,
+                "bottom": 106.0
+            },
+            "text": "A conference name that is forty chars xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A tagline at its ninety character limit, to check that the header wraps and sta…\" is cut to \"A tagline at its ninety character limit, to check that the header wraps and sta…\"",
+            "case": {
+                "id": "confetti-header/in-app 280-maxx0-maxdp level-7 androidx host/long",
+                "design": "confetti-header",
+                "template": "in-app 280-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 250,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 20.0,
+                "top": 112.0,
+                "right": 340.0,
+                "bottom": 147.0
+            },
+            "text": "A tagline at its ninety character limit, to check that the header wraps and stays legibl"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A venue name that runs on for quite a while, sixty chars xx\" is cut to \"A venue name that runs on for quite a while, si…\"",
+            "case": {
+                "id": "confetti-header/in-app 280-maxx0-maxdp level-7 androidx host/long",
+                "design": "confetti-header",
+                "template": "in-app 280-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 250,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 20.0,
+                "top": 153.0,
+                "right": 340.0,
+                "bottom": 168.0
+            },
+            "text": "A venue name that runs on for quite a while, sixty chars xx"
+        }
+    ]
+}

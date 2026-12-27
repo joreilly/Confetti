@@ -138,7 +138,7 @@ private fun SessionCard(
 )
 
 @Composable
-private fun LiveryPreviewColumn(content: @Composable (LiveryComponents) -> Unit) {
+internal fun LiveryPreviewColumn(content: @Composable (LiveryComponents) -> Unit) {
     val context = LocalContext.current
     val components = remember(context) {
         LiveryComponents(

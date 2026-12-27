@@ -16,6 +16,7 @@ import ee.schimke.composeai.rccreation.compose.state.rememberNamedRemoteString
 import ee.schimke.composeai.rccreation.compose.state.rememberRemoteImageBitmap
 import ee.schimke.composeai.rccreation.compose.state.rs
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.json.booleanOrNull
@@ -132,13 +133,26 @@ fun listText(list: ListSpec, index: Int, field: Input): RemoteString {
     return rememberNamedRemoteString(name, "")
 }
 
-/** An image input, drawn from `livery:value/<input>` (PROTOCOL §6.1); the client resolves it. */
+/**
+ * An image input, drawn from `livery:value/<input>` (PROTOCOL §6.1); the client resolves it.
+ *
+ * [drawnDp] is the largest side the design draws it at. The client keeps the picture no larger in
+ * memory than it needs for that: a speaker's 400 × 400 photo is 640 KB decoded, and 40 KB for a 24dp
+ * avatar. One design gives an input one size, so it isn't decoded twice. Leave it out where the picture
+ * is written into the document (a watch widget, a link's page), which no client decodes from its URL.
+ */
 @Composable
-fun inputImage(input: Input): RemoteImageBitmap {
+fun inputImage(input: Input, drawnDp: Int? = null): RemoteImageBitmap {
     require(input.type == InputType.Image) { "${input.name} is ${input.type}" }
     LocalTemplateScope.current.read(input)
-    return rememberRemoteImageBitmap("livery:value/${input.name}")
+    val url = "livery:value/${input.name}"
+    if (drawnDp == null) return rememberRemoteImageBitmap(url)
+    val px = drawnDp * DENSEST
+    return remember(url, px) { RemoteImageBitmap(url, px, px) }
 }
+
+/** Pixels to a dp on the densest screens (xxxhdpi): a document is captured once for every screen. */
+private const val DENSEST = 4
 
 /** A contract action with no argument. */
 @Composable
@@ -181,10 +195,10 @@ context(t: ContractScope<C>)
 @Composable
 fun <C : ConfettiContract> flag(pick: C.() -> Input): RemoteBoolean = inputBool(t.checked().pick())
 
-/** An image input of this design's contract. */
+/** An image input of this design's contract, drawn at most [drawnDp] on a side ([inputImage]). */
 context(t: ContractScope<C>)
 @Composable
-fun <C : ConfettiContract> image(pick: C.() -> Input): RemoteImageBitmap = inputImage(t.checked().pick())
+fun <C : ConfettiContract> image(drawnDp: Int, pick: C.() -> Input): RemoteImageBitmap = inputImage(t.checked().pick(), drawnDp)
 
 /** An action of this design's contract, with no argument. */
 context(t: ContractScope<C>)

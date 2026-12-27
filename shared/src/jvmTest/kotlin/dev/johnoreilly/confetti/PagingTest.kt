@@ -24,14 +24,13 @@ import org.koin.dsl.module
 import java.io.File
 import java.util.UUID
 
-/** Conferences with more sessions or speakers than a page holds, through the app's own client and cache. */
 class PagingTest {
     private val server = FakeServer()
     private lateinit var koin: Koin
     private val clients get() = koin.get<ApolloClientCache>()
     private val repository get() = koin.get<ConfettiRepository>()
 
-    // One of its own for each test: a process can only open a conference's database once.
+    // A process can only open a conference's database once
     private var conference = "paging-${UUID.randomUUID()}"
 
     @get:Rule
@@ -54,14 +53,13 @@ class PagingTest {
         System.setProperty("user.home", userHome)
     }
 
-    /** They open at their first use, which may be a write that outlives the test, and so its home. */
+    // Otherwise a write that outlives the test may open them, after its home is gone
     private fun openCaches() = runBlocking {
         listOf(clients.getClient(conference), clients.getClient(conference, null)).forEach { client ->
             client.apolloStore.accessCache {}
         }
     }
 
-    /** As if the app was started again: it's left with what it saved to disk, and nothing in memory. */
     private fun restartApp() {
         val saved = File(home.root, ".apollo").listFiles()!!.single { it.name.endsWith("${conference}none.db") }
         val restarted = "paging-${UUID.randomUUID()}"
@@ -70,7 +68,6 @@ class PagingTest {
         openCaches()
     }
 
-    /** The refresh the apps run in the background, done when the conference is saved. */
     private suspend fun refreshInBackground() =
         updateCache(fetchConferences = false, fetchImages = false, conference, clients)
 
@@ -116,7 +113,6 @@ class PagingTest {
 
     @Test
     fun anEmptyPageAfterAFullOneIsTheEnd() = runBlocking {
-        // Datastore can only tell that there may be more after a full page.
         server.has(sessions = 1000, speakers = 0)
         server.cursorAfterFullPage = true
 
@@ -152,7 +148,6 @@ class PagingTest {
         val response = load(FetchPolicy.NetworkOnly)
         assertNull(response.data)
         assertNotNull(response.exception)
-        // Nothing of it was saved to look like the whole conference later.
         assertNull(load(FetchPolicy.CacheOnly).data)
     }
 
@@ -176,7 +171,6 @@ class PagingTest {
         server.has(sessions = 1300, speakers = 1400, version = 2)
         server.failure = { request -> offline.takeIf { request.operation is GetSessionsQuery } }
         refreshInBackground()
-        // What a display does: the network first, else what's saved.
         val shown = load(FetchPolicy.NetworkFirst).data
         restartApp()
 

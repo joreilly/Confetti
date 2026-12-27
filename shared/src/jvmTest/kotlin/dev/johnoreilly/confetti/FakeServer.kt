@@ -14,9 +14,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** One conference as the backend serves it: in pages, with a cursor while there is more. */
 class FakeServer : NetworkTransport {
-    /** The ids of all there is, in order. */
     var sessions: List<String> = emptyList()
         private set
     var speakers: List<String> = emptyList()
@@ -25,22 +23,16 @@ class FakeServer : NetworkTransport {
 
     val requests = CopyOnWriteArrayList<Operation<*>>()
 
-    /** What a request fails with, if it does. */
     var failure: (ApolloRequest<*>) -> ApolloException? = { null }
 
-    /** Whether a request's data comes with an error. */
     var hasErrors: (ApolloRequest<*>) -> Boolean = { false }
 
-    /** A cursor after any full page, even if nothing follows. */
     var cursorAfterFullPage = false
 
-    /** Later pages repeat this many of the previous page's items. */
     var overlap = 0
 
-    /** Every page names the cursor that led to it. */
     var repeatCursor = false
 
-    /** Another [version] has other sessions and speakers, and other cursors. */
     fun has(sessions: Int, speakers: Int, version: Int = 1) {
         this.version = version
         this.sessions = List(sessions) { "session$it-v$version" }

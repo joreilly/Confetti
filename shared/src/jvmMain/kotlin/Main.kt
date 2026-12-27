@@ -35,7 +35,7 @@ private fun testModule() = module {
                             }
                         }
                     }) {
-                        // All of them in one page: a made up cursor would lead to another
+                        // A made up cursor would lead to another page
                         sessions = buildSessionConnection {
                             pageInfo = buildPageInfo { endCursor = null }
                         }

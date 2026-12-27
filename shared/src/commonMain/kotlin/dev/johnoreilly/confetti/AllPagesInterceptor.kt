@@ -18,16 +18,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * Answers the queries that list a conference's sessions or speakers with all of them, however many
- * pages the backend serves them in.
+ * Answers the queries that list sessions or speakers with every page of them.
  *
- * It goes between the cache and the network, so the cache only ever sees whole lists: they are
- * saved in one go, and read back (offline, say) as if they had been a single page. When a later
- * page fails the whole request does, and what was saved before stays as it was; a list with its end
- * missing would look like a complete one.
- *
- * The queries spell out the sessions' order, though it is the backend's default: it is part of the
- * cache key, so sessions saved by versions that stopped at the first page aren't taken for all of them.
+ * It sits below the cache, which so only ever saves whole lists. The queries spell out the default
+ * order to change their cache key: older versions saved only the first page under the old one.
  */
 internal object AllPagesInterceptor : ApolloInterceptor {
     override fun <D : Operation.Data> intercept(
@@ -42,7 +36,6 @@ internal object AllPagesInterceptor : ApolloInterceptor {
                 is GetSpeakersQuery.Data -> firstPage.with(laterPages)
                 else -> return@map response
             }
-            // Each branch returns the type it was given, which the compiler can't tell is D
             @Suppress("UNCHECKED_CAST")
             response.newBuilder().data(data as D).build()
         } catch (e: ApolloException) {
@@ -51,7 +44,6 @@ internal object AllPagesInterceptor : ApolloInterceptor {
     }
 }
 
-/** A list the backend serves in pages: the query for a later page, and where its answer has the items. */
 private sealed interface PagedList<T, D : Query.Data> {
     fun query(after: String): Query<D>
     fun page(data: D): Page<T>
@@ -102,10 +94,7 @@ private suspend fun GetSpeakersQuery.Data.with(laterPages: LaterPages) = copy(
     ),
 )
 
-/** Gets the pages after the first, asked for as [request] was (its headers carry the user's token). */
 private class LaterPages(private val request: ApolloRequest<*>, private val chain: ApolloInterceptorChain) {
-
-    /** The items of every page of [list] after the one that ended at [cursor]: none if that is null. */
     suspend fun <T, D : Query.Data> of(list: PagedList<T, D>, cursor: String?): List<T> {
         val items = mutableListOf<T>()
         val cursors = mutableSetOf<String>()
@@ -114,7 +103,7 @@ private class LaterPages(private val request: ApolloRequest<*>, private val chai
             if (!cursors.add(after)) throw DefaultApolloException("The cursor $after leads back to itself")
             if (cursors.size == MAX_PAGES) throw DefaultApolloException("More than $MAX_PAGES pages")
             val page = list.page(fetch(list.query(after)))
-            // The backend can't always tell that a full page is the last one: an empty one follows it.
+            // The backend can send a cursor after the last page, when that page is full
             if (page.items.isEmpty()) break
             items += page.items
             after = page.endCursor
@@ -131,7 +120,6 @@ private class LaterPages(private val request: ApolloRequest<*>, private val chai
     }
 
     private companion object {
-        /** Far more than any conference has: past it, the cursors are taken to never end. */
         const val MAX_PAGES = 10
     }
 }

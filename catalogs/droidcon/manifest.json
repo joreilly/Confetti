@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798202080143,
-    "generatedAtEpochMs": 1798202080143,
-    "expiresAtEpochMs": 1800794080143,
+    "serial": 1798364498108,
+    "generatedAtEpochMs": 1798364498108,
+    "expiresAtEpochMs": 1800956498108,
     "minClient": 2,
     "contracts": [
         {
@@ -1955,6 +1955,45 @@
             ]
         },
         {
+            "sha256": "348c6e90a8a870ea60d3859040629af3455ea656a1f92e3ef5033e2b31348ff2",
+            "bytes": 1577,
+            "designId": "droidcon-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 27
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+                "405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59"
+            ],
+            "fonts": [
+                "Space Mono"
+            ]
+        },
+        {
             "sha256": "f4d68cdd5a88d3aefc0a572bff9d748c409ebe4e3bb2a53b5f47066988e6ec0e",
             "bytes": 4493,
             "designId": "droidcon-schedule-card",
@@ -2016,6 +2055,7 @@
                 ],
                 "size": {
                     "minWidthDp": 60,
+                    "minHeightDp": 28,
                     "maxHeightDp": 73
                 }
             },

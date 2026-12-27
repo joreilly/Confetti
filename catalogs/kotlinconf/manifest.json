@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798202080348,
-    "generatedAtEpochMs": 1798202080348,
-    "expiresAtEpochMs": 1800794080348,
+    "serial": 1798364497901,
+    "generatedAtEpochMs": 1798364497901,
+    "expiresAtEpochMs": 1800956497901,
     "minClient": 8,
     "contracts": [
         {
@@ -2118,6 +2118,47 @@
             ]
         },
         {
+            "sha256": "e2addaa1698d0b81cfb4ec8dc373e5361a12951d1fb9e1e176b82863a0668320",
+            "bytes": 1511,
+            "designId": "kotlinconf-schedule-card",
+            "contract": "confetti/schedule-card@1",
+            "target": {
+                "surface": "in-app",
+                "rcApiLevel": 7,
+                "profiles": [
+                    "androidx"
+                ],
+                "size": {
+                    "minWidthDp": 60,
+                    "maxHeightDp": 27
+                }
+            },
+            "reads": [
+                "theme.primary",
+                "theme.onPrimary",
+                "theme.secondary",
+                "theme.tertiary",
+                "theme.surface",
+                "theme.onSurface",
+                "theme.onSurfaceVariant",
+                "bookmarked",
+                "trackColor",
+                "title"
+            ],
+            "emits": [
+                "open"
+            ],
+            "assets": [
+                "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba",
+                "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286",
+                "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+                "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1"
+            ],
+            "fonts": [
+                "Poppins"
+            ]
+        },
+        {
             "sha256": "89d7a49a3df9e289ba8f728b4d04bef136d60d23f6c3abb2019af45277aca92d",
             "bytes": 4918,
             "designId": "kotlinconf-schedule-card",
@@ -2181,6 +2222,7 @@
                 ],
                 "size": {
                     "minWidthDp": 60,
+                    "minHeightDp": 28,
                     "maxHeightDp": 73
                 }
             },

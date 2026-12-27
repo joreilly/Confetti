@@ -7,8 +7,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -243,7 +245,22 @@ class ScheduleCardModel(
     val onNavigateToSignIn: () -> Unit,
     /** Opens a speaker's page by id. */
     val speakerSelected: (String) -> Unit,
-)
+    /** Whether a pinch is changing the card's size right now ([rememberSettledSize]). */
+    val resizing: Boolean = false,
+) {
+    /**
+     * The size to choose a design's template for: [size], held at what it was while a pinch changes
+     * it, so the cards choose again once at its end and not in every frame of it.
+     */
+    @Composable
+    fun rememberSettledSize(size: DpSize): DpSize {
+        val settled = remember(session.id) { Settled(size) }
+        if (!resizing) settled.size = size
+        return settled.size
+    }
+
+    private class Settled(var size: DpSize)
+}
 
 /** What a speaker card needs, whoever draws it. */
 class SpeakerCardModel(

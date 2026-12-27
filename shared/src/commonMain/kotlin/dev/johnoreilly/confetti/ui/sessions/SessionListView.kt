@@ -2,7 +2,6 @@
 
 package dev.johnoreilly.confetti.ui.sessions
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -20,12 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.sessionsSuccessState
-import dev.johnoreilly.confetti.ui.LocalTopBarCollapsedFraction
-import dev.johnoreilly.confetti.ui.component.ConfettiHeader
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
 import dev.johnoreilly.confetti.ui.icons.AccessTime
@@ -41,6 +39,9 @@ import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.ui.trackColor
+import dev.johnoreilly.confetti.utils.thenNotNull
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,7 +50,7 @@ import androidx.compose.foundation.layout.padding
  * The agenda. The conference header, its promotion and the session cards are drawn by [components], the
  * context the screen's entry point supplies: Confetti's own composables, or a conference's designs.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 context(components: ConferenceComponents)
 fun SessionListView(
@@ -64,12 +65,15 @@ fun SessionListView(
     isLoggedIn: Boolean,
     speakerSelected: ((speakerId: String) -> Unit)? = null,
     pagerState: PagerState = rememberSchedulePagerState(uiState),
+    /** Whether the days scroll away with the schedule, for a window too short to keep them. */
+    daysScrollAway: Boolean = false,
 ) {
     when (uiState) {
         SessionsUiState.Error -> ErrorView(onRefresh = onRefresh)
         SessionsUiState.Loading -> LoadingView()
         is SessionsUiState.Success -> {
-            Column {
+            val scrollBehavior = if (daysScrollAway) TopAppBarDefaults.enterAlwaysScrollBehavior() else null
+            Column(Modifier.thenNotNull(scrollBehavior) { nestedScroll(it.nestedScrollConnection) }) {
                 val initialPageIndex by remember {
                     derivedStateOf { uiState.confDates.indexOf(uiState.now.date) }
                 }
@@ -81,14 +85,7 @@ fun SessionListView(
                 val hasPromo = components.hasPromo(HOME_FEED, uiState.conference)
                 val headerItems = (if (hasHeader) 1 else 0) + (if (hasPromo) 1 else 0)
 
-                AnimatedVisibility(visible = LocalTopBarCollapsedFraction.current < 0.5f) {
-                    TrackFilterRow(
-                        tracks = uiState.tracks,
-                        selectedTracks = uiState.selectedTracks,
-                        onTrackSelectionChanged = onTrackSelectionChanged,
-                    )
-                }
-                SessionListTabRow(pagerState, uiState)
+                ScheduleHeader(pagerState, uiState, onTrackSelectionChanged, scrollBehavior)
 
                 HorizontalPager(
                     state = pagerState,

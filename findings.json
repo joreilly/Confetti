@@ -1,0 +1,142 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A conference name that is forty chars xx\" is cut to \"A conference name that is fort…\"",
+            "case": {
+                "id": "kotlinconf-header/in-app 280-maxx0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-header",
+                "template": "in-app 280-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 290,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 22.0,
+                "top": 49.0,
+                "right": 338.0,
+                "bottom": 148.0
+            },
+            "text": "A conference name that is forty chars xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A tagline at its ninety character limit, to check that the header wraps and sta…\" is cut to \"A tagline at its ninety character limit, to c…\"",
+            "case": {
+                "id": "kotlinconf-header/in-app 280-maxx0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-header",
+                "template": "in-app 280-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 290,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 22.0,
+                "top": 154.0,
+                "right": 338.0,
+                "bottom": 176.5
+            },
+            "text": "A tagline at its ninety character limit, to check that the header wraps and stays legibl"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A venue name that runs on for quite a while, sixty chars xx\" is cut to \"A venue name that runs on for quite a while, six…\"",
+            "case": {
+                "id": "kotlinconf-header/in-app 280-maxx0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-header",
+                "template": "in-app 280-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 290,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 32.0,
+                "top": 194.5,
+                "right": 328.0,
+                "bottom": 212.5
+            },
+            "text": "A venue name that runs on for quite a while, sixty chars xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A conference name that is forty chars xx\" is cut to \"A conference name that is fort…\"",
+            "case": {
+                "id": "kotlinconf-header-shader/in-app 280-4000x0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-header-shader",
+                "template": "in-app 280-4000x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 290,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 22.0,
+                "top": 49.0,
+                "right": 338.0,
+                "bottom": 148.0
+            },
+            "text": "A conference name that is forty chars xx"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A tagline at its ninety character limit, to check that the header wraps and sta…\" is cut to \"A tagline at its ninety character limit, to c…\"",
+            "case": {
+                "id": "kotlinconf-header-shader/in-app 280-4000x0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-header-shader",
+                "template": "in-app 280-4000x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 290,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 22.0,
+                "top": 154.0,
+                "right": 338.0,
+                "bottom": 176.5
+            },
+            "text": "A tagline at its ninety character limit, to check that the header wraps and stays legibl"
+        },
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A venue name that runs on for quite a while, sixty chars xx\" is cut to \"A venue name that runs on for quite a while, six…\"",
+            "case": {
+                "id": "kotlinconf-header-shader/in-app 280-4000x0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-header-shader",
+                "template": "in-app 280-4000x0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 290,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 32.0,
+                "top": 194.5,
+                "right": 328.0,
+                "bottom": 212.5
+            },
+            "text": "A venue name that runs on for quite a while, sixty chars xx"
+        }
+    ]
+}

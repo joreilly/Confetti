@@ -650,7 +650,6 @@ class DataStore internal constructor(private val datastore: Datastore) {
             )
             .build()
 
-        // Without a limit, the results have every speaker: the client gets more of them as needed
         return datastore.run(query).asSequence().map { it.toSpeaker() }.toList()
     }
 

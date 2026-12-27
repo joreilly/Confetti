@@ -710,7 +710,8 @@ private val WarmContracts = listOf(
 )
 
 /** A talk's, a short talk's and a lightning talk's card in the schedule grid: one size for each template a design has. */
-private val GridCardSizes = listOf(DpSize(276.dp, 156.dp), DpSize(276.dp, 76.dp), DpSize(276.dp, 36.dp))
+private val GridCardSizes =
+    listOf(DpSize(276.dp, 156.dp), DpSize(276.dp, 76.dp), DpSize(276.dp, 36.dp), DpSize(276.dp, 16.dp))
 
 /** The series' theme packs [LiveryStyling.SeriesCatalog.warm] read for one catalog revision. */
 

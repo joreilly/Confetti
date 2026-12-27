@@ -182,8 +182,8 @@ binds it back. A catalog without one draws Confetti's own.
 
 **In the schedule grid.** `confetti/schedule-card@1` is a session in the grid that wide windows show
 (rooms across, times down); the grid stays the app's. A card is as tall as its session is long, so a
-design has a template for each of three heights (`in-app`, `in-app-medium`, `in-app-short`,
-`ScheduleCardDesigns.kt`) and the app asks at the card's size. Each speaker is a `SpeakerButton`
+design has a template for each of four heights (`in-app`, `in-app-medium`, `in-app-short`,
+`in-app-line`, `ScheduleCardDesigns.kt`) and the app asks at the card's size. Each speaker is a `SpeakerButton`
 (`SpeakerButton.kt`): photo and name in the conference's look, opening their page. It is an element
 any design that lists speakers can use. The web and Android apps draw this slot; the others, and
 Android apps from before it did, draw Confetti's own card, as for a catalog without a design.

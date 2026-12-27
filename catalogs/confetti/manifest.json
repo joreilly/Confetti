@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-confetti",
-    "serial": 1798364498267,
-    "generatedAtEpochMs": 1798364498267,
-    "expiresAtEpochMs": 1800956498267,
+    "serial": 1798368867865,
+    "generatedAtEpochMs": 1798368867865,
+    "expiresAtEpochMs": 1800960867865,
     "minClient": 9,
     "contracts": [
         {
@@ -2298,8 +2298,8 @@
             ]
         },
         {
-            "sha256": "ccd0b42683b6c80c439a19b3bec504f5c67344f1452d2eec8bd0749dc0087813",
-            "bytes": 3453,
+            "sha256": "8e3129f82a713ce23bf32549aad65e1f219dc7ac351680da3fdddc4f50efec1a",
+            "bytes": 7024,
             "designId": "androidmakers-header",
             "contract": "confetti/conference@1",
             "target": {
@@ -3199,8 +3199,8 @@
             ]
         },
         {
-            "sha256": "08627b4c63a1eb79e2e0670ec861bd103938cea9dbcf1a1e1c1417d39e78c2cb",
-            "bytes": 3353,
+            "sha256": "bddfc7ceff511e33bc2c42ad3ad131f671bf030b9d70c92cec6d81628ffbbdb2",
+            "bytes": 6835,
             "designId": "confetti-header",
             "contract": "confetti/conference@1",
             "target": {
@@ -4213,8 +4213,8 @@
             ]
         },
         {
-            "sha256": "8aa311c213697d6ddc2bdc9ab471bcda15c983bcf2e317616b26113928354aa7",
-            "bytes": 3921,
+            "sha256": "fe3311b569eae544f698200e45b389f0bc653151c9277ca69887b8f300d570c9",
+            "bytes": 7492,
             "designId": "devfest-header",
             "contract": "confetti/conference@1",
             "target": {

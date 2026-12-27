@@ -92,6 +92,11 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 
 | Preview | Image |
 |---------|-------|
+| `LiveryHomeBottomBarDroidconPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.png" width="150" /> |
+| `LiveryHomeBottomBarKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.png" width="150" /> |
+| `LiveryHomeRailConfettiPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.png" width="150" /> |
+| `LiveryHomeRailDroidconPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.png" width="150" /> |
+| `LiveryHomeRailKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.png" width="150" /> |
 | `LiveryDroidconPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png" width="150" /> |
 | `LiveryGridConfettiPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryGridConfettiPreview_Confetti-d8d724e2.png" width="150" /> |
 | `LiveryGridDevFestPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiveryGridDevFestPreview_DevFest-c0497a8f.png" width="150" /> |

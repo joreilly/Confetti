@@ -7,6 +7,7 @@ import dev.johnoreilly.confetti.backend.datastore.DConfig
 import dev.johnoreilly.confetti.backend.datastore.DRoom
 import dev.johnoreilly.confetti.backend.datastore.DSession
 import dev.johnoreilly.confetti.backend.datastore.DSpeaker
+import dev.johnoreilly.confetti.backend.datastore.DTrack
 import dev.johnoreilly.confetti.backend.datastore.DVenue
 import dev.johnoreilly.confetti.backend.datastore.DataStore
 import kotlinx.datetime.LocalDate
@@ -16,119 +17,28 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import net.mbonnin.bare.graphql.asString
-import okhttp3.OkHttpClient
-import okhttp3.Request
+import org.jsoup.Jsoup
 import xoxo.XmlElement
 import xoxo.toXmlDocument
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 object Fosdem {
-    private val timeZone = "Europe/Brussels"
-
-    private fun XmlElement.textOf(childName: String): String? {
-        return childElements.singleOrNull {
-            it.name == childName
-        }?.textContent
-    }
-
-    internal fun import(): Int {
-        val response = Request.Builder()
-            .get()
-            .url("https://fosdem.org/schedule/xml")
-            .build()
-            .let {
-                OkHttpClient().newCall(it)
-            }.execute()
-
-        if (!response.isSuccessful) {
-            error("Cannot get fosdem data: ${response.code}")
-        }
-
-        val schedule = response.body.source().use {
-            it.toXmlDocument()
-        }
-
-        val speakersMap = mutableMapOf<String, DSpeaker>()
-        val sessions =
-            schedule.root.childElements.filter { day -> day.name == "day" }.flatMap { day ->
-                val date = LocalDate.parse(day.attributes.get("date")!!.asString)
-
-                day.childElements.filter { room -> room.name == "room" }.flatMap { room ->
-                    val roomName = room.attributes.get("name").asString
-
-                    room.childElements.filter { it.name == "event" }.map { event ->
-                        val id = event.attributes.get("id").asString
-
-                        val start = date.atTime(LocalTime.parse(event.textOf("start")!!))
-                        val end =
-                            start.toInstant(timeZone = TimeZone.of(timeZone)) + event.textOf("duration")!!
-                                .let {
-                                    (it.substring(0, 2).toInt() * 60 + it.substring(3, 5)
-                                        .toInt()).minutes
-                                }
-                        val persons =
-                            event.childElements.singleOrNull { it.name == "persons" }?.childElements
-                                ?: emptyList()
-
-                        val speakers = persons.map {
-                            DSpeaker(
-                                id = it.attributes.get("id").asString,
-                                name = it.textContent,
-                                bio = null,
-                                tagline = null,
-                                company = null,
-                                links = emptyList(),
-                                companyLogoUrl = null,
-                                city = null,
-                                photoUrl = null,
-                            )
-                        }
-
-                        speakersMap.putAll(speakers.associateBy { it.id })
-
-                        DSession(
-                            id = id,
-                            title = event.textOf("title") ?: error("no title for $id"),
-                            description = event.textOf("abstract").stripHtml(),
-                            language = "en-US", // language is not set
-                            speakers = speakers.map { it.id },
-                            tags = listOf(event.textOf("track").asString),
-                            start = start,
-                            end = end.toLocalDateTime(TimeZone.of(timeZone)),
-                            complexity = null,
-                            feedbackId = null,
-                            rooms = listOf(roomName),
-                            type = "talk",
-                            shortDescription = null,
-                            links = emptyList()
-                        )
-                    }
-                }
-            }
-
-
-        val roomIds = sessions.flatMap { it.rooms }.toSet()
-
-        val rooms = roomIds.map {
-            DRoom(
-                id = it,
-                name = it,
-            )
-        }
-
-        val config = DConfig(
-            id = ConferenceId.Fosdem2023.id,
-            name = "Fosdem 2023",
-            timeZone = timeZone
-        )
+    /**
+     * Imports the schedule of the given year. Past years redirect to archive.fosdem.org.
+     */
+    suspend fun import(conferenceId: ConferenceId, year: Int): Int {
+        val schedule = parse(getUrl("https://fosdem.org/$year/schedule/xml"), conferenceId)
 
         return DataStore().write(
-            sessions = sessions.sortedBy { it.start },
-            rooms = rooms,
-            speakers = speakersMap.values.toList(),
+            sessions = schedule.sessions,
+            rooms = schedule.rooms,
+            speakers = schedule.speakers,
             partnerGroups = emptyList(),
-            config = config,
+            config = schedule.config,
             venues = listOf(
                 DVenue(
                     id = "main",
@@ -144,11 +54,143 @@ object Fosdem {
         )
     }
 
-    // See https://github.com/joreilly/Confetti/issues/199
-    private fun String?.stripHtml(): String {
-        return this?.replace("<p>", "")
-            ?.replace("</p>", "\n")
-            ?.replace("<a href=\".+\">(.+)</a>".toRegex(), "$1")
-            .orEmpty()
+    /**
+     * Reads a FOSDEM schedule. Since 2024 it also has the slug of each room, the time zone, the
+     * list of tracks and the start of each event as an instant; older ones do without.
+     */
+    internal fun parse(xml: String, conferenceId: ConferenceId): FosdemSchedule {
+        val root = xml.toXmlDocument().root
+        val conference = root.child("conference") ?: error("no conference in the schedule")
+        val timeZone = TimeZone.of(conference.textOf("time_zone_name") ?: "Europe/Brussels")
+
+        val rooms = mutableMapOf<String, DRoom>()
+        val speakers = mutableMapOf<String, DSpeaker>()
+        val sessions = root.children("day").flatMap { day ->
+            val date = LocalDate.parse(day.attributes["date"].asString)
+
+            day.children("room").flatMap { roomElement ->
+                val roomName = roomElement.attributes["name"].asString
+                val room = DRoom(id = roomElement.attributes["slug"] ?: roomName, name = roomName)
+
+                roomElement.children("event").map { event ->
+                    val eventSpeakers = event.child("persons")?.children("person").orEmpty().map { it.toSpeaker() }
+
+                    rooms[room.id] = room
+                    speakers.putAll(eventSpeakers.associateBy { it.id })
+
+                    event.toSession(date, timeZone, room, eventSpeakers)
+                }
+            }
+        }
+
+        return FosdemSchedule(
+            sessions = sessions.sortedBy { it.start },
+            rooms = rooms.values.toList(),
+            speakers = speakers.values.toList(),
+            config = DConfig(
+                id = conferenceId.id,
+                name = conference.textOf("title") ?: error("no title for the conference"),
+                timeZone = timeZone.id,
+                tracks = tracks(root, sessions)
+            )
+        )
     }
+
+    /**
+     * The tracks that have sessions, in the order of the schedule (the main tracks, then the
+     * devrooms by name) or by name when it doesn't list them.
+     */
+    private fun tracks(root: XmlElement, sessions: List<DSession>): List<DTrack> {
+        val used = sessions.flatMap { it.tags }.toSet()
+        val listed = root.child("tracks")?.children("track").orEmpty().map { it.textContent.trim() }
+
+        return (listed.filter { it in used } + used.sorted()).distinct().map { DTrack(name = it) }
+    }
+
+    private fun XmlElement.toSession(
+        date: LocalDate,
+        timeZone: TimeZone,
+        room: DRoom,
+        speakers: List<DSpeaker>,
+    ): DSession {
+        val id = attributes["id"].asString
+        // An event after midnight is still under the day before, only its own date is right
+        val start = textOf("date")?.let { Instant.parse(it) }
+            ?: date.atTime(LocalTime.parse(textOf("start") ?: error("no start for $id"))).toInstant(timeZone)
+        val duration = textOf("duration")?.toDuration() ?: error("no duration for $id")
+
+        return DSession(
+            id = id,
+            title = textOf("title") ?: error("no title for $id"),
+            description = textOf("abstract").orEmpty().htmlToText(),
+            language = "en-US",
+            speakers = speakers.map { it.id },
+            tags = listOfNotNull(textOf("track")),
+            start = start.toLocalDateTime(timeZone),
+            end = (start + duration).toLocalDateTime(timeZone),
+            complexity = null,
+            feedbackId = null,
+            rooms = listOf(room.id),
+            type = "talk",
+            shortDescription = null,
+            links = emptyList()
+        )
+    }
+
+    private fun XmlElement.toSpeaker() = DSpeaker(
+        id = attributes["id"].asString,
+        name = textContent.trim(),
+        bio = null,
+        tagline = null,
+        company = null,
+        links = emptyList(),
+        companyLogoUrl = null,
+        city = null,
+        photoUrl = null,
+    )
+
+    /** "01:30" is 1 hour and 30 minutes */
+    private fun String.toDuration(): Duration {
+        val (hours, minutes) = split(":").map { it.toInt() }
+        return hours.hours + minutes.minutes
+    }
+
+    /**
+     * The apps show descriptions as plain text.
+     * See https://github.com/joreilly/Confetti/issues/199
+     */
+    private fun String.htmlToText(): String {
+        val body = Jsoup.parseBodyFragment(this).body()
+
+        // The line breaks between the tags of a list are not part of its text
+        body.select("ul, ol, li:has(> p)").forEach { element ->
+            element.textNodes().filter { it.isBlank }.forEach { it.remove() }
+        }
+        body.select("li > p:first-child").unwrap()
+        body.select("li").forEach { it.prependText("\n- ") }
+        body.select("p, ul, ol, pre, blockquote, h1, h2, h3, h4, h5, h6").forEach {
+            it.prependText("\n\n")
+            it.appendText("\n\n")
+        }
+
+        return body.wholeText()
+            .lines().joinToString("\n") { it.trimEnd() }
+            .replace("\n{3,}".toRegex(), "\n\n")
+            .trim()
+    }
+
+    private fun XmlElement.children(name: String): List<XmlElement> = childElements.filter { it.name == name }
+
+    private fun XmlElement.child(name: String): XmlElement? = children(name).singleOrNull()
+
+    /** The text of a child, or null if there is none or it's blank */
+    private fun XmlElement.textOf(childName: String): String? =
+        child(childName)?.textContent?.trim()?.takeIf { it.isNotEmpty() }
 }
+
+internal class FosdemSchedule(
+    val sessions: List<DSession>,
+    val rooms: List<DRoom>,
+    val speakers: List<DSpeaker>,
+    val config: DConfig,
+)

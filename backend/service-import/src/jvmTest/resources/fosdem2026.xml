@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed from https://archive.fosdem.org/2026/schedule/xml. Content by FOSDEM and its speakers, CC BY. -->
+<schedule>
+  <version>latest</version>
+  <conference>
+    <acronym>fosdem-2026</acronym>
+    <title>FOSDEM 2026</title>
+    <subtitle></subtitle>
+    <venue>ULB (Université Libre de Bruxelles)</venue>
+    <city>Brussels</city>
+    <start>2026-01-31</start>
+    <end>2026-02-01</end>
+    <days>2</days>
+    <day_change>09:00:00</day_change>
+    <timeslot_duration>00:05:00</timeslot_duration>
+    <base_url>https://fosdem.org/2026/schedule/</base_url>
+    <time_zone_name>Europe/Brussels</time_zone_name>
+  </conference>
+  <tracks>
+    <track online_qa="false" slug="main">Main Track</track>
+    <track online_qa="false" slug="ai">AI Plumbers</track>
+    <track online_qa="false" slug="bof">BOF/Unconference</track>
+    <track online_qa="false" slug="dns">DNS</track>
+    <track online_qa="false" slug="legal">Legal &amp; Policy</track>
+  </tracks>
+  <persons>
+    <person id="1699">
+      <name>Jelle van der Waa</name>
+      <slug>jelle_van_der_waa</slug>
+      <biography>&lt;p&gt;Arch Linux Developer&lt;/p&gt;</biography>
+      <extended_biography></extended_biography>
+    </person>
+    <person id="2616">
+      <name>Holger Levsen</name>
+      <slug>holger_levsen</slug>
+      <biography>&lt;p&gt;Holger Levsen has been a Debian user since &amp;gt;30 years and an official Debian member since 2007. In the years since 2001 he has been contributing to Debian in many areas, probably most notably with the DebConf (video) team, piuparts.debian.org and Reproducible Builds, which has become his main focus in 2014. Since then he has set up automated reproducibility testing for Debian, Fedora, Alpine, Arch Linux, FreeBSD, NetBSD, coreboot and OpenWrt. He also thinks that another end of the world is possible. Never give up!&lt;/p&gt;</biography>
+      <extended_biography></extended_biography>
+    </person>
+    <person id="3155">
+      <name>Ronny Lam</name>
+      <slug>ronny_lam</slug>
+      <biography></biography>
+      <extended_biography></extended_biography>
+    </person>
+    <person id="3398">
+      <name>Tessel Renzenbrink (NLnet)</name>
+      <slug>tessel_renzenbrink_nlnet</slug>
+      <biography>&lt;p&gt;I work for NLnet, a foundation that financially supports free and open source technologies, as a communication officer.&lt;/p&gt;</biography>
+      <extended_biography></extended_biography>
+    </person>
+    <person id="4362">
+      <name>Raphaël Gomès</name>
+      <slug>raphael_gomes</slug>
+      <biography>&lt;p&gt;I am a maintainer of the Mercurial version control system, I love working on pragmatic, performant and progressive tooling.&lt;/p&gt;</biography>
+      <extended_biography></extended_biography>
+    </person>
+    <person id="4368">
+      <name>Pierre-Yves David</name>
+      <slug>pierre-yves_david</slug>
+      <biography>&lt;p&gt;I have been using open source software for about 25 years, and I have been paid to write them for the past 15 years. For the past 10 years I have been paid full time to work on the &lt;a href="http://mercurial-scm.org"&gt;Mercurial version control system&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;I founded &lt;a href="https://octobus.net/"&gt;Octobus&lt;/a&gt; as small company doing open source development (mostly Mercurial and source control related)&lt;/p&gt;</biography>
+      <extended_biography></extended_biography>
+    </person>
+    <person id="5543">
+      <name>sdomi</name>
+      <slug>sdomi</slug>
+      <biography>&lt;p&gt;bash witch with an interest in hacking cursed things
+more broad interests: reverse engineering, networks, osdev and olde shite&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://sdomi.pl"&gt;webpage&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://donotsta.re/domi"&gt;fedi&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</biography>
+      <extended_biography></extended_biography>
+    </person>
+    <person id="5544">
+      <name>famfo</name>
+      <slug>famfo</slug>
+      <biography>&lt;p&gt;I work on distributed systems for fun.&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://famfo.xyz"&gt;https://famfo.xyz&lt;/a&gt;&lt;/p&gt;</biography>
+      <extended_biography></extended_biography>
+    </person>
+  </persons>
+  <day index="1" date="2026-01-31" start="2026-01-31T09:00:00+01:00" end="2026-02-01T08:59:00+01:00">
+    <room name="Janson" slug="janson">
+      <event guid="dcfa4dae-c754-56aa-bb5d-dc20a9e9836f" id="7768">
+        <date>2026-01-31T12:00:00+01:00</date>
+        <start>12:00</start>
+        <duration>00:50</duration>
+        <room>Janson</room>
+        <slug>AGWUVH-mercurial-aint-you-dead-yet</slug>
+        <url>https://fosdem.org/2026/schedule/event/AGWUVH-mercurial-aint-you-dead-yet/</url>
+        <title>Mercurial, 20 years and counting: how are we still alive and kicking?</title>
+        <subtitle></subtitle>
+        <track slug="main">Main Track</track>
+        <type>maintrack</type>
+        <language>en</language>
+        <abstract>&lt;p&gt;&lt;a href="https://www.mercurial-scm.org/"&gt;Mercurial&lt;/a&gt; is a Distributed Version Control System created in 2005.&lt;/p&gt;
+&lt;p&gt;The project has been constantly active since then, fostering &lt;a href="https://heptapod.net/"&gt;modern tooling&lt;/a&gt;, introducing &lt;a href="https://octobus.net/blog/2020-11-26-modern-mercurial"&gt;new&lt;/a&gt; &lt;a href="https://archive.fosdem.org/2025/schedule/event/fosdem-2025-5989-a-glimpse-into-a-smoother-version-control-experience/"&gt;ideas&lt;/a&gt;, spawning multiple &lt;a href="https://engineering.fb.com/2022/11/15/open-source/sapling-source-control-scalable/"&gt;recent&lt;/a&gt; &lt;a href="https://github.com/jj-vcs/jj"&gt;tools&lt;/a&gt; from its community, keeping &lt;a href="https://hg-edge.mozilla.org/mozilla-central/log?rev=51489f639f649cb13fd7a2e28284ee7e957425df"&gt;itself&lt;/a&gt;  &lt;a href="https://repo.mercurial-scm.org/hg/rev/8b7123c8947b"&gt;competitive&lt;/a&gt;, and with sustained funding for its development. However nowadays, most people we encounter remember Mercurial for losing the popularity battle to its sibling &lt;a href="https://git-scm.com/"&gt;Git&lt;/a&gt; in the 2010s and think the project dead.&lt;/p&gt;
+&lt;p&gt;This talk confronts this paradox. How did Mercurial get itself in such a situation? What can everyone learn from it? What does this mean for the future of version control?&lt;/p&gt;
+&lt;p&gt;Using our first hand knowledge of Mercurial's history, we look at a selection of events, contributor profiles, technical and community aspects, to see how they've affected the project's course.&lt;/p&gt;
+&lt;p&gt;We will focus on topics that we have been asked about most frequently, such as:
+* How has Mercurial weathered the Git storm?
+* Which impacts has Mercurial had on your life, unbeknownst to you?
+* How has the involvement from behemoth companies reshaped the project?
+* What brings people to Mercurial in 2025?&lt;/p&gt;
+&lt;p&gt;Finally, we leverage the knowledge extracted from our past, to assess the present state of version control, try to predict its future, and highlight how community-based open-source remains as relevant as ever.&lt;/p&gt;</abstract>
+        <description></description>
+        <feedback_url>https://pretalx.fosdem.org/fosdem-2026/talk/AGWUVH/feedback/</feedback_url>
+        <persons>
+          <person id="4362">Raphaël Gomès</person>
+          <person id="4368">Pierre-Yves David</person>
+        </persons>
+        <attachments>
+        </attachments>
+        <links>
+          <link href="https://video.fosdem.org/2026/janson/AGWUVH-mercurial-aint-you-dead-yet.av1.webm">Video recording (AV1/WebM; preferred) - 110.9 MB</link>
+          <link href="https://video.fosdem.org/2026/janson/AGWUVH-mercurial-aint-you-dead-yet.mp4">Video recording (MP4; for legacy systems) - 1.1 GB</link>
+          <link href="https://video.fosdem.org/2026/janson/AGWUVH-mercurial-aint-you-dead-yet.vtt">Video recording subtitle file (VTT)</link>
+          <link href="https://chat.fosdem.org/#/room/#2026-main:fosdem.org">Chat room(web)</link>
+          <link href="https://matrix.to/#/#2026-main:fosdem.org?web-instance[element.io]=chat.fosdem.org">Chat room(app)</link>
+          <link href="https://pretalx.fosdem.org/fosdem-2026/talk/AGWUVH/feedback/">Submit Feedback</link>
+        </links>
+      </event>
+    </room>
+    <room name="K.4.401" slug="k4401">
+      <event guid="3b93ab9b-d495-5d6c-84dc-0b466bdf57cc" id="7628">
+        <date>2026-01-31T13:00:00+01:00</date>
+        <start>13:00</start>
+        <duration>00:55</duration>
+        <room>K.4.401</room>
+        <slug>DWAQ7X-ngi_zero_network_meetup</slug>
+        <url>https://fosdem.org/2026/schedule/event/DWAQ7X-ngi_zero_network_meetup/</url>
+        <title>NGI Zero network meetup BOF</title>
+        <subtitle></subtitle>
+        <track slug="bof">BOF/Unconference</track>
+        <type>bof</type>
+        <language>en</language>
+        <abstract>&lt;p&gt;The NGI Zero consortium offers funding and support services to projects that help fix the internet through open software, open hardware and open standards. This gathering is a meet-and-greet for people who are part of, or interested in the NGI Zero ecosystem. Feel free to join!
+https://nlnet.nl/NGI0/&lt;/p&gt;</abstract>
+        <description></description>
+        <feedback_url>https://pretalx.fosdem.org/fosdem-2026/talk/DWAQ7X/feedback/</feedback_url>
+        <persons>
+          <person id="3155">Ronny Lam</person>
+          <person id="3398">Tessel Renzenbrink (NLnet)</person>
+        </persons>
+        <attachments>
+        </attachments>
+        <links>
+          <link href="https://pretalx.fosdem.org/fosdem-2026/talk/DWAQ7X/feedback/">Submit Feedback</link>
+        </links>
+      </event>
+      <event guid="00c9a403-7b2b-54e8-9992-c3aafbc3925a" id="9904">
+        <date>2026-01-31T14:00:00+01:00</date>
+        <start>14:00</start>
+        <duration>00:55</duration>
+        <room>K.4.401</room>
+        <slug>8ETZS3-reproducible_builds_meetup</slug>
+        <url>https://fosdem.org/2026/schedule/event/8ETZS3-reproducible_builds_meetup/</url>
+        <title>Reproducible Builds Meetup</title>
+        <subtitle></subtitle>
+        <track slug="bof">BOF/Unconference</track>
+        <type>bof</type>
+        <language>en</language>
+        <abstract>&lt;p&gt;Reproducible builds are a set of software development practices that create an independently-verifiable path from source to binary code.&lt;/p&gt;
+&lt;p&gt;There will be a Q&amp;amp;A session with members of the Reproducible builds team &amp;amp; community.&lt;/p&gt;</abstract>
+        <description></description>
+        <feedback_url>https://pretalx.fosdem.org/fosdem-2026/talk/8ETZS3/feedback/</feedback_url>
+        <persons>
+          <person id="1699">Jelle van der Waa</person>
+          <person id="2616">Holger Levsen</person>
+        </persons>
+        <attachments>
+        </attachments>
+        <links>
+          <link href="https://pretalx.fosdem.org/fosdem-2026/talk/8ETZS3/feedback/">Submit Feedback</link>
+        </links>
+      </event>
+    </room>
+    <room name="UB5.230" slug="ub5230">
+      <event guid="7b6fe010-cc4e-547c-8505-da7a26382e9a" id="10053">
+        <date>2026-01-31T16:30:00+01:00</date>
+        <start>16:30</start>
+        <duration>00:30</duration>
+        <room>UB5.230</room>
+        <slug>RJPLXP-hot_topic_audience_choice</slug>
+        <url>https://fosdem.org/2026/schedule/event/RJPLXP-hot_topic_audience_choice/</url>
+        <title>Hot Topic: Audience choice!</title>
+        <subtitle></subtitle>
+        <track slug="legal">Legal &amp; Policy</track>
+        <type>devroom</type>
+        <language>en</language>
+        <abstract>&lt;p&gt;We had a canceled session: a wonderful opportunity to crowd source a topic! What would you like to hear about? What is the hot topic you don't already see on the schedule?&lt;/p&gt;
+&lt;p&gt;Let us know what you think by filling out this form, or by writing your suggestion on a piece of paper and handing it to one of the Legal &amp;amp; Policy Devroom organizers.&lt;/p&gt;
+&lt;p&gt;https://sfc.ngo/idea&lt;/p&gt;</abstract>
+        <description></description>
+        <feedback_url>https://pretalx.fosdem.org/fosdem-2026/talk/RJPLXP/feedback/</feedback_url>
+        <persons>
+        </persons>
+        <attachments>
+        </attachments>
+        <links>
+          <link href="https://sfc.ngo/idea">Submit your idea: https://sfc.ngo/idea</link>
+          <link href="https://video.fosdem.org/2026/ub5230/RJPLXP-hot_topic_audience_choice.av1.webm">Video recording (AV1/WebM; preferred) - 173.5 MB</link>
+          <link href="https://video.fosdem.org/2026/ub5230/RJPLXP-hot_topic_audience_choice.mp4">Video recording (MP4; for legacy systems) - 522.9 MB</link>
+          <link href="https://video.fosdem.org/2026/ub5230/RJPLXP-hot_topic_audience_choice.vtt">Video recording subtitle file (VTT)</link>
+          <link href="https://chat.fosdem.org/#/room/#2026-legal:fosdem.org">Chat room(web)</link>
+          <link href="https://matrix.to/#/#2026-legal:fosdem.org?web-instance[element.io]=chat.fosdem.org">Chat room(app)</link>
+          <link href="https://pretalx.fosdem.org/fosdem-2026/talk/RJPLXP/feedback/">Submit Feedback</link>
+        </links>
+      </event>
+    </room>
+  </day>
+  <day index="2" date="2026-02-01" start="2026-02-01T09:00:00+01:00" end="2026-02-02T08:59:00+01:00">
+    <room name="K.3.401" slug="k3401">
+      <event guid="a090b4da-cbc4-55e5-961a-4b58828a6271" id="7392">
+        <date>2026-02-01T09:30:00+01:00</date>
+        <start>09:30</start>
+        <duration>00:25</duration>
+        <room>K.3.401</room>
+        <slug>LNMVKV-servfail-sync</slug>
+        <url>https://fosdem.org/2026/schedule/event/LNMVKV-servfail-sync/</url>
+        <title>Orchestrating PowerDNS deployments with servfail-sync</title>
+        <subtitle></subtitle>
+        <track slug="dns">DNS</track>
+        <type>devroom</type>
+        <language>en</language>
+        <abstract>&lt;p&gt;Given a large enough network of distributed nameservers, updating their configs and keeping all of them in sync becomes a highly error-prone activity. The problems multiply when multiple sysadmins and different operating systems are involved. We have created a low-complexity solution for syncing the NS configuration and keeping all servers aware of the current shape of the network.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://git.sakamoto.pl/servfail/servfail-sync"&gt;Repo&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://beta.servfail.network/"&gt;Project&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</abstract>
+        <description></description>
+        <feedback_url>https://pretalx.fosdem.org/fosdem-2026/talk/LNMVKV/feedback/</feedback_url>
+        <persons>
+          <person id="5543">sdomi</person>
+          <person id="5544">famfo</person>
+        </persons>
+        <attachments>
+        </attachments>
+        <links>
+          <link href="https://video.fosdem.org/2026/k3401/LNMVKV-servfail-sync.vtt">Video recording subtitle file (VTT)</link>
+          <link href="https://video.fosdem.org/2026/k3401/LNMVKV-servfail-sync.av1.webm">Video recording (AV1/WebM; preferred) - 54.8 MB</link>
+          <link href="https://video.fosdem.org/2026/k3401/LNMVKV-servfail-sync.mp4">Video recording (MP4; for legacy systems) - 424.0 MB</link>
+          <link href="https://chat.fosdem.org/#/room/#2026-dns:fosdem.org">Chat room(web)</link>
+          <link href="https://matrix.to/#/#2026-dns:fosdem.org?web-instance[element.io]=chat.fosdem.org">Chat room(app)</link>
+          <link href="https://pretalx.fosdem.org/fosdem-2026/talk/LNMVKV/feedback/">Submit Feedback</link>
+        </links>
+      </event>
+    </room>
+    <room name="K.4.401" slug="k4401">
+      <event guid="1305816e-f842-561c-96ef-20433d1f247a" id="7627">
+        <date>2026-02-01T12:00:00+01:00</date>
+        <start>12:00</start>
+        <duration>00:55</duration>
+        <room>K.4.401</room>
+        <slug>DB3Z8B-nlnet_office_hour</slug>
+        <url>https://fosdem.org/2026/schedule/event/DB3Z8B-nlnet_office_hour/</url>
+        <title>NLnet office hour</title>
+        <subtitle></subtitle>
+        <track slug="bof">BOF/Unconference</track>
+        <type>bof</type>
+        <language>en</language>
+        <abstract>&lt;p&gt;NLnet foundation offers financial support to free and open source technologies. Everybody is welcome to drop by this Birds of a Feather meetup. If you have questions about funding possibilities, are a grantee with ideas or remarks, or just want to come by and say hi. Many of the NLnet team will be there and we are looking forward to meet you.
+https://nlnet.nl/&lt;/p&gt;</abstract>
+        <description></description>
+        <feedback_url>https://pretalx.fosdem.org/fosdem-2026/talk/DB3Z8B/feedback/</feedback_url>
+        <persons>
+          <person id="3155">Ronny Lam</person>
+          <person id="3398">Tessel Renzenbrink (NLnet)</person>
+        </persons>
+        <attachments>
+        </attachments>
+        <links>
+          <link href="https://pretalx.fosdem.org/fosdem-2026/talk/DB3Z8B/feedback/">Submit Feedback</link>
+        </links>
+      </event>
+    </room>
+  </day>
+</schedule>
+

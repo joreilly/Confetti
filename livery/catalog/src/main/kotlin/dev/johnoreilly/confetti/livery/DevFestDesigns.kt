@@ -103,7 +103,8 @@ private fun RemoteModifier.card(c: BrandColors): RemoteModifier =
 context(_: ContractScope<ConferenceContract>)
 fun DevFestHeader() {
     val c = dfColors()
-    RemoteColumn(modifier = RemoteModifier.fillMaxWidth().card(c)) {
+    // Snow over the holidays (LiveryEffects.kt).
+    RemoteColumn(modifier = RemoteModifier.fillMaxWidth().card(c).snowfall(c.muted.copy(alpha = 0.35f.rf))) {
         ColourBar(c)
         RemoteColumn(
             modifier = RemoteModifier.fillMaxWidth().padding(start = 20.rdp, top = 16.rdp, end = 20.rdp, bottom = 20.rdp),

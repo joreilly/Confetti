@@ -31,7 +31,7 @@ pictures are the preview renders (below, from the `livery-templates` branch).
 | Session | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/confetti-session-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/droidcon-session-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-in-app.png) |
 | Speaker | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/confetti-speaker-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/droidcon-speaker-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-speaker-in-app.png) |
 | Promotion | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/confetti-promo-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/droidcon-promo-in-app.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-promo-in-app.png) |
-| Launcher widget | | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/droidcon-session-launcher.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-launcher.png) |
+| Launcher widget | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/confetti-session-launcher.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/droidcon-session-launcher.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-launcher.png) |
 | Wear widget (large) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/confetti-session-wear-large.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/droidcon-session-wear-large.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-wear-large.png) |
 | Wear widget (small) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/confetti-session-wear-small.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/droidcon-session-wear-small.png) | ![](https://raw.githubusercontent.com/joreilly/Confetti/livery-templates/renders/kotlinconf-session-wear-small.png) |
 
@@ -150,7 +150,7 @@ with `since` set to the new minor.
 | Contract | Data from | Inputs | Actions |
 | --- | --- | --- | --- |
 | `confetti/conference@1` | app | name, dates, location, tagline, live, ticketsUrl | tickets (open-url) |
-| `confetti/session@1` (minor 2) | app | title, speakers, room, time, tag, live, bookmarked, bookmarkable (default true, since 2); list `speakerList` (name, id; up to 4, since 1) | open, bookmark, openSpeaker (`id`, since 1) |
+| `confetti/session@1` (minor 3) | app | title, speakers, room, time, tag, live, bookmarked, bookmarkable (default true, since 2); photo0 to photo3 (since 3); list `speakerList` (name, id; up to 4, since 1) | open, bookmark, openSpeaker (`id`, since 1) |
 | `confetti/speaker@1` | app | name, tagline, photo, sessions | open |
 | `confetti/promo@1` | decision | eyebrow, headline, body, cta, url | cta (open-url), dismiss |
 | `confetti/break@1` | app | title, room, time, coffee, social, live | none |
@@ -158,6 +158,8 @@ with `since` set to the new minor.
 | `confetti/speaker-header@1` | app | name, tagline, photo; list `socials` (label, url; up to 6) | openPhoto, openSocial (`url`) |
 | `confetti/session-header@1` | app | title, time, room, roomLink | openRoom |
 | `confetti/section@1` | app | title | none |
+| `confetti/chat-item@1` | app | title, time, detail, person, photo, summary, expanded | `open`, `toggle` |
+| `confetti/schedule-card@1` | app | title, bookmarked, trackColor, speakers (name, id), photo0, photo1, more | `open`, `openSpeaker` |
 
 The two page headers are only the top of the session and speaker pages: the bio, description,
 tags, speakers and talks under them stay Confetti's own (long text belongs to the platform, not to
@@ -170,6 +172,21 @@ labels (`( WHO? )`, `( WHEN? )`, `( WHERE? )`) and green-framed square photos; K
 the purple outline, the gradient ring and the time pill, with kotlinconf.com's soft gradient light
 at the corners and its solid dark pills for links. A catalog without one draws Confetti's own. `openSocial` is an app action rather than `open-url`, since a
 speaker's links go to any host, and the app opens only a URL that is one of that speaker's own.
+
+**In the assistant's chat.** `confetti/chat-item@1` is a session or a speaker that an answer names,
+under the answer: the conference's own card made small (`ChatItemDesigns.kt`), so the answer still
+leads. The designs share a layout and take their surface, time and photo frame from the
+conference's session and speaker cards. The arrow (`toggle`) shows the first paragraph of the
+description or bio in place, and the rest of the card opens the page. The app keeps `expanded` and
+binds it back. A catalog without one draws Confetti's own.
+
+**In the schedule grid.** `confetti/schedule-card@1` is a session in the grid that wide windows show
+(rooms across, times down); the grid stays the app's. A card is as tall as its session is long, so a
+design has a template for each of four heights (`in-app`, `in-app-medium`, `in-app-short`,
+`in-app-line`, `ScheduleCardDesigns.kt`) and the app asks at the card's size. Each speaker is a `SpeakerButton`
+(`SpeakerButton.kt`): photo and name in the conference's look, opening their page. It is an element
+any design that lists speakers can use. Only the web app draws this slot; the others draw Confetti's
+own card, as the web does for a catalog without a design.
 
 **On a watch.** With Livery on, the Wear app draws each conference's session cards, section
 headers and page headers from its catalog too, with Wear designs of its own: a Wear *variant* of
@@ -186,35 +203,83 @@ a tagged design needs a variant of its own. `assembleLiveryCatalogs` puts both c
 series' catalog (`build/livery/catalogs/<series>`), which the channels, the bundled copies and the
 pull request review build from.
 
+**Session previews.** The agenda, launcher and Wear session templates share `SessionTitle`.
+Each launcher design uses its agenda card’s surface, live outline and bookmark fold. The launcher
+keeps a single action and shows the time, title, Now or Next badge, room and speakers.
+The debug Compose previews use the bundled catalogs and a fixed bookmark. Look in
+`NextSessionPreviews.kt` for the three phone designs and `WidgetPreviews.kt` for Glance Wear.
+The Livery PR comment picks one template per design. For every watch frame and the long examples,
+open the workflow's `livery-renders` artifact or run `./gradlew :livery:catalog:renderLiveryCatalog`.
+
+**The launcher widget.** Add “Next bookmarked session” from the home screen. The phone and watch
+use the same cached bookmarks and the selected conference on each device. A tap opens the session.
+The phone uses the published catalog, including during a pull request preview. When Livery is
+disabled or the template cannot play, the widget opens Confetti instead. The launcher requests
+periodic updates every 30 minutes, so a session change can take time to appear.
+
+**Wear widget discovery.** All seven Glance providers use Livery regardless of the in-app
+experiment. Each advertises the widget and tile actions with separate rectangular and circular
+picker previews. The tile compatibility path requires a [compatible renderer](https://developer.android.com/training/wearables/widgets/get_started)
+(1.6.1 or later). Livery lays a compatibility tile out over its outer frame, so the app must not
+widen it too. Widget hosts already supply the full frame. A renderer that lacks an operation a design
+needs gets Livery's prompt to update it, not the app's fallback, so keep the designs to the oldest one's. Verify both actions before opening the app after install.
+
+**Now & Next.** Each step moves one widget's selected agenda slot. The app binds the visible
+sessions, speaker photos and remaining count. A small card has one row. Large cards have two
+rows or three when the usable height supports 108 dp at normal text scale. The template uses
+the host font scale and padding to decide when to wrap a title or move the room to the heading.
+A compact card keeps the time and session on one line. Each session action retains the full
+bound title, room and speaker names. Keep the row limit in sync with `LiveryNowNextWidget`.
+
 **The next-session widget.** The same build adds a Glance Wear widget, in a small and a large
 container: the session the user bookmarked that is on now, or next, drawn from the series' session
 design (`<series>-session`), whose `wear-small` and `wear-large` templates are captured here
-(`WearWidgetDesigns.kt`). Each is drawn inside the watch's own container: rc-players'
-`RcWearTemplateContainer` reads its padding, corners and fill from the `wear.container.*` named
-values the watch writes in, so one capture fits a Pixel's squircle and a Samsung's stadium. What
-sets the conferences apart is the container's background (`RcWearBackground`) and the illustration
-its Wear designs draw: Confetti's accents as glows with a garland of confetti along the top and
-bottom edges, droidcon's green rule, outline and dot row, KotlinConf's gradient glows and edge. The
-illustration is cut to the watch's own corner radius and kept to the container's vertical padding,
-inside a stadium's flat edges. Containers differ a lot between watches: Glance Wear's own preview
-frames run from a squircle's 184×92 dp of content (240 dp screen) to a stadium's 90×104 (Samsung,
-240 dp) and 92×88 (216 dp), so the large widget switches layout on the watch with rc-players'
-`RcSizeBreakpoint`: narrower than 150 dp it centres "Now" over the time and gives the title a third
-line where there is height for it; shorter than 90 dp it drops the speakers. The renders draw each
-widget in all eight of those frames (`GlanceWearFrames`). A widget's
-theme is baked in (`baked:dark`, the series' dark pack), and its labels are the platform's font, as
-Glance Wear loads none. Each template is captured in its player's profile (Glance Wear's, a
+(`WearWidgetDesigns.kt`). Both sizes read the watch's padding, corners and fill from the
+`wear.container.*` named values. The small widget applies the host padding directly. The large one
+uses separate insets so the title can use the wider middle of a round container.
+It caps the title's side padding at 14 dp and keeps the host's full insets for the time and room
+on round watches. The 240 dp round preview gives the title 132 dp and the other rows 90 dp.
+When the small widget has less than 34 dp of height after padding, it puts the time and
+title on one line. Taller slots stack them on separate lines.
+
+The session layouts choose their breakpoints from the widget window and insets before the first
+draw. The catalog renderer writes the preview size into the Wear document header as Glance does.
+Wear OS 7 can render a blank widget with a `StateLayout` breakpoint. The Wear capture profile uses `TextLayout` because
+the baseline Glance renderer cannot decode `CoreText` (operation 239). Below 150 dp of
+title width, the large widget centres “Now” above the time. The title takes the most lines that leave room for the
+time and the room, counted in the lines of the series' own face (`WearWidgetStyle.lineHeight`:
+Space Mono and Poppins are taller than the platform's), so a larger system font shortens the title
+and never cuts the room. The 240 dp round preview has 104 dp of usable height: three 14 sp title
+lines in Confetti's face, 12 sp ones in the others while the session is on. Wider layouts show the speakers when the content is at least
+90 dp tall. The renders cover round, squircle and rectangular frames from Glance Wear alpha25 plus
+the earlier squircle sizes (`GlanceWearFrames`).
+
+Each series uses `RcWearBackground` with its own illustration. Confetti has coloured glows and a
+garland of confetti along the top and bottom edges. Droidcon has a green rule, outline and dot row.
+KotlinConf has gradient glows and an edge. The illustration follows the watch's corner radius and
+stays inside the vertical padding. The widget uses the series' dark pack (`baked:dark`).
+The watch app loads the template's cached fonts and rasterizes static labels with custom faces.
+Small session cards also fit single-line labels this way, keeping the full title for accessibility.
+Live text stays native. Hosts without the image pass use platform fonts.
+Each template is captured in its player's profile (Glance Wear's, a
 launcher's, the app's), and a widget's at API level 7. A tap opens the session; with nothing to show
 (no conference, signed out, nothing bookmarked ahead) the widget says so. It draws only what is on
 the watch already: the bookmarks from Apollo's cache, the templates bundled in the APK or refreshed.
 
 **Lists.** A list binds as `<list>.count` and `<list>.<i>.<field>` (Livery PROTOCOL §4.1). A design
 unrolls it: one row per index it draws, each shown while its index is below the count. The session
-designs do this for `speakerList` (`SpeakerLinks` in `Common.kt`): each name is its own tap target
+designs do this for `speakerList` (`SessionSpeakers.kt`): each speaker is their own tap target
 and sends `openSpeaker` with that speaker's `id`, so with two speakers, tapping the second opens
 the second. The app opens that speaker's page where the screen can (the agenda and search), and
 the session otherwise. `speakers` (the names as one string) stays for templates from before minor 1;
 a template that reads `speakerList` needs minor 1, so an app still on minor 0 is never given one.
+
+A session design has two templates in the app: `in-app-photos`, whose speakers are `SpeakerButton`s
+with their photos (minor 3), and `in-app`, with their names alone (`SpeakerLinks`), which an app from
+before minor 3 is given. The buttons wrap in a flow row, one of Remote Compose's experimental
+operations, so that template's profiles list `experimental` and only an app that says it plays them
+(`LiveryStyling.InApp`) is given it. In an updated app a catalog downloaded earlier doesn't declare the photos,
+so `ConferenceSlot` sends only the values the catalog in use declares.
 
 No contract lists colours. Theme roles (`theme.primary`, …, Livery's `ThemeRoles.MATERIAL3`) are
 built into Livery: a design reads them with `themeColor(ThemeRoles.PRIMARY, brand.primary)`, the
@@ -245,8 +310,8 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
 | Surface | Status here |
 | --- | --- |
 | Phone and tablet (Android) | Wired: the agenda header, session and speaker cards, and promotions in the agenda, under sessions and on speaker pages. In every build, drawn unless Remote Config's `livery_enabled` turns it off (see below), then Confetti's own UI |
-| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (today `NativeComponents`; Livery's needs a repository and a bundled or hosted catalog) |
-| Launcher widget | Templates authored (`launcher` target); next: a `LiveryLauncherWidgetProvider` for "next session" |
+| iOS, desktop, web | The same shared components compile for every target; each platform root draws `App()` through `WithConferenceComponents`, which takes the implementation Koin binds (`NativeComponents` on iOS and desktop). The web app's `WebComponents` draws the schedule grid's cards from the hosted catalog (`LiverySchedule.kt`), and the assistant's sessions (`A2uiCards.kt`) |
+| Launcher widget | Next bookmarked session on Android 16+ through `NextSessionProvider` for all three catalogs. Earlier versions show a rendered snapshot that opens the session on tap, with a link to Confetti if rendering fails. |
 | Wear | The app's screens (Wear variants, `:livery:wear-designs`) and the next-session widget (`wear-widget`, `wear:small` and `wear:large`, a `LiveryWearWidget`), in every build, offered while Livery is on; otherwise the picker offers Confetti's own widgets (Now & Next, countdown, venue) |
 
 ## An admin changing a design from the app

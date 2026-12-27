@@ -27,6 +27,8 @@ dependencies {
   implementation(libs.kotlinx.serialization)
   implementation(libs.bare.graphQL)
   implementation(projects.backend.datastore)
+  // The shared session links' preview pictures.
+  implementation(projects.livery.linkImages)
   implementation(libs.okhttp)
   implementation(libs.reflect)
   implementation(libs.xoxo)
@@ -54,7 +56,7 @@ galak {
     schemaFile.set(file("../../shared/src/commonMain/graphql/schema.graphqls"))
   }
 }
-configureDeploy("graphql", "dev.johnoreilly.confetti.backend.MainKt")
+configureDeploy("graphql", "dev.johnoreilly.confetti.backend.MainKt", dockerfile = "Dockerfile")
 
 tasks.configureEach {
   if (name == "kspTestKotlin") {
@@ -65,3 +67,7 @@ tasks.configureEach {
     enabled = false
   }
 }
+
+// Not how the service is deployed (configureDeploy above is), and it can't be built: it keeps every
+// dependency in one folder, and Compose has jars of the same name in two groups.
+tasks.named("bootJar") { enabled = false }

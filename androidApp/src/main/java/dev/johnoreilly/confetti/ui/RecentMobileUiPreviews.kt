@@ -10,6 +10,8 @@ import dev.johnoreilly.confetti.decompose.AccountUiState
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
 import dev.johnoreilly.confetti.preview.previewConferenceListState
+import dev.johnoreilly.confetti.preview.sampleSpeakers
+import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.account.AccountView
 import dev.johnoreilly.confetti.ui.settings.SettingsPreviewContent
 
@@ -152,6 +154,7 @@ private class PreviewMobileConferencesComponent(
 }
 
 private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
+    override val conference = "kotlinconf2023"
     override val uiState: Value<ConferenceAgentComponent.UiState> = MutableValue(
         ConferenceAgentComponent.UiState(
             messages = listOf(
@@ -166,8 +169,17 @@ private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
                 ConferenceAgentComponent.Message.Agent(
                     "Try the Kotlin Multiplatform session in the main hall at 11:00.",
                 ),
+                ConferenceAgentComponent.Message.Cards(
+                    sessions = listOf(sessionDetails),
+                    speakers = sampleSpeakers.take(1),
+                ),
             ),
             inputText = "Show me another option",
+            followUps = listOf(
+                "Tell me more about \"Kotlin Multiplatform in Production: Lessons from Three Years\"",
+                "Which sessions is Jane Doe giving?",
+                "Which sessions are about Kotlin?",
+            ),
         ),
     )
 
@@ -176,4 +188,9 @@ private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
     override fun sendMessage() = Unit
 
     override fun restartChat() = Unit
+    override fun downloadModel() = Unit
+
+    override fun onSessionClicked(id: String) = Unit
+
+    override fun onSpeakerClicked(id: String) = Unit
 }

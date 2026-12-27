@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -63,6 +63,7 @@ fun SessionListView(
     onTrackSelectionChanged: (Set<String>) -> Unit,
     isLoggedIn: Boolean,
     speakerSelected: ((speakerId: String) -> Unit)? = null,
+    pagerState: PagerState = rememberSchedulePagerState(uiState),
 ) {
     when (uiState) {
         SessionsUiState.Error -> ErrorView(onRefresh = onRefresh)
@@ -73,11 +74,6 @@ fun SessionListView(
                     derivedStateOf { uiState.confDates.indexOf(uiState.now.date) }
                 }
 
-                val pagerState = rememberPagerState(
-                    if (initialPageIndex == -1) 0 else initialPageIndex
-                ) {
-                    uiState.formattedConfDates.size
-                }
                 val trackNames = remember(uiState.tracks) { uiState.tracks.map { it.name }.toSet() }
                 // Items above the first sticky header: the conference's header and its home-feed
                 // promotion, each when it has one.
@@ -160,7 +156,7 @@ fun SessionListView(
                                     // lazy list skips a first item with no height, so the agenda
                                     // would keep the next one at the top and open scrolled past
                                     // the header once it draws.
-                                    Box(modifier = Modifier.heightIn(min = 1.dp).padding(horizontal = 16.dp)) {
+                                    Box(modifier = Modifier.heightIn(min = 1.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
                                         components.ConferenceHeader(uiState)
                                     }
                                 }
@@ -178,7 +174,7 @@ fun SessionListView(
                                     components.SectionHeader(uiState.conference, startTime, ConfettiIcons.AccessTime)
                                 }
 
-                                itemsIndexed(sessions) { index, session ->
+                                itemsIndexed(sessions) { _, session ->
                                     val card = SessionCardModel(
                                         conference = uiState.conference,
                                         session = session,
@@ -193,11 +189,8 @@ fun SessionListView(
                                         onNavigateToSignIn = onNavigateToSignIn,
                                         speakerSelected = speakerSelected,
                                     )
-                                    components.SessionCard(card)
-                                    val isCurrentBreak = session.isBreak() || session.isService()
-                                    val isNextBreak = index < sessions.lastIndex && (sessions[index + 1].isBreak() || sessions[index + 1].isService())
-                                    if (index < sessions.lastIndex && !isCurrentBreak && !isNextBreak) {
-                                        HorizontalDivider()
+                                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                                        components.SessionCard(card)
                                     }
                                 }
                             }

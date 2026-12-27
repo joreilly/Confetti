@@ -149,6 +149,7 @@ fun ConferencesView(
                                     ButtonDefaults.minimumVerticalListContentPadding
                                 ),
                             transformation = SurfaceTransformation(transformationSpec),
+                            announceLoading = it == 0,
                         )
                     }
                 }
@@ -254,6 +255,17 @@ fun ConferencesViewErrorPreview() {
     ConfettiPreviewScaffold {
         ConferencesView(
             uiState = ConferencesComponent.Error,
+            navigateToConference = {},
+        )
+    }
+}
+
+@WearPreviewLargeRound
+@Composable
+fun ConferencesViewLoadingPreview() {
+    ConfettiPreviewScaffold {
+        ConferencesView(
+            uiState = ConferencesComponent.Loading,
             navigateToConference = {},
         )
     }

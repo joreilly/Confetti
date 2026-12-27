@@ -1,20 +1,27 @@
 package dev.johnoreilly.confetti.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.johnoreilly.confetti.agent.AnswerLayout
+import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.ui.ConferenceMaterialThemeFromSettings
 import dev.johnoreilly.confetti.ui.component.ConfettiHeader
 import dev.johnoreilly.confetti.ui.sessions.SessionDetailsHeader
+import dev.johnoreilly.confetti.ui.sessions.SessionGridCard
 import dev.johnoreilly.confetti.ui.sessions.SessionItemView
 import dev.johnoreilly.confetti.ui.speakers.SpeakerDetailsHeader
 import dev.johnoreilly.confetti.ui.speakers.SpeakerGridItem
@@ -52,6 +59,9 @@ interface ConferenceComponents {
      */
     suspend fun refreshDesigns(): String? = null
 
+    /** Seasonal variants/themes declared in the loaded catalogs (e.g. `"halloween"`, `"winter"`). */
+    suspend fun availableSeasonalVariants(): List<String> = emptyList()
+
     /** The conference's colours around everything shown for [conference]. */
     @Composable
     fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit)
@@ -66,6 +76,13 @@ interface ConferenceComponents {
     /** One item in a list of sessions: a talk, or a break, which an implementation may draw as Confetti does. */
     @Composable
     fun SessionCard(card: SessionCardModel)
+
+    /**
+     * One session in the schedule grid of wide windows (rooms across, times down). The grid places
+     * it and [modifier] gives its size: as tall as the session is long.
+     */
+    @Composable
+    fun ScheduleCard(card: ScheduleCardModel, modifier: Modifier)
 
     /** One speaker in the speakers grid. */
     @Composable
@@ -111,6 +128,42 @@ interface ConferenceComponents {
      */
     @Composable
     fun SessionHeader(header: SessionHeaderModel)
+
+    /** A session or speaker an answer in the assistant's chat is about: the conference's card, small, under it. */
+    @Composable
+    fun ChatItem(item: ChatItemModel)
+
+    /**
+     * All the [items] of one answer, in a column that spaces them, as their [layout] has them: with
+     * its headings, in its order.
+     */
+    @Composable
+    fun ChatItems(items: List<ChatItemModel>, layout: AnswerLayout) {
+        val cards = items.associateBy { AnswerLayout.Card(it.id, it.isSpeaker) }
+        layout.blocks.forEach { block ->
+            when (block) {
+                is AnswerLayout.Card -> key(block) { cards[block]?.let { ChatItem(it) } }
+                is AnswerLayout.Heading -> Text(
+                    block.text,
+                    modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+
+    /**
+     * Whether a [ChatItem] is always on top of what the app draws (on the web, an element of the
+     * page): the chat then ends above its input bar rather than scrolling under it.
+     */
+    val chatItemsOnTop: Boolean get() = false
+
+    /**
+     * What draws a UI the assistant's model writes itself, in [conference]'s look; null where the app
+     * can't, and the model isn't offered it.
+     */
+    fun assistantUi(conference: String): AssistantUi? = null
 }
 
 /** What a speaker page's header needs, whoever draws it. */
@@ -128,6 +181,26 @@ class SessionHeaderModel(
     val session: SessionDetails,
     /** Opens the venue map at the session's room; null where the screen can't. */
     val onRoomClick: (() -> Unit)?,
+)
+
+/** What a chat item needs, whoever draws it: a session or a speaker, and whether its summary shows. */
+class ChatItemModel(
+    val conference: String,
+    val id: String,
+    /** The session's title or the speaker's name. */
+    val title: String,
+    /** The session's time; null for a speaker. */
+    val time: String?,
+    /** The session's room, or the speaker's job title and company. */
+    val detail: String?,
+    /** A speaker, drawn with their photo ([photoUrl], or a placeholder). */
+    val isSpeaker: Boolean,
+    val photoUrl: String?,
+    /** The first paragraph of the description or bio; null leaves nothing to expand. */
+    val summary: String?,
+    val isExpanded: Boolean,
+    val onOpen: () -> Unit,
+    val onToggle: () -> Unit,
 )
 
 /** What a session card needs, whoever draws it: the talk, its state and the list's callbacks. */
@@ -154,6 +227,23 @@ class SessionCardModel(
         else -> addBookmark(session.id)
     }
 }
+
+/** What a session in the schedule grid needs, whoever draws it. */
+class ScheduleCardModel(
+    val conference: String,
+    val session: SessionDetails,
+    val isBookmarked: Boolean,
+    val isLoggedIn: Boolean,
+    val trackColor: Color?,
+    /** The session's length at the grid's scale, the gap around the card included. */
+    val height: Dp,
+    val sessionSelected: (String) -> Unit,
+    val addBookmark: (String) -> Unit,
+    val removeBookmark: (String) -> Unit,
+    val onNavigateToSignIn: () -> Unit,
+    /** Opens a speaker's page by id. */
+    val speakerSelected: (String) -> Unit,
+)
 
 /** What a speaker card needs, whoever draws it. */
 class SpeakerCardModel(
@@ -189,6 +279,21 @@ open class NativeComponents : ConferenceComponents {
     }
 
     @Composable
+    override fun ScheduleCard(card: ScheduleCardModel, modifier: Modifier) = SessionGridCard(
+        conference = card.conference,
+        session = card.session,
+        trackColor = card.trackColor,
+        isBookmarked = card.isBookmarked,
+        height = card.height,
+        sessionSelected = card.sessionSelected,
+        addBookmark = card.addBookmark,
+        removeBookmark = card.removeBookmark,
+        onNavigateToSignIn = card.onNavigateToSignIn,
+        isLoggedIn = card.isLoggedIn,
+        modifier = modifier,
+    )
+
+    @Composable
     override fun SpeakerCard(card: SpeakerCardModel) = SpeakerGridItem(card.speaker, card.speakerSelected)
 
     @Composable
@@ -202,7 +307,7 @@ open class NativeComponents : ConferenceComponents {
 
     @Composable
     override fun TopBarTitle(conference: String, title: String) =
-        Text(modifier = Modifier.padding(horizontal = 8.dp), maxLines = 2, textAlign = TextAlign.Center, text = title)
+        Text(maxLines = 2, textAlign = TextAlign.Center, text = title)
 
     @Composable
     override fun SpeakerHeader(header: SpeakerHeaderModel) =
@@ -211,6 +316,9 @@ open class NativeComponents : ConferenceComponents {
     @Composable
     override fun SessionHeader(header: SessionHeaderModel) =
         SessionDetailsHeader(header.session, header.onRoomClick)
+
+    @Composable
+    override fun ChatItem(item: ChatItemModel) = ChatItemCard(item)
 }
 
 /**

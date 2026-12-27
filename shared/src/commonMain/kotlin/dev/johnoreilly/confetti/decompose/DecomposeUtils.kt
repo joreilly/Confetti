@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import com.arkivanov.decompose.Cancellation
+import com.arkivanov.decompose.Child
+import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -57,4 +60,27 @@ fun <T : Any> Flow<T>.asValue(
     )
 
     return value
+}
+
+/**
+ * Calls [observe] with the active child, now and each time another becomes active, and cancels what
+ * it returned for the one before.
+ */
+internal fun <C : Any, T : Any> Value<ChildStack<C, T>>.observeActive(
+    observe: (Child.Created<C, T>) -> Cancellation?,
+): Cancellation {
+    var active: Child.Created<C, T>? = null
+    var inner: Cancellation? = null
+    val outer = subscribe { stack ->
+        val previous = active
+        if (previous == null || previous.instance !== stack.active.instance) {
+            active = stack.active
+            inner?.cancel()
+            inner = observe(stack.active)
+        }
+    }
+    return Cancellation {
+        outer.cancel()
+        inner?.cancel()
+    }
 }

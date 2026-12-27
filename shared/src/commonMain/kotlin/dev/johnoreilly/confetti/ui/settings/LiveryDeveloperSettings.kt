@@ -38,6 +38,7 @@ import kotlinx.datetime.toLocalDateTime
 /** What the Livery developer settings do: each a call on the settings component. */
 class LiveryDeveloperActions(
     val onChangeEnabledOverride: (Boolean?) -> Unit = {},
+    val onChangeForcedSeason: (String?) -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onStartPreview: (pullRequest: Int) -> Unit = {},
     val onEndPreview: () -> Unit = {},
@@ -45,13 +46,15 @@ class LiveryDeveloperActions(
 
 /**
  * Developer settings for Livery, the server-driven conference designs: whether it draws at all
- * (Remote Config's `livery_enabled`, or overridden), fetching the designs now, and drawing a pull
- * request's templates for an hour.
+ * (Remote Config's `livery_enabled`, or overridden), forcing a seasonal variant/theme on,
+ * fetching the designs now, and drawing a pull request's templates for an hour.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LiveryDeveloperSettings(
     enabledOverride: Boolean?,
+    forcedSeason: String? = null,
+    seasonalVariants: List<String> = emptyList(),
     preview: LiveryPreview?,
     refreshStatus: String?,
     actions: LiveryDeveloperActions,
@@ -73,6 +76,37 @@ internal fun LiveryDeveloperSettings(
                     onClick = { actions.onChangeEnabledOverride(value) },
                     shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 ) { Text(label) }
+            }
+        }
+    }
+
+    val discovered = (seasonalVariants + listOfNotNull(forcedSeason)).distinct()
+    if (discovered.isNotEmpty()) {
+        SettingsDivider()
+
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text("Seasonal variant", style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "Force a seasonal Livery theme and card variant on regardless of date. Default follows the catalog's schedule",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            val seasons = listOf<Pair<String, String?>>("Default" to null) +
+                discovered.map { name -> name.replaceFirstChar { it.uppercase() } to name }
+            androidx.compose.foundation.layout.FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                seasons.forEach { (label, value) ->
+                    androidx.compose.material3.FilterChip(
+                        selected = forcedSeason == value,
+                        onClick = { actions.onChangeForcedSeason(value) },
+                        label = { Text(label) },
+                    )
+                }
             }
         }
     }

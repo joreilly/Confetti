@@ -7,6 +7,9 @@ import androidx.glance.wear.WearWidgetData
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.core.WidgetInstanceId
+import androidx.glance.wear.tooling.preview.RectangularAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.RoundAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.SquircleAllWidgetPreviewParams
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
@@ -24,10 +27,17 @@ import dev.johnoreilly.confetti.wear.widget.NoSnapshot
 import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
 import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import androidx.compose.ui.graphics.ImageBitmap
+import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
+import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcFloatConstant
+import ee.schimke.composeai.rcplayer.protocol.RcTextData
+import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
+import ee.schimke.livery.widgets.wear.R as LiveryR
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -124,11 +134,66 @@ class ConferenceLiveryWidgetsTest {
         for ((probe, kind) in probes) {
             val params = probe.params()
             val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-            assertTrue("$kind: a document", content.rcDocument.isNotEmpty())
+            val ops = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+            val buttons = ops.filterIsInstance<RcAccessibilitySemantics>()
+                .filter { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
+            if (kind == "now-next") {
+                // Agenda, session rows and navigation have distinct targets.
+                assertTrue("$kind: $buttons", buttons.size >= 4)
+            } else {
+                assertEquals("$kind: one action", 1, buttons.size)
+            }
+            buttons.forEach { button ->
+                assertTrue("$kind: $button", button.contentDescriptionId > 0)
+                assertEquals(kind, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
+            }
             assertEquals("$kind: no fallback", emptyList<String>(), (probe.widget as Opened).fallbacks)
         }
         // Now & Next's speaker photos come from the watch's own loader, not the network.
         assertTrue(asked.toString(), asked.isNotEmpty() && asked.all { it.startsWith("https://sessionize.com/") })
+    }
+
+    /**
+     * The renderer Wear OS 7 shipped with lists the fewest operations, and [WearWidgetParams] names it unless a
+     * watch says otherwise. Every series' widgets keep to them, in every container a watch may give:
+     * Livery would draw its "update your watch" prompt instead of the design, not a fallback of the app's.
+     */
+    @Test fun noDesignAsksForANewerRenderer() = runBlocking {
+        val prompt = context.getString(LiveryR.string.livery_wear_update_text)
+        val hosts = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values + RectangularAllWidgetPreviewParams().values
+        val tile = WearWidgetParams(WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, 165.6f, 114.2272f, 8f, 8f, 26f)
+        for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+            conference(series)
+            for ((probe, kind) in probes) {
+                val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                for (params in hosts.filter { it.containerType == type } + tile) {
+                    val case = "$series $kind small=${probe.small} ${params.widthDp} x ${params.heightDp}"
+                    val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                    val texts = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
+                    assertTrue(case, texts.isNotEmpty() && prompt !in texts)
+                    assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
+                }
+            }
+        }
+    }
+
+    /**
+     * Wear OS 7 draws a widget on a page of its own over the size it reports and the padding again.
+     * A background drawn to the reported size would stop short of its edges, so none is written in.
+     */
+    @Test fun noBackgroundIsFixedAtTheReportedSize() = runBlocking {
+        val density = context.resources.displayMetrics.density
+        for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+            conference(series)
+            for ((probe, kind) in probes) {
+                val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 187.392f, if (probe.small) 72f else 112f, 8f, 8f, 26f)
+                val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+                    .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
+                assertTrue("$series $kind small=${probe.small}", constants.none { abs(it - params.widthDp * density) < 0.01f })
+            }
+        }
     }
 
     @Test fun noConferenceDrawsTheAppsOwnLine() = runBlocking {
@@ -144,7 +209,7 @@ class ConferenceLiveryWidgetsTest {
         // 10:20: the 10:15 slot, its bookmark (a1) first, then by room.
         assertEquals("confetti://confetti/session/kotlinconf2026/b1", shadowOf(widget.tap(context, 7, "open1")).savedIntent.data.toString())
         assertEquals("confetti://confetti/sessions/kotlinconf2026/2026-05-21", shadowOf(widget.tap(context, 7, "agenda")).savedIntent.data.toString())
-        assertTrue(shadowOf(widget.tap(context, 7, "next")).isBroadcastIntent)
+        assertTrue(widget.tap(context, 7, "next").isBroadcast)
     }
 
     @Test fun venueTapsOpenDirections() = runBlocking {

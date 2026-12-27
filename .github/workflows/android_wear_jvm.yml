@@ -75,15 +75,19 @@ jobs:
         retention-days: 7
         if-no-files-found: ignore
 
+    # One app per invocation: the phone and Wear apps carry Livery, and merging two apps' dex files
+    # at once peaks at about 3.9 GB of the runner's 4 GB heap, against 2.5 GB for one.
     - name: Build
-      run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug
+      run: ./gradlew :androidApp:assembleDebug
 
-    # A separate invocation: three apps' dex merges and packaging in one build (the phone and
-    # Wear apps now carry Livery) ran the runner's 4 GB heap out.
+    - name: Build Wear
+      run: ./gradlew :wearApp:assembleDebug
+
     - name: Build TV
       run: ./gradlew :tvApp:assembleDebug
 
-  # Launch the app on an emulator and run the Maestro flow shared with the iOS app
+  # Launch the app on an emulator and run the Maestro flow shared with the iOS app, followed by
+  # the Android-only share step (ShareSession.flow runs Confetti.flow first)
   maestro:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
@@ -144,7 +148,7 @@ jobs:
         disable-animations: true
         script: |
           adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk
-          maestro test --debug-output maestro-debug -e APP_ID=dev.johnoreilly.confetti maestro/Confetti.flow
+          maestro test --debug-output maestro-debug -e APP_ID=dev.johnoreilly.confetti maestro/ShareSession.flow
 
     # takeScreenshot output: Maestro saves it under --debug-output's hidden .maestro directory
     - uses: actions/upload-artifact@v7

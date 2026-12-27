@@ -128,7 +128,7 @@ private fun WearThemeFoundation(title: String, signature: String) {
             SurfaceBand("high", cs.surfaceContainerHigh)
         }
         Column {
-            Text("Confetti", style = MaterialTheme.typography.displaySmall, color = cs.onBackground, maxLines = 1)
+            Text("Display", style = MaterialTheme.typography.displaySmall, color = cs.onBackground, maxLines = 1)
             Text("Title Medium", style = MaterialTheme.typography.titleMedium, color = cs.onBackground, maxLines = 1)
             Text(
                 "Body — quick brown fox",

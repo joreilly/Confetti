@@ -11,10 +11,12 @@ name: Compose Preview
 # rather than the sum. Notifications are skipped (Confetti has no notification
 # previews).
 #
-# Fork PRs use an explicit two-workflow handoff. This workflow renders their
-# untrusted code with a read-only token and uploads data-only artifacts. The
-# trusted Compose Preview Publish workflow consumes those artifacts without
-# executing fork code, pushes the render branches, and posts sticky comments.
+# Pull requests use an explicit two-workflow handoff, whoever opened them: a
+# dependency update runs new third-party code before anyone has reviewed it,
+# as a fork does. This workflow renders with a read-only token and uploads
+# data-only artifacts. The trusted Compose Preview Publish workflow consumes
+# those artifacts without executing the pull request's code, pushes the render
+# branches, and posts sticky comments.
 
 # `paths-ignore` keeps the two 45-minute render jobs off changes that cannot
 # reach a Compose @Preview: the GraphQL/Ktor backend, the iOS app, the website,
@@ -57,11 +59,9 @@ concurrency:
 
 jobs:
   apply:
-    name: Render previews (baseline or PR comment, auto-selected)
-    # Trusted path: same-repository PRs and baseline runs publish inline.
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+    name: Render previews (baseline)
+    # Trusted path: baseline runs publish inline.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -69,9 +69,8 @@ jobs:
       pull-requests: write
     env:
       # BuildFetch remote cache (see settings.gradle.kts). On main-branch runs ON_CI=true and the RW
-      # token seed the cache from the render/compile task outputs; on PRs ON_CI is false so the same
-      # token is used read-only. Absent on forks, which disables the cache there.
-      BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN }}
+      # token seed the cache from the render/compile task outputs; elsewhere, the read-only token.
+      BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN || secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN_RO }}
       ON_CI: ${{ github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7
@@ -83,8 +82,6 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Warm Gradle wrapper
         run: ./gradlew help
       - uses: yschimke/compose-ai-tools/.github/actions/apply@v2.113.3
@@ -104,10 +101,8 @@ jobs:
 
   a11y:
     name: A11y previews
-    # Trusted path: same-repository PRs and baseline runs publish inline.
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+    # Trusted path: baseline runs publish inline.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -115,9 +110,8 @@ jobs:
       pull-requests: write
     env:
       # BuildFetch remote cache (see settings.gradle.kts). On main-branch runs ON_CI=true and the RW
-      # token seed the cache from the render/compile task outputs; on PRs ON_CI is false so the same
-      # token is used read-only. Absent on forks, which disables the cache there.
-      BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN }}
+      # token seed the cache from the render/compile task outputs; elsewhere, the read-only token.
+      BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN || secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN_RO }}
       ON_CI: ${{ github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7
@@ -129,8 +123,6 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Warm Gradle wrapper
         run: ./gradlew help
       - uses: yschimke/compose-ai-tools/.github/actions/apply@v2.113.3
@@ -140,19 +132,18 @@ jobs:
           missing-renders: warn
           only: a11y
 
-  render-fork:
-    name: Render previews (fork handoff)
-    # Keep this separate from the write-scoped job above. Some organizations
-    # allow write tokens for fork workflows; job-level read permission keeps
-    # untrusted Gradle code read-only even under that setting.
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name != github.repository
+  render-pr:
+    name: Render previews (PR handoff)
+    # Keep this separate from the write-scoped job above: job-level read
+    # permission keeps the pull request's Gradle code read-only.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
     env:
+      # The read-only BuildFetch token. Absent on forks, which disables the cache there.
+      BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN_RO }}
       ON_CI: false
     steps:
       - uses: actions/checkout@v7
@@ -183,16 +174,16 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  a11y-fork:
-    name: A11y previews (fork handoff)
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name != github.repository
+  a11y-pr:
+    name: A11y previews (PR handoff)
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
     env:
+      # The read-only BuildFetch token. Absent on forks, which disables the cache there.
+      BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN_RO }}
       ON_CI: false
     steps:
       - uses: actions/checkout@v7

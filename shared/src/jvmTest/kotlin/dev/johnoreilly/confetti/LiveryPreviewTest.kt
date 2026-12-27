@@ -26,4 +26,17 @@ class LiveryPreviewTest {
         assertTrue(preview.isActive(1_000))
         assertFalse(preview.isActive(1_000 + LiveryPreview.DURATION_MS))
     }
+
+    @Test
+    fun devSettingsRoundTrip() {
+        val dev = LiveryDevSettings(
+            slowLoading = true,
+            enabledOverride = true,
+            forcedSeason = "halloween",
+            preview = LiveryPreview(2187, 1_800_000_000_000),
+        )
+        assertEquals(dev, LiveryDevSettings.decode(dev.encode()))
+        assertEquals(LiveryDevSettings(), LiveryDevSettings.decode(""))
+        assertEquals(LiveryDevSettings(), LiveryDevSettings.decode("not json"))
+    }
 }

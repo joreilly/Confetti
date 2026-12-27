@@ -1,6 +1,5 @@
 @file:Suppress("OPT_IN_USAGE")
 import com.codingfeline.buildkonfig.compiler.FieldSpec
-import java.util.Properties
 
 plugins {
     kotlin("multiplatform")
@@ -105,19 +104,14 @@ kotlin {
                 api(libs.materialkolor)
                 implementation(libs.compose.material3.adaptive)
                 implementation(libs.lifecyle.runtime)
+                // A session's card as a picture in the share sheet. Draws nothing: no Livery player or templates.
+                implementation(project.dependencies.platform(libs.livery.bom))
+                implementation(libs.livery.share)
                 implementation(libs.haze)
                 implementation(libs.haze.blur)
                 api("com.mikepenz:multiplatform-markdown-renderer-m3:0.46.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
 
-                implementation(libs.koog.agents)
-                implementation(libs.koog.prompt.executor.llms.all)
-                implementation(libs.koog.prompt.executor.google.client)
-                implementation(libs.koog.http.client.ktor)
-                implementation(libs.koog.embeddings.base)
-                implementation(libs.koog.rag.base)
-                implementation(libs.koog.rag.vector)
-                implementation(libs.okio)
 
                 api(libs.doistx.normalize)
             }
@@ -125,6 +119,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
             }
         }
 
@@ -148,20 +143,16 @@ kotlin {
             // the android target created by the AGP KMP library plugin
             dependsOn(mobileMain)
             dependencies {
-                api(project.dependencies.platform(libs.coil.bom))
-
                 api(projects.proto)
                 api(libs.androidx.lifecycle.viewmodel.ktx)
                 implementation(libs.okhttp)
                 implementation(libs.okhttp.coroutines)
                 implementation(libs.okhttp.logging.interceptor)
-                api(libs.coil.base)
                 api(libs.koin.android)
                 api(libs.koin.compose.multiplatform)
                 api(libs.koin.workmanager)
                 api(libs.okio)
                 implementation(libs.horologist.datalayer)
-                implementation(libs.coil.svg)
 
                 implementation(libs.firebase.analytics)
                 implementation(libs.compose.navigation)
@@ -292,21 +283,7 @@ tasks.create("runJvmMain", JavaExec::class.java) {
 buildkonfig {
     packageName = "dev.johnoreilly.confetti"
 
-    val localPropsFile = rootProject.file("local.properties")
-    val localProperties = Properties()
-    if (localPropsFile.exists()) {
-        runCatching {
-            localProperties.load(localPropsFile.inputStream())
-        }.getOrElse {
-            it.printStackTrace()
-        }
-    }
     defaultConfigs {
-        buildConfigField(
-            FieldSpec.Type.STRING,
-            "GEMINI_API_KEY",
-            localProperties["gemini_api_key"]?.toString() ?: ""
-        )
         buildConfigField(
             FieldSpec.Type.STRING,
             "VERSION_NAME",

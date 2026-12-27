@@ -46,7 +46,8 @@ class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
             },
             initialConferenceId: nil,
             settingsComponent: nil,
-            initialSessionId: nil
+            initialSessionId: nil,
+            initialRoute: nil
         )
     }
 
@@ -64,7 +65,8 @@ class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
             onSignIn: {},
             initialConferenceId: conferenceId,
             settingsComponent: nil,
-            initialSessionId: sessionId
+            initialSessionId: sessionId,
+            initialRoute: nil
         )
     }
 }

@@ -2,28 +2,29 @@ package dev.johnoreilly.confetti.decompose
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.Value
-import ai.koog.embeddings.base.Embedder
-import ai.koog.prompt.executor.model.PromptExecutor
-import ai.koog.prompt.llm.LLModel
+import com.arkivanov.essenty.instancekeeper.getOrCreate
 import dev.johnoreilly.confetti.ConfettiRepository
-import dev.johnoreilly.confetti.agent.AgentProvider
-import dev.johnoreilly.confetti.agent.ConferenceAgentProvider
-import dev.johnoreilly.confetti.agent.EmbeddingCache
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import dev.johnoreilly.confetti.agent.AgentUi
+import dev.johnoreilly.confetti.agent.AnswerLayout
+import dev.johnoreilly.confetti.agent.ConferenceAssistant
+import dev.johnoreilly.confetti.auth.User
+import dev.johnoreilly.confetti.fragment.SessionDetails
+import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 interface ConferenceAgentComponent {
+    val conference: String
     val uiState: Value<UiState>
 
     fun updateInputText(text: String)
     fun sendMessage()
     fun restartChat()
+
+    /** Downloads the assistant's model, when [UiState.modelDownload] asks to. */
+    fun downloadModel()
+    fun onSessionClicked(id: String)
+    fun onSpeakerClicked(id: String)
 
     sealed interface Message {
         val text: String
@@ -33,6 +34,28 @@ interface ConferenceAgentComponent {
         data class System(override val text: String) : Message
         data class Error(override val text: String) : Message
         data class ToolCall(override val text: String) : Message
+
+        /**
+         * What an answer is about, from the app's own data: drawn as small cards under it, or in its
+         * place when they [areTheAnswer].
+         */
+        data class Cards(
+            val sessions: List<SessionDetails> = emptyList(),
+            val speakers: List<SpeakerDetails> = emptyList(),
+            val areTheAnswer: Boolean = false,
+            /** How to show them: by default the sessions, then the speakers. */
+            val layout: AnswerLayout = AnswerLayout(
+                sessions.map { AnswerLayout.Card(it.id, isSpeaker = false) } +
+                    speakers.map { AnswerLayout.Card(it.id, isSpeaker = true) },
+            ),
+        ) : Message {
+            override val text get() = (sessions.map { it.title } + speakers.map { it.name }).joinToString()
+        }
+
+        /** The UI the assistant's model wrote for an answer. */
+        data class Ui(val ui: AgentUi) : Message {
+            override val text get() = ""
+        }
     }
 
     data class UiState(
@@ -42,155 +65,87 @@ interface ConferenceAgentComponent {
         val isInputEnabled: Boolean = true,
         val isLoading: Boolean = false,
         val isChatEnded: Boolean = false,
+        /** Questions to offer after the latest answer; empty while answering or if that failed. */
+        val followUps: List<String> = emptyList(),
+        /** Set until the assistant's model is on the device; no question can be asked before. */
+        val modelDownload: ModelDownload? = null,
     )
+
+    /** [progress] is the share done (0 to 1), null before the download starts. */
+    data class ModelDownload(val progress: Float? = null, val failed: Boolean = false)
 }
 
 class DefaultConferenceAgentComponent(
     componentContext: ComponentContext,
-    conference: String,
-    userPhotoUrl: String?,
+    override val conference: String,
+    user: User?,
+    private val onSessionSelected: (id: String) -> Unit,
+    private val onSpeakerSelected: (id: String) -> Unit,
 ) : ConferenceAgentComponent, KoinComponent, ComponentContext by componentContext {
 
     private val repository: ConfettiRepository by inject()
-    private val coroutineScope = coroutineScope()
 
-    private val llModel: LLModel by inject()
-    private val promptExecutor: PromptExecutor by inject()
-    private val embedder: Embedder by inject()
+    /** Outlives this component when the activity is recreated, e.g. by a rotation, mid-answer included. */
+    private val chat: AgentChat
 
-    private val agentProvider: AgentProvider = ConferenceAgentProvider(
-        repository = repository,
-        conference = conference,
-        llModel = llModel,
-        promptExecutor = promptExecutor,
-        embedder = embedder,
-        embeddingCache = getKoin().getOrNull<EmbeddingCache>(),
-    )
-
-    private val state = MutableStateFlow(
-        ConferenceAgentComponent.UiState(
-            userPhotoUrl = userPhotoUrl,
-            messages = listOf(
-                ConferenceAgentComponent.Message.System(agentProvider.description),
-            ),
-        ),
-    )
+    init {
+        val saved = stateKeeper.consume(CHAT_KEY, SavedAgentChat.serializer())
+        chat = instanceKeeper.getOrCreate(CHAT_KEY) {
+            agentChat(conference, user, getKoin().getOrNull<ConferenceAssistant>(), repository, saved)
+        }
+        stateKeeper.register(CHAT_KEY, SavedAgentChat.serializer()) { chat.save() }
+    }
 
     override val uiState: Value<ConferenceAgentComponent.UiState> =
-        state.asValue(lifecycle = lifecycle)
+        chat.state.asValue(lifecycle = lifecycle)
 
-    private var pendingUserResponse: CompletableDeferred<String>? = null
-    private var agentStarted: Boolean = false
+    override fun updateInputText(text: String) = chat.updateInputText(text)
 
-    override fun updateInputText(text: String) {
-        state.update { it.copy(inputText = text) }
+    override fun sendMessage() = chat.sendMessage()
+
+    override fun restartChat() = chat.restart()
+
+    override fun downloadModel() = chat.downloadModel()
+
+    override fun onSessionClicked(id: String) = onSessionSelected(id)
+
+    override fun onSpeakerClicked(id: String) = onSpeakerSelected(id)
+
+    private companion object {
+        const val CHAT_KEY = "AgentChat"
     }
+}
 
-    override fun sendMessage() {
-        val input = state.value.inputText.trim()
-        if (input.isEmpty()) return
+/** [cards] as the answer to the last question, in place of any words shown for it so far. */
+internal fun List<ConferenceAgentComponent.Message>.withCardsAsAnswer(
+    cards: ConferenceAgentComponent.Message.Cards,
+): List<ConferenceAgentComponent.Message> {
+    val lastUser = indexOfLast { it is ConferenceAgentComponent.Message.User }
+    return filterIndexed { index, message -> index < lastUser || message !is ConferenceAgentComponent.Message.Agent } +
+        cards.copy(areTheAnswer = true)
+}
 
-        val pending = pendingUserResponse
-        if (pending != null) {
-            state.update {
-                it.copy(
-                    messages = it.messages + ConferenceAgentComponent.Message.User(input),
-                    inputText = "",
-                    isInputEnabled = false,
-                    isLoading = true,
-                )
-            }
-            pendingUserResponse = null
-            pending.complete(input)
-            return
-        }
-
-        state.update {
-            it.copy(
-                messages = it.messages + ConferenceAgentComponent.Message.User(input),
-                inputText = "",
-                isInputEnabled = false,
-                isLoading = true,
-            )
-        }
-
-        if (!agentStarted) {
-            agentStarted = true
-            coroutineScope.launch {
-                runAgent(input)
-            }
-        }
-    }
-
-    override fun restartChat() {
-        pendingUserResponse?.complete("")
-        pendingUserResponse = null
-        agentStarted = false
-        state.value = ConferenceAgentComponent.UiState(
-            messages = listOf(
-                ConferenceAgentComponent.Message.System(agentProvider.description),
-            ),
-        )
-    }
-
-    private suspend fun runAgent(initialInput: String) {
-        withContext(Dispatchers.Default) {
-            try {
-                val agent = agentProvider.provideAgent(
-                    onToolCallEvent = { message ->
-                        state.update {
-                            it.copy(
-                                messages = it.messages +
-                                    ConferenceAgentComponent.Message.ToolCall(message),
-                            )
-                        }
-                    },
-                    onErrorEvent = { errorMessage ->
-                        state.update {
-                            it.copy(
-                                messages = it.messages +
-                                    ConferenceAgentComponent.Message.Error(errorMessage),
-                                isInputEnabled = true,
-                                isLoading = false,
-                            )
-                        }
-                    },
-                    onAssistantMessage = { message ->
-                        val deferred = CompletableDeferred<String>()
-                        pendingUserResponse = deferred
-                        state.update {
-                            it.copy(
-                                messages = it.messages +
-                                    ConferenceAgentComponent.Message.Agent(message),
-                                isInputEnabled = true,
-                                isLoading = false,
-                            )
-                        }
-                        deferred.await()
-                    },
-                )
-                agent.run(initialInput)
-                state.update {
-                    it.copy(
-                        messages = it.messages +
-                            ConferenceAgentComponent.Message.System("The agent has stopped."),
-                        isInputEnabled = false,
-                        isLoading = false,
-                        isChatEnded = true,
-                    )
-                }
-            } catch (e: Exception) {
-                state.update {
-                    it.copy(
-                        messages = it.messages +
-                            ConferenceAgentComponent.Message.Error("Error: ${e.message}"),
-                        isInputEnabled = true,
-                        isLoading = false,
-                    )
-                }
-            } finally {
-                agentStarted = false
-            }
+/**
+ * Folds an assistant event into the conversation: a tool call is a message of its own, and an
+ * answer replaces the agent message it extends (the one after the last user message), so a
+ * streamed reply grows in place.
+ */
+internal fun List<ConferenceAgentComponent.Message>.withEvent(
+    event: ConferenceAssistant.Event,
+): List<ConferenceAgentComponent.Message> = when (event) {
+    is ConferenceAssistant.Event.ToolCall -> this + ConferenceAgentComponent.Message.ToolCall(event.description)
+    is ConferenceAssistant.Event.Answer -> {
+        val answer = ConferenceAgentComponent.Message.Agent(event.text)
+        val lastUser = indexOfLast { it is ConferenceAgentComponent.Message.User }
+        val replyIndex = indexOfLast { it is ConferenceAgentComponent.Message.Agent }
+        if (replyIndex > lastUser) {
+            toMutableList().apply { set(replyIndex, answer) }
+        } else {
+            this + answer
         }
     }
+    // Not shown itself: it decides the follow-up questions and the cards under the answer.
+    is ConferenceAssistant.Event.ToolResult -> this
+    // Shown once the answer above it is complete.
+    is ConferenceAssistant.Event.Ui -> this
 }

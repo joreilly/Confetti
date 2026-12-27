@@ -55,6 +55,7 @@ enum class ConferenceId(val id: String) {
     AndroidDevSummitLondon2026("androiddevsummitlondon2026"),
     DroidconIndia2026("droidconindia2026"),
     DevFestLyon2026("devfestlyon2026"),
+    Fosdem2027("fosdem2027"),
     ;
 
     companion object {

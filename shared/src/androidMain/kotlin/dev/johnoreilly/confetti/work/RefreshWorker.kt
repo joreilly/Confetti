@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalCoroutinesApi::class, ExperimentalCoilApi::class)
-
 package dev.johnoreilly.confetti.work
 
 import android.content.Context
@@ -14,17 +12,8 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import coil.ImageLoader
-import coil.annotation.ExperimentalCoilApi
-import coil.request.CachePolicy
-import coil.request.ErrorResult
-import coil.request.ImageRequest
-import coil.request.SuccessResult
 import dev.johnoreilly.confetti.ApolloClientCache
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.supervisorScope
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.time.Duration
@@ -34,7 +23,7 @@ class RefreshWorker(
     private val workerParams: WorkerParameters
 ) : CoroutineWorker(appContext, workerParams), KoinComponent {
     private val apolloClientCache: ApolloClientCache by inject()
-    private val imageLoader: ImageLoader by inject()
+    private val photoCache: PhotoCache by inject()
     private val conferenceSetting: ConferenceSetting by inject()
     private val avatarType: AvatarType = getKoin().getOrNull<AvatarType>() ?: { photoUrl }
 
@@ -68,33 +57,15 @@ class RefreshWorker(
     )
 
     private suspend fun cacheImages(images: Set<String>) {
-        val dispatcher = Dispatchers.IO.limitedParallelism(5)
-        val cache = imageLoader.diskCache!!
-
         var cached = 0
         var fetched = 0
         var failed = 0
 
-        supervisorScope {
-            images.forEach { url ->
-                val openSnapshot = cache.openSnapshot(url).also {
-                    it?.close()
-                }
-                if (openSnapshot == null) {
-                    val request = ImageRequest.Builder(appContext)
-                        .data(url)
-                        .memoryCachePolicy(CachePolicy.DISABLED)
-                        .dispatcher(dispatcher)
-                        .build()
-                    val result = imageLoader.execute(request)
-
-                    when (result) {
-                        is SuccessResult -> fetched++
-                        is ErrorResult -> failed++
-                    }
-                } else {
-                    cached++
-                }
+        images.forEach { url ->
+            when {
+                photoCache.contains(url) -> cached++
+                photoCache.fetch(url) -> fetched++
+                else -> failed++
             }
         }
 

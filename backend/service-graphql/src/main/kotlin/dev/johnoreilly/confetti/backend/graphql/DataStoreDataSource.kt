@@ -61,7 +61,7 @@ class DataStoreDataSource(private val conf: String, private val uid: String? = n
     }
 
     private val _speakers by lazy {
-        datastore.readSpeakers(conf).map { it.toSpeaker() }.sortedBy { it.name }
+        datastore.readSpeakers(conf).map { it.toSpeaker() }.sortedWith(speakerOrder)
     }
 
     private val sessionCache = mutableMapOf<String, Session>()
@@ -110,7 +110,11 @@ class DataStoreDataSource(private val conf: String, private val uid: String? = n
     }
 
     override fun speaker(id: String): Speaker {
-        return datastore.readSpeaker(conf, id).toSpeaker()
+        return speakerOrNull(id) ?: throw NoSuchElementException("No speaker '$id' in conference '$conf'")
+    }
+
+    fun speakerOrNull(id: String): Speaker? {
+        return datastore.readSpeaker(conf, id)?.toSpeaker()
     }
 
     override fun deleteUserData() {
@@ -204,22 +208,7 @@ class DataStoreDataSource(private val conf: String, private val uid: String? = n
         )
     }
 
-    override fun speakers(first: Int, after: String?): SpeakerConnection {
-        val drop = if (after == null) {
-            0
-        } else {
-            _speakers.indexOfFirst { it.id == after }
-                .also {
-                    if (it == -1) {
-                        return SpeakerConnection(emptyList(), PageInfo(null))
-                    }
-                } + 1
-        }
-        return SpeakerConnection(
-            nodes = _speakers.drop(drop).take(first),
-            pageInfo = PageInfo(endCursor = _speakers.getOrNull(drop + first)?.id)
-        )
-    }
+    override fun speakers(first: Int, after: String?): SpeakerConnection = _speakers.page(first, after)
 
     override fun speakers(
         ids: List<String>,

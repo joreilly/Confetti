@@ -118,8 +118,12 @@ abstract class ConfettiContract(
     protected fun int(name: String, default: Int, description: String? = null) =
         add(Input(name, InputType.Int, default = JsonPrimitive(default), description = description))
 
-    protected fun image(name: String, description: String? = null) =
-        add(Input(name, InputType.Image, description = description))
+    protected fun image(name: String, since: Int = 0, description: String? = null) =
+        add(Input(name, InputType.Image, since = since, description = description))
+
+    /** Drawn clear where the app sends none. */
+    protected fun color(name: String, description: String? = null) =
+        add(Input(name, InputType.Color, default = JsonPrimitive("#00000000"), description = description))
 
     protected fun action(name: String, kind: String, arg: String? = null, description: String? = null, since: Int = 0) =
         Action(name, kind, arg, description, since).also {
@@ -257,7 +261,7 @@ object ConferenceContract : ConfettiContract("confetti/conference", 1, 0, "Confe
 }
 
 /** One session: agenda rows, bookmarks, the "next up" widget and tile. */
-object SessionContract : ConfettiContract("confetti/session", 1, 2, "Session card", DataSource.App, "session") {
+object SessionContract : ConfettiContract("confetti/session", 1, 3, "Session card", DataSource.App, "session") {
     val title = string("title", required = true, maxLength = 120)
     val speakers = string("speakers", maxLength = 80, description = "names, comma separated; for templates before minor 1, which read speakerList")
     val room = string("room", maxLength = 30)
@@ -284,6 +288,9 @@ object SessionContract : ConfettiContract("confetti/session", 1, 2, "Session car
 
     /** One speaker tapped: the item's `id`. */
     val openSpeaker = action("openSpeaker", "app:open-speaker", arg = "id", since = 1)
+
+    /** Each speaker's photo: an image is a top-level input, so one each, `photo0` for `speakerList.0`. */
+    val photos = List(MAX_SPEAKERS) { image("photo$it", since = 3, description = "speakerList.$it") }
 
     const val MAX_SPEAKERS = 4
 
@@ -581,9 +588,127 @@ object VenueContract : ConfettiContract("confetti/venue", 1, 0, "Conference venu
     )
 }
 
+/**
+ * A session or a speaker under an answer in the assistant's chat: the conference's own card, made
+ * small. The answer comes first, so a design is a line or two and takes no more room than that.
+ * [toggle] shows and hides [summary] in place; the rest of the card opens the page.
+ */
+object ChatItemContract : ConfettiContract("confetti/chat-item", 1, 0, "Chat item", DataSource.App, "chat-item") {
+    val title = string("title", required = true, maxLength = 120, description = "a session's title or a speaker's name")
+    val time = string("time", maxLength = 32, description = "a session's time, already formatted, e.g. Apr 13 14:00 - 14:40; blank for a speaker")
+    val detail = string("detail", maxLength = 80, description = "a session's room, or a speaker's job title and company")
+    val person = bool("person", description = "a speaker: draw the photo")
+    val photo = image("photo", description = "a speaker's photo")
+    val summary = string("summary", maxLength = 400, description = "the first paragraph of the session's description or the speaker's bio; blank: nothing to expand")
+    val expanded = bool("expanded", description = "the summary is showing")
+    val open = action("open", "app:open-chat-item", description = "the session's or speaker's page")
+    val toggle = action("toggle", "app:toggle-chat-item", description = "show or hide the summary")
+
+    override val examples get() = mapOf(
+        "default" to mapOf(title to "Building adaptive apps with Compose", time to "Oct 29 10:30 - 11:10", detail to "Hall 1",
+            summary to "One layout for phones, foldables and tablets: how the adaptive APIs choose panes, and what to do when they choose wrong.", expanded to true),
+        "kotlinconf" to mapOf(title to "What's new in Kotlin 2.4", time to "May 21 09:00 - 09:45", detail to "Auditorium",
+            summary to "The language features that are now stable, the ones to try next, and what the compiler does faster.", expanded to true),
+        "devfest" to mapOf(title to "Gemini in your Android app", time to "Oct 15 14:00 - 14:40", detail to "Amphi A",
+            summary to "From a first prompt to a feature people use every day, with the parts that were harder than they looked.", expanded to true),
+        "androidmakers" to mapOf(title to "Edge-to-edge, for real this time", time to "Apr 9 11:00 - 11:40", detail to "Moebius",
+            summary to "Insets, keyboards and cutouts: what the framework does for you now, and what is still yours to do.", expanded to true),
+        "speaker" to mapOf(title to "Jane Doe", detail to "Android GDE · Acme", person to true, summary to "Jane builds design systems and writes about Compose."),
+        // Nothing to expand.
+        "no-summary" to mapOf(title to "Building adaptive apps with Compose", time to "Oct 29 10:30 - 11:10", detail to "Hall 1"),
+        "long" to mapOf(title to "A very long session title that keeps going to check how the card wraps at two lines and then ellipsizes the rest of it",
+            time to "Sep 21 14:50 - 15:05", detail to "A room with a name so long that the line has to be cut before the arrow",
+            summary to "A first paragraph at its limit. ".repeat(12) + "It ends here.", expanded to true),
+    )
+}
+
+/**
+ * A session in the schedule grid (rooms across, time down): the grid's column says the room and its
+ * place says the time, so the card is the title and the speakers, each a small card of their own. It
+ * fills the box the grid gives it, as tall as the session is long, so a design has a template per
+ * height (its target's size) rather than one that is cut.
+ */
+object ScheduleCardContract : ConfettiContract("confetti/schedule-card", 1, 0, "Schedule card", DataSource.App, "schedule-card") {
+    val title = string("title", required = true, maxLength = 120)
+    val bookmarked = bool("bookmarked")
+    val track = color("trackColor", description = "the session's track, as the schedule's filter colours it; clear for none")
+    val more = string("more", maxLength = 8, description = "the speakers past the last one bound, already formatted, e.g. +2")
+
+    /** The speakers, each a tap target: a design draws as many as fit, up to [MAX_SPEAKERS]. */
+    val speakers = list("speakers", max = MAX_SPEAKERS, description = "the speakers, in billing order") {
+        string("name", required = true, maxLength = 40)
+        string("id", required = true, maxLength = 64, description = "what openSpeaker sends back")
+    }
+    val speakerName = speakers.item.getValue("name")
+    val speakerId = speakers.item.getValue("id")
+
+    /** Each speaker's photo: an image is a top-level input, so one per speaker. */
+    val photos = List(MAX_SPEAKERS) { image("photo$it", description = "speakers.$it") }
+
+    val open = action("open", "app:open-session")
+    val openSpeaker = action("openSpeaker", "app:open-speaker", arg = "id")
+
+    const val MAX_SPEAKERS = 2
+
+    private fun people(vararg names: String) = names.mapIndexed { i, n -> mapOf(speakerName to n, speakerId to "speaker-${i + 1}") }
+
+    override val examples get() = mapOf(
+        "default" to mapOf(title to "Building adaptive apps with Compose", bookmarked to true, speakers to people("Jane Doe", "John Smith")),
+        "kotlinconf" to mapOf(title to "What's new in Kotlin 2.4", speakers to people("Alex Kotlin")),
+        "devfest" to mapOf(title to "Gemini in your Android app", bookmarked to true, speakers to people("Sam Rivera")),
+        "androidmakers" to mapOf(title to "Edge-to-edge, for real this time", speakers to people("Camille Martin")),
+        "track" to mapOf(title to "Testing coroutines without tears", track to "#FF1A73E8", speakers to people("John Smith")),
+        // Nobody to show: a break, or a session whose speakers aren't announced.
+        "no-speakers" to mapOf(title to "Registration and coffee"),
+        "long" to mapOf(title to "A very long session title that keeps going to check how the card wraps at its last line and then ellipsizes the rest",
+            bookmarked to true, track to "#FF1A73E8", more to "+4", speakers to people("A speaker name at forty characters long", "Another speaker name, forty characters l")),
+    )
+}
+
+/**
+ * The picture a chat or a social site shows for a shared session link (the page's `og:image`),
+ * 1200 × 630 pixels, the size one is shown large at everywhere. Drawn by the backend (`LinkImages` in
+ * `livery/link-images`), never by the app, so it has no actions: the whole preview is the link.
+ */
+object SessionLinkContract : ConfettiContract("confetti/session-link", 1, 0, "Session link preview", DataSource.App, "session-link") {
+    val conference = string("conference", required = true, maxLength = 40)
+    val title = string("title", required = true, maxLength = 120)
+    val time = string("time", required = true, maxLength = 32, description = "already formatted, e.g. Thu 29 Oct, 10:30–11:10")
+    val room = string("room", maxLength = 30)
+    val speakers = string("speakers", maxLength = 90, description = "names, comma separated")
+    val photoCount = int("photoCount", default = 0, description = "how many of photo0.. are bound: a design draws that many")
+
+    /** The first speakers' photos: an image is a top-level input, so one each. */
+    val photos = List(MAX_PHOTOS) { image("photo$it", description = "speaker $it") }
+
+    const val MAX_PHOTOS = 3
+
+    const val WIDTH_DP = 600
+    const val HEIGHT_DP = 315
+    const val DENSITY = 2f
+
+    override val examples get() = mapOf(
+        "default" to mapOf(conference to "droidcon London 2026", title to "Building adaptive apps with Compose", time to "Thu 29 Oct, 10:30–11:10",
+            room to "Hall 1", speakers to "Jane Doe, John Smith", photoCount to 2),
+        "kotlinconf" to mapOf(conference to "KotlinConf 2026", title to "What's new in Kotlin 2.4", time to "Thu 21 May, 09:00–09:45",
+            room to "Auditorium", speakers to "Alex Kotlin", photoCount to 1),
+        "devfest" to mapOf(conference to "DevFest Lyon 2026", title to "Gemini in your Android app", time to "Thu 15 Oct, 14:00–14:40",
+            room to "Amphi A", speakers to "Sam Rivera", photoCount to 1),
+        "androidmakers" to mapOf(conference to "Android Makers 2026", title to "Edge-to-edge, for real this time", time to "Thu 9 Apr, 11:00–11:40",
+            room to "Moebius", speakers to "Camille Martin", photoCount to 1),
+        // Nobody's photo, and no room yet.
+        "no-photos" to mapOf(conference to "droidcon London 2026", title to "Lightning talks", time to "Thu 29 Oct, 16:00–17:00"),
+        "long" to mapOf(conference to "A conference name that is forty chars xx",
+            title to "A very long session title that keeps going to check how the picture wraps at three lines and then ellipsizes, at 120",
+            time to "Thirty-two characters of time xx", room to "A room with a thirty-char name",
+            speakers to "A speaker with a long name, Another speaker, A third speaker, And a fourth one, to ninety", photoCount to MAX_PHOTOS),
+    )
+}
+
 val AllContracts: List<ConfettiContract> = listOf(
     ConferenceContract, SessionContract, SpeakerContract, PromoContract, BreakContract, TitleContract,
     SpeakerHeaderContract, SessionHeaderContract, SectionContract, NowNextContract, CountdownContract, VenueContract,
+    ChatItemContract, SessionLinkContract, ScheduleCardContract,
 )
 
 /**

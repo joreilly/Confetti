@@ -3,27 +3,42 @@ package dev.johnoreilly.confetti.wear.sdui
 import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
+import androidx.compose.remote.core.CoreDocument
+import androidx.compose.remote.core.RemoteComposeBuffer
+import androidx.compose.remote.creation.compose.capture.toCoreProfile
+import androidx.glance.wear.GlanceWearProfiles
 import androidx.glance.wear.WearWidgetData
-import androidx.glance.wear.core.WidgetInstanceId
-import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.core.ContainerInfo
+import androidx.glance.wear.core.WearWidgetParams
+import androidx.glance.wear.core.WearWidgetRawContent
+import androidx.glance.wear.core.WidgetInstanceId
+import androidx.glance.wear.tooling.preview.RectangularAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.RoundAllWidgetPreviewParams
+import androidx.glance.wear.tooling.preview.SquircleAllWidgetPreviewParams
 import androidx.test.core.app.ApplicationProvider
+import dev.johnoreilly.confetti.livery.NextSession
+import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import dev.johnoreilly.confetti.wear.sdui.widget.NextSession
-import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionSource
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
+import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
+import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
+import ee.schimke.composeai.rcplayer.protocol.RcImageLayout
+import ee.schimke.composeai.rcplayer.protocol.RcTextData
+import ee.schimke.composeai.rcplayer.protocol.RcWireLimits
 import ee.schimke.composeai.rcwidget.RcWearHost
 import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
+import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -34,6 +49,7 @@ import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The next-session widget over the bundled catalogs: each series' session design in the watch's
@@ -109,13 +125,78 @@ class NextSessionWidgetTest {
 
     /** The planned template is written into a Glance Wear document for the watch, not its fallback. */
     @Test fun theTemplateIsInstantiatedForTheWatch() = runBlocking {
-        for (small in listOf(true, false)) {
+        for (conference in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+            next = NextSession.Session(conference, sessionDetails, now)
+            val frames = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values +
+                RectangularAllWidgetPreviewParams().values
+            for (params in frames) {
+                val widget = Widget()
+                val case = "$conference ${params.widthDp} x ${params.heightDp}"
+                val data = widget.provideWidgetData(context, params)
+                val content = data.captureRawContent(context, params, false)
+                assertTrue(case, content.rcDocument.isNotEmpty())
+                // Non-empty bytes can still contain operations the host rejects at decode time.
+                val profile = GlanceWearProfiles.createWearWidgetsProfile(params).toCoreProfile()
+                val buffer = RemoteComposeBuffer.fromInputStream(content.rcDocument.inputStream())
+                buffer.setVersion(profile.apiLevel, profile.operationsProfiles, profile.supportedOperations)
+                val document = CoreDocument().apply { initFromBuffer(buffer) }
+                assertTrue(case, document.rootLayoutComponent != null)
+                // The native Wear OS 7 player can leave the entire card blank for these layouts.
+                assertFalse(case, document.displayHierarchy().contains("STATE_LAYOUT"))
+                assertEquals(case, emptyList<String>(), widget.fallbacks)
+                assertFalse(case, content.asksForARendererUpdate())
+            }
+        }
+    }
+
+    /** Livery's prompt for a renderer too old for a template, which isn't one of the app's fallbacks. */
+    private fun WearWidgetRawContent.asksForARendererUpdate() =
+        context.getString(LiveryR.string.livery_wear_update_text) in
+            RcDocumentCodec.decode(rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
+
+    /**
+     * A compatibility tile reports the rectangle inside its padding and paints the whole tile:
+     * Livery widens the document to it, once. A widget's own size is what it reports.
+     */
+    @Test fun aCompatibilityTileIsDrawnOverTheWholeTile() = runBlocking {
+        val density = context.resources.displayMetrics.density
+        for (type in listOf(
+            ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, ContainerInfo.CONTAINER_TYPE_LARGE, ContainerInfo.CONTAINER_TYPE_SMALL,
+        )) {
+            val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 165.6f, 114.2272f, 8f, 8f, 26f)
             val widget = Widget()
-            val params = params(small)
-            val data = widget.provideWidgetData(context, params)
-            val content = data.captureRawContent(context, params, false)
-            assertTrue("a document", content.rcDocument.isNotEmpty())
-            assertEquals("no fallback", emptyList<String>(), widget.fallbacks)
+            val content = widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+            val header = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).header
+            val padding = if (type == ContainerInfo.CONTAINER_TYPE_TILE_COMPAT) 16f else 0f
+            assertEquals("$type", (165.6f + padding) * density, header.width.toFloat(), 1f)
+            assertEquals("$type", (114.2272f + padding) * density, header.height.toFloat(), 1f)
+            assertEquals("$type", emptyList<String>(), widget.fallbacks)
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun brandedLabelsRetainTextAndTheSessionAction() = runBlocking {
+        for (conference in listOf("droidconlondon2025", "kotlinconf2026", "fosdem2025")) {
+            next = NextSession.Session(conference, sessionDetails, now)
+            for (small in listOf(true, false)) {
+                val params = params(small)
+                val raw = Widget().provideWidgetData(context, params).captureRawContent(context, params, false)
+                val ops = RcDocumentCodec.decode(raw.rcDocument, RcWireLimits()).operations
+                val semantics = ops.filterIsInstance<RcAccessibilitySemantics>()
+                val case = "$conference small=$small"
+                val button = semantics.single { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
+                assertEquals(case, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
+                assertTrue(case, button.contentDescriptionId > 0)
+                assertFalse(case, raw.extras.isEmpty)
+                val images = ops.filterIsInstance<RcImageLayout>()
+                assertEquals(case, small || conference != "fosdem2025", images.isNotEmpty())
+                val labels = semantics.filter { it.textId > 0 }
+                assertEquals(case, images.size, labels.size)
+                val strings = ops.filterIsInstance<RcTextData>().associate { it.id to it.text }
+                labels.forEach { assertTrue("$case $it", strings[it.textId] != null) }
+                assertTrue(case, strings[button.contentDescriptionId]?.startsWith("Now, ${sessionDetails.title}, ") == true)
+            }
         }
     }
 
@@ -125,8 +206,9 @@ class NextSessionWidgetTest {
             next = NextSession.Nothing(reason)
             val widget = Widget()
             val params = params(small = true)
-            widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+            val content = widget.provideWidgetData(context, params).captureRawContent(context, params, false)
             assertEquals(listOf(reason), widget.fallbacks)
+            assertFalse(reason, content.asksForARendererUpdate())
         }
     }
 

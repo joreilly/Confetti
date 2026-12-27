@@ -57,6 +57,7 @@ import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.utils.QueryResult
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksUiState
 import dev.johnoreilly.confetti.wear.components.PlaceholderButton
+import dev.johnoreilly.confetti.wear.components.loadingSemantics
 import dev.johnoreilly.confetti.wear.components.bodyTextModifier
 import dev.johnoreilly.confetti.wear.components.ListSectionHeader
 import dev.johnoreilly.confetti.wear.components.SessionCard
@@ -203,6 +204,7 @@ private fun TransformingLazyColumnScope.titleSection(
                         Text(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .then(if (success == null) Modifier.loadingSemantics() else Modifier)
                                 .placeholderShimmer(placeholderState)
                                 .placeholder(placeholderState),
                             text = success?.result?.conferenceName ?: " \n ",
@@ -347,6 +349,8 @@ private fun TransformingLazyColumnScope.conferenceDaysSection(
                             ButtonDefaults.minimumVerticalListContentPadding
                         ),
                     transformation = SurfaceTransformation(transformationSpec),
+                    // The title already says that it's loading.
+                    announceLoading = false,
                 )
             }
         }

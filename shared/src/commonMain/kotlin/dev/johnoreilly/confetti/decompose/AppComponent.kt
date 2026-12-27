@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.decompose
 
 import com.apollographql.cache.normalized.FetchPolicy
+import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -16,6 +17,7 @@ import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.AppComponent.Child
 import dev.johnoreilly.confetti.work.NotificationSender
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -26,6 +28,15 @@ interface AppComponent {
     val stack: Value<ChildStack<*, Child>>
 
     fun setUser(user: User?)
+
+    /**
+     * Calls [observer] with the route shown, now and each time it changes. The screens before a
+     * conference is chosen (loading, onboarding) have none.
+     */
+    fun observeRoute(observer: (AppRoute) -> Unit): Cancellation
+
+    /** Goes to [route]: back to it when it is under the current screen, or on to it. */
+    fun showRoute(route: AppRoute)
 
     sealed class Child {
         object Initializing : Child()
@@ -42,6 +53,7 @@ class DefaultAppComponent(
     initialConferenceId: String? = null,
     private val settingsComponent: SettingsComponent? = null,
     initialSessionId: String? = null,
+    initialRoute: AppRoute? = null,
 ) : AppComponent, KoinComponent, ComponentContext by componentContext {
 
     private val coroutineScope = coroutineScope()
@@ -50,6 +62,8 @@ class DefaultAppComponent(
     private val repository: ConfettiRepository by inject()
     private val navigation = StackNavigation<Config>()
     private val notificationSender: NotificationSender? by inject()
+
+    private var showRouteJob: Job? = null
 
     private var user: User? = authentication.currentUser.value
 
@@ -82,13 +96,16 @@ class DefaultAppComponent(
 
         coroutineScope.launch {
             if (initialConferenceId != null) {
-                selectAndNavigateToDeepLinkedConference(initialConferenceId, initialSessionId)
+                val page = initialSessionId?.let { ConferencePage.Session(it) } ?: ConferencePage.Home()
+                selectAndNavigateToDeepLinkedConference(initialConferenceId, page)
+            } else if (initialRoute is AppRoute.Conference) {
+                selectAndNavigateToDeepLinkedConference(initialRoute.conference, initialRoute.page)
             } else if (stack.value.active.configuration is Config.Loading) {
                 if (!appSettings.isOnboardingCompleted()) {
                     showOnboarding()
                 } else {
                     val conference: String = repository.getConference()
-                    if (conference == AppSettings.CONFERENCE_NOT_SET) {
+                    if (conference == AppSettings.CONFERENCE_NOT_SET || initialRoute is AppRoute.Conferences) {
                         showConferences()
                     } else {
                         val conferenceThemeColor = repository.getConferenceThemeColor()
@@ -128,10 +145,11 @@ class DefaultAppComponent(
         }
     }
 
-    private suspend fun selectAndNavigateToDeepLinkedConference(conferenceId: String, sessionId: String? = null) {
+    private suspend fun selectAndNavigateToDeepLinkedConference(conferenceId: String, page: ConferencePage) {
         val conferenceThemeColor = fetchConferenceThemeColor(conferenceId)
+        // Shown before it is saved, or followConferenceSetting would show its first page instead.
+        showConference(conference = conferenceId, conferenceThemeColor = conferenceThemeColor, initialPage = page)
         repository.setConference(conference = conferenceId, conferenceThemeColor = conferenceThemeColor)
-        showConference(conference = conferenceId, conferenceThemeColor = conferenceThemeColor, initialSessionId = sessionId)
     }
 
     private suspend fun fetchConferenceThemeColor(conferenceId: String): String? {
@@ -154,7 +172,7 @@ class DefaultAppComponent(
         navigation.navigate { oldStack ->
             oldStack.map { config ->
                 when (config) {
-                    is Config.Conference -> config.copy(uid = uid, initialTab = currentTab)
+                    is Config.Conference -> config.copy(uid = uid, initialPage = ConferencePage.Home(currentTab))
                     else -> config
                 }
             }
@@ -216,8 +234,7 @@ class DefaultAppComponent(
                         },
                         onSignIn = onSignIn,
                         settingsComponent = defaultSettingsComponent,
-                        initialSessionId = config.initialSessionId,
-                        initialTab = config.initialTab,
+                        initialPage = config.initialPage,
                     )
                 )
         }
@@ -234,13 +251,57 @@ class DefaultAppComponent(
         navigation.push(Config.Conferences(isSwitching = true))
     }
 
-    private fun showConference(conference: String, conferenceThemeColor: String?, initialSessionId: String? = null) {
+    override fun observeRoute(observer: (AppRoute) -> Unit): Cancellation =
+        stack.observeActive { active ->
+            when (val child = active.instance) {
+                is Child.Conference -> child.component.observePage { page ->
+                    observer(AppRoute.Conference(child.component.conference, page))
+                }
+                is Child.Conferences -> {
+                    observer(AppRoute.Conferences)
+                    null
+                }
+                is Child.Initializing, is Child.Onboarding -> null
+            }
+        }
+
+    override fun showRoute(route: AppRoute) {
+        showRouteJob?.cancel()
+        when (route) {
+            is AppRoute.Conferences -> when (stack.value.active.instance) {
+                is Child.Conferences -> Unit
+                is Child.Conference -> switchConference()
+                else -> showConferences()
+            }
+
+            is AppRoute.Conference -> {
+                val index = stack.value.items.indexOfFirst {
+                    (it.configuration as? Config.Conference)?.conference == route.conference
+                }
+                if (index >= 0) {
+                    // The page first: while the conference list covers it, only the move back is a change.
+                    (stack.value.items[index].instance as Child.Conference).component.showPage(route.page)
+                    navigation.navigate { it.take(index + 1) }
+                } else {
+                    showRouteJob = coroutineScope.launch {
+                        selectAndNavigateToDeepLinkedConference(route.conference, route.page)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showConference(
+        conference: String,
+        conferenceThemeColor: String?,
+        initialPage: ConferencePage = ConferencePage.Home(),
+    ) {
         navigation.replaceAll(
             Config.Conference(
                 uid = user?.uid,
                 conference = conference,
                 conferenceThemeColor = conferenceThemeColor,
-                initialSessionId = initialSessionId,
+                initialPage = initialPage,
             )
         )
     }
@@ -261,8 +322,7 @@ class DefaultAppComponent(
             val uid: String?, // Unused, but needed to recreated the component when the user changes
             val conference: String,
             val conferenceThemeColor: String?,
-            val initialSessionId: String? = null,
-            val initialTab: HomeTab = HomeTab.Sessions,
+            val initialPage: ConferencePage = ConferencePage.Home(),
         ) : Config()
     }
 }

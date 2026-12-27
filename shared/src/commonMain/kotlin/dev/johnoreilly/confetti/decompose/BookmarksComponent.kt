@@ -28,6 +28,7 @@ interface BookmarksComponent {
     fun addBookmark(sessionId: String)
     fun removeBookmark(sessionId: String)
     fun onSessionClicked(id: String)
+    fun onSpeakerClicked(id: String)
     fun onSignInClicked()
 }
 
@@ -37,6 +38,7 @@ class DefaultBookmarksComponent(
     private val user: User?,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSignIn: () -> Unit,
+    private val onSpeakerSelected: (id: String) -> Unit = {},
 ) : BookmarksComponent, KoinComponent, ComponentContext by componentContext {
 
     private val repository: ConfettiRepository by inject()
@@ -105,6 +107,10 @@ class DefaultBookmarksComponent(
 
     override fun onSessionClicked(id: String) {
         onSessionSelected(id)
+    }
+
+    override fun onSpeakerClicked(id: String) {
+        onSpeakerSelected(id)
     }
 
     override fun onSignInClicked() {

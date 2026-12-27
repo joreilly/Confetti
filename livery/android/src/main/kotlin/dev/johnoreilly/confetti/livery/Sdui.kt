@@ -10,8 +10,10 @@ import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.isBreak
 import dev.johnoreilly.confetti.isService
+import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.NativeComponents
+import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
@@ -136,6 +138,8 @@ class SduiComponents(
     /** Only the livery arm has anything to prepare; the native arm never builds Livery for it. */
     override suspend fun prepare(conference: String) = pick(conference).prepare(conference)
 
+    override fun assistantUi(conference: String) = pick(conference).assistantUi(conference)
+
     override fun notPreparedInTime(conference: String) {
         notPrepared += conference
     }
@@ -144,6 +148,10 @@ class SduiComponents(
     override suspend fun refreshDesigns(): String? =
         if ((arms.arm(ConferenceSeries.BASE) ?: SduiExperiment.LIVERY) == SduiExperiment.LIVERY) liveryLazy.value.refreshDesigns()
         else null
+
+    override suspend fun availableSeasonalVariants(): List<String> =
+        if ((arms.arm(ConferenceSeries.BASE) ?: SduiExperiment.LIVERY) == SduiExperiment.LIVERY) liveryLazy.value.availableSeasonalVariants()
+        else emptyList()
 
     @Composable
     override fun ConferenceTheme(conference: String, themeColor: String?, content: @Composable () -> Unit) =
@@ -156,6 +164,9 @@ class SduiComponents(
 
     @Composable
     override fun SessionCard(card: SessionCardModel) = pick(card.conference).SessionCard(card)
+
+    @Composable
+    override fun ScheduleCard(card: ScheduleCardModel, modifier: Modifier) = pick(card.conference).ScheduleCard(card, modifier)
 
     @Composable
     override fun SpeakerCard(card: SpeakerCardModel) = pick(card.conference).SpeakerCard(card)
@@ -180,6 +191,9 @@ class SduiComponents(
 
     @Composable
     override fun SessionHeader(header: SessionHeaderModel) = pick(header.conference).SessionHeader(header)
+
+    @Composable
+    override fun ChatItem(item: ChatItemModel) = pick(item.conference).ChatItem(item)
 }
 
 /**

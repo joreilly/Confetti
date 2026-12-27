@@ -22,8 +22,8 @@ class AudienceDesignsTest {
 
     private val manifest: Manifest by lazy { manifest(ConferenceSeries.BASE) }
 
-    // As the app's player (LiveryStyling.InApp): it runs particle systems.
-    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx"), features = setOf("particles"))
+    // As the app's player (LiveryStyling.InApp): it runs particle systems and the experimental operations.
+    private val inApp = PlayerCapabilities("in-app", maxRcApiLevel = 7, profiles = setOf("androidx", "experimental"), features = setOf("particles"))
 
     /** As the app asks: each [specific] tag set first, then the series' own (LiveryStyling's queries). */
     private fun design(
@@ -43,15 +43,18 @@ class AudienceDesignsTest {
     @Test fun aDevFestDrawsTheDevFestDesigns() {
         assertEquals("devfest-session", design(SessionContract, "devfestlyon2026"))
         assertEquals("devfest-header", design(ConferenceContract, "devfestnantes2025"))
+        assertEquals("devfest-chat-item", design(ChatItemContract, "devfestnantes2025"))
     }
 
     @Test fun androidMakersDrawsItsDesigns() {
         assertEquals("androidmakers-session", design(SessionContract, "androidmakers2026"))
         assertEquals("androidmakers-session-header", design(SessionHeaderContract, "androidmakers2026"))
+        assertEquals("androidmakers-chat-item", design(ChatItemContract, "androidmakers2026"))
     }
 
     @Test fun anyOtherConferenceDrawsTheBaseDesign() {
         assertEquals("confetti-session", design(SessionContract, "fosdem2025"))
+        assertEquals("confetti-chat-item", design(ChatItemContract, "fosdem2025"))
     }
 
     @Test fun anAppThatSendsNoFactsDrawsTheBaseDesign() {

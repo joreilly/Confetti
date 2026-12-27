@@ -118,7 +118,7 @@ private suspend fun update(conf: String?): Int {
         ConferenceId.FrenchKit2022 -> FrenchKit.import()
         ConferenceId.GraphQLSummit2022 -> GraphQLSummit.import()
         ConferenceId.DroidConLondon2022 -> Sessionize.importDroidConLondon2022()
-        ConferenceId.Fosdem2023 -> Fosdem.import()
+        ConferenceId.Fosdem2023 -> Fosdem.import(ConferenceId.Fosdem2023, 2023)
         ConferenceId.KotlinConf2023 -> Sessionize.importKotlinConf2023()
         ConferenceId.AndroidMakers2023 -> Sessionize.importAndroidMakers2023()
         ConferenceId.FlutterConnection2023 -> TechConnection.importFlutter2023()
@@ -164,6 +164,7 @@ private suspend fun update(conf: String?): Int {
         ConferenceId.AndroidDevSummitLondon2026 -> AndroidDevSummitLondon2026.import()
         ConferenceId.DroidconIndia2026 -> Sessionize.importDroidconIndia2026()
         ConferenceId.DevFestLyon2026 -> DevFestLyon2026.import()
+        ConferenceId.Fosdem2027 -> Fosdem.import(ConferenceId.Fosdem2027, 2027)
         null -> error("")
     }
 }

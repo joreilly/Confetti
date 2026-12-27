@@ -1,0 +1,69 @@
+{
+  "id": "halloween-dark",
+  "title": "Halloween (dark)",
+  "mode": "dark",
+  "group": "halloween",
+  "automatic": false,
+  "values": {
+    "theme.primary": {
+      "type": "color",
+      "argb": 4294937408
+    },
+    "theme.onPrimary": {
+      "type": "color",
+      "argb": 4280222976
+    },
+    "theme.secondary": {
+      "type": "color",
+      "argb": 4291727103
+    },
+    "theme.onSecondary": {
+      "type": "color",
+      "argb": 4281734997
+    },
+    "theme.tertiary": {
+      "type": "color",
+      "argb": 4286504065
+    },
+    "theme.surface": {
+      "type": "color",
+      "argb": 4280096550
+    },
+    "theme.onSurface": {
+      "type": "color",
+      "argb": 4294503141
+    },
+    "theme.onSurfaceVariant": {
+      "type": "color",
+      "argb": 4292197050
+    },
+    "theme.shape.extraSmall": {
+      "type": "float",
+      "value": 0.0
+    },
+    "theme.shape.small": {
+      "type": "float",
+      "value": 2.0
+    },
+    "theme.shape.medium": {
+      "type": "float",
+      "value": 4.0
+    },
+    "theme.shape.large": {
+      "type": "float",
+      "value": 6.0
+    },
+    "theme.shape.extraLarge": {
+      "type": "float",
+      "value": 8.0
+    },
+    "theme.font.display": {
+      "type": "string",
+      "value": "serif"
+    },
+    "theme.font.body": {
+      "type": "string",
+      "value": "sans-serif"
+    }
+  }
+}

@@ -1,5 +1,10 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.modifier.role
+import ee.schimke.composeai.rccreation.compose.modifier.contentDescription
+import ee.schimke.composeai.rccreation.compose.modifier.clearAndSetSemantics
+import ee.schimke.composeai.rccreation.compose.modifier.RemoteRole
+import ee.schimke.composeai.rccreation.compose.action.RemoteAction
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextOverflow
 import ee.schimke.composeai.rccreation.compose.text.RemoteFontWeight
@@ -90,8 +95,8 @@ fun lookColors(look: ConferenceBrand): BrandColors {
 fun tint(color: Color, alpha: Float): RemoteColor = RemoteColor(color.copy(alpha = alpha).toArgb())
 
 // Remote Compose's Component.Visibility values.
-private const val GONE = 0
-private const val VISIBLE = 1
+internal const val GONE = 0
+internal const val VISIBLE = 1
 
 fun RemoteBoolean.visibleIf(): RemoteInt = select(VISIBLE.ri, GONE.ri)
 
@@ -158,28 +163,121 @@ fun Label(
     )
 }
 
+/** Shared by agenda rows and widgets. The host decides how many lines fit. */
+@Composable
+internal fun SessionTitle(
+    color: RemoteColor,
+    size: Int = 16,
+    weight: FontWeight = FontWeight.Bold,
+    maxLines: Int = 2,
+    align: RemoteTextAlign? = null,
+    modifier: RemoteModifier = RemoteModifier,
+) = Label(input(SessionContract.title), color, size, weight, modifier, maxLines = maxLines, align = align)
+
+@Composable
+internal fun SessionRoom(
+    color: RemoteColor,
+    modifier: RemoteModifier = RemoteModifier,
+    size: Int = 12,
+    prefix: String = "",
+) {
+    val room = input(SessionContract.room)
+    Label(if (prefix.isEmpty()) room else prefix.rs + room, color, size, FontWeight.Medium, modifier)
+}
+
+// A single accessible action, independent of the visible breakpoint, ellipsis and image labels.
+internal fun RemoteModifier.widgetAction(action: RemoteAction, label: RemoteString): RemoteModifier =
+    clickable(action).clearAndSetSemantics {
+        role = RemoteRole.Button
+        contentDescription = label
+    }
+
+/** The bookmark button's tap, read out as what it does rather than as the star or heart it draws. */
+internal fun RemoteModifier.bookmarkAction(action: RemoteAction, bookmarked: RemoteBoolean): RemoteModifier =
+    widgetAction(action, bookmarked.select("Remove bookmark".rs, "Add bookmark".rs))
+
+/** Share the agenda card surface, with a static status and one tap for the whole widget. */
+@Composable
+internal fun LauncherSession(
+    surface: RemoteModifier,
+    c: BrandColors,
+    titleWeight: FontWeight = FontWeight.Bold,
+    horizontalPadding: Int = 12,
+) {
+    val C = SessionContract
+    val live = inputBool(C.live)
+    val status = live.select("Now".rs, "Next".rs)
+    val time = input(C.time)
+    val room = input(C.room)
+    val speakers = input(C.speakers)
+    val summary = status + ", ".rs + time + ", ".rs + input(C.title) +
+        room.isNotEmpty.select(", ".rs + room, "".rs) + speakers.isNotEmpty.select(", ".rs + speakers, "".rs)
+    RemoteColumn(
+        modifier = surface.widgetAction(emit(C.open), summary)
+            .padding(horizontal = horizontalPadding.rdp, vertical = 8.rdp),
+        verticalArrangement = RemoteArrangement.spacedBy(2.rdp, RemoteAlignment.CenterVertically),
+    ) {
+        Label(time, c.primary, size = 11, weight = FontWeight.SemiBold)
+        SessionTitle(c.onSurface, size = 14, weight = titleWeight)
+        RemoteRow(
+            verticalAlignment = RemoteAlignment.CenterVertically,
+            horizontalArrangement = RemoteArrangement.spacedBy(5.rdp),
+        ) {
+            WidgetPill(status, c.primary, c.onPrimary)
+            val separator = (room.isNotEmpty and speakers.isNotEmpty).select(" · ".rs, "".rs)
+            Label(
+                room + separator + speakers, c.muted, size = 11, weight = FontWeight.Medium,
+                modifier = RemoteModifier.weight(1f.rf), maxLines = 2,
+            )
+        }
+    }
+}
+
+/** A small filled pill of [text]: a session status or an agenda slot. */
+@Composable
+internal fun WidgetPill(text: RemoteString, background: RemoteColor, content: RemoteColor, modifier: RemoteModifier = RemoteModifier) {
+    RemoteBox(
+        modifier = modifier
+            .clip(RemoteRoundedCornerShape(50.rdp))
+            .background(background)
+            .padding(horizontal = 6.rdp, vertical = 1.rdp),
+    ) {
+        Label(text, content, size = 10)
+    }
+}
+
+/** The longest `speakers` line that fits beside the bookmark button on a phone in every look's type. */
+private const val SPEAKER_LINE_CHARS = 30
+
 /**
- * A session's speakers, each its own tap target: `openSpeaker` with that speaker's `id`, so tapping
- * one of two speakers opens that one (the card's own tap still opens the session). Unrolled up to
- * the contract's `speakerList.max`, each name shown while its index is below the bound count, with
- * ", " between them. A row too narrow for every name ellipsizes the last one it reaches.
+ * A session's speakers on one line, each its own link: `openSpeaker` with that speaker's `id`, so
+ * tapping one of two speakers opens that one (the card's own tap still opens the session). Side by
+ * side, each link has room for a 48dp touch target above and below it; on lines of their own, one
+ * name's target covered the next.
+ *
+ * Names too long for one line ([SPEAKER_LINE_CHARS]) are plain text that wraps: in a row, the ones
+ * after a long name are squeezed to "…" (a flow row would wrap them, but it's newer than the players
+ * the catalog serves). The session's page has a link for each. One speaker is always a link.
  */
 @Composable
 fun SpeakerLinks(color: RemoteColor, size: Int = 13, weight: FontWeight = FontWeight.Normal, modifier: RemoteModifier = RemoteModifier) {
     val list = SessionContract.speakerList
     val count = listCount(list)
-    // One name a line, each its own link: in a row, the names after a long one were squeezed to
-    // "…" (a flow row would wrap them, but it's newer than the players the catalog serves). A name
-    // too long for one line takes two.
-    RemoteColumn(modifier = modifier, verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
-        for (i in 0 until list.max) {
-            val shown = RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf())
-            val id = listText(list, i, SessionContract.speakerId)
-            Label(
-                listText(list, i, SessionContract.speakerName), color, size = size, weight = weight, maxLines = 2,
-                modifier = shown.clickable(emit(SessionContract.openSpeaker, id)),
-            )
+    val names = input(SessionContract.speakers)
+    val wrapped = names.length.isGreaterThan(SPEAKER_LINE_CHARS.ri) and count.isGreaterThan(1.ri)
+    RemoteColumn(modifier = modifier) {
+        RemoteRow(RemoteModifier.visibility(wrapped.select(GONE.ri, VISIBLE.ri))) {
+            for (i in 0 until list.max) {
+                val shown = RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf())
+                // The gap is padding: some players trim a trailing space.
+                if (i > 0) Label(",".rs, color, size = size, weight = weight, modifier = shown.clearAndSetSemantics {}.padding(end = 4.rdp))
+                Label(
+                    listText(list, i, SessionContract.speakerName), color, size = size, weight = weight, maxLines = 2,
+                    modifier = shown.clickable(emit(SessionContract.openSpeaker, listText(list, i, SessionContract.speakerId))),
+                )
+            }
         }
+        Label(names, color, size = size, weight = weight, maxLines = 2, modifier = RemoteModifier.visibility(wrapped.visibleIf()))
     }
 }
 

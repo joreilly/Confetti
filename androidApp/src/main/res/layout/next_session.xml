@@ -1,0 +1,9 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_message"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#202124"
+    android:gravity="center"
+    android:padding="12dp"
+    android:text="@string/widget_open"
+    android:textColor="#FFFFFF" />

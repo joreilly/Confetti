@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
@@ -237,8 +239,11 @@ fun OnboardingContent(
                         Spacer(modifier = Modifier.width(64.dp))
                     }
 
-                    // Smooth Dot Indicators (Clickable)
+                    // Which page this is. Not tappable: Back, Next and a swipe already move between pages,
+                    // and the dots are far below a 48dp touch target.
+                    val pagePosition = "Page ${pagerState.currentPage + 1} of ${pagerState.pageCount}"
                     Row(
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = pagePosition },
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -255,11 +260,6 @@ fun OnboardingContent(
                                     .size(width = width, height = 8.dp)
                                     .clip(CircleShape)
                                     .background(color)
-                                    .clickable {
-                                        coroutineScope.launch {
-                                            pagerState.animateScrollToPage(step)
-                                        }
-                                    }
                             )
                         }
                     }

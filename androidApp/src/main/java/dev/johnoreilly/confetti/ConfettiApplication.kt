@@ -1,6 +1,15 @@
 package dev.johnoreilly.confetti
 
 import android.app.Application
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.apollographql.cache.normalized.FetchPolicy
+import com.apollographql.cache.normalized.watch
+import dev.johnoreilly.confetti.auth.Authentication
+import ee.schimke.livery.widgets.launcher.LiveryLauncherWidgetProvider
+import kotlinx.coroutines.flow.combine
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.work.WorkManager
@@ -63,29 +72,46 @@ class ConfettiApplication : Application() {
             get<SessionNotificationSender>().updateSchedule()
         }
 
-        // Developer option: slow Livery's background loading, so frames that wait on it are visible.
-        ProcessLifecycleOwner.get().lifecycleScope.launch {
-            get<AppSettings>().slowLiveryLoadingFlow.collect { slow ->
-                ConfettiLiveryDevOptions.backgroundDelay = if (slow) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
+        // While the user edits bookmarks, refresh placed widgets from the same Apollo cache.
+        // The launcher handles placement, resize and periodic updates outside the app.
+        val process = ProcessLifecycleOwner.get()
+        process.lifecycleScope.launch {
+            process.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                observeWidgetBookmarks()
             }
         }
 
-        // Developer setting: draw Livery, or Confetti's own components, whatever Remote Config says.
-        ProcessLifecycleOwner.get().lifecycleScope.launch {
-            get<AppSettings>().liveryEnabledOverrideFlow.collect { ConfettiLiveryDevOptions.armOverride = it }
-        }
-
-        // A pull request's Livery catalogs (the developer setting, or a confetti-app.dev/livery/pr/<n>
-        // link), until its hour is up: then it is cleared, and the published catalogs draw again.
+        // All Livery developer options read from one AppSettings row in a single subscription.
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             val settings = get<AppSettings>()
-            settings.liveryPreviewFlow.collectLatest { preview ->
+            settings.liveryDevSettingsFlow.collectLatest { dev ->
+                ConfettiLiveryDevOptions.backgroundDelay = if (dev.slowLoading) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
+                ConfettiLiveryDevOptions.armOverride = dev.enabledOverride
+                ConfettiLiveryDevOptions.forcedSeason = dev.forcedSeason
+                val preview = dev.preview
                 val remaining = preview?.let { it.untilEpochMs - System.currentTimeMillis() } ?: 0L
                 ConfettiLiveryDevOptions.previewPullRequest = preview?.pullRequest?.takeIf { remaining > 0 }
                 if (preview != null) {
                     delay(remaining.coerceAtLeast(0L))
                     settings.setLiveryPreview(null)
                 }
+            }
+        }
+    }
+
+    private suspend fun observeWidgetBookmarks() {
+        val provider = NextSessionProvider::class.java
+        val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, provider))
+        if (ids.isEmpty()) return
+        val repository = get<ConfettiRepository>()
+        combine(get<Authentication>().currentUser, repository.getConferenceFlow()) { user, conference ->
+            user to conference
+        }.collectLatest { (user, conference) ->
+            fun refresh() = LiveryLauncherWidgetProvider.updateAll(this@ConfettiApplication, provider)
+            refresh()
+            if (user != null && conference.isNotBlank()) {
+                repository.bookmarkedSessionsQuery(conference, user.uid, user, FetchPolicy.CacheOnly)
+                    .watch(null).collect { refresh() }
             }
         }
     }

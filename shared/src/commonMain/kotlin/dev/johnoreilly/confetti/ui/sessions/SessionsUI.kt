@@ -43,6 +43,7 @@ fun SessionsUI(
         topBarNavigationIcon = topBarNavigationIcon,
         topBarActions = topBarActions,
     ) {
+        val pagerState = rememberSchedulePagerState(uiState)
         Column(modifier = Modifier.fillMaxSize()) {
             if (windowSizeClass.isExpanded) {
                 SessionListGridView(
@@ -54,6 +55,8 @@ fun SessionsUI(
                     onNavigateToSignIn = {},
                     onTrackSelectionChanged = component::onTrackSelectionChanged,
                     isLoggedIn = component.isLoggedIn,
+                    speakerSelected = component::onSpeakerClicked,
+                    pagerState = pagerState,
                 )
             } else {
                 SessionListView(
@@ -70,6 +73,7 @@ fun SessionsUI(
                     onTrackSelectionChanged = component::onTrackSelectionChanged,
                     isLoggedIn = component.isLoggedIn,
                     speakerSelected = component::onSpeakerClicked,
+                    pagerState = pagerState,
                 )
             }
         }

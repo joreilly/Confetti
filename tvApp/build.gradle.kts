@@ -50,6 +50,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // LaunchTest opens the real app in Robolectric.
+        unitTests.isIncludeAndroidResources = true
     }
 
     packaging {
@@ -88,4 +90,5 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
+    testImplementation(libs.robolectric)
 }

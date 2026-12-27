@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,6 +35,7 @@ import dev.johnoreilly.confetti.wear.components.ScreenHeader
 import dev.johnoreilly.confetti.wear.components.SessionCard
 import dev.johnoreilly.confetti.wear.components.SessionSpeakerChip
 import dev.johnoreilly.confetti.wear.home.DayChip
+import dev.johnoreilly.confetti.wear.preview.PreviewSpeakerPhotos
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
 import dev.johnoreilly.confetti.wear.ui.component.SocialIcon
 import kotlinx.datetime.toKotlinLocalDateTime
@@ -111,10 +113,12 @@ fun SessionCardBookmarkedPreview() {
 @Composable
 fun SessionSpeakerChipPreview() {
     ConfettiThemeFixed {
-        SessionSpeakerChip(
-            speaker = TestFixtures.JohnOreilly.sessionSpeakerDetails,
-            navigateToSpeaker = {},
-        )
+        PreviewSpeakerPhotos {
+            SessionSpeakerChip(
+                speaker = TestFixtures.JohnOreilly.sessionSpeakerDetails,
+                navigateToSpeaker = {},
+            )
+        }
     }
 }
 
@@ -215,7 +219,11 @@ fun TypographySpecimenPreview() {
 /** A single colour-role swatch: the role colour with its on-role glyph, token name muted below. */
 @Composable
 private fun ColorSwatch(color: Color, onColor: Color, token: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // One item for a screen reader, as the sample text is the same in every swatch.
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Box(
             modifier = Modifier
                 .size(58.dp)

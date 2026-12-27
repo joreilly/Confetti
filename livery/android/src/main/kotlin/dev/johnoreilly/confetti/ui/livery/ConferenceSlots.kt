@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import dev.johnoreilly.confetti.agent.AnswerLayout
+import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -22,6 +24,7 @@ import dev.johnoreilly.confetti.isCoffeeBreak
 import dev.johnoreilly.confetti.isService
 import dev.johnoreilly.confetti.isSocial
 import dev.johnoreilly.confetti.livery.BreakCard
+import dev.johnoreilly.confetti.livery.ChatItemContract
 import dev.johnoreilly.confetti.livery.ConferenceCard
 import dev.johnoreilly.confetti.livery.ConferenceContract
 import dev.johnoreilly.confetti.livery.ConferenceSeries
@@ -37,6 +40,7 @@ import dev.johnoreilly.confetti.livery.SessionContract
 import dev.johnoreilly.confetti.livery.SpeakerCard
 import dev.johnoreilly.confetti.livery.SpeakerContract
 import dev.johnoreilly.confetti.livery.TitleCard
+import dev.johnoreilly.confetti.ui.components.ChatItemModel
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.livery.TrackedNativeComponents
 import dev.johnoreilly.confetti.avatarUrl
@@ -70,7 +74,8 @@ fun SessionsUiState.Success.toConferenceCard(ticketsUrl: String? = null): Confer
     return ConferenceCard(name = conferenceName, dates = dateText, live = now.date in dates, ticketsUrl = ticketsUrl)
 }
 
-fun SessionDetails.toSessionCard(now: LocalDateTime?, isBookmarked: Boolean) = SessionCard(
+/** [photos]: the speakers' too, for a card in the app. Widgets and watch cards draw no photos. */
+fun SessionDetails.toSessionCard(now: LocalDateTime?, isBookmarked: Boolean, photos: Boolean = false) = SessionCard(
     title = title,
     speakers = speakers.joinToString { it.sessionSpeakerDetails.name },
     room = room?.name,
@@ -78,7 +83,8 @@ fun SessionDetails.toSessionCard(now: LocalDateTime?, isBookmarked: Boolean) = S
     tag = tags.firstOrNull(),
     live = now != null && now >= startsAt && now < endsAt,
     bookmarked = isBookmarked,
-    speakerList = speakers.map { SessionSpeaker(id = it.sessionSpeakerDetails.id, name = it.sessionSpeakerDetails.name) },
+    speakerList = speakers.map { it.sessionSpeakerDetails }
+        .map { SessionSpeaker(id = it.id, name = it.name, photoUrl = if (photos) it.avatarUrl() else null) },
 )
 
 /**
@@ -178,6 +184,18 @@ class LiveryComponents(
             .joinToString("\n")
     }
 
+    override suspend fun availableSeasonalVariants(): List<String> = buildSet {
+        for (catalog in styling.catalogs.values) {
+            val manifest = catalog.repository.current() ?: continue
+            for (experiment in manifest.experiments) {
+                for (arm in experiment.arms) {
+                    arm.theme?.takeIf(String::isNotBlank)?.let(::add)
+                    arm.variants.values.filter(String::isNotBlank).forEach(::add)
+                }
+            }
+        }
+    }.sorted()
+
     /** Only once the conference's catalog has a header design: the agenda adds no empty item. */
     override fun hasConferenceHeader(conference: String) =
         styling.catalog(conference)?.hasDesign(ConferenceContract) == true
@@ -217,7 +235,7 @@ class LiveryComponents(
         ConferenceSlot(
             styling = styling,
             conference = card.conference,
-            data = card.session.toSessionCard(card.now, card.isBookmarked),
+            data = card.session.toSessionCard(card.now, card.isBookmarked, photos = true),
             identity = card.session.id,
             specific = card.session.designTags(),
             actions = mapOf(
@@ -330,6 +348,40 @@ class LiveryComponents(
         identity = text,
     ) { _ -> native.SectionHeader(conference, text, icon) }
 
+    /** Not [native]'s, which would lay out its own cards rather than these designs. */
+    @Composable
+    override fun ChatItems(items: List<ChatItemModel>, layout: AnswerLayout) = super.ChatItems(items, layout)
+
+    override fun assistantUi(conference: String): AssistantUi? =
+        styling.catalog(conference)?.let { LiveryAssistantUi(styling, it, conference) }
+
+    /** A session or speaker under an answer in the chat; Confetti's own card where the catalog has no design for one. */
+    @Composable
+    override fun ChatItem(item: ChatItemModel) = ConferenceSlot(
+        styling = styling,
+        conference = item.conference,
+        data = item.toCard(),
+        identity = item.id,
+        actions = mapOf(
+            ChatItemContract.open to { _ -> item.onOpen() },
+            ChatItemContract.toggle to { _ -> item.onToggle() },
+        ),
+    ) { tracker ->
+        native.ChatItem(ChatItemModel(
+            conference = item.conference,
+            id = item.id,
+            title = item.title,
+            time = item.time,
+            detail = item.detail,
+            isSpeaker = item.isSpeaker,
+            photoUrl = item.photoUrl,
+            summary = item.summary,
+            isExpanded = item.isExpanded,
+            onOpen = { tracker.action(ChatItemContract.open); item.onOpen() },
+            onToggle = { tracker.action(ChatItemContract.toggle); item.onToggle() },
+        ))
+    }
+
     /** Only where the conference's catalog has a rule for [placement]: a screen adds no empty item. */
     override fun hasPromo(placement: String, conference: String) =
         styling.catalog(conference)?.hasPlacement(placement) == true
@@ -355,8 +407,7 @@ fun SpeakerCardSlot(
         identity = speaker.id,
         // A card made for this speaker, where the catalog has one (a design tagged speaker=<id>).
         specific = listOf(mapOf(ConferenceSeries.SPEAKER_TAG to speaker.id)),
-        // Apart, as Confetti's own cards are (each a Card with 8dp around it): the designs fill their cell.
-        modifier = Modifier.fillMaxWidth().padding(4.dp),
+        modifier = Modifier.fillMaxWidth(),
         actions = mapOf(SpeakerContract.open to { _ -> onOpen() }),
         fallback = fallback,
     )

@@ -63,7 +63,9 @@ fun HomeScaffold(
             CenterAlignedTopAppBar(
                 title = {
                     if (titleContent != null) {
-                        ProvideTextStyle(LocalTextStyle.current.copy(fontSize = titleFontSize), titleContent)
+                        Box(modifier = Modifier.padding(horizontal = 8.dp)) {
+                            ProvideTextStyle(LocalTextStyle.current.copy(fontSize = titleFontSize), titleContent)
+                        }
                     } else {
                         Text(
                             modifier = Modifier

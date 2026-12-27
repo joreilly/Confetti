@@ -39,12 +39,12 @@ fun ThemeSwatches(seedColor: Theme) {
                 modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
             )
             Text(
-                text = "onSurfaceVariant / surface",
+                text = "onSurfaceVariant / low",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow)
             )
             Text(
-                text = "onSurfaceVariant / surface",
+                text = "onSurfaceVariant / high",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
             )

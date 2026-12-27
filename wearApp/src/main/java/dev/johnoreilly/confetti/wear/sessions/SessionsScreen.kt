@@ -121,6 +121,7 @@ fun SessionsScreen(
                                     ButtonDefaults.minimumVerticalListContentPadding
                                 ),
                             transformation = SurfaceTransformation(transformationSpec),
+                            announceLoading = it == 0,
                         )
                     }
                 }
@@ -191,6 +192,19 @@ fun SessionListViewPreview() {
             sessionSelected = {},
             addBookmark = {},
             removeBookmark = {}
+        )
+    }
+}
+
+@WearPreviewLargeRound
+@Composable
+fun SessionListViewLoadingPreview() {
+    ConfettiPreviewScaffold {
+        SessionsScreen(
+            uiState = SessionsUiState.Loading,
+            sessionSelected = {},
+            addBookmark = {},
+            removeBookmark = {},
         )
     }
 }

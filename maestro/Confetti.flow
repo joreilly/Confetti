@@ -26,7 +26,20 @@ appId: ${APP_ID}
 # Conferences and sessions come from the live Confetti backend, so allow for a slow network
 # before scrolling: the list is newest-first, so KotlinConf drifts down as conferences are added.
 # 60s because a fresh install retries the conference fetch up to 3 times, and a dropped TLS
-# handshake on CI can take ~10s per attempt
+# handshake on CI can take ~10s per attempt.
+#
+# On a fresh iOS CI simulator, trustd can take 30s+ to answer its first certificate checks, so
+# all three attempts time out in TLS verification (-1200) and the app shows its error screen.
+# Tap Retry once in that case, as a user would, by when trustd has caught up.
+- extendedWaitUntil:
+    visible: "\\d{4}"
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      visible: "Retry"
+    commands:
+      - tapOn: "Retry"
 - extendedWaitUntil:
     visible: "\\d{4}"
     timeout: 60000

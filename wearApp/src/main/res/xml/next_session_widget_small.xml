@@ -6,6 +6,8 @@
     icon="@drawable/ic_launcher_round"
     preferredType="@integer/glance_wear_container_type_small">
 
-    <container type="@integer/glance_wear_container_type_small" />
+    <container
+        type="@integer/glance_wear_container_type_small"
+        previewImage="@drawable/next_session_widget_small" />
 
 </wearwidget-provider>

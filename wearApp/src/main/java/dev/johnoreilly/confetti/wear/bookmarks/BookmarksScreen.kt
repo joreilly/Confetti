@@ -105,6 +105,7 @@ fun BookmarksScreen(
                                 ),
                             placeholderState = placeholderState,
                             transformation = SurfaceTransformation(transformationSpec),
+                            announceLoading = it == 0,
                         )
                     }
 

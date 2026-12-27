@@ -138,6 +138,7 @@ android {
 
 dependencies {
     baselineProfile(project(":wearBenchmark"))
+    implementation(libs.androidx.profileinstaller)
     implementation(platform(libs.firebase.bom))
 }
 
@@ -232,7 +233,13 @@ dependencies {
     implementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.glance.wear.tooling.preview)
+    debugImplementation(libs.androidx.remote.core)
+    debugImplementation(libs.androidx.remote.player.core)
+    debugImplementation(libs.androidx.remote.player.view)
 
+    testImplementation(libs.androidx.remote.core)
+    testImplementation(libs.androidx.glance.wear.tooling.preview)
+    testImplementation(libs.compose.ui.tooling.preview)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
@@ -262,6 +269,10 @@ dependencies {
     // The Livery Wear widgets: Glance Wear, drawn from the series' Livery templates.
     implementation(platform(libs.livery.bom))
     implementation(libs.livery.wear.widgets)
+    implementation(platform(libs.rc.players.bom))
+    implementation(libs.rc.player.compose) { exclude(group = "io.ktor", module = "ktor-client-cio") }
+    implementation(libs.livery.compose) { exclude(group = "io.ktor", module = "ktor-client-cio") }
+    implementation(libs.rc.player.edit)
 }
 
 tasks.register<PlayStoreScreenshotTask>("generateImages") {
@@ -282,8 +293,12 @@ tasks.register<ReadmeScreenshotTask>("readmeScreenshot") {
 }
 
 baselineProfile {
-    // Write the generated profile to src/main/generated/baselineProfiles so every build type uses it
+    // Profiles are generated on an emulator (.github/workflows/baseline-profiles.yml) and checked in
+    // under src/main/generated/baselineProfiles so every build type uses them without needing a device.
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
     mergeIntoMain = true
+    dexLayoutOptimization = true
 }
 
 // The plugin's profiling builds copy release's signing config, whose keystore isn't checked in.

@@ -3,7 +3,16 @@ package dev.johnoreilly.confetti.livery
 import androidx.compose.runtime.Composable
 import ee.schimke.composeai.rccreation.common.Profile
 import ee.schimke.composeai.rccreation.common.RcPlatformProfiles
+import ee.schimke.composeai.rcplayer.edit.RcTargetProfiles
+import ee.schimke.composeai.rcplayer.protocol.RcOpcodes
 import ee.schimke.composeai.rcwidget.creation.RcCaptureProfiles
+import ee.schimke.composeai.rcwidget.creation.toCaptureProfile
+
+// Glance's baseline renderer rejects CoreText (239). Capture TextLayout instead so the
+// same adaptive document works on hosts with and without the newer text operations.
+private val wearProfile = RcTargetProfiles.WEAR_WIDGETS.toCaptureProfile(
+    without = setOf(RcOpcodes.CORE_TEXT, RcOpcodes.TEXT_STYLE),
+)
 
 /** One playable document of a design, for one Livery target. */
 class TemplateDef(
@@ -19,13 +28,14 @@ class TemplateDef(
     /** A launcher's or a watch's widget: an API level 7 player, drawing a document with its theme baked in. */
     val isWidget: Boolean get() = "\"launcher-widget\"" in target || isWearWidget
 
-    /** A Glance Wear widget: its host loads no fonts, so its labels are the platform's. */
+    /** A Glance Wear widget. The app resolves its catalog fonts before playback. */
     val isWearWidget: Boolean get() = "\"wear-widget\"" in target
 
     /** What the capture writes: the target's player's allow-list (Glance Wear's, a launcher's) or the app's. */
     val captureProfile: Profile get() = when {
-        "\"glance-wear\"" in target -> RcCaptureProfiles.wearWidgets
+        "\"glance-wear\"" in target -> wearProfile
         "\"widgets\"" in target -> RcCaptureProfiles.launcherWidgets
+        "\"experimental\"" in target -> RcCaptureProfiles.androidXExperimental
         else -> RcPlatformProfiles.ANDROIDX
     }
 }
@@ -54,6 +64,10 @@ class DesignDef(
      * a family of conferences gets its own look without an app change.
      */
     val audience: Map<String, String> = emptyMap(),
+    /** False for seasonal or experiment-only designs (PROTOCOL §2.3): only drawn when named by a season/arm. */
+    val automatic: Boolean = true,
+    /** Base design id this variant forked from, so catalog reviews show a before/after diff. */
+    val forkedFrom: String? = null,
 )
 
 internal const val IN_APP = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 280 } }"""
@@ -63,6 +77,15 @@ private const val WEAR_LARGE = """{ "surface": "wear-widget", "rcApiLevel": 7, "
 
 /** The top bar's title: in the app, narrower than a card (between the bar's buttons). */
 internal const val IN_APP_BAR = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 120 } }"""
+
+/** A small card under an answer in the chat: in the app, narrower than a card (inset beside the avatar). */
+internal const val IN_APP_CHAT = """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 200 } }"""
+
+/** A card in the schedule grid: in the app, as narrow as two talks sharing a room make it, for a range of heights. */
+internal fun inAppGrid(minHeightDp: Int? = null, maxHeightDp: Int? = null): String {
+    val height = listOfNotNull(minHeightDp?.let { """, "minHeightDp": $it""" }, maxHeightDp?.let { """, "maxHeightDp": $it""" }).joinToString("")
+    return """{ "surface": "in-app", "rcApiLevel": 7, "profiles": ["androidx"], "size": { "minWidthDp": 60$height } }"""
+}
 
 private fun inApp(heightDp: Int, content: @Composable () -> Unit) = TemplateDef("in-app", IN_APP, 360, heightDp, content = content)
 private fun launcher(content: @Composable () -> Unit) = TemplateDef("launcher", LAUNCHER, 250, 120, content = content)
@@ -119,7 +142,7 @@ fun designs(
 ) = listOfNotNull<DesignDef>(
     DesignDef("$id-header", ConferenceContract, brand, "$title header", example, listOf(inApp(headerHeightDp, header))),
     DesignDef("$id-session", SessionContract, brand, "$title session", example,
-        listOfNotNull(inApp(sessionHeightDp, session), sessionWidget?.let(::launcher)) + sessionWear?.let(::wear).orEmpty()),
+        sessionInApp(sessionHeightDp, session) + listOfNotNull(sessionWidget?.let(::launcher)) + sessionWear?.let(::wear).orEmpty()),
     DesignDef("$id-speaker", SpeakerContract, brand, "$title speaker", example, listOf(inApp(speakerHeightDp, speaker))),
     DesignDef("$id-promo", PromoContract, brand, "$title promotion", example, listOf(inApp(promoHeightDp, promo)), install = "OnDemand"),
     breakRow?.let { DesignDef("$id-break", BreakContract, brand, "$title break", example, listOf(inApp(breakHeightDp, it))) },
@@ -130,6 +153,6 @@ fun designs(
 ).map { DesignDef(it.id, it.contract, it.brand, it.title, it.example, it.templates, it.install, variant, it.tags, audience) }
 
 /** Every design in every catalog. Each conference's designs join in their own PR. */
-val AllDesigns: List<DesignDef> = ConfettiDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
-    AndroidMakersDesigns + DevFestDesigns + ConfettiTalkDesigns +
+val AllDesigns: List<DesignDef> = ConfettiDesigns + ConfettiHalloweenDesigns + DroidconDesigns + KotlinConfDesigns + KotlinConfShaderDesigns + KotlinConfKeynoteDesigns +
+    AndroidMakersDesigns + DevFestDesigns + ConfettiTalkDesigns + ChatItemDesigns + SessionLinkDesigns + ScheduleCardDesigns +
     ConferenceWearWidgetDesigns

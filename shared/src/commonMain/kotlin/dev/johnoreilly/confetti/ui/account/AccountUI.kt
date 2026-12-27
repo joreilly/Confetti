@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import confetti.shared.generated.resources.Res
+import confetti.shared.generated.resources.not_signed_in
 import confetti.shared.generated.resources.report_issue
 import confetti.shared.generated.resources.report_issue_desc
 import confetti.shared.generated.resources.settings_title
@@ -395,7 +396,7 @@ private fun UserAccountCard(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(Res.string.sign_in_lowercase).replaceFirstChar { it.uppercase() },
+                        text = stringResource(Res.string.not_signed_in),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,

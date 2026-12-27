@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.minimumInteractiveComponentSize
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import dev.johnoreilly.confetti.ui.icons.Facebook
@@ -26,8 +27,9 @@ fun SocialIcon(
     val iconTint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
     Icon(
         modifier = modifier
-            .size(24.dp)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .minimumInteractiveComponentSize()
+            .size(24.dp),
         imageVector = imageVector,
         contentDescription = contentDescription,
         tint = iconTint

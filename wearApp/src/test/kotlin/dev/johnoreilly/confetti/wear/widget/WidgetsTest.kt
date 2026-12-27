@@ -21,9 +21,20 @@ import dev.johnoreilly.confetti.wear.complication.CountdownComplicationService
 import dev.johnoreilly.confetti.wear.complication.NowNextComplicationService
 import dev.johnoreilly.confetti.wear.complication.Previews
 import dev.johnoreilly.confetti.wear.complication.VenueComplicationService
+import dev.johnoreilly.confetti.livery.confettiLiveryStyling
+import dev.johnoreilly.confetti.livery.liveryHttpClient
+import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
+import okhttp3.OkHttpClient
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextSmallWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextLargeWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryCountdownWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueSmallWidget
+import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueLargeWidget
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -39,7 +50,7 @@ import org.robolectric.annotation.Config
 /**
  * Each widget, in each of its containers, captured into a Glance Wear document from a fixture
  * conference; the Now/Next widget's ‹ › stepping; and the complications' data. A plain
- * Application: Koin holds only the snapshot source.
+ * Application with local catalogs and a test photo loader.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -52,6 +63,10 @@ class WidgetsTest {
         startKoin {
             modules(
                 module {
+                    single<LiveryStyling> {
+                        confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false,
+                            appImages = speakerPhotoImages(context, get()))
+                    }
                     single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } }
                     single<SpeakerPhotos> { SpeakerPhotos { context, urls -> photos.load(context, urls) } }
                 }
@@ -71,13 +86,26 @@ class WidgetsTest {
     private suspend fun GlanceWearWidget.capture(small: Boolean, instance: Int = 1) =
         provideWidgetData(context, params(small, instance)).captureRawContent(context, params(small, instance), false)
 
+    @Test
+    @Config(qualifiers = "fr")
+    fun nowNextUsesTheWatchLocale() = runBlocking {
+        assertEquals(listOf("Avant", "En cours", "À venir", "Après"), SlotLabel.entries.map { context.getString(it.textRes) })
+        val widget = LiveryNowNextSmallWidget()
+        val current = widget.capture(small = true).rcDocument.decodeToString()
+        assertTrue(current.contains("En cours"))
+        assertTrue(current.contains("+2"))
+        assertFalse(current.contains("+2 more"))
+        SlotOffsets(context).set(1, 1)
+        assertTrue(widget.capture(small = true).rcDocument.decodeToString().contains("À venir"))
+    }
+
     @Test fun everyWidgetDrawsInEachOfItsContainers() = runBlocking {
         for ((widget, smalls) in listOf(
-            NowNextSmallWidget() to listOf(true),
-            NowNextLargeWidget() to listOf(false),
-            CountdownWidget() to listOf(true),
-            VenueSmallWidget() to listOf(true),
-            VenueLargeWidget() to listOf(false),
+            LiveryNowNextSmallWidget() to listOf(true),
+            LiveryNowNextLargeWidget() to listOf(false),
+            LiveryCountdownWidget() to listOf(true),
+            LiveryVenueSmallWidget() to listOf(true),
+            LiveryVenueLargeWidget() to listOf(false),
         )) {
             for (small in smalls) {
                 val content = widget.capture(small)
@@ -88,32 +116,29 @@ class WidgetsTest {
 
     @Test fun nowNextEmbedsThePhotosOfTheSpeakersItShows() = runBlocking {
         val asked = mutableListOf<Collection<String>>()
-        val photos = SpeakerPhotos { _, urls ->
+        photos = SpeakerPhotos { _, urls ->
             asked += urls
             urls.associateWith {
                 Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888).circleCrop(SpeakerPhotos.SIZE_PX).asImageBitmap()
             }
         }
-        val without = NowNextLargeWidget(photos = SpeakerPhotos.None).capture(small = false).rcDocument.size
-        val with = NowNextLargeWidget(photos = photos).capture(small = false).rcDocument.size
-        NowNextSmallWidget(photos = photos).capture(small = true)
-
-        // 10:20: the large widget shows the bookmarked a1 (John) then b1 (Martin); the small one, a1.
-        val sessions = Previews.snapshot.slots.at(Previews.snapshot.now, 0)!!.slot.sessions.associateBy { it.id }
-        assertEquals(listOf(sessions.getValue("a1"), sessions.getValue("b1")).map { it.speakerPhotoUrl }, asked[0].toList())
-        assertEquals(listOf(sessions.getValue("a1").speakerPhotoUrl), asked[1].toList())
-        assertTrue("the photos are in the document", with > without)
+        LiveryNowNextLargeWidget().capture(small = false)
+        val sessions = Previews.snapshot.slots.at(Previews.snapshot.now, 0)!!.slot.sessions
+        assertEquals(sessions.mapNotNull { it.speakerPhotoUrl }.toSet(), asked.flatten().toSet())
+        asked.clear()
+        LiveryNowNextSmallWidget().capture(small = true)
+        assertEquals(listOf(sessions.first { it.id == "a1" }.speakerPhotoUrl), asked.flatten())
     }
 
     @Test fun aPhotoLoaderThatFailsLeavesTheWidgetDrawn() = runBlocking {
-        val failing = SpeakerPhotos { _, _ -> error("offline") }
-        assertTrue(NowNextLargeWidget(photos = failing).capture(small = false).rcDocument.isNotEmpty())
+        photos = SpeakerPhotos { _, _ -> error("offline") }
+        assertTrue(LiveryNowNextLargeWidget().capture(small = false).rcDocument.isNotEmpty())
     }
 
     @Test fun withNothingCachedEveryWidgetStillDraws() = runBlocking {
         for (reason in NoSnapshot.entries) {
             result = ConferenceSnapshotSource.Result.Missing(reason)
-            for (widget in listOf(NowNextSmallWidget(), CountdownWidget(), VenueLargeWidget())) {
+            for (widget in listOf(LiveryNowNextSmallWidget(), LiveryCountdownWidget(), LiveryVenueLargeWidget())) {
                 assertTrue(widget.capture(small = true).rcDocument.isNotEmpty())
             }
         }
@@ -136,7 +161,7 @@ class WidgetsTest {
 
         // Drawing clamps an offset past the end of the agenda back onto its last slot.
         offsets.set(7, 10)
-        runBlocking { NowNextLargeWidget().capture(small = false, instance = 7) }
+        runBlocking { LiveryNowNextLargeWidget().capture(small = false, instance = 7) }
         assertEquals(1, offsets.get(7))  // 10:20 is slot 1 of 0..2
     }
 

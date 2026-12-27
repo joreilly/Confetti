@@ -75,7 +75,7 @@ private fun dfColors(): BrandColors = lookColors(DevFestLook)
 
 /** The four-colour bar: blue, red, yellow and green, in equal parts. */
 @Composable
-private fun ColourBar(c: BrandColors, height: Int = 6, modifier: RemoteModifier = RemoteModifier.fillMaxWidth()) {
+internal fun ColourBar(c: BrandColors, height: Int = 6, modifier: RemoteModifier = RemoteModifier.fillMaxWidth()) {
     RemoteRow(modifier = modifier.height(height.rdp)) {
         listOf(c.primary, c.secondary, Yellow, c.tertiary).forEach { colour ->
             RemoteBox(modifier = RemoteModifier.weight(1f.rf).fillMaxSize().background(colour)) {}
@@ -85,7 +85,7 @@ private fun ColourBar(c: BrandColors, height: Int = 6, modifier: RemoteModifier 
 
 /** Four dots in the four colours: DevFest's mark beside a title. */
 @Composable
-private fun Dots(c: BrandColors, size: Int = 6) {
+internal fun Dots(c: BrandColors, size: Int = 6) {
     RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(3.rdp), verticalAlignment = RemoteAlignment.CenterVertically) {
         listOf(c.primary, c.secondary, Yellow, c.tertiary).forEach { colour ->
             RemoteBox(modifier = RemoteModifier.size(size.rdp, size.rdp).clip(RemoteCircleShape).background(colour)) {}
@@ -162,11 +162,11 @@ fun DevFestSession() {
                 Label(text { room }, c.muted, size = 12, weight = FontWeight.Medium, maxLines = 2, modifier = RemoteModifier.weight(1f.rf))
             }
             Label(text { title }, c.onSurface, size = 16, weight = FontWeight.SemiBold, maxLines = 6)
-            SpeakerLinks(c.muted, size = 13)
+            SessionSpeakers(DevFestSpeakerButton, c)
             Chip(text { tag }, tint(DevFestLook.tertiary, 0.14f), c.tertiary, corner = 50, modifier = RemoteModifier.padding(top = 2.rdp))
         }
         RemoteBox(
-            modifier = RemoteModifier.padding(end = 4.rdp).size(44.rdp, 44.rdp).clickable(action { bookmark }),
+            modifier = RemoteModifier.padding(end = 4.rdp).size(44.rdp, 44.rdp).bookmarkAction(action { bookmark }, bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("★".rs, "☆".rs), bookmarked.select(Yellow, c.muted), size = 22)

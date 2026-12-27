@@ -9,13 +9,13 @@ import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.childContext
-import dev.johnoreilly.confetti.BuildKonfig
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.HomeComponent.Child
 import kotlinx.serialization.Serializable
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import dev.johnoreilly.confetti.AppSettings
+import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.utils.DateService
 import dev.johnoreilly.confetti.utils.createCurrentLocalDateTimeFlow
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +45,13 @@ interface HomeComponent {
         is Child.Speakers -> HomeTab.Speakers
         is Child.Bookmarks -> HomeTab.Bookmarks
         is Child.Account -> HomeTab.Account
+    }
+
+    fun showTab(tab: HomeTab) = when (tab) {
+        HomeTab.Sessions -> onSessionsTabClicked()
+        HomeTab.Speakers -> onSpeakersTabClicked()
+        HomeTab.Bookmarks -> onBookmarksTabClicked()
+        HomeTab.Account -> onAccountTabClicked()
     }
 
     suspend fun isAgentEnabled(): Boolean
@@ -175,6 +182,7 @@ class DefaultHomeComponent(
                         user = user,
                         onSessionSelected = onSessionSelected,
                         onSignIn = onSignIn,
+                        onSpeakerSelected = onSpeakerSelected,
                     )
                 )
 
@@ -196,7 +204,9 @@ class DefaultHomeComponent(
     override suspend fun isAgentEnabled(): Boolean {
         val appSettings: AppSettings by inject()
         val forceEnable = appSettings.settings.getBoolean(AppSettings.FORCE_ENABLE_ASSISTANT, false)
-        return forceEnable || BuildKonfig.GEMINI_API_KEY.isNotEmpty()
+        if (forceEnable) return true
+        val assistant = getKoin().getOrNull<ConferenceAssistant>() ?: return false
+        return assistant.availability() !is ConferenceAssistant.Availability.Unavailable
     }
 
     override fun onSessionsTabClicked() {

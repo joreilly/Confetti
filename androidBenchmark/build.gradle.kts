@@ -28,8 +28,11 @@ android {
 }
 
 baselineProfile {
-    managedDevices += "pixel6Api34"
-    useConnectedDevices = false
+    val useConnected = providers.gradleProperty("benchmark.connected").orNull == "true"
+    if (!useConnected) {
+        managedDevices += "pixel6Api34"
+    }
+    useConnectedDevices = useConnected
 }
 
 dependencies {

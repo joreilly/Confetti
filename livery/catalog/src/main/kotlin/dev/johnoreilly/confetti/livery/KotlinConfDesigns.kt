@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
 import ee.schimke.composeai.rccreation.compose.text.RemoteTextAlign
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
@@ -81,13 +82,13 @@ private val White = Color.White
 val KotlinConfKeynoteDesigns: List<DesignDef> = listOf(
     DesignDef(
         "kotlinconf-session-keynote", SessionContract, KotlinConf, "KotlinConf opening keynote", "kotlinconf",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 200) { KotlinConfKeynoteSession() }),
+        templates = sessionInApp(200) { KotlinConfKeynoteSession() },
         variant = "keynote",
         tags = mapOf("session" to KOTLINCONF_2026_KEYNOTE),
     ),
     DesignDef(
         "kotlinconf-session-lightning", SessionContract, KotlinConf, "KotlinConf lightning talk", "kotlinconf",
-        templates = listOf(TemplateDef("in-app", IN_APP, 360, 200) { KotlinConfSession(badge = "⚡ Lightning talk") }),
+        templates = sessionInApp(200) { KotlinConfSession(badge = "⚡ Lightning talk") },
         variant = "lightning",
         tags = mapOf("tag" to "Lightning talk"),
     ),
@@ -125,7 +126,11 @@ fun KotlinConfKeynoteSession() {
                 Label(input(C.time), onBrand, size = 13, weight = FontWeight.SemiBold, modifier = RemoteModifier.weight(1f.rf))
             }
             Label(input(C.title), onBrand, size = 22, weight = FontWeight.Black, maxLines = 6)
-            SpeakerLinks(onBrand, size = 15, weight = FontWeight.SemiBold)
+            // Clear of the room below, which would cover the bottom of the names' touch targets.
+            SessionSpeakers(
+                KotlinConfSpeakerButton, BrandColors(onBrand, c.primary, onBrand, onBrand, c.surface, onSurface = onBrand, muted = c.muted),
+                size = 15, weight = FontWeight.SemiBold, color = onBrand, modifier = RemoteModifier.padding(bottom = 8.rdp),
+            )
             Label(input(C.room), onBrand, size = 13, weight = FontWeight.Medium)
         }
         RemoteBox(
@@ -136,7 +141,7 @@ fun KotlinConfKeynoteSession() {
                 .clip(RemoteCircleShape)
                 .background(bookmarked.select(onBrand, onBrand.copy(alpha = 0.2f.rf)))
                 .border(1.5f.rdp, onBrand, RemoteCircleShape)
-                .clickable(emit(C.bookmark)),
+                .bookmarkAction(emit(C.bookmark), bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("♥".rs, "♡".rs), bookmarked.select(c.primary, onBrand), size = 18)
@@ -145,7 +150,7 @@ fun KotlinConfKeynoteSession() {
 }
 
 /** The Kotlin gradient, its direction turning once every ~30 s. */
-private fun kotlinGradient(c: BrandColors, drift: Boolean = true): RemoteBrush {
+internal fun kotlinGradient(c: BrandColors, drift: Boolean = true): RemoteBrush {
     val t = RemoteTimeVariables.animationTime * 0.2f
     val dx = if (drift) cos(t) * 300f else 300f.rf
     val dy = if (drift) sin(t) * 300f else 300f.rf
@@ -222,6 +227,22 @@ fun KotlinConfHeader(shader: Boolean = false) {
     }
 }
 
+private fun RemoteModifier.kotlinConfSessionSurface(
+    c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean, launcher: Boolean = false,
+): RemoteModifier {
+    val corner = if (launcher) LauncherCornerDp else 20
+    return this
+        .clip(RemoteRoundedCornerShape(corner.rdp))
+        .background(c.surface)
+        // The card's outline takes the live colour while the session is on.
+        .sessionOutline(liveOutline(live, c.tertiary, otherwise = c.primary), corner, launcher)
+        // A folded corner while it's bookmarked.
+        .drawWithContent {
+            drawContent()
+            dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = corner)
+        }
+}
+
 @Composable
 fun KotlinConfSession(
     /** A label above the title, for a design made for some sessions only. */
@@ -233,15 +254,7 @@ fun KotlinConfSession(
     RemoteRow(
         modifier = RemoteModifier
             .fillMaxWidth()
-            .clip(RemoteRoundedCornerShape(20.rdp))
-            .background(c.surface)
-            // The card's outline takes the live colour while the session is on.
-            .border(1.5f.rdp, liveOutline(inputBool(C.live), c.tertiary, otherwise = c.primary), RemoteRoundedCornerShape(20.rdp))
-            // A folded corner while it's bookmarked.
-            .drawWithContent {
-                drawContent()
-                dogEar(bookmarked, fold = c.primary, flap = c.onPrimary.copy(alpha = 0.35f.rf), cornerDp = 20)
-            }
+            .kotlinConfSessionSurface(c, inputBool(C.live), bookmarked)
             .clickable(emit(C.open))
             .padding(16.rdp),
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
@@ -251,10 +264,10 @@ fun KotlinConfSession(
             RemoteRow(verticalAlignment = RemoteAlignment.CenterVertically, horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 Chip(input(C.time), c.primary, c.onPrimary)
                 LivePill(inputBool(C.live), c.tertiary, c.onPrimary, text = "Live")
-                Label(input(C.room), c.muted, size = 13, weight = FontWeight.Medium, modifier = RemoteModifier.weight(1f.rf))
+                SessionRoom(c.muted, RemoteModifier.weight(1f.rf), size = 13)
             }
-            Label(input(C.title), c.onSurface, size = 18, weight = FontWeight.Bold, maxLines = 6)
-            SpeakerLinks(c.muted, size = 14)
+            SessionTitle(c.onSurface, size = 18, maxLines = 6)
+            SessionSpeakers(KotlinConfSpeakerButton, c, size = 14)
             Label(input(C.tag), c.secondary, size = 12, weight = FontWeight.SemiBold)
         }
         RemoteBox(
@@ -265,7 +278,7 @@ fun KotlinConfSession(
                 .clip(RemoteCircleShape)
                 .background(bookmarked.select(c.primary, c.surface))
                 .border(1.5f.rdp, c.primary, RemoteCircleShape)
-                .clickable(emit(C.bookmark)),
+                .bookmarkAction(emit(C.bookmark), bookmarked),
             contentAlignment = RemoteAlignment.Center,
         ) {
             Label(bookmarked.select("♥".rs, "♡".rs), bookmarked.select(c.onPrimary, c.onSurface), size = 18)
@@ -340,23 +353,13 @@ fun KotlinConfPromo() {
 
 @Composable
 fun KotlinConfSessionWidget() {
-    val C = SessionContract
     val c = brandColors(KotlinConf)
-    val onBrand = c.onPrimary
-    RemoteColumn(
-        modifier = RemoteModifier
-            .fillMaxSize()
-            .clip(RemoteRoundedCornerShape(24.rdp))
-            .background(kotlinGradient(c, drift = false))
-            .clickable(emit(C.open))
-            .padding(horizontal = 16.rdp, vertical = 12.rdp),
-        verticalArrangement = RemoteArrangement.spacedBy(2.rdp),
-    ) {
-        Label("Next · ".rs + input(C.time), onBrand, size = 12, weight = FontWeight.SemiBold)
-        // Two lines at most: at the launcher's nominal 120dp, a third pushes the room out.
-        Label(input(C.title), onBrand, size = 16, weight = FontWeight.Black, maxLines = 2)
-        Label(input(C.room), onBrand, size = 12, weight = FontWeight.Medium)
-    }
+    LauncherSession(
+        RemoteModifier.fillMaxSize().kotlinConfSessionSurface(
+            c, inputBool(SessionContract.live), inputBool(SessionContract.bookmarked), launcher = true,
+        ),
+        c, titleWeight = FontWeight.Black,
+    )
 }
 
 

@@ -14,8 +14,9 @@ val gcpServiceAccountJson by lazy {
 
 /**
  * @param name name used for the image. Also used to name the cloud run service
+ * @param dockerfile what the image starts from, in place of a plain JDK
  */
-fun Project.configureDeploy(name: String, mainClass: String) {
+fun Project.configureDeploy(name: String, mainClass: String, dockerfile: String? = null) {
     val isMpp = extensions.getByName("kotlin") is KotlinMultiplatformExtension
     val jarTask = if (isMpp) "jvmJar" else "jar"
     val runtimeConfiguration = if (isMpp) "jvmRuntimeClasspath" else "runtimeClasspath"
@@ -28,7 +29,8 @@ fun Project.configureDeploy(name: String, mainClass: String) {
         gcpServiceAccountJson = provider { gcpServiceAccountJson },
         mainClass = provider { mainClass },
         jarFile = jarFile,
-        runtimeClasspath = configurations.getByName(runtimeConfiguration)
+        runtimeClasspath = configurations.getByName(runtimeConfiguration),
+        dockerfile = provider { dockerfile?.let(layout.projectDirectory::file) },
     )
 
     val bumCloudRunRevision = registerBumpCloudRunRevisionTask(serviceName = provider { name })

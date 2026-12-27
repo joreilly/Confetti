@@ -1,0 +1,190 @@
+name: Baseline Profiles
+
+on:
+  schedule:
+    - cron: '17 5 * * 0' # Sundays 05:17 UTC
+  pull_request:
+    branches: [main]
+    paths:
+      - 'androidBenchmark/**'
+      - 'wearBenchmark/**'
+      - 'scripts/generate-baseline-profile.sh'
+      - '.github/workflows/baseline-profiles.yml'
+  workflow_dispatch:
+    inputs:
+      open-pr:
+        description: Open or update a refresh PR with the generated profiles
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      ref:
+        description: Revision to profile
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline-profiles-${{ github.event_name == 'schedule' && 'weekly' || github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  generate:
+    name: Generate ${{ matrix.name }} profile
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: mobile
+            app: androidApp
+            benchmark: androidBenchmark
+            api-level: 34
+            target: google_apis
+            profile: pixel_6
+          - name: wear
+            app: wearApp
+            benchmark: wearBenchmark
+            # API 33: the API 34 Wear image's profman crashes extracting this app's profile.
+            api-level: 33
+            target: android-wear
+            profile: wearos_large_round
+    env:
+      BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN: ${{ secrets.BUILDFETCH_GRADLE_REMOTE_CACHE_TOKEN_RO }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          lfs: 'true'
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Build target and generator APKs before booting
+        run: >-
+          ./gradlew --stacktrace
+          :${{ matrix.app }}:assembleNonMinifiedRelease
+          :${{ matrix.benchmark }}:assembleNonMinifiedRelease
+
+      - name: Generate profile on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APP_MODULE: ${{ matrix.app }}
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          # Wear images configure dex2oat to use CPUs 2 and 3.
+          cores: 4
+          ram-size: 4096M
+          disk-size: 4G
+          profile: ${{ matrix.profile }}
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: ./scripts/generate-baseline-profile.sh "$APP_MODULE"
+
+      - name: Summarize generated profile
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.name }}"
+            find '${{ matrix.app }}/src/main/generated/baselineProfiles' -name '*.txt' -exec wc -l {} + 2>/dev/null \
+              || echo "No profile generated."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload generated profile
+        uses: actions/upload-artifact@v7
+        with:
+          name: baseline-profile-${{ matrix.name }}
+          path: ${{ matrix.app }}/src/main/generated/baselineProfiles/
+          if-no-files-found: error
+
+      - name: Upload instrumentation results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: baseline-profile-${{ matrix.name }}-test-results
+          path: |
+            ${{ matrix.benchmark }}/build/reports/androidTests/
+            ${{ matrix.benchmark }}/build/outputs/androidTest-results/
+          if-no-files-found: ignore
+
+  open-pr:
+    name: Open or update refresh PR
+    needs: [generate]
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.open-pr == true)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: baseline-profiles/refresh
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Clear checked-in profiles before downloading fresh ones
+        run: rm -rf androidApp/src/main/generated/baselineProfiles wearApp/src/main/generated/baselineProfiles
+
+      - name: Download mobile baseline profile
+        uses: actions/download-artifact@v8
+        with:
+          name: baseline-profile-mobile
+          path: androidApp/src/main/generated/baselineProfiles
+
+      - name: Download Wear baseline profile
+        uses: actions/download-artifact@v8
+        with:
+          name: baseline-profile-wear
+          path: wearApp/src/main/generated/baselineProfiles
+
+      - name: Open or update the refresh PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          paths=(
+            androidApp/src/main/generated/baselineProfiles
+            wearApp/src/main/generated/baselineProfiles
+          )
+          if [[ -z "$(git status --porcelain -- "${paths[@]}")" ]]; then
+            echo "Baseline profiles are up to date." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git status --short -- "${paths[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git add -A -- "${paths[@]}"
+          git commit -m 'perf: refresh phone and Wear baseline profiles' \
+            -m "Refreshed by the ${GITHUB_WORKFLOW} workflow (${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+          git push --force origin "$BRANCH"
+
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Updated PR #${existing}." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title 'perf: refresh phone and Wear baseline profiles' \
+              --body "Weekly baseline profile refresh for phone and Wear apps (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+          fi

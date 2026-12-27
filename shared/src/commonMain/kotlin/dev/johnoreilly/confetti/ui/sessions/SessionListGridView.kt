@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
@@ -221,6 +223,11 @@ private fun SessionScheduleGrid(
     val roomColumnWidth = RoomColumnWidth * zoom.columns
     val totalHeight = minuteHeight * (gridEnd - gridStart)
 
+    val window by rememberScheduleWindow(
+        zoom, horizontalScrollState, verticalScrollState,
+        content = DpSize(RoomColumnWidth * rooms.size, MinuteHeight * (gridEnd - gridStart)),
+    )
+
     Row(
         // The whole page, so a pinch may start beside the last room too.
         Modifier.fillMaxSize().scheduleZoom(
@@ -297,7 +304,9 @@ private fun SessionScheduleGrid(
                         while (slotStart <= gridEnd) {
                             val y = minuteHeight * (slotStart - gridStart)
                             rooms.forEachIndexed { roomIndex, room ->
-                                if (roomSessionIntervals.getValue(room).any { slotStart in it }) {
+                                if (window.shows(roomColumnWidth * roomIndex, y, roomColumnWidth, 1.dp) &&
+                                    roomSessionIntervals.getValue(room).any { slotStart in it }
+                                ) {
                                     Box(
                                         Modifier
                                             .offset(x = roomColumnWidth * roomIndex, y = y)
@@ -328,27 +337,27 @@ private fun SessionScheduleGrid(
                                 val y = minuteHeight * (placed.startOffset - gridStart)
                                 val height = minuteHeight * (placed.endOffset - placed.startOffset)
 
-                                components.ScheduleCard(
-                                    ScheduleCardModel(
-                                        conference = conference,
-                                        session = placed.session,
-                                        isBookmarked = placed.session.id in bookmarks,
-                                        isLoggedIn = isLoggedIn,
-                                        trackColor = placed.session.trackColor(tracks),
-                                        height = height,
-                                        resizing = zoom.zooming,
-                                        sessionSelected = sessionSelected,
-                                        addBookmark = addBookmark,
-                                        removeBookmark = removeBookmark,
-                                        onNavigateToSignIn = onNavigateToSignIn,
-                                        speakerSelected = speakerSelected,
-                                    ),
-                                    modifier = Modifier
-                                        .offset(x = x, y = y)
-                                        .width(columnWidth)
-                                        .height(height)
-                                        .padding(2.dp),
-                                )
+                                if (window.shows(x, y, columnWidth, height)) {
+                                    key(placed.session.id) {
+                                        PlacedCard(
+                                            conference = conference,
+                                            session = placed.session,
+                                            isBookmarked = placed.session.id in bookmarks,
+                                            isLoggedIn = isLoggedIn,
+                                            trackColor = placed.session.trackColor(tracks),
+                                            x = x,
+                                            y = y,
+                                            width = columnWidth,
+                                            height = height,
+                                            resizing = zoom.zooming,
+                                            sessionSelected = sessionSelected,
+                                            addBookmark = addBookmark,
+                                            removeBookmark = removeBookmark,
+                                            onNavigateToSignIn = onNavigateToSignIn,
+                                            speakerSelected = speakerSelected,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -356,6 +365,49 @@ private fun SessionScheduleGrid(
             }
         }
     }
+}
+
+/** A session's card at its place in the grid; apart from it, so scrolling composes only the cards that come into view. */
+@Composable
+context(components: ConferenceComponents)
+private fun PlacedCard(
+    conference: String,
+    session: SessionDetails,
+    isBookmarked: Boolean,
+    isLoggedIn: Boolean,
+    trackColor: Color?,
+    x: Dp,
+    y: Dp,
+    width: Dp,
+    height: Dp,
+    resizing: Boolean,
+    sessionSelected: (id: String) -> Unit,
+    addBookmark: (sessionId: String) -> Unit,
+    removeBookmark: (sessionId: String) -> Unit,
+    onNavigateToSignIn: () -> Unit,
+    speakerSelected: (id: String) -> Unit,
+) {
+    components.ScheduleCard(
+        ScheduleCardModel(
+            conference = conference,
+            session = session,
+            isBookmarked = isBookmarked,
+            isLoggedIn = isLoggedIn,
+            trackColor = trackColor,
+            height = height,
+            resizing = resizing,
+            sessionSelected = sessionSelected,
+            addBookmark = addBookmark,
+            removeBookmark = removeBookmark,
+            onNavigateToSignIn = onNavigateToSignIn,
+            speakerSelected = speakerSelected,
+        ),
+        modifier = Modifier
+            .offset(x = x, y = y)
+            .width(width)
+            .height(height)
+            .padding(2.dp),
+    )
 }
 
 /** A session as placed within a single room column: its time offsets and overlap sub-column. */

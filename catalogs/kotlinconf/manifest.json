@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798382298027,
-    "generatedAtEpochMs": 1798382298027,
-    "expiresAtEpochMs": 1800974298027,
+    "serial": 1798444212178,
+    "generatedAtEpochMs": 1798444212178,
+    "expiresAtEpochMs": 1801036212178,
     "minClient": 8,
     "contracts": [
         {
@@ -1749,7 +1749,7 @@
             ]
         },
         {
-            "sha256": "435a46c6ecd1fe79413851928b4e556eba33d8872cec5d30d10a5b672387723c",
+            "sha256": "bc03a372c89a76f2e14e5b31bc91821044b5fc05869cbd537669b7e3830eefb7",
             "bytes": 3428,
             "designId": "kotlinconf-chat-item",
             "contract": "confetti/chat-item@1",
@@ -2159,7 +2159,7 @@
             ]
         },
         {
-            "sha256": "89d7a49a3df9e289ba8f728b4d04bef136d60d23f6c3abb2019af45277aca92d",
+            "sha256": "f9326a51041eb46396d73a92cc837b0c5c50853b941e6252b742f865d5aa2f8f",
             "bytes": 4918,
             "designId": "kotlinconf-schedule-card",
             "contract": "confetti/schedule-card@1",
@@ -2252,7 +2252,7 @@
             ]
         },
         {
-            "sha256": "b0c642cd99a26ddddb5717cfe5d05a6d8e81fbeef1e55de9165722ab954c0f4a",
+            "sha256": "0cace744fad993be906dc22380a55d75ead847798c75bd6ac58f37ba28b8ff61",
             "bytes": 4889,
             "designId": "kotlinconf-schedule-card",
             "contract": "confetti/schedule-card@1",
@@ -2364,7 +2364,7 @@
             }
         },
         {
-            "sha256": "bbdb3f6cf148737ee4c4d1c4c5a3a4b9e3ff89da8eefd66589992b5a8b67df28",
+            "sha256": "562b98c122c2ea3081a15635f03e61e6e1d82520df97ce1538558dd6e496da6d",
             "bytes": 11268,
             "designId": "kotlinconf-session",
             "contract": "confetti/session@1",
@@ -2803,7 +2803,7 @@
             }
         },
         {
-            "sha256": "5c4d20ed89bb0802bb77da5644d49d66fbdada2d202d16fe00d7c480275593a8",
+            "sha256": "dca5ef4f86265d71f5753862a0911761eacbd1eff527755930c6aefd2e5ea33d",
             "bytes": 11570,
             "designId": "kotlinconf-session-keynote",
             "contract": "confetti/session@1",
@@ -2921,7 +2921,7 @@
             ]
         },
         {
-            "sha256": "e265c5095ff0d8d89bda22211827f4e320cd6b5da2b449f37b3643f46df9d6a1",
+            "sha256": "d8aa97e756eebb3a0f677e6c19d39c79dcfc2b5ff0315095937b7ced8ca1e344",
             "bytes": 11378,
             "designId": "kotlinconf-session-lightning",
             "contract": "confetti/session@1",
@@ -3126,7 +3126,7 @@
             }
         },
         {
-            "sha256": "afa2edd45eb9771d27815b48f1c9bfc0f8c3ac04bad9f02277cbc6ae342b7620",
+            "sha256": "6a52f80f07010199e288411ed53cd02e7527dd477460b47526261bcf2bfc54c4",
             "bytes": 2198,
             "designId": "kotlinconf-speaker",
             "contract": "confetti/speaker@1",
@@ -3167,7 +3167,7 @@
             ]
         },
         {
-            "sha256": "faff35e42c41fce22b9f09a99f21411dc25966043da2c017c86b92eebd342e5e",
+            "sha256": "bd838f1505e5fb80abdb350af473404fb6d8fc469751e575b4d809644d129484",
             "bytes": 3766,
             "designId": "kotlinconf-speaker-creator",
             "contract": "confetti/speaker@1",
@@ -3201,7 +3201,7 @@
             ]
         },
         {
-            "sha256": "faff35e42c41fce22b9f09a99f21411dc25966043da2c017c86b92eebd342e5e",
+            "sha256": "bd838f1505e5fb80abdb350af473404fb6d8fc469751e575b4d809644d129484",
             "bytes": 3766,
             "designId": "kotlinconf-speaker-creator-1",
             "contract": "confetti/speaker@1",
@@ -3235,7 +3235,7 @@
             ]
         },
         {
-            "sha256": "1ce0a721102decfbac96812537312090ed94025ba8ae9f3f6bdca843f91ef805",
+            "sha256": "a8f225ff382041ca85731569af84485cf31bcfd6451a0e0577d3143a29840050",
             "bytes": 5316,
             "designId": "kotlinconf-speaker-header",
             "contract": "confetti/speaker-header@1",

@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 @file:Suppress("DEPRECATION")
-@file:OptIn(ExperimentalHorologistApi::class)
 
 package dev.johnoreilly.confetti.wear.complication
 
@@ -41,8 +40,6 @@ import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.data.SmallImage
 import androidx.wear.watchface.complications.data.SmallImageComplicationData
 import androidx.wear.watchface.complications.rendering.ComplicationDrawable
-import com.google.android.horologist.annotations.ExperimentalHorologistApi
-import com.google.android.horologist.tiles.complication.ComplicationTemplate
 
 /**
  * Preview a Complication by providing the various representation of the complications
@@ -50,14 +47,13 @@ import com.google.android.horologist.tiles.complication.ComplicationTemplate
  */
 @SuppressLint("NewApi", "ResourceType")
 @Composable
-fun <D> ComplicationRendererPreview(
-    complicationRenderer: ComplicationTemplate<D>,
-    data: D = complicationRenderer.previewData(),
+fun ComplicationRendererPreview(
+    types: List<ComplicationType>,
+    render: (ComplicationType) -> ComplicationData,
     foregroundColor: Color = Color(0xffeea19a),
     backgroundColor: Color = Color.Black
 ) {
     val context = LocalContext.current
-    val types = complicationRenderer.supportedTypes()
     val localDensity = LocalDensity.current
 
     val rowHeight = with(localDensity) {
@@ -89,9 +85,7 @@ fun <D> ComplicationRendererPreview(
             types.forEachIndexed { index, complicationType ->
                 val drawable =
                     complicationDrawable(
-                        complicationRenderer = complicationRenderer,
-                        type = complicationType,
-                        data = data,
+                        complicationData = render(complicationType),
                         context = context,
                         foregroundColor = foregroundColor,
                         backgroundColor = backgroundColor
@@ -114,9 +108,7 @@ fun <D> ComplicationRendererPreview(
             if (hasShortText) {
                 val drawable =
                     complicationDrawable(
-                        complicationRenderer = complicationRenderer,
-                        type = ComplicationType.SHORT_TEXT,
-                        data = data,
+                        complicationData = render(ComplicationType.SHORT_TEXT),
                         context = context,
                         foregroundColor = foregroundColor,
                         backgroundColor = backgroundColor
@@ -137,16 +129,12 @@ fun <D> ComplicationRendererPreview(
     }
 }
 
-private fun <D> complicationDrawable(
-    complicationRenderer: ComplicationTemplate<D>,
-    type: ComplicationType,
-    data: D,
+private fun complicationDrawable(
+    complicationData: ComplicationData,
     context: Context,
     foregroundColor: Color,
     backgroundColor: Color
 ): ComplicationDrawable {
-    val complicationData = complicationRenderer.render(type, data)
-
     fixImages(context, complicationData)
 
     val drawable = ComplicationDrawable(context)

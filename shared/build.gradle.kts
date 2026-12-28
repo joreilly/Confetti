@@ -92,7 +92,7 @@ kotlin {
                 implementation(compose.ui)
                 implementation(compose.runtime)
                 implementation(compose.foundation)
-                implementation(compose.material3)
+                implementation(libs.jetbrains.compose.material3)
                 implementation(compose.materialIconsExtended)
                 // CMP `@Preview` annotation that compiles across all targets
                 // (Android, JVM, iOS, wasmJs). The plugin discovers the JetBrains

@@ -41,7 +41,7 @@ kotlin {
                 implementation(compose.ui)
                 implementation(compose.runtime)
                 implementation(compose.foundation)
-                implementation(compose.material3)
+                implementation(libs.jetbrains.compose.material3)
                 implementation(compose.components.resources)
                 implementation(projects.shared)
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))

@@ -1,6 +1,6 @@
 {
     "formatVersion": "compose-preview-history/v1",
-    "generatedFrom": "9da6e453cabbd9ac68fbe8d37100f41751a6f067",
+    "generatedFrom": "7ab689563cac76cb22360582f5b577d484560cb6",
     "previews": {
         "androidApp/ScreenshotTest.SessionDetailsPreview": {
             "path": "renders/androidApp/SessionDetailsPreview-80cd2284.png",
@@ -3655,6 +3655,15 @@
             "path": "renders/livery:android/LiveryDroidconPreview_droidcon-dea0f94d.png",
             "versions": [
                 {
+                    "blob": "0b831cb7f95425cc50ab68701ee2cc93ba2c1811",
+                    "commit": "7ab689563cac76cb22360582f5b577d484560cb6",
+                    "date": "2026-12-28T19:29:04Z",
+                    "sourceSha": "a67e40b7",
+                    "sinceCommit": "4f7bf2a7f6ffbbc4e52e04e69f98085352f6f823",
+                    "commits": 5,
+                    "occurrences": 5
+                },
+                {
                     "blob": "1b71e3781ae583e8713c8bd8ac0b00c2cf6c99f0",
                     "commit": "515afee9b10b516b5c413f97440453c6d936e2c0",
                     "date": "2026-12-28T14:06:15Z",
@@ -3662,15 +3671,6 @@
                     "sinceCommit": "9f239235d8dab524fd1475d7ad418215f67499e1",
                     "commits": 6,
                     "occurrences": 6
-                },
-                {
-                    "blob": "0b831cb7f95425cc50ab68701ee2cc93ba2c1811",
-                    "commit": "404337e56c1e816b61e668304580d4a30e219a30",
-                    "date": "2026-12-28T13:46:30Z",
-                    "sourceSha": "86545bbd",
-                    "sinceCommit": "4f7bf2a7f6ffbbc4e52e04e69f98085352f6f823",
-                    "commits": 4,
-                    "occurrences": 4
                 },
                 {
                     "blob": "e3e0d88d613eeb38b291b682f245e33cef247721",
@@ -3807,9 +3807,9 @@
                     "commits": 1
                 }
             ],
-            "observations": 85,
+            "observations": 86,
             "unstable": true,
-            "flapCount": 67
+            "flapCount": 68
         },
         "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridConfettiPreview_Confetti": {
             "path": "renders/livery:android/LiveryGridConfettiPreview_Confetti-d8d724e2.png",
@@ -6809,6 +6809,15 @@
             "path": "renders/tvApp/HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
             "versions": [
                 {
+                    "blob": "1c4fed677282914d5edb7554a7b8953862a29e55",
+                    "commit": "7ab689563cac76cb22360582f5b577d484560cb6",
+                    "date": "2026-12-28T19:29:04Z",
+                    "sourceSha": "a67e40b7",
+                    "sinceCommit": "7524625d3c89ee8b54304f17960b08e2d2073811",
+                    "commits": 8,
+                    "occurrences": 8
+                },
+                {
                     "blob": "f53bbb663ab2e90b6f727cd8ed246d5d6275159c",
                     "commit": "9da6e453cabbd9ac68fbe8d37100f41751a6f067",
                     "date": "2026-12-28T19:22:05Z",
@@ -6816,15 +6825,6 @@
                     "sinceCommit": "8aadaf4f21f5ff4d2d7e2fc0c0ba0a73caf80b9f",
                     "commits": 5,
                     "occurrences": 5
-                },
-                {
-                    "blob": "1c4fed677282914d5edb7554a7b8953862a29e55",
-                    "commit": "266b711ca06703875b53b40a5f279ae036ad8353",
-                    "date": "2026-12-28T13:27:08Z",
-                    "sourceSha": "f9e2017a",
-                    "sinceCommit": "7524625d3c89ee8b54304f17960b08e2d2073811",
-                    "commits": 7,
-                    "occurrences": 7
                 },
                 {
                     "blob": "070ab5e6d66f58738638b03cc4b73d4c4854a76b",
@@ -6918,9 +6918,9 @@
                     "occurrences": 3
                 }
             ],
-            "observations": 42,
+            "observations": 43,
             "unstable": true,
-            "flapCount": 29
+            "flapCount": 30
         },
         "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {
             "path": "renders/tvApp/HallwayNativePreview_width_960dp_height_540dp_dpi_320-6131a7db.png",

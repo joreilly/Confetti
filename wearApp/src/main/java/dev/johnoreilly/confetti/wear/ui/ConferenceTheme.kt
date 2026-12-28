@@ -1,16 +1,11 @@
 package dev.johnoreilly.confetti.wear.ui
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Adb
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Celebration
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Event
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.wear.compose.material3.Typography
 import dev.johnoreilly.confetti.GetConferencesQuery
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 /**
  * A curated per-conference visual identity: a seed [Color] that drives the
@@ -48,7 +43,7 @@ fun conferenceThemeFor(id: String?): ConferenceTheme? {
         // Inter stays for body + label so session cards remain readable.
         normalised.startsWith("kotlinconf") -> ConferenceTheme(
             seedColor = Color(0xFF7F52FF),
-            icon = Icons.Filled.Code,
+            icon = MaterialSymbols.Code,
             signatureName = "KotlinConf purple + JetBrains Mono titles",
             typography = KotlinConfTypography,
         )
@@ -57,7 +52,7 @@ fun conferenceThemeFor(id: String?): ConferenceTheme? {
         // of visual shorthand that works at 24 dp on a watch face.
         normalised.startsWith("androidmakers") -> ConferenceTheme(
             seedColor = Color(0xFFE59A4F),
-            icon = Icons.Filled.Android,
+            icon = MaterialSymbols.Android,
             signatureName = "Parisian ochre",
         )
         // Droidcon: the green is the entire identity — used boldly at full
@@ -65,7 +60,7 @@ fun conferenceThemeFor(id: String?): ConferenceTheme? {
         // of the weight here. The Adb glyph is a stylised droid bot.
         normalised.startsWith("droidcon") -> ConferenceTheme(
             seedColor = Color(0xFF00D775),
-            icon = Icons.Filled.Adb,
+            icon = MaterialSymbols.Adb,
             signatureName = "Droidcon green",
         )
         // DevFest: Google Blue anchors the identity; the celebration icon
@@ -75,7 +70,7 @@ fun conferenceThemeFor(id: String?): ConferenceTheme? {
         // using it here locks the identity together.
         normalised.startsWith("devfest") -> ConferenceTheme(
             seedColor = Color(0xFF4285F4),
-            icon = Icons.Filled.Celebration,
+            icon = MaterialSymbols.Celebration,
             signatureName = "Google blue + Google Sans Flex",
             typography = GoogleSansFlexTypography,
         )
@@ -108,7 +103,7 @@ fun ConfettiConferenceTheme(
 
 /** Fallback icon for conferences without a curated theme — used when we still
  *  want a consistent header shape. */
-val GenericConferenceIcon: ImageVector = Icons.Filled.Event
+val GenericConferenceIcon: ImageVector = MaterialSymbols.Event
 
 /**
  * Resolved seed [Color] for this conference: the curated theme wins over

@@ -12,14 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 /** A deterministic backdrop that makes the real translucent [HazeBottomBar] visible in previews. */
 @Composable
@@ -101,26 +94,26 @@ private fun HazeBottomBarPreviewLayout(showContrastTarget: Boolean) {
             PreviewNavigationItem(
                 selected = true,
                 label = "Schedule",
-                selectedIcon = { Icon(Icons.Filled.CalendarToday, contentDescription = null) },
-                unselectedIcon = { Icon(Icons.Filled.CalendarToday, contentDescription = null) },
+                selectedIcon = { Icon(MaterialSymbols.CalendarTodayFilled, contentDescription = null) },
+                unselectedIcon = { Icon(MaterialSymbols.CalendarToday, contentDescription = null) },
             )
             PreviewNavigationItem(
                 selected = false,
                 label = "Speakers",
-                selectedIcon = { Icon(Icons.Filled.People, contentDescription = null) },
-                unselectedIcon = { Icon(Icons.Outlined.People, contentDescription = null) },
+                selectedIcon = { Icon(MaterialSymbols.PeopleFilled, contentDescription = null) },
+                unselectedIcon = { Icon(MaterialSymbols.People, contentDescription = null) },
             )
             PreviewNavigationItem(
                 selected = false,
                 label = "Bookmarks",
-                selectedIcon = { Icon(Icons.Filled.Bookmarks, contentDescription = null) },
-                unselectedIcon = { Icon(Icons.Outlined.Bookmarks, contentDescription = null) },
+                selectedIcon = { Icon(MaterialSymbols.BookmarksFilled, contentDescription = null) },
+                unselectedIcon = { Icon(MaterialSymbols.Bookmarks, contentDescription = null) },
             )
             PreviewNavigationItem(
                 selected = false,
                 label = "Account",
-                selectedIcon = { Icon(Icons.Filled.AccountCircle, contentDescription = null) },
-                unselectedIcon = { Icon(Icons.Outlined.AccountCircle, contentDescription = null) },
+                selectedIcon = { Icon(MaterialSymbols.AccountCircleFilled, contentDescription = null) },
+                unselectedIcon = { Icon(MaterialSymbols.AccountCircle, contentDescription = null) },
             )
         }
     }

@@ -26,8 +26,7 @@ import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.sessionsSuccessState
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
-import dev.johnoreilly.confetti.ui.icons.AccessTime
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlin.math.abs
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -168,7 +167,7 @@ fun SessionListView(
                             sessions.forEach { (startTime, sessions) ->
 
                                 stickyHeader {
-                                    components.SectionHeader(uiState.conference, startTime, ConfettiIcons.AccessTime)
+                                    components.SectionHeader(uiState.conference, startTime, MaterialSymbols.Schedule)
                                 }
 
                                 itemsIndexed(sessions) { _, session ->

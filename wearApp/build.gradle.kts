@@ -160,7 +160,6 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.splash.screen)
-    implementation(libs.compose.material.icons.extended)
     implementation(libs.activity.compose)
     implementation(libs.okio)
     implementation(libs.wear.compose.material3)

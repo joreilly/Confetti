@@ -3,7 +3,6 @@
 package dev.johnoreilly.confetti.wear
 
 import android.app.Application
-import android.content.Context
 import android.content.pm.PackageManager
 import androidx.wear.phone.interactions.notifications.BridgingConfig
 import androidx.wear.phone.interactions.notifications.BridgingManager
@@ -19,7 +18,7 @@ import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.BuildConfig
 import dev.johnoreilly.confetti.ConfettiRepository
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.wear.sdui.wearSduiModule
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.di.appModule
@@ -30,8 +29,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.GlobalContext
-import org.koin.core.module.Module
-import org.koin.dsl.KoinAppDeclaration
+import org.koin.core.context.startKoin
 import java.net.URL
 
 class ConfettiApplication : Application(), ImageLoaderFactory {
@@ -60,9 +58,12 @@ class ConfettiApplication : Application(), ImageLoaderFactory {
             }
         }
 
-        val androidContext = this@ConfettiApplication
         if (GlobalContext.getOrNull() == null) {
-            initWearApp(androidContext, extraModules = listOf(wearSduiModule)) {
+            startKoin {
+                androidLogger()
+                androidContext(this@ConfettiApplication)
+                // wearSduiModule comes after the app's own: it rebinds WearComponents to Livery's.
+                modules(commonModule(), appModule, wearSduiModule)
                 workManagerFactory()
             }
         }
@@ -89,20 +90,5 @@ class ConfettiApplication : Application(), ImageLoaderFactory {
 
         // The widgets and complications follow the selected conference.
         get<ConfettiRepository>().addConferenceListener { _, _ -> get<SurfaceUpdater>().updateAll() }
-    }
-
-    companion object {
-        fun initWearApp(
-            androidContext: Context,
-            extraModules: List<Module> = listOf(),
-            extraDeclaration: KoinAppDeclaration = {}
-        ) {
-            initKoin {
-                androidLogger()
-                androidContext(androidContext)
-                modules(appModule, *extraModules.toTypedArray())
-                extraDeclaration()
-            }
-        }
     }
 }

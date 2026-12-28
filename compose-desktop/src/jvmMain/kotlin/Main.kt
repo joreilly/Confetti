@@ -16,9 +16,10 @@ import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.russhwolf.settings.ObservableSettings
 import dev.johnoreilly.confetti.decompose.DefaultAppComponent
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.ui.App
 import kotlinx.coroutines.flow.collectLatest
+import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
 
@@ -29,8 +30,8 @@ private fun mainModule() = module {
     }
 }
 
-val koin = initKoin {
-    modules(mainModule())
+val koin = startKoin {
+    modules(commonModule(), mainModule())
 }.koin
 
 fun main() {

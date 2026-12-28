@@ -18,6 +18,7 @@ import dev.johnoreilly.confetti.dev.johnoreilly.confetti.work.SessionNotificatio
 import dev.johnoreilly.confetti.utils.DateService
 import dev.johnoreilly.confetti.utils.IosDateService
 import dev.johnoreilly.confetti.work.NotificationSender
+import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -40,6 +41,9 @@ actual fun platformModule() = module {
 
     single<ApplicationInfo> { getApplicationInfo() }
 }
+
+// Called by the iOS app.
+fun initKoin() = startKoin { modules(commonModule()) }
 
 actual fun getNormalizedCacheFactory(conference: String, uid: String?): NormalizedCacheFactory {
     val sqlNormalizedCacheFactory = SqlNormalizedCacheFactory("$conference$uid.db")

@@ -7,8 +7,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.wear.phone.interactions.notifications.BridgingConfig
 import androidx.wear.phone.interactions.notifications.BridgingManager
-import coil.ImageLoader
-import coil.ImageLoaderFactory
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.networks.data.RequestType
 import com.google.android.horologist.networks.okhttp.impl.RequestTypeHolder.Companion.withDefaultRequestType
@@ -34,9 +35,9 @@ import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
 import java.net.URL
 
-class ConfettiApplication : Application(), ImageLoaderFactory {
+class ConfettiApplication : Application(), SingletonImageLoader.Factory {
 
-    override fun newImageLoader(): ImageLoader = get()
+    override fun newImageLoader(context: PlatformContext): ImageLoader = get()
 
     override fun onCreate() {
         super.onCreate()

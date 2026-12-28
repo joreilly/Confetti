@@ -11,7 +11,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,7 +42,8 @@ import dev.johnoreilly.confetti.preview.sessionDetails
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,8 +54,8 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
     var sharing by remember { mutableStateOf(false) }
 
     val uiState by component.uiState.subscribeAsState()
-    val isBookmarked by component.isBookmarked.collectAsState()
-    val conferenceName by component.conferenceName.collectAsState()
+    val isBookmarked by component.isBookmarked.collectAsStateWithLifecycle()
+    val conferenceName by component.conferenceName.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(

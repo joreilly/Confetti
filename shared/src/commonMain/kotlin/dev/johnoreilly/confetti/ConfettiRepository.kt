@@ -255,7 +255,6 @@ class ConfettiRepository : KoinComponent {
 
     suspend fun refresh(conference: String, fetchPolicy: FetchPolicy) {
         try {
-            // TODO: We fetch the first page only, assuming there are <100 conferences. Pagination should be implemented instead.
             apolloClientCache.getClient(conference)
                 .query(GetConferenceDataQuery())
                 .fetchPolicy(fetchPolicy)

@@ -144,7 +144,7 @@ dependencies {
 
 dependencies {
     implementation(enforcedPlatform(libs.compose.bom))
-    implementation(platform(libs.coil.bom))
+    implementation(platform(libs.coil3.bom))
     implementation(platform(libs.koin.bom))
     implementation(platform(libs.kotlinx.coroutines.bom))
 
@@ -152,8 +152,8 @@ dependencies {
 
     implementation(libs.composeai.preview.annotations)
 
-    implementation(libs.coil.compose)
-    implementation(libs.coil.svg)
+    implementation(libs.coil3.compose)
+    implementation(libs.coil3.svg)
     implementation(libs.compose.ui.tooling)
     implementation(libs.compose.ui.text.google.fonts)
     implementation(libs.activity.compose)
@@ -170,8 +170,6 @@ dependencies {
     implementation(libs.koin.workmanager)
 
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.koin.android)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
 
     implementation(libs.wear.complications.data)
 
@@ -195,7 +193,6 @@ dependencies {
     implementation(libs.horologist.networkawareness.core)
     implementation(libs.horologist.networkawareness.db)
     implementation(libs.horologist.networkawareness.okhttp)
-    api(libs.horologist.images.coil)
 
     implementation(libs.material3.core)
 
@@ -216,7 +213,7 @@ dependencies {
     implementation(libs.decompose.decompose)
     implementation(libs.decompose.extensions.compose)
     implementation(libs.room.runtime)
-    api(libs.coil.base)
+    implementation(libs.coil3.network.okhttp)
 
     implementation(libs.androidx.protolayout.material)
 
@@ -246,11 +243,10 @@ dependencies {
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.complications.rendering)
     testImplementation(libs.horologist.roboscreenshots)
-    testImplementation(libs.horologist.images.coil)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.rule)
-    implementation(libs.coil.test)
+    testImplementation(libs.coil3.test)
     implementation(kotlin("test"))
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)

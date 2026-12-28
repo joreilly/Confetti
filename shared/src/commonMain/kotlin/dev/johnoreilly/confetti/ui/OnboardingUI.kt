@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.johnoreilly.confetti.auth.User
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,8 +38,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun OnboardingUI(component: OnboardingComponent) {
     ConferenceMaterialThemeFromSettings(seedColorString = null) {
-        val notificationsEnabled by component.notificationsEnabled.collectAsState(initial = false)
-        val currentUser by component.currentUser.collectAsState(initial = null)
+        val notificationsEnabled by component.notificationsEnabled.collectAsStateWithLifecycle(initialValue = false)
+        val currentUser by component.currentUser.collectAsStateWithLifecycle(initialValue = null)
         var showPermissionDeniedDialog by remember { mutableStateOf(false) }
 
         val notificationPermissionState = rememberNotificationPermissionState(

@@ -152,10 +152,18 @@ class TestDataSource : DataSource {
 
     override val polls: Polls get() = testPolls
 
+    override val cards: Cards get() = testCards
+
     companion object {
         /** Shared by every request, unlike this class. */
         val testPolls = InMemoryPolls().apply {
             open("next-talk", "What should the next talk be?", "kmp" to "Kotlin Multiplatform", "compose" to "Compose", "graphql" to "GraphQL")
+        }
+        val testRatings = RatingCards().apply { open("rate-day", "How was the first day?") }
+        val testCards = InMemoryCards().apply {
+            val polls = PollCards(testPolls)
+            place("home", "next-talk", polls)
+            place("home", "rate-day", testRatings)
         }
     }
 }

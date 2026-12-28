@@ -1,0 +1,21 @@
+fragment CardDetails on PlaceCard {
+    id
+    kind
+    value
+    revision
+}
+
+query GetCards($place: String!) {
+    cards(place: $place) {
+        ...CardDetails
+    }
+}
+
+mutation AnswerCard($id: String!, $action: String!, $arguments: [CardArgument!]!) {
+    answerCard(id: $id, action: $action, arguments: $arguments) {
+        card {
+            ...CardDetails
+        }
+        refusal
+    }
+}

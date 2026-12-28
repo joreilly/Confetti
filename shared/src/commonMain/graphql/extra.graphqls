@@ -37,6 +37,9 @@ extend type Conference
 @typePolicy(keyFields: "id")
 @cacheControl(maxAge: 14400)
 
+extend type PlaceCard
+@typePolicy(keyFields: "id")
+
 extend type Poll
 @typePolicy(keyFields: "id", embeddedFields: "options")
 

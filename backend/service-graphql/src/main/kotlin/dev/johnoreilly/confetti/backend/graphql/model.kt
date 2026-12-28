@@ -107,6 +107,13 @@ class RootMutation {
     }
 
     /**
+     * Does one of the actions of a card. What there is to do depends on its kind.
+     */
+    fun answerCard(dfe: ExecutionContext, id: String, action: String, arguments: List<CardArgument>): CardAnswer {
+        return dfe.source().cards.answer(id, action, arguments.associate { it.name to it.value }, dfe.uid())
+    }
+
+    /**
      * Deletes the current user account, requires authentication
      */
     fun deleteAccount(dfe: ExecutionContext): Boolean {
@@ -204,6 +211,14 @@ class RootQuery {
     fun poll(dfe: ExecutionContext, id: String): Poll? {
         dfe.disableCaching()
         return dfe.source().polls.poll(id, dfe.uid())
+    }
+
+    /**
+     * What to show in one of the app's places, such as `home`, in order.
+     */
+    fun cards(dfe: ExecutionContext, place: String): List<PlaceCard> {
+        dfe.disableCaching()
+        return dfe.source().cards.at(place, dfe.uid())
     }
 
     fun conferences(@GraphQLDefault("null") orderBy: ConferenceOrderBy?): List<Conference> {

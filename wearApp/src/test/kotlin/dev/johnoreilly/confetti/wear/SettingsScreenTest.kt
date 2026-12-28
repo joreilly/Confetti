@@ -42,7 +42,8 @@ class SettingsScreenTest : BaseScreenshotTest() {
                     onSignIn = { },
                     onSignOut = { },
                     onRefreshClick = {},
-                    onEnableDeveloperMode = {}
+                    onEnableDeveloperMode = {},
+                    updatePreferences = {}
                 )
             }
         }
@@ -73,7 +74,8 @@ class SettingsScreenTest : BaseScreenshotTest() {
                     onSignIn = { },
                     onSignOut = { },
                     onRefreshClick = {},
-                    onEnableDeveloperMode = {}
+                    onEnableDeveloperMode = {},
+                    updatePreferences = {}
                 )
             }
         }
@@ -107,7 +109,8 @@ class SettingsScreenTest : BaseScreenshotTest() {
                     onSignIn = { },
                     onSignOut = { },
                     onRefreshClick = {},
-                    onEnableDeveloperMode = {}
+                    onEnableDeveloperMode = {},
+                    updatePreferences = {}
                 )
             }
         }

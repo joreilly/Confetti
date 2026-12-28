@@ -29,6 +29,7 @@
     <string name="settings_empty_name">empty name</string>
     <string name="home_bookmarked_sessions">Bookmarked Sessions</string>
     <string name="home_settings_content_description">Settings</string>
+    <string name="settings_allow_lte">Autoriser le LTE</string>
     <!-- Short slot labels for the Wear widget pill (12 characters maximum). -->
     <string name="slot_earlier">Avant</string>
     <string name="slot_now">En cours</string>

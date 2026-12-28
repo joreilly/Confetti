@@ -9,3 +9,12 @@ message WearSettings {
   optional string color_scheme = 4;
   optional string idToken = 5;
 }
+
+message WearPreferences {
+  reserved 1, 3;
+  NetworkPreferences networkPreferences = 2;
+}
+
+message NetworkPreferences {
+  bool allowLte = 1;
+}

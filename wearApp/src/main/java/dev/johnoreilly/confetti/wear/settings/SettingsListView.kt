@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LteMobiledata
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +35,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.ScrollIndicator
 import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -50,6 +52,8 @@ import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.wear.components.ScreenHeader
 import dev.johnoreilly.confetti.wear.components.bodyTextModifier
 import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold
+import dev.johnoreilly.confetti.wear.proto.NetworkPreferences
+import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -62,6 +66,7 @@ fun SettingsListView(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onEnableDeveloperMode: () -> Unit,
+    updatePreferences: (WearPreferences) -> Unit,
     columnState: TransformingLazyColumnState = rememberTransformingLazyColumnState(),
     modifier: Modifier = Modifier,
 ) {
@@ -127,6 +132,9 @@ fun SettingsListView(
             }
 
             if (uiState is SettingsUiState.Success) {
+                val wearPreferences = uiState.wearPreferences
+                val networkPreferences = wearPreferences?.networkPreferences
+
                 item {
                     val authUser = uiState.authUser
                     if (authUser == null) {
@@ -177,6 +185,39 @@ fun SettingsListView(
                             Text(stringResource(R.string.settings_sign_out))
                         }
                     }
+                }
+
+                item {
+                    SwitchButton(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(
+                                ButtonDefaults.minimumVerticalListContentPadding
+                            ),
+                        transformation = SurfaceTransformation(transformationSpec),
+                        label = { Text(stringResource(R.string.settings_allow_lte)) },
+                        icon = {
+                            androidx.wear.compose.material3.Icon(
+                                imageVector = Icons.Default.LteMobiledata,
+                                contentDescription = null
+                            )
+                        },
+                        checked = networkPreferences?.allowLte ?: false,
+                        onCheckedChange = {
+                            if (wearPreferences != null) {
+                                updatePreferences(
+                                    wearPreferences.copy(
+                                        networkPreferences = (wearPreferences.networkPreferences
+                                            ?: NetworkPreferences()).copy(
+                                            allowLte = it
+                                        )
+                                    )
+                                )
+                            }
+                        },
+                        enabled = wearPreferences != null
+                    )
                 }
 
                 item {
@@ -251,7 +292,8 @@ fun SettingsListViewPreview() {
             onSignOut = { },
             uiState = SettingsUiState.Success(),
             onRefreshClick = {},
-            onEnableDeveloperMode = {}
+            onEnableDeveloperMode = {},
+            updatePreferences = {}
         )
     }
 }
@@ -268,7 +310,8 @@ fun SettingsListViewLongPreview() {
             onSignOut = { },
             uiState = SettingsUiState.Success(),
             onRefreshClick = {},
-            onEnableDeveloperMode = {}
+            onEnableDeveloperMode = {},
+            updatePreferences = {}
         )
     }
 }
@@ -295,7 +338,8 @@ fun SettingsListViewManagedByPhonePreview() {
                 signedInOnPhone = true,
             ),
             onRefreshClick = {},
-            onEnableDeveloperMode = {}
+            onEnableDeveloperMode = {},
+            updatePreferences = {}
         )
     }
 }

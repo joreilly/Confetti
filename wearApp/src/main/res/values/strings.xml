@@ -29,6 +29,7 @@
     <string name="settings_empty_name">empty name</string>
     <string name="home_bookmarked_sessions">Bookmarked Sessions</string>
     <string name="home_settings_content_description">Settings</string>
+    <string name="settings_allow_lte">Allow LTE</string>
 
 
     <!-- Widgets (Glance Wear) and complications -->

@@ -3,6 +3,7 @@
 package dev.johnoreilly.confetti.wear.di
 
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.credentials.CredentialManager
 import coil.ImageLoader
 import coil.decode.SvgDecoder
@@ -18,8 +19,11 @@ import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
 import dev.johnoreilly.confetti.wear.auth.WearAuthentication
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
+import dev.johnoreilly.confetti.wear.networks.LteInterceptor
+import dev.johnoreilly.confetti.wear.networks.isOnLte
 import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
+import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import dev.johnoreilly.confetti.wear.widget.CachedConferenceSnapshotSource
 import dev.johnoreilly.confetti.wear.widget.CoilSpeakerPhotos
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
@@ -84,6 +88,17 @@ val appModule = module {
             // Sign in with Google creation flow not supported on Wear 5.1
             useSignInWithGoogle = false,
         )
+    }
+
+    single<WearPreferencesStore> { WearPreferencesStore(androidContext(), get()) }
+
+    // In place of the shared one: Wear OS picks the network, and LTE needs the setting.
+    single<OkHttpClient> {
+        val connectivityManager = androidContext().getSystemService(ConnectivityManager::class.java)
+        val preferences = get<WearPreferencesStore>()
+        OkHttpClient.Builder()
+            .addInterceptor(LteInterceptor(connectivityManager::isOnLte, preferences::allowLte))
+            .build()
     }
 
     single<ImageLoader> {

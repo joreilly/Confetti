@@ -59,13 +59,6 @@
       "groupName": "okhttp"
     },
     {
-      "description": "kotlinx-datetime publishes a parallel `-0.6.x-compat` line for consumers still on the pre-kotlin.time.Instant API — which is what apollo-adapters-kotlinx-datetime needs. Plain 0.8.0 sorts ABOVE 0.8.0-0.6.x-compat in Maven ordering, so without this Renovate offers what looks like a routine patch bump and silently moves the repo off the compat line. Restrict updates to the compat line; delete this rule once the datetime consumers are on the new Instant API.",
-      "matchPackageNames": [
-        "org.jetbrains.kotlinx:kotlinx-datetime"
-      ],
-      "allowedVersions": "/-0\\.6\\.x-compat$/"
-    },
-    {
       "description": "AGP 9.3.x+ outruns what the locally installed Android Studio supports — sync fails with unsupported-AGP-version and \"could not find compile target\" errors. Hold AGP updates until Studio's bundled support catches up.",
       "matchPackageNames": [
         "agp",

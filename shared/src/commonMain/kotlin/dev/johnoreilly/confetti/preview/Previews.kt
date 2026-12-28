@@ -1,6 +1,6 @@
 package dev.johnoreilly.confetti.preview
 
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * Multi-preview annotation that fans a single @Composable preview across

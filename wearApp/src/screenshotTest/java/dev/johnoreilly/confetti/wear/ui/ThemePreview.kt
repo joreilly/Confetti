@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.ui
 
+import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WithWearComponents
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,9 @@ fun ThemePreview(seedColor: Theme) {
             SectionHeader("Section Header")
             Text("Confetti: building a Kotlin Multiplatform conference app in 40min")
             ConferenceCard(conference = TestFixtures.conferences.first(), navigateToConference = {})
-            SessionSpeakerChip(speaker = TestFixtures.JohnOreilly.sessionSpeakerDetails, navigateToSpeaker = {})
+            PreviewImages {
+                SessionSpeakerChip(speaker = TestFixtures.JohnOreilly.sessionSpeakerDetails, navigateToSpeaker = {})
+            }
             WithWearComponents(NativeWearComponents) {
                 SessionCard(
                     conference = null,

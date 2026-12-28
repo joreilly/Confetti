@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.decompose.SessionsUiState

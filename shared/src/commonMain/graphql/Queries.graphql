@@ -1,5 +1,5 @@
-query GetConferenceData($first: Int! = 1000, $after: String = null) {
-    sessions(first: $first, after: $after) {
+query GetConferenceData($first: Int! = 1000) {
+    sessions(first: $first, orderBy: {field: STARTS_AT, direction: ASCENDING}) {
         nodes {
             ...SessionDetails
         }
@@ -7,9 +7,12 @@ query GetConferenceData($first: Int! = 1000, $after: String = null) {
             endCursor
         }
     }
-    speakers: speakersPage(first: 1000) {
+    speakers: speakersPage(first: $first) {
         nodes {
             ...SpeakerDetails
+        }
+        pageInfo {
+            endCursor
         }
     }
     rooms {
@@ -39,7 +42,7 @@ query GetConferenceData($first: Int! = 1000, $after: String = null) {
 }
 
 query GetSessions($first: Int! = 1000, $after: String = null) {
-    sessions(first: $first, after: $after) {
+    sessions(first: $first, after: $after, orderBy: {field: STARTS_AT, direction: ASCENDING}) {
         nodes {
             ...SessionDetails
         }

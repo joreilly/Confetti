@@ -125,6 +125,7 @@ class ApolloClientCache : KoinComponent {
             .maxStale(Duration.INFINITE)
             .autoPersistedQueries()
             .addInterceptor(tokenProviderInterceptor)
+            .addInterceptor(AllPagesInterceptor, ApolloInterceptor.InsertionPoint.BeforeAutoPersistedQueries)
             .build()
             .also {
                 it.registerApolloDebugServer(conference + uid)

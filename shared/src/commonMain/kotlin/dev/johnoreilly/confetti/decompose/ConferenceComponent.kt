@@ -38,8 +38,8 @@ interface ConferenceComponent : BackHandlerOwner {
 
     sealed class Child {
         class Home(val component: HomeComponent) : Child()
-        class SessionDetails(val component: SessionDetailsComponent) : Child()
-        class SpeakerDetails(val component: SpeakerDetailsComponent) : Child()
+        class SessionDetails(val sessionId: String, val component: SessionDetailsComponent) : Child()
+        class SpeakerDetails(val speakerId: String, val component: SpeakerDetailsComponent) : Child()
         class Settings(val component: SettingsComponent?) : Child()
         class Agent(val component: ConferenceAgentComponent) : Child()
         class Venue(val component: VenueComponent) : Child()
@@ -102,6 +102,7 @@ class DefaultConferenceComponent(
 
             is Config.SessionDetails ->
                 Child.SessionDetails(
+                    config.sessionId,
                     sessionDetailsFactory.create(
                         componentContext = componentContext,
                         conference = conference,
@@ -116,6 +117,7 @@ class DefaultConferenceComponent(
 
             is Config.SpeakerDetails ->
                 Child.SpeakerDetails(
+                    config.speakerId,
                     speakerDetailsFactory.create(
                         componentContext = componentContext,
                         conference = conference,

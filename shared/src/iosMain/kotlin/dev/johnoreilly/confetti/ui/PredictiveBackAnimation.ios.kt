@@ -17,10 +17,13 @@ import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.s
 import com.arkivanov.decompose.extensions.compose.stack.animation.isFront
 import com.arkivanov.essenty.backhandler.BackHandler
 
+internal actual val pagesSlide: Boolean = true
+
 @ExperimentalDecomposeApi
 internal actual fun <C : Any, T : Any> predictiveBackAnimation(
     backHandler: BackHandler,
     onBack: () -> Unit,
+    growsFromItem: (T) -> Boolean,
 ): StackAnimation<C, T> =
     stackAnimation(
         predictiveBackParams = {

@@ -51,21 +51,28 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.window.core.layout.WindowSizeClass
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.arkivanov.decompose.ExperimentalDecomposeApi
+import com.arkivanov.decompose.extensions.compose.experimental.panels.ChildPanels
+import com.arkivanov.decompose.extensions.compose.experimental.panels.ChildPanelsAnimators
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.StackAnimator
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.fade as fadePage
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.stack.animation.fade
 import com.arkivanov.decompose.extensions.compose.stack.animation.plus
 import com.arkivanov.decompose.extensions.compose.stack.animation.scale
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.arkivanov.decompose.router.panels.ChildPanelsMode
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
 import kotlin.coroutines.cancellation.CancellationException
 import confetti.shared.generated.resources.Res
@@ -80,6 +87,7 @@ import dev.johnoreilly.confetti.decompose.AppComponent
 import dev.johnoreilly.confetti.decompose.ConferenceComponent
 import dev.johnoreilly.confetti.decompose.DefaultAppComponent
 import dev.johnoreilly.confetti.decompose.HomeComponent
+import dev.johnoreilly.confetti.decompose.PaneComponent
 import dev.johnoreilly.confetti.ui.bookmarks.BookmarksUI
 import dev.johnoreilly.confetti.ui.component.LoadingView
 import dev.johnoreilly.confetti.ui.component.ShrinkToFit
@@ -91,6 +99,7 @@ import dev.johnoreilly.confetti.ui.speakers.SpeakerDetailsUI
 import dev.johnoreilly.confetti.ui.speakers.SpeakersUI
 import dev.johnoreilly.confetti.ui.venue.VenueUI
 import dev.johnoreilly.confetti.utils.currentWindowSizeClass
+import dev.johnoreilly.confetti.utils.isCompact
 import dev.johnoreilly.confetti.utils.isExpanded
 import org.jetbrains.compose.resources.stringResource
 
@@ -139,51 +148,110 @@ private fun PrepareConferences(component: ConferencesComponent) {
 @Composable
 context(components: ConferenceComponents)
 fun ConferenceView(component: ConferenceComponent) {
-    val windowSizeClass = currentWindowSizeClass()
-    components.ConferenceTheme(component.conference, component.conferenceThemeColor) {
-        ChildStack(
-            stack = component.stack,
-            animation = predictiveBackAnimation(
-                backHandler = component.backHandler,
-                onBack = component::onBackClicked,
-            ),
-        ) {
-            when (val child = it.instance) {
-                is ConferenceComponent.Child.Home -> HomeView(child.component)
-                is ConferenceComponent.Child.SessionDetails -> SessionDetailsUI(child.component)
-                is ConferenceComponent.Child.SpeakerDetails -> SpeakerDetailsUI(child.component)
-                is ConferenceComponent.Child.Venue ->
-                    VenueUI(
-                        component = child.component,
-                        windowSizeClass = windowSizeClass,
-                        topBarNavigationIcon = {
-                            IconButton(onClick = component::onBackClicked) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                            }
-                        }
-                    )
+    val hasRoomForTwoPanes = currentWindowSizeClass().isExpanded
+    LaunchedEffect(component, hasRoomForTwoPanes) { component.setTwoPanes(hasRoomForTwoPanes) }
 
-                is ConferenceComponent.Child.Settings -> {
-                    child.component?.let { childComponent ->
-                        SettingsUI(childComponent, component::onBackClicked)
+    val panes by component.panes.subscribeAsState()
+    val details = panes.details?.instance
+    components.ConferenceTheme(component.conference, component.conferenceThemeColor) {
+        ChildPanels(
+            panels = component.panes,
+            mainChild = { ListPane(it.instance, component, details.takeIf { panes.mode == ChildPanelsMode.DUAL }) },
+            detailsChild = { DetailPane(it.instance, component, isBesideList = panes.mode == ChildPanelsMode.DUAL) },
+            // Between the panes too.
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
+            layout = remember(details != null) { ListDetailLayout(hasDetails = details != null) },
+            animators = remember {
+                ChildPanelsAnimators(
+                    main = { _, mode, _, isPredictiveBack -> paneAnimator(mode, isPredictiveBack) },
+                    details = { _, mode, _, isPredictiveBack -> paneAnimator(mode, isPredictiveBack) },
+                )
+            },
+            predictiveBackParams = { screenPredictiveBack(component.backHandler, component::onBackClicked) },
+        )
+    }
+}
+
+/** A pane opens over the other as any screen does; beside it, it is just there. */
+@OptIn(ExperimentalDecomposeApi::class)
+private fun paneAnimator(mode: ChildPanelsMode, isPredictiveBack: Boolean): StackAnimator? =
+    if (mode == ChildPanelsMode.SINGLE) screenAnimator(isPredictiveBack) else null
+
+/** The list shown, with [detailsBeside] what was opened from it when that is in a pane of its own. */
+@OptIn(ExperimentalDecomposeApi::class)
+@Composable
+context(components: ConferenceComponents)
+private fun ListPane(pane: PaneComponent, component: ConferenceComponent, detailsBeside: PaneComponent?) {
+    val windowSizeClass = currentWindowSizeClass().let { if (detailsBeside != null) it.listPane() else it }
+    val openDetail = detailsBeside?.stack?.subscribeAsState()?.value?.items?.first()?.configuration
+
+    CompositionLocalProvider(LocalOpenDetail provides openDetail) {
+        ChildStack(
+            stack = pane.stack,
+            modifier = Modifier.clipToBounds(),
+            animation = screenAnimation(pane.backHandler, component::onBackClicked),
+        ) {
+            PageView(it.instance, component, windowSizeClass)
+        }
+    }
+}
+
+@OptIn(ExperimentalDecomposeApi::class)
+@Composable
+context(components: ConferenceComponents)
+private fun DetailPane(pane: PaneComponent, component: ConferenceComponent, isBesideList: Boolean) {
+    ChildStack(
+        stack = pane.stack,
+        modifier = Modifier.clipToBounds(),
+        animation = screenAnimation(
+            backHandler = pane.backHandler,
+            onBack = component::onBackClicked,
+            // Beside a list, a page takes another's place rather than coming over the whole window.
+            animator = { isPredictiveBack -> if (isBesideList) fadePage() else screenAnimator(isPredictiveBack) },
+        ),
+    ) {
+        PageView(it.instance, component, currentWindowSizeClass())
+    }
+}
+
+/** A page, in a pane of [windowSizeClass]. */
+@Composable
+context(components: ConferenceComponents)
+private fun PageView(child: ConferenceComponent.Child, component: ConferenceComponent, windowSizeClass: WindowSizeClass) {
+    when (child) {
+        is ConferenceComponent.Child.Home -> HomeView(child.component, windowSizeClass)
+        is ConferenceComponent.Child.SessionDetails -> SessionDetailsUI(child.component)
+        is ConferenceComponent.Child.SpeakerDetails -> SpeakerDetailsUI(child.component)
+        is ConferenceComponent.Child.Venue ->
+            VenueUI(
+                component = child.component,
+                windowSizeClass = windowSizeClass,
+                topBarNavigationIcon = {
+                    IconButton(onClick = component::onBackClicked) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
+            )
 
-                is ConferenceComponent.Child.Agent -> {
-                    ConferenceAgentView(
-                        component = child.component,
-                        onCloseClick = component::onBackClicked
-                    )
-                }
-
-                is ConferenceComponent.Child.Search -> {
-                    SearchUI(
-                        component = child.component,
-                        windowSizeClass = currentWindowSizeClass(),
-                        onBackClick = component::onBackClicked,
-                    )
-                }
+        is ConferenceComponent.Child.Settings -> {
+            child.component?.let { childComponent ->
+                SettingsUI(childComponent, component::onBackClicked)
             }
+        }
+
+        is ConferenceComponent.Child.Agent -> {
+            ConferenceAgentView(
+                component = child.component,
+                onCloseClick = component::onBackClicked
+            )
+        }
+
+        is ConferenceComponent.Child.Search -> {
+            SearchUI(
+                component = child.component,
+                windowSizeClass = windowSizeClass,
+                onBackClick = component::onBackClicked,
+            )
         }
     }
 }
@@ -191,9 +259,12 @@ fun ConferenceView(component: ConferenceComponent) {
 
 @Composable
 context(components: ConferenceComponents)
-fun HomeView(component: HomeComponent) {
-    val windowSizeClass = currentWindowSizeClass()
-    val shouldShowNavRail = windowSizeClass.isExpanded
+fun HomeView(
+    component: HomeComponent,
+    /** Of the pane this is in, which is not the whole window while something is open beside it. */
+    windowSizeClass: WindowSizeClass = currentWindowSizeClass(),
+) {
+    val shouldShowNavRail = !currentWindowSizeClass().isCompact
     val snackbarHostState = remember { SnackbarHostState() }
     val hazeState = remember { HazeState() }
 

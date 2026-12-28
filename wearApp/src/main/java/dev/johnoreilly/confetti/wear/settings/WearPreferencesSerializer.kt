@@ -6,7 +6,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import androidx.datastore.dataStore
 import com.google.protobuf.InvalidProtocolBufferException
-import dev.johnoreilly.confetti.wear.proto.NetworkDetail
 import dev.johnoreilly.confetti.wear.proto.NetworkPreferences
 import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import java.io.InputStream
@@ -14,7 +13,6 @@ import java.io.OutputStream
 
 object WearPreferencesSerializer : Serializer<WearPreferences> {
     override val defaultValue: WearPreferences = WearPreferences(
-        showNetworks = NetworkDetail.NETWORK_DETAIL_NONE,
         networkPreferences = NetworkPreferences(
             allowLte = false
         )

@@ -16,7 +16,7 @@ class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
     @Published var appComponent: DefaultAppComponent
     
     override init() {
-        KoinKt.doInitKoin()
+        KoiniOSKt.doInitKoin()
 
         applicationLifecycle = ApplicationLifecycle()
         appComponent = DefaultAppComponent(

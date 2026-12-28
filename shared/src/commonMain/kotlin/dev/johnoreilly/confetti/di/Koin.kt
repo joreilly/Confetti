@@ -9,23 +9,14 @@ import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.NativeComponents
-import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 
 expect fun platformModule(): Module
 
-fun initKoin(appDeclaration: KoinAppDeclaration = {}) =
-    startKoin {
-        modules(commonModule())
-        appDeclaration()
-    }
-
-// called by iOS client
-fun initKoin() = initKoin {}
-
+// Each app calls startKoin itself, with this module and its own: the Koin compiler plugin checks
+// the definitions where startKoin is called, so a shared wrapper would hide the app's from it.
 fun commonModule() = module {
     includes(platformModule())
 

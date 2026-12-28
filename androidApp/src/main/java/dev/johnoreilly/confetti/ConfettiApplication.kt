@@ -18,7 +18,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.di.appModule
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions
 import dev.johnoreilly.confetti.sdui.sduiModule
 import dev.johnoreilly.confetti.work.SessionNotificationSender
@@ -32,6 +32,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.GlobalContext
+import org.koin.core.context.startKoin
 
 class ConfettiApplication : Application() {
 
@@ -53,10 +54,10 @@ class ConfettiApplication : Application() {
         }
 
         if (GlobalContext.getOrNull() == null) {
-            initKoin {
+            startKoin {
                 androidLogger()
                 androidContext(this@ConfettiApplication)
-                modules(appModule)
+                modules(commonModule(), appModule)
                 // After the app's own: rebinds ConferenceComponents to the sdui experiment's,
                 // which draws Livery only where Remote Config turns it on.
                 modules(sduiModule)

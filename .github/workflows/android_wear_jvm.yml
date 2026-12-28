@@ -190,3 +190,15 @@ jobs:
 
       - name: Build
         run: ./gradlew :shared:runJvmMain
+
+      - name: Shared tests
+        run: ./gradlew :shared:jvmTest
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shared-test-reports
+          path: shared/build/reports/tests/
+          retention-days: 7
+          if-no-files-found: ignore

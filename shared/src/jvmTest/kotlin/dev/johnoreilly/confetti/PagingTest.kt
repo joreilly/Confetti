@@ -5,7 +5,7 @@ import com.apollographql.apollo.exception.ApolloHttpException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.apolloStore
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.work.updateCache
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
@@ -19,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.koin.core.Koin
+import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import java.io.File
@@ -40,8 +41,8 @@ class PagingTest {
     @Before
     fun setUp() {
         System.setProperty("user.home", home.root.path)
-        koin = initKoin {
-            modules(module { factory { ApolloClient.Builder().networkTransport(server) } })
+        koin = startKoin {
+            modules(commonModule(), module { factory { ApolloClient.Builder().networkTransport(server) } })
         }.koin
         openCaches()
     }

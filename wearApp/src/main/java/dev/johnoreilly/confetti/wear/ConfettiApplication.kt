@@ -10,8 +10,6 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
-import com.google.android.horologist.networks.data.RequestType
-import com.google.android.horologist.networks.okhttp.impl.RequestTypeHolder.Companion.withDefaultRequestType
 import com.google.android.horologist.networks.okhttp.urlconnection.FirebaseUrlFactory
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
@@ -24,7 +22,7 @@ import dev.johnoreilly.confetti.wear.sdui.wearSduiModule
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.di.appModule
 import dev.johnoreilly.confetti.work.setupDailyRefresh
-import okhttp3.Call
+import okhttp3.OkHttpClient
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -69,19 +67,9 @@ class ConfettiApplication : Application(), SingletonImageLoader.Factory {
             }
         }
 
-        val callFactory = get<Call.Factory>()
+        // Firebase opens its own URL connections: this sends them through the app's client and its rules.
         try {
-            URL.setURLStreamHandlerFactory(FirebaseUrlFactory { request ->
-                val requestType = if (request.url.pathSegments.contains("firelog")) {
-                    RequestType.LogsRequest
-                } else {
-                    RequestType.ApiRequest
-                }
-
-                val finalRequest = request.withDefaultRequestType(requestType)
-
-                callFactory.newCall(finalRequest)
-            })
+            URL.setURLStreamHandlerFactory(FirebaseUrlFactory(get<OkHttpClient>()))
         } catch (_: Error) {
             // The factory can be set once per JVM. A real process creates the Application once,
             // but Robolectric (tests, a preview render per activity) creates it again in one JVM.

@@ -111,7 +111,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "ConferenceSelectionPreview_Dark-902fcef6.a11y.png",
       "cleanBasename": "ConferenceSelectionPreview_Dark-902fcef6.png",
       "findings": [],
       "functionName": "ConferenceSelectionPreview",
@@ -146,7 +146,15 @@
     {
       "annotatedBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.a11y.png",
       "cleanBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "42,497,1036,514",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "HazeBottomNavigationDetailPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.HazeBottomNavigationDetailPreview_Dark - high contrast blur target",
@@ -228,7 +236,7 @@
       "module": "androidApp",
       "previewId": "ScreenshotTest.SessionDetailsPreview",
       "rendersDir": "androidApp",
-      "sourceFile": "src/test/kotlin/dev/johnoreilly/confetti/BaseScreenshotTest.kt",
+      "sourceFile": "src/screenshotTest/kotlin/ScreenshotTest.kt",
       "variant": ""
     },
     {
@@ -386,9 +394,17 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryGridConfettiPreview_Confetti-d8d724e2.a11y.png",
       "cleanBasename": "LiveryGridConfettiPreview_Confetti-d8d724e2.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "208,871,497,956",
+          "level": "WARNING",
+          "message": "This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiveryGridConfettiPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridConfettiPreview_Confetti",
@@ -397,9 +413,17 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryGridDevFestPreview_DevFest-c0497a8f.a11y.png",
       "cleanBasename": "LiveryGridDevFestPreview_DevFest-c0497a8f.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "208,871,497,956",
+          "level": "WARNING",
+          "message": "This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiveryGridDevFestPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridDevFestPreview_DevFest",
@@ -408,9 +432,17 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryGridDroidconPreview_droidcon-31ddb22b.a11y.png",
       "cleanBasename": "LiveryGridDroidconPreview_droidcon-31ddb22b.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "208,871,566,956",
+          "level": "WARNING",
+          "message": "This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiveryGridDroidconPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridDroidconPreview_droidcon",
@@ -419,9 +451,17 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryGridKotlinConfPreview_KotlinConf-cf7b7579.a11y.png",
       "cleanBasename": "LiveryGridKotlinConfPreview_KotlinConf-cf7b7579.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "208,871,511,956",
+          "level": "WARNING",
+          "message": "This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiveryGridKotlinConfPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridKotlinConfPreview_KotlinConf",
@@ -430,9 +470,17 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryGridPhoneLandscapePreview_Phone_landscape-f25ddb29.a11y.png",
       "cleanBasename": "LiveryGridPhoneLandscapePreview_Phone_landscape-f25ddb29.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "208,829,511,914",
+          "level": "WARNING",
+          "message": "This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item.",
+          "type": "TouchTargetSizeCheck",
+          "viewDescription": "android.widget.Button  desc=\"John O'Reilly\""
+        }
+      ],
       "functionName": "LiveryGridPhoneLandscapePreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridPhoneLandscapePreview_Phone landscape",
@@ -441,7 +489,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.a11y.png",
       "cleanBasename": "LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.png",
       "findings": [],
       "functionName": "LiveryHomeBottomBarDroidconPreview",
@@ -452,7 +500,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.a11y.png",
       "cleanBasename": "LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.png",
       "findings": [],
       "functionName": "LiveryHomeBottomBarKotlinConfPreview",
@@ -463,7 +511,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.a11y.png",
       "cleanBasename": "LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.png",
       "findings": [],
       "functionName": "LiveryHomeRailConfettiPreview",
@@ -474,7 +522,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.a11y.png",
       "cleanBasename": "LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.png",
       "findings": [],
       "functionName": "LiveryHomeRailDroidconPreview",
@@ -485,7 +533,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.a11y.png",
       "cleanBasename": "LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.png",
       "findings": [],
       "functionName": "LiveryHomeRailKotlinConfPreview",
@@ -1189,7 +1237,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "Color_0x000080-db54a72c.a11y.png",
       "cleanBasename": "Color_0x000080-db54a72c.png",
       "findings": [],
       "functionName": "Color_0x000080",
@@ -1211,7 +1259,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "Color_0x008000-c396c847.a11y.png",
       "cleanBasename": "Color_0x008000-c396c847.png",
       "findings": [],
       "functionName": "Color_0x008000",
@@ -1233,7 +1281,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "Color_0x800000-5f8e75cc.a11y.png",
       "cleanBasename": "Color_0x800000-5f8e75cc.png",
       "findings": [],
       "functionName": "Color_0x800000",
@@ -1365,7 +1413,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "Defaults-dbbe8909.a11y.png",
       "cleanBasename": "Defaults-dbbe8909.png",
       "findings": [],
       "functionName": "Defaults",
@@ -1464,7 +1512,7 @@
       "variant": ""
     },
     {
-      "annotatedBasename": "",
+      "annotatedBasename": "NotSet-5c6e4f51.a11y.png",
       "cleanBasename": "NotSet-5c6e4f51.png",
       "findings": [],
       "functionName": "NotSet",

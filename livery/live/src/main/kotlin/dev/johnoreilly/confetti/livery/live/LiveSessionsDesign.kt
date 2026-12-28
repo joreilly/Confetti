@@ -28,7 +28,6 @@ import ee.schimke.composeai.rcdata.ExperimentalRcStructuredData
 import ee.schimke.composeai.rcdata.creation.RemoteData
 import ee.schimke.composeai.rcdata.creation.RemoteForEach
 import ee.schimke.composeai.rcdata.creation.getValue
-import ee.schimke.composeai.rcdata.creation.value
 import ee.schimke.livery.live.LiveValues
 import ee.schimke.livery.live.action
 
@@ -54,12 +53,12 @@ fun LiveSessionsDesign(v: LiveValues) {
                 verticalAlignment = RemoteAlignment.CenterVertically,
             ) {
                 RemoteColumn(RemoteModifier.weight(1.rf), verticalArrangement = RemoteArrangement.spacedBy(2.rdp)) {
-                    RemoteText(session.title.value, color = onSurface, fontSize = 16.rsp, fontWeight = RemoteFontWeight.Medium)
-                    RemoteText(session.speakers.value, color = onSurface, fontSize = 13.rsp)
-                    RemoteText(session.where.value, color = primary, fontSize = 13.rsp)
+                    RemoteText(session.title, color = onSurface, fontSize = 16.rsp, fontWeight = RemoteFontWeight.Medium)
+                    RemoteText(session.speakers, color = onSurface, fontSize = 13.rsp)
+                    RemoteText(session.where, color = primary, fontSize = 13.rsp)
                 }
                 RemoteBox(RemoteModifier.size(48.rdp).clickable(session.action(c.bookmark)), contentAlignment = RemoteAlignment.Center) {
-                    RemoteText(session.bookmarked.value.select("★".rs, "☆".rs), color = primary, fontSize = 24.rsp)
+                    RemoteText(session.bookmarked.select("★".rs, "☆".rs), color = primary, fontSize = 24.rsp)
                 }
             }
         }

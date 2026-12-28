@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear
 
+import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import androidx.compose.foundation.background
@@ -25,7 +26,7 @@ fun TestScaffold(
         timeText = { TimeText(timeSource = FixedTimeSource) }
     ) {
         ConfettiTheme(seedColor = null.toColor()) {
-            content(components)
+            PreviewImages { content(components) }
         }
     }
 }

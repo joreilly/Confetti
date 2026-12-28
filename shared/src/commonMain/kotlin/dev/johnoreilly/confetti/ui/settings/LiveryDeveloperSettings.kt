@@ -16,9 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +28,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.johnoreilly.confetti.LiveryPreview
+import dev.johnoreilly.confetti.ui.component.ConnectedChoice
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -69,15 +67,7 @@ internal fun LiveryDeveloperSettings(
         )
         Spacer(Modifier.height(8.dp))
         val options = listOf<Pair<String, Boolean?>>("Default" to null, "On" to true, "Off" to false)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, (label, value) ->
-                SegmentedButton(
-                    selected = enabledOverride == value,
-                    onClick = { actions.onChangeEnabledOverride(value) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                ) { Text(label) }
-            }
-        }
+        ConnectedChoice(options, selected = enabledOverride, onSelect = actions.onChangeEnabledOverride)
     }
 
     val discovered = (seasonalVariants + listOfNotNull(forcedSeason)).distinct()

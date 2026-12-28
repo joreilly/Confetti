@@ -692,7 +692,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "9d3d1933d047c6599810dba4f3be27d677c00aa2d91ff5a4b84e65cfb9b2dbae",
+    "sha256": "c58dd2457b3d146d4502d59af5a47508cacf7afe484d83adad78531ffc443220",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridConfettiPreview_Confetti": {
@@ -700,7 +700,7 @@
     "functionName": "LiveryGridConfettiPreview",
     "module": "livery:android",
     "renderBasename": "LiveryGridConfettiPreview_Confetti-d8d724e2.png",
-    "sha256": "988b9cbf92959222342a086d52c7ce07d48923f8421a6e2eb295a4677912afa4",
+    "sha256": "3a958759c2d1ad6cd0f5788dc536eefef2d347d2820d0f69e7fadab4d31faf02",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridDevFestPreview_DevFest": {
@@ -716,7 +716,7 @@
     "functionName": "LiveryGridDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryGridDroidconPreview_droidcon-31ddb22b.png",
-    "sha256": "24174919df2b80f3576e3b83cee6a6a531faa607f62a65dc247925cd02a3712a",
+    "sha256": "f09f7e4beae5ace57ea7561b2f1ce703563dcfea3e34825f929633d99e6ca32f",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridKotlinConfPreview_KotlinConf": {
@@ -724,7 +724,7 @@
     "functionName": "LiveryGridKotlinConfPreview",
     "module": "livery:android",
     "renderBasename": "LiveryGridKotlinConfPreview_KotlinConf-cf7b7579.png",
-    "sha256": "387cf17201f31fb3232fb8b6b71856a3e044888c44f6ade19232f75e73d6644d",
+    "sha256": "6457243305234120af39f574752a76cb8cfc1256a378304afee6bd139ccd2267",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridPhoneLandscapePreview_Phone landscape": {
@@ -748,7 +748,7 @@
     "functionName": "LiverySessionAndroidMakersPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionAndroidMakersPreview_Android_Makers-391a671c.png",
-    "sha256": "dbcdce337fc1d451e029b83d55e8845db3623bfd349d99c94ac0f382fb37b732",
+    "sha256": "b449b64ba6511e292cc9c377ec85560d4f85012c7a1cd2e327f1eb51ce04ac06",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionConfettiPreview_Confetti": {
@@ -772,7 +772,7 @@
     "functionName": "LiverySessionDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionDroidconPreview_droidcon-b5904ffe.png",
-    "sha256": "ce58b02bb83237d604b4886b61c742ef8318156ff30ee81e8218b65ca15878b0",
+    "sha256": "6987afcac615a8a6635a9e2d8dde3ab2d07cdf54cdae9184f60a80ea04831dbe",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionFourSpeakersPreview_KotlinConf, four speakers": {
@@ -780,7 +780,7 @@
     "functionName": "LiverySessionFourSpeakersPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.png",
-    "sha256": "98b81b0d0e730f5ca30d9d4ecc0fb89070effe6f21dd712296bd3eaefdb67ae4",
+    "sha256": "b4b5c0c59394b5e8f931690f9fd7ec2039ad94810da9e8162a23f8a0ab7d2590",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKeynotePreview_KotlinConf keynote": {
@@ -788,7 +788,7 @@
     "functionName": "LiverySessionKeynotePreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png",
-    "sha256": "e4ab8356114b6e064aef6c55a5cff70ca685f8dca0b2f830efc438e9a0853a5e",
+    "sha256": "cb2071d5b87a52faf9efbbf74530573de0fdc2e5f849d20808ec206b752198f3",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionKotlinConfPreview_KotlinConf": {
@@ -1372,7 +1372,7 @@
     "functionName": "MainActivity",
     "module": "tvApp",
     "renderBasename": "activity__MainActivity.png",
-    "sha256": "de142aaa93c9a5aba23daaad03af4992ea10437f82a7f3b616b06e95234eca5a",
+    "sha256": "c13b0c6fd472593b40e35cc2618505607d7677a93f0b55069beb6866fb755d76",
     "sourceFile": null
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayLiveryKotlinConfPreview_width=960dp,height=540dp,dpi=320": {
@@ -1388,7 +1388,7 @@
     "functionName": "HallwayLiveryTwoRoomsPreview",
     "module": "tvApp",
     "renderBasename": "HallwayLiveryTwoRoomsPreview_width_960dp_height_540dp_dpi_320-b449cc7b.png",
-    "sha256": "f35dbb5f32323ede89fafe1e28d11e65d778b7a88aa1b99c67e44280e429f877",
+    "sha256": "8b58340815619116eaae5f057e3fedda95ecf5fca0b6ddfc5ffbb3263897e74c",
     "sourceFile": "src/debug/java/dev/johnoreilly/confetti/tv/ui/DisplayPreviews.kt"
   },
   "tvApp/dev.johnoreilly.confetti.tv.ui.DisplayPreviewsKt.HallwayNativePreview_width=960dp,height=540dp,dpi=320": {

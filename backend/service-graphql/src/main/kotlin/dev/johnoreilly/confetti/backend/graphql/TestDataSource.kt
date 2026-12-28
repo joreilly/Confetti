@@ -10,7 +10,6 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.hours
 
-/** How many sessions the test conference has: what the apps ask for at once. */
 private const val SESSION_COUNT = 1000
 
 class TestDataSource : DataSource {

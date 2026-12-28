@@ -25,7 +25,7 @@ interface DataSource {
   fun deleteUserData()
 }
 
-/** A speaker's place in the lists: by name, and by id among speakers of the same name. */
+/** Where a page of speakers ended. Unlike an id, it still works when that speaker is removed. */
 private data class SpeakerPlace(val name: String, val id: String) : Comparable<SpeakerPlace> {
   override fun compareTo(other: SpeakerPlace) = compareValuesBy(this, other, { it.name }, { it.id })
 
@@ -42,15 +42,8 @@ private data class SpeakerPlace(val name: String, val id: String) : Comparable<S
 
 private val Speaker.place get() = SpeakerPlace(name, id)
 
-/** The order speakers are listed in. */
 internal val speakerOrder: Comparator<Speaker> = compareBy { it.place }
 
-/**
- * The [first] speakers after the cursor [after], of a list in [speakerOrder].
- *
- * The cursor is the place of the page's last speaker, or null when nobody follows. It still leads to
- * the next page when that speaker is gone by then.
- */
 internal fun List<Speaker>.page(first: Int, after: String?): SpeakerConnection {
   val previous = after?.let(SpeakerPlace::fromCursor)
   val following = if (previous == null) this else filter { it.place > previous }

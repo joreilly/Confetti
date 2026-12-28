@@ -3,28 +3,12 @@
 package dev.johnoreilly.confetti.wear.di
 
 import android.content.Context
-import android.net.ConnectivityManager
 import androidx.credentials.CredentialManager
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import com.apollographql.cache.normalized.FetchPolicy
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
-import com.google.android.horologist.networks.battery.BatteryStatusMonitor
-import com.google.android.horologist.networks.data.DataRequestRepository
-import com.google.android.horologist.networks.data.InMemoryDataRequestRepository
-import com.google.android.horologist.networks.data.RequestType
-import com.google.android.horologist.networks.highbandwidth.HighBandwidthNetworkMediator
-import com.google.android.horologist.networks.highbandwidth.StandardHighBandwidthNetworkMediator
-import com.google.android.horologist.networks.logging.NetworkStatusLogger
-import com.google.android.horologist.networks.okhttp.NetworkAwareCallFactory
-import com.google.android.horologist.networks.okhttp.NetworkSelectingCallFactory
-import com.google.android.horologist.networks.request.NetworkRequester
-import com.google.android.horologist.networks.request.NetworkRequesterImpl
-import com.google.android.horologist.networks.rules.NetworkingRules
-import com.google.android.horologist.networks.rules.NetworkingRulesEngine
-import com.google.android.horologist.networks.status.NetworkRepository
-import com.google.android.horologist.networks.status.NetworkRepositoryImpl
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import dev.johnoreilly.confetti.R
@@ -34,10 +18,8 @@ import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
 import dev.johnoreilly.confetti.wear.auth.WearAuthentication
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
-import dev.johnoreilly.confetti.wear.networks.WearNetworkingRules
 import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
-import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import dev.johnoreilly.confetti.wear.widget.CachedConferenceSnapshotSource
 import dev.johnoreilly.confetti.wear.widget.CoilSpeakerPhotos
 import dev.johnoreilly.confetti.wear.widget.ConferenceSnapshotSource
@@ -50,7 +32,7 @@ import dev.johnoreilly.confetti.work.ConferenceSetting
 import dev.johnoreilly.confetti.work.PhotoCache
 import dev.johnoreilly.confetti.work.RefreshWorker
 import dev.johnoreilly.confetti.work.WorkManagerConferenceRefresh
-import okhttp3.Call
+import okhttp3.OkHttpClient
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.bind
@@ -59,9 +41,7 @@ import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import dev.johnoreilly.confetti.wear.work.WearPhotoCache
 import kotlinx.coroutines.flow.map
-import org.koin.core.qualifier.named
 import org.koin.dsl.module
-import kotlin.time.Duration.Companion.seconds
 
 val appModule = module {
     // Confetti's own composables; WearSduiModule overrides it with Livery's.
@@ -106,93 +86,9 @@ val appModule = module {
         )
     }
 
-    single<BatteryStatusMonitor> { BatteryStatusMonitor(androidContext()) }
-
-    single<WearPreferencesStore> { WearPreferencesStore(androidContext(), get()) }
-
-    single<NetworkingRules> {
-        WearNetworkingRules(
-            batteryStatusMonitor = get(),
-            wearPreferences = get(),
-            coroutineScope = get()
-        )
-    }
-
-    single<NetworkStatusLogger> {
-        NetworkStatusLogger.Logging
-    }
-
-    single<NetworkRequester> {
-        NetworkRequesterImpl(
-            connectivityManager = androidContext().getSystemService(ConnectivityManager::class.java)
-        )
-    }
-
-    single<HighBandwidthNetworkMediator> {
-        StandardHighBandwidthNetworkMediator(
-            logger = get(),
-            networkRequester = get(),
-            coroutineScope = get(),
-            delayToRelease = 3.seconds,
-        )
-    }
-
-    single<DataRequestRepository> {
-        InMemoryDataRequestRepository()
-    }
-
-    single<NetworkRepository> {
-        NetworkRepositoryImpl.fromContext(
-            application = androidContext(),
-            coroutineScope = get(),
-        )
-    }
-
-    single<NetworkingRulesEngine> {
-        NetworkingRulesEngine(
-            networkRepository = get(),
-            logger = get(),
-            networkingRules = get(),
-        )
-    }
-
-    single<Call.Factory> {
-        NetworkSelectingCallFactory(
-            networkingRulesEngine = get(),
-            highBandwidthNetworkMediator = get(),
-            networkRepository = get(),
-            dataRequestRepository = get(),
-            rootClient = get(),
-            coroutineScope = get(),
-            timeout = 3.seconds,
-            logger = get(),
-        )
-    }
-
-    single<Call.Factory>(qualifier = named("API")) {
-        NetworkAwareCallFactory(
-            delegate = get<Call.Factory>(),
-            defaultRequestType = RequestType.ApiRequest,
-        )
-    }
-
-    single<Call.Factory>(qualifier = named("images")) {
-        NetworkAwareCallFactory(
-            delegate = get<Call.Factory>(),
-            defaultRequestType = RequestType.ImageRequest,
-        )
-    }
-
-    single<Call.Factory>(qualifier = named("logs")) {
-        NetworkAwareCallFactory(
-            delegate = get<Call.Factory>(),
-            defaultRequestType = RequestType.LogsRequest,
-        )
-    }
-
     single<ImageLoader> {
         ImageLoader.Builder(androidContext())
-            .callFactory { get(named("images")) }
+            .callFactory { get<OkHttpClient>() }
             .crossfade(false)
             .respectCacheHeaders(false)
             .components {

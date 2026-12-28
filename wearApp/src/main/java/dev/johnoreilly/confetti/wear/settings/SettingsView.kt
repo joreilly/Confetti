@@ -20,8 +20,7 @@ fun SettingsRoute(
             component.enableDeveloperMode()
         },
         onSignIn = { component.signIn() },
-        onSignOut = { component.signOut() },
-        updatePreferences = component::updatePreferences
+        onSignOut = { component.signOut() }
     )
 }
 

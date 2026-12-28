@@ -4,7 +4,6 @@ import com.arkivanov.decompose.ComponentContext
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.decompose.coroutineScope
-import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import dev.johnoreilly.confetti.work.WorkManagerConferenceRefresh
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +24,6 @@ interface SettingsComponent {
     fun signIn()
     fun signOut()
     fun onSwitchConferenceSelected()
-    fun updatePreferences(wearPreferences: WearPreferences)
 }
 
 class DefaultSettingsComponent(
@@ -37,7 +35,6 @@ class DefaultSettingsComponent(
     private val appSettings: AppSettings by inject()
     private val phoneSettingsSync: PhoneSettingsSync by inject()
     private val workManagerConferenceRefresh: WorkManagerConferenceRefresh by inject()
-    private val wearPreferencesStore: WearPreferencesStore by inject()
     private val authentication: Authentication by inject()
     private val phoneRequests: PhoneRequests by inject()
 
@@ -47,14 +44,12 @@ class DefaultSettingsComponent(
         combine(
             authentication.currentUser,
             appSettings.developerModeFlow(),
-            wearPreferencesStore.preferences,
             phoneSettingsSync.phoneConferenceFlow,
             phoneSettingsSync.phoneSignedInFlow,
-        ) { authUser, developerMode, preferences, phoneConference, phoneSignedIn ->
+        ) { authUser, developerMode, phoneConference, phoneSignedIn ->
             SettingsUiState.Success(
                 developerMode = developerMode,
                 authUser = authUser,
-                wearPreferences = preferences,
                 conferenceSetOnPhone = phoneConference != null,
                 signedInOnPhone = authUser != null && phoneSignedIn,
             )
@@ -91,13 +86,5 @@ class DefaultSettingsComponent(
 
     override fun onSwitchConferenceSelected() {
         onNavigateToConferences()
-    }
-
-    override fun updatePreferences(wearPreferences: WearPreferences) {
-        coroutineScope.launch {
-            wearPreferencesStore.dataStore.updateData {
-                wearPreferences
-            }
-        }
     }
 }

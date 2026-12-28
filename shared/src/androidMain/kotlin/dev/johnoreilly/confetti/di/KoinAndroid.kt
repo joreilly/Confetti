@@ -41,7 +41,6 @@ import dev.johnoreilly.confetti.work.SessionAlarmRescheduleWorker
 import dev.johnoreilly.confetti.work.SharedScreensPhotoCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.WebSocket
 import org.koin.android.ext.koin.androidContext
@@ -49,7 +48,6 @@ import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.context.GlobalContext
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
-import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 @OptIn(ExperimentalHorologistApi::class, ExperimentalSettingsImplementation::class)
@@ -70,15 +68,9 @@ actual fun platformModule() = module {
     factory<ApolloClient.Builder> {
         ApolloClient.Builder()
             .serverUrl("https://confetti-app.dev/graphql")
-            .httpEngine(DefaultHttpEngine(get<Call.Factory>(named("API"))))
+            .httpEngine(DefaultHttpEngine(get<OkHttpClient>()))
             .addHttpInterceptor(ApolloClientAwarenessInterceptor("confetti-android", androidContext().versionCode))
             .webSocketEngine(DefaultWebSocketEngine(get<WebSocket.Factory>()))
-    }
-    single<Call.Factory>(qualifier = named("API")) {
-        get<OkHttpClient>()
-    }
-    single<Call.Factory>(qualifier = named("logs")) {
-        get<OkHttpClient>()
     }
     // The watch, whose screens use Coil 2, has its own.
     single<PhotoCache> { SharedScreensPhotoCache(androidContext()) }

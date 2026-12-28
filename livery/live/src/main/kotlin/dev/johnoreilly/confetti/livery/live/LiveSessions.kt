@@ -5,6 +5,7 @@ import com.apollographql.cache.normalized.watch
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.TokenProvider
 import dev.johnoreilly.confetti.fragment.SessionDetails
+import ee.schimke.livery.live.rows
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -59,16 +60,18 @@ class LiveSessions(
             mapOf(
                 title to "Sessions",
                 this.note to note,
-                this.sessions to sessions.map { session ->
-                    mapOf(
-                        id to session.id,
-                        sessionTitle to sessionTitle.fit(session.title),
-                        where to where.fit(listOfNotNull("${session.startsAt.time} – ${session.endsAt.time}", session.room?.name).joinToString(" · ")),
-                        speakers to speakers.fit(session.speakers.joinToString { it.sessionSpeakerDetails.name }),
-                        this.bookmarked to (session.id in bookmarked),
-                    )
-                },
+                this.sessions to this.sessions.rows(sessions.map { row(it, it.id in bookmarked) }),
             ),
+        )
+    }
+
+    private fun row(session: SessionDetails, bookmarked: Boolean) = with(LiveSessionsContract.sessions) {
+        SessionRow(
+            id = session.id,
+            title = field("title").fit(session.title),
+            where = field("where").fit(listOfNotNull("${session.startsAt.time} – ${session.endsAt.time}", session.room?.name).joinToString(" · ")),
+            speakers = field("speakers").fit(session.speakers.joinToString { it.sessionSpeakerDetails.name }),
+            bookmarked = bookmarked,
         )
     }
 }

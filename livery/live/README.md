@@ -8,7 +8,7 @@ build when Confetti is built beside Livery and rc-players sources, whose modules
 ## Run it
 
 ```sh
-# ../livery at agent/project-thread-4onu2u, ../rc-players at agent/reactive-data
+# ../livery at agent/project-thread-4onu2u, ../rc-players at agent/project-thread-4onu2u
 ./gradlew -Pconfetti.livery=../livery -Plivery.rcPlayers=../rc-players :livery:live:test
 ```
 
@@ -17,6 +17,8 @@ list with the Compose player and write the pictures above to `build/pictures`.
 
 ## How it works
 
+- `SessionRow` is one session for the contract, the data and the template, which repeats a structured
+  data list of them.
 - `LiveSessions` watches the sessions and bookmarks queries and makes one dataset of them. It calls
   the existing `ConfettiRepository.addBookmark` and `removeBookmark`; no existing app code changed.
 - Livery (`livery-live`, see its `docs/LIVE_DATA.md`) finds the smallest change and applies it to

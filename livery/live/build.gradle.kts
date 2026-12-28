@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // with -Pconfetti.livery (settings.gradle.kts), and used by no app.
 plugins {
     kotlin("jvm")
+    id("kotlinx-serialization")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
 }

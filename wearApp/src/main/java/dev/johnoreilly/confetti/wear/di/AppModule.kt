@@ -5,7 +5,6 @@ package dev.johnoreilly.confetti.wear.di
 import android.content.Context
 import android.net.ConnectivityManager
 import androidx.credentials.CredentialManager
-import androidx.room.Room
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import com.apollographql.cache.normalized.FetchPolicy
@@ -13,10 +12,8 @@ import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import com.google.android.horologist.networks.battery.BatteryStatusMonitor
 import com.google.android.horologist.networks.data.DataRequestRepository
+import com.google.android.horologist.networks.data.InMemoryDataRequestRepository
 import com.google.android.horologist.networks.data.RequestType
-import com.google.android.horologist.networks.db.DBDataRequestRepository
-import com.google.android.horologist.networks.db.NetworkUsageDao
-import com.google.android.horologist.networks.db.NetworkUsageDatabase
 import com.google.android.horologist.networks.highbandwidth.HighBandwidthNetworkMediator
 import com.google.android.horologist.networks.highbandwidth.StandardHighBandwidthNetworkMediator
 import com.google.android.horologist.networks.logging.NetworkStatusLogger
@@ -140,21 +137,8 @@ val appModule = module {
         )
     }
 
-    single<NetworkUsageDatabase> {
-        Room.databaseBuilder(
-            androidContext(),
-            NetworkUsageDatabase::class.java,
-            "NetworkUsageDatabase",
-        )
-            .build()
-    }
-
-    single<NetworkUsageDao> {
-        get<NetworkUsageDatabase>().networkUsageDao()
-    }
-
     single<DataRequestRepository> {
-        DBDataRequestRepository(get(), get())
+        InMemoryDataRequestRepository()
     }
 
     single<NetworkRepository> {

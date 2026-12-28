@@ -195,7 +195,6 @@ dependencies {
     implementation(libs.horologist.datalayer)
     implementation(libs.horologist.datalayer.watch)
     implementation(libs.horologist.networkawareness.core)
-    implementation(libs.horologist.networkawareness.db)
     implementation(libs.horologist.networkawareness.okhttp)
     api(libs.horologist.images.coil)
 
@@ -217,7 +216,6 @@ dependencies {
 
     implementation(libs.decompose.decompose)
     implementation(libs.decompose.extensions.compose)
-    implementation(libs.room.runtime)
     api(libs.coil.base)
 
     implementation(libs.androidx.protolayout.material)

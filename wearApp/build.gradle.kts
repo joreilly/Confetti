@@ -174,7 +174,6 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.androidx.lifecycle.livedata.ktx)
 
-    implementation(libs.horologist.tiles)
     implementation(libs.wear.complications.data)
 
     // Wear Widgets (Glance Wear), which replace the tile.

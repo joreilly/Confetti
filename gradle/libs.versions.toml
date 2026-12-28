@@ -87,7 +87,9 @@ livery-a2ui = { module = "ee.schimke.composeai:livery-a2ui" }
 livery-client = { module = "ee.schimke.composeai:livery-client" }
 livery-render = { module = "ee.schimke.composeai:livery-render" }
 livery-publish = { module = "ee.schimke.composeai:livery-publish" }
+livery-capture-cmp = { module = "ee.schimke.composeai:livery-capture-cmp" }
 livery-capture-core = { module = "ee.schimke.composeai:livery-capture-core" }
+livery-projection = { module = "ee.schimke.composeai:livery-projection" }
 livery-launcher-widgets = { module = "ee.schimke.composeai:livery-launcher-widgets" }
 livery-wear-widgets = { module = "ee.schimke.composeai:livery-wear-widgets" }
 rc-players-bom = { module = "ee.schimke.composeai:rc-players-bom", version.ref = "rc-players" }

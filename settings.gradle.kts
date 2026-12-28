@@ -143,6 +143,7 @@ include(":livery:contracts")
 include(":livery:link-images")
 include(":livery:wear-designs")
 include(":livery:benchmark")
+include(":livery:server-cards")
 
 check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
     "This project needs to be run with Java 17 or higher (found: ${JavaVersion.current()})."

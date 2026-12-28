@@ -7,9 +7,14 @@ import com.google.android.horologist.data.ProtoDataStoreHelper.protoDataStore
 import com.google.android.horologist.data.WearDataLayerRegistry
 import com.google.android.horologist.datalayer.phone.PhoneDataLayerAppHelper
 import dev.johnoreilly.confetti.wear.proto.WearSettings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+@SingleIn(AppScope::class)
+@Inject
 class WearSettingsSync(
     val dataLayerRegistry: WearDataLayerRegistry,
     val phoneDataLayerRegistry: PhoneDataLayerAppHelper,

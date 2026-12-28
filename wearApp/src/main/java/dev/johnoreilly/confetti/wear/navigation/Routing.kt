@@ -2,13 +2,6 @@ package dev.johnoreilly.confetti.wear.navigation
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.push
-import dev.johnoreilly.confetti.decompose.DefaultConferencesComponent
-import dev.johnoreilly.confetti.decompose.DefaultSessionDetailsComponent
-import dev.johnoreilly.confetti.decompose.DefaultSpeakerDetailsComponent
-import dev.johnoreilly.confetti.wear.bookmarks.DefaultBookmarksComponent
-import dev.johnoreilly.confetti.wear.home.DefaultHomeComponent
-import dev.johnoreilly.confetti.wear.sessions.DefaultConferenceSessionsComponent
-import dev.johnoreilly.confetti.wear.settings.DefaultSettingsComponent
 import kotlinx.coroutines.launch
 
 
@@ -18,7 +11,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
 
         is Config.Conferences ->
             Child.Conferences(
-                DefaultConferencesComponent(
+                conferencesFactory.create(
                     componentContext = componentContext,
                     onConferenceSelected = { conference ->
                         coroutineScope.launch {
@@ -33,7 +26,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
 
         is Config.ConferenceSessions ->
             Child.ConferenceSessions(
-                DefaultConferenceSessionsComponent(
+                conferenceSessionsFactory.create(
                     componentContext = componentContext,
                     conference = config.conference,
                     date = config.date,
@@ -46,7 +39,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
 
         is Config.SessionDetails ->
             Child.SessionDetails(
-                DefaultSessionDetailsComponent(
+                sessionDetailsFactory.create(
                     componentContext = componentContext,
                     conference = config.conference,
                     sessionId = config.session,
@@ -59,7 +52,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
 
         is Config.SpeakerDetails ->
             Child.SpeakerDetails(
-                DefaultSpeakerDetailsComponent(
+                speakerDetailsFactory.create(
                     componentContext = componentContext,
                     conference = config.conference,
                     speakerId = config.speaker,
@@ -70,7 +63,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
             )
 
         is Config.Settings -> Child.Settings(
-            DefaultSettingsComponent(
+            settingsFactory.create(
                 componentContext,
                 // Pushed, not replaceAll: Back from the picker returns to Settings
                 // instead of leaving the app with no way to cancel the switch.
@@ -81,7 +74,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
         )
 
         is Config.Home -> Child.Home(
-            DefaultHomeComponent(
+            homeFactory.create(
                 componentContext,
                 config.conference,
                 user,
@@ -101,7 +94,7 @@ fun DefaultWearAppComponent.buildChild(config: Config, componentContext: Compone
         )
 
         is Config.Bookmarks -> Child.Bookmarks(
-            DefaultBookmarksComponent(
+            bookmarksFactory.create(
                 componentContext,
                 config.conference,
                 user,

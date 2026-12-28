@@ -26,8 +26,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(
     // A bare Application: the real ConfettiApplication configures notification bridging, which
-    // throws off a wearable device, and the Koin test app can't be started once per test in a
-    // class. Nothing here needs either — these tests only read a resolved MaterialTheme.
+    // throws off a wearable device. Nothing here needs it: these tests only read a resolved
+    // MaterialTheme.
     application = Application::class,
     sdk = [34],
 )

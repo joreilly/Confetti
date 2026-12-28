@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: 17
+          java-version: 21
 
       # Restores the Gradle dependency cache and local build cache across runs so the
       # Kotlin/Native framework compile (invoked by xcodebuild via ./gradlew

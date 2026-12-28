@@ -10,8 +10,9 @@ import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface ConferenceAgentComponent {
     val conference: String
@@ -75,23 +76,23 @@ interface ConferenceAgentComponent {
     data class ModelDownload(val progress: Float? = null, val failed: Boolean = false)
 }
 
+@AssistedInject
 class DefaultConferenceAgentComponent(
-    componentContext: ComponentContext,
-    override val conference: String,
-    user: User?,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSpeakerSelected: (id: String) -> Unit,
-) : ConferenceAgentComponent, KoinComponent, ComponentContext by componentContext {
-
-    private val repository: ConfettiRepository by inject()
-
+    @Assisted componentContext: ComponentContext,
+    @Assisted override val conference: String,
+    @Assisted user: User?,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    private val repository: ConfettiRepository,
+    conferenceAssistant: ConferenceAssistant?,
+) : ConferenceAgentComponent, ComponentContext by componentContext {
     /** Outlives this component when the activity is recreated, e.g. by a rotation, mid-answer included. */
     private val chat: AgentChat
 
     init {
         val saved = stateKeeper.consume(CHAT_KEY, SavedAgentChat.serializer())
         chat = instanceKeeper.getOrCreate(CHAT_KEY) {
-            agentChat(conference, user, getKoin().getOrNull<ConferenceAssistant>(), repository, saved)
+            agentChat(conference, user, conferenceAssistant, repository, saved)
         }
         stateKeeper.register(CHAT_KEY, SavedAgentChat.serializer()) { chat.save() }
     }
@@ -113,6 +114,17 @@ class DefaultConferenceAgentComponent(
 
     private companion object {
         const val CHAT_KEY = "AgentChat"
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            user: User?,
+            onSessionSelected: (id: String) -> Unit,
+            onSpeakerSelected: (id: String) -> Unit,
+        ): DefaultConferenceAgentComponent
     }
 }
 

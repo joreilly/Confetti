@@ -7,11 +7,12 @@ import FirebaseCore
 
 
 struct ComposeView: UIViewControllerRepresentable {
+    let graph: IosGraph
     let component: DefaultAppComponent
     let backDispatcher: BackDispatcher
     
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(component: component, backDispatcher: backDispatcher)
+        MainViewControllerKt.MainViewController(graph: graph, component: component, backDispatcher: backDispatcher)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -19,11 +20,12 @@ struct ComposeView: UIViewControllerRepresentable {
 
 
 struct ConfettiApp: View {
+    let graph: IosGraph
     let component: DefaultAppComponent
     let backDispatcher: BackDispatcher
     
     var body: some View {
-        ComposeView(component: component, backDispatcher: backDispatcher)
+        ComposeView(graph: graph, component: component, backDispatcher: backDispatcher)
             .ignoresSafeArea()
             .onOpenURL{ url in
                 //Handle Google Oauth URL

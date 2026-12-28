@@ -8,8 +8,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface VenueComponent {
 
@@ -23,12 +24,13 @@ interface VenueComponent {
     class Success(val data: Venue) : UiState
 }
 
+@AssistedInject
 class DefaultVenueComponent(
-    componentContext: ComponentContext,
-    private val conference: String
-) : VenueComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val conference: String,
+    val repository: ConfettiRepository,
+) : VenueComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
-    val repository: ConfettiRepository = get()
 
     private var job: Job? = null
 
@@ -79,6 +81,14 @@ class DefaultVenueComponent(
         if (query.isNullOrEmpty()) return null
 
         return "https://www.google.com/maps/search/?api=1&query=$query"
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+        ): DefaultVenueComponent
     }
 }
 

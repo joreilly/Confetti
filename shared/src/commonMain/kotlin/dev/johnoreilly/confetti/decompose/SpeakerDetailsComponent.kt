@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface SpeakerDetailsComponent {
 
@@ -40,16 +41,17 @@ sealed class SpeakerDetailsUiState {
     ) : SpeakerDetailsUiState()
 }
 
+@AssistedInject
 class DefaultSpeakerDetailsComponent(
-    componentContext: ComponentContext,
-    private val conference: String,
-    private val speakerId: String,
-    private val user: User? = null,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSignIn: () -> Unit = {},
-    private val onFinished: () -> Unit = {},
-) : SpeakerDetailsComponent, KoinComponent, ComponentContext by componentContext {
-    private val repository: ConfettiRepository by inject()
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val conference: String,
+    @Assisted private val speakerId: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val onFinished: () -> Unit,
+    private val repository: ConfettiRepository,
+) : SpeakerDetailsComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
     override val isLoggedIn: Boolean = user != null
@@ -97,6 +99,17 @@ class DefaultSpeakerDetailsComponent(
     override fun onSignInClicked() {
         onSignIn()
     }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            speakerId: String,
+            user: User? = null,
+            onSessionSelected: (id: String) -> Unit,
+            onSignIn: () -> Unit = {},
+            onFinished: () -> Unit = {},
+        ): DefaultSpeakerDetailsComponent
+    }
 }
-
-

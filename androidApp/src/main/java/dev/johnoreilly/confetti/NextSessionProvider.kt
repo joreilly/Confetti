@@ -5,15 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.RemoteViews
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.DevOptionArms
-import dev.johnoreilly.confetti.livery.FirebaseSduiArms
 import dev.johnoreilly.confetti.livery.NextSession
-import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.formFactor
 import dev.johnoreilly.confetti.livery.widgetPlan
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.sdui.LauncherWidgetGraph
 import dev.johnoreilly.confetti.ui.livery.toSessionCard
 import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
@@ -21,8 +20,6 @@ import ee.schimke.livery.client.RenderPlan
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.launcher.LiveryLauncherWidgetProvider
 import ee.schimke.livery.widgets.launcher.WidgetSlot
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 internal fun NextSession.Session.launcherDescription(): String {
     val card = session.toSessionCard(now, isBookmarked = true)
@@ -30,10 +27,7 @@ internal fun NextSession.Session.launcherDescription(): String {
     return listOfNotNull(status, card.time, card.title, card.room, card.speakers).filter { it.isNotBlank() }.joinToString(", ")
 }
 
-open class NextSessionProvider : LiveryLauncherWidgetProvider(), KoinComponent {
-    private val styling: LiveryStyling by inject()
-    private val arms: FirebaseSduiArms by inject()
-    private val sessions: NextSessionSource by inject()
+open class NextSessionProvider : LiveryLauncherWidgetProvider() {
 
     // Livery serializes planning and tap creation. The resulting PendingIntent retains the
     // session URI even after the receiver and the process are gone.
@@ -44,22 +38,23 @@ open class NextSessionProvider : LiveryLauncherWidgetProvider(), KoinComponent {
     override suspend fun plan(context: Context, slot: WidgetSlot): PlanResult {
         destination = null
         description = null
-        val next = when (val result = sessions.next()) {
+        val graph = context.graph<LauncherWidgetGraph>()
+        val next = when (val result = graph.nextSession.next()) {
             is NextSession.Nothing -> return PlanResult.Fallback(result.reason)
             is NextSession.Session -> result
         }
         val series = ConferenceSeries.of(next.conference) ?: ConferenceSeries.BASE
-        if (DevOptionArms(arms).arm(series) != SduiExperiment.LIVERY) return PlanResult.Fallback("disabled")
+        if (DevOptionArms(graph.sduiArms).arm(series) != SduiExperiment.LIVERY) return PlanResult.Fallback("disabled")
         destination = Uri.parse("https://confetti-app.dev/conference").buildUpon()
             .appendPath(next.conference).appendPath("session").appendPath(next.session.id).build()
         description = next.launcherDescription()
-        return next.widgetPlan(styling, slot.caps, slot.widthDp, slot.heightDp, formFactor(context))
+        return next.widgetPlan(graph.liveryStyling, slot.caps, slot.widthDp, slot.heightDp, formFactor(context))
     }
 
     override fun snapshotDescription(context: Context, slot: WidgetSlot, plan: RenderPlan) = description
 
     override fun images(context: Context): ImageResolver =
-        styling.catalogs.values.firstNotNullOf { it.imageResolver }
+        context.graph<LauncherWidgetGraph>().liveryStyling.catalogs.values.firstNotNullOf { it.imageResolver }
 
     private fun open(context: Context, widgetId: Int, uri: Uri?): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)

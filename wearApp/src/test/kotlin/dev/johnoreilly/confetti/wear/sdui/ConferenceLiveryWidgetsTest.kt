@@ -1,6 +1,5 @@
 package dev.johnoreilly.confetti.wear.sdui
 
-import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
 import androidx.glance.wear.WearWidgetData
@@ -13,8 +12,9 @@ import androidx.glance.wear.tooling.preview.SquircleAllWidgetPreviewParams
 import androidx.test.core.app.ApplicationProvider
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
+import dev.johnoreilly.confetti.wear.app.GraphTestApp
 import dev.johnoreilly.confetti.wear.complication.Previews
+import dev.johnoreilly.confetti.wear.di.ConferenceWidgetGraph
 import dev.johnoreilly.confetti.wear.sdui.widget.ConferenceLiveryWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryCountdownWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextLargeWidget
@@ -40,15 +40,11 @@ import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -59,26 +55,20 @@ import org.robolectric.annotation.Config
  * line when there is no conference; and taps that do what the app's own widgets do.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class)
+@Config(sdk = [35], application = GraphTestApp::class)
 class ConferenceLiveryWidgetsTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val context: GraphTestApp = ApplicationProvider.getApplicationContext()
     private var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
 
-    @Before fun koin() {
-        startKoin {
-            modules(module {
-                single<LiveryStyling> {
-                    confettiLiveryStyling(
-                        context, liveryHttpClient(OkHttpClient()), refresh = false,
-                        appImages = speakerPhotoImages(context, photos),
-                    )
-                }
-                single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } }
-            })
+    @Before fun graph() {
+        context.graph = object : ConferenceWidgetGraph {
+            override val liveryStyling = confettiLiveryStyling(
+                context, liveryHttpClient(OkHttpClient()), refresh = false,
+                appImages = speakerPhotoImages(context, photos),
+            )
+            override val conferenceSnapshots = ConferenceSnapshotSource { result }
         }
     }
-
-    @After fun stop() = stopKoin()
 
     /** Each photo asked for, drawn as a 64 px square of colour: no network. */
     private val asked = mutableListOf<String>()

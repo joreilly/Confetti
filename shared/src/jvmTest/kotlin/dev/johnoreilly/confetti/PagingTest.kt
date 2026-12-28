@@ -5,8 +5,13 @@ import com.apollographql.apollo.exception.ApolloHttpException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.apolloStore
-import dev.johnoreilly.confetti.di.commonModule
+import dev.johnoreilly.confetti.di.ConfettiGraph
+import dev.johnoreilly.confetti.di.JvmBindings
 import dev.johnoreilly.confetti.work.updateCache
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -18,18 +23,26 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.koin.core.Koin
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 import java.io.File
 import java.util.UUID
 
+/** The app's own cache and repository, answered by [FakeServer]. */
+@DependencyGraph(AppScope::class, bindingContainers = [JvmBindings::class])
+internal interface PagingTestGraph : ConfettiGraph {
+    @Provides
+    fun apolloClientBuilder(server: FakeServer): ApolloClient.Builder = ApolloClient.Builder().networkTransport(server)
+
+    @DependencyGraph.Factory
+    interface Factory {
+        fun create(@Provides server: FakeServer): PagingTestGraph
+    }
+}
+
 class PagingTest {
     private val server = FakeServer()
-    private lateinit var koin: Koin
-    private val clients get() = koin.get<ApolloClientCache>()
-    private val repository get() = koin.get<ConfettiRepository>()
+    private lateinit var graph: PagingTestGraph
+    private val clients get() = graph.apolloClientCache
+    private val repository get() = graph.repository
 
     // A process can only open a conference's database once
     private var conference = "paging-${UUID.randomUUID()}"
@@ -41,16 +54,13 @@ class PagingTest {
     @Before
     fun setUp() {
         System.setProperty("user.home", home.root.path)
-        koin = startKoin {
-            modules(commonModule(), module { factory { ApolloClient.Builder().networkTransport(server) } })
-        }.koin
+        graph = createGraphFactory<PagingTestGraph.Factory>().create(server)
         openCaches()
     }
 
     @After
     fun tearDown() {
         clients.close()
-        stopKoin()
         System.setProperty("user.home", userHome)
     }
 

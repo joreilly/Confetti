@@ -8,26 +8,25 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Template
-import dev.johnoreilly.confetti.decompose.DefaultSessionsComponent
+import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.utils.defaultComponentContext
 import dev.johnoreilly.confetti.fragment.SessionDetails
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 class SessionsScreen(
     carContext: CarContext,
     private val conference: String,
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
-    private val authentication: Authentication by inject()
+    private val authentication: Authentication = carContext.graph<CarGraph>().authentication
 
     private val component =
-        DefaultSessionsComponent(
+        carContext.graph<CarGraph>().sessionsComponent.create(
             componentContext = defaultComponentContext(),
             conference = conference,
             user = authentication.currentUser.value,

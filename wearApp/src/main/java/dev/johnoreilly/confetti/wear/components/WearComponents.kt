@@ -8,7 +8,6 @@ import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.livery.SlotTracker
 import kotlinx.datetime.LocalDateTime
-import org.koin.compose.koinInject
 
 /**
  * What a conference can restyle on the watch: the session cards and section headers of its lists,
@@ -114,12 +113,12 @@ object NativeWearComponents : WearComponents {
 }
 
 /**
- * [content] with the watch's [WearComponents]: Koin's at the app's root, [NativeWearComponents] in
+ * [content] with the watch's [WearComponents]: the graph's at the app's root, [NativeWearComponents] in
  * previews and tests.
  */
 @Composable
 fun WithWearComponents(
-    components: WearComponents = koinInject(),
+    components: WearComponents,
     content: @Composable context(WearComponents) () -> Unit,
 ) {
     content(components)

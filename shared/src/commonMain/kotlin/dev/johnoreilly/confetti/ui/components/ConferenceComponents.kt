@@ -10,8 +10,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -20,7 +21,9 @@ import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
+import dev.johnoreilly.confetti.di.AppGraph
 import dev.johnoreilly.confetti.ui.ConferenceMaterialThemeFromSettings
+import dev.johnoreilly.confetti.ui.LocalAppSettings
 import dev.johnoreilly.confetti.ui.component.ConfettiHeader
 import dev.johnoreilly.confetti.ui.sessions.SessionDetailsHeader
 import dev.johnoreilly.confetti.ui.sessions.SessionGridCard
@@ -28,7 +31,6 @@ import dev.johnoreilly.confetti.ui.sessions.SessionItemView
 import dev.johnoreilly.confetti.ui.speakers.SpeakerDetailsHeader
 import dev.johnoreilly.confetti.ui.speakers.SpeakerGridItem
 import kotlinx.datetime.LocalDateTime
-import org.koin.compose.koinInject
 
 /**
  * What a conference can restyle: its theme, the header above its agenda, the items and section
@@ -36,7 +38,7 @@ import org.koin.compose.koinInject
  * speaker pages, and the promotions placed around the app. The app's composables take it as a context parameter
  * (`context(components: ConferenceComponents)`) from `App()` down, so no screen looks it up.
  *
- * Koin binds the implementation (Confetti's own [NativeComponents] by default), and each platform's
+ * The dependency graph binds the implementation (Confetti's own [NativeComponents] by default), and each platform's
  * root reaches the app through [WithConferenceComponents]. An implementation that restyles only
  * some of these can delegate the rest to [NativeComponents].
  */
@@ -339,13 +341,16 @@ open class NativeComponents : ConferenceComponents {
 }
 
 /**
- * Supplies the [ConferenceComponents] bound in Koin to [content]. Each platform's root calls the app
- * through this, so which implementation draws is a DI choice, not the root's.
+ * Supplies [graph]'s [ConferenceComponents], and the settings its themes follow, to [content].
+ * Each platform's root calls the app through this, so which implementation draws is the graph's
+ * choice, not the root's.
  */
 @Composable
 fun WithConferenceComponents(
-    components: ConferenceComponents = koinInject(),
+    graph: AppGraph,
     content: @Composable context(ConferenceComponents) () -> Unit,
 ) {
-    content(components)
+    CompositionLocalProvider(LocalAppSettings provides graph.appSettings) {
+        content(graph.conferenceComponents)
+    }
 }

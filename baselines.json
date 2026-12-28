@@ -5,7 +5,7 @@
     "module": "androidApp",
     "renderBasename": "SessionDetailsPreview-80cd2284.png",
     "sha256": "0785968c42b4f436884e69f29acd53a5902aa3ccb9795ce2726aa9247922fd87",
-    "sourceFile": "src/test/kotlin/dev/johnoreilly/confetti/BaseScreenshotTest.kt"
+    "sourceFile": "src/screenshotTest/kotlin/ScreenshotTest.kt"
   },
   "androidApp/activity__MainActivity": {
     "captureLabel": "",
@@ -692,7 +692,7 @@
     "functionName": "LiveryDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryDroidconPreview_droidcon-dea0f94d.png",
-    "sha256": "9d3d1933d047c6599810dba4f3be27d677c00aa2d91ff5a4b84e65cfb9b2dbae",
+    "sha256": "c58dd2457b3d146d4502d59af5a47508cacf7afe484d83adad78531ffc443220",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridConfettiPreview_Confetti": {
@@ -700,7 +700,7 @@
     "functionName": "LiveryGridConfettiPreview",
     "module": "livery:android",
     "renderBasename": "LiveryGridConfettiPreview_Confetti-d8d724e2.png",
-    "sha256": "988b9cbf92959222342a086d52c7ce07d48923f8421a6e2eb295a4677912afa4",
+    "sha256": "3a958759c2d1ad6cd0f5788dc536eefef2d347d2820d0f69e7fadab4d31faf02",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridDevFestPreview_DevFest": {
@@ -708,7 +708,7 @@
     "functionName": "LiveryGridDevFestPreview",
     "module": "livery:android",
     "renderBasename": "LiveryGridDevFestPreview_DevFest-c0497a8f.png",
-    "sha256": "1691deeb1eaad088172a37b0d7b9efa2f4d75364cd0e44f90e15cc2ad7059159",
+    "sha256": "33809f1f164495fe1e70877880d4229046a9f907c023389c057e41b7f39a7713",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridDroidconPreview_droidcon": {
@@ -716,7 +716,7 @@
     "functionName": "LiveryGridDroidconPreview",
     "module": "livery:android",
     "renderBasename": "LiveryGridDroidconPreview_droidcon-31ddb22b.png",
-    "sha256": "24174919df2b80f3576e3b83cee6a6a531faa607f62a65dc247925cd02a3712a",
+    "sha256": "f09f7e4beae5ace57ea7561b2f1ce703563dcfea3e34825f929633d99e6ca32f",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiveryGridKotlinConfPreview_KotlinConf": {
@@ -764,7 +764,7 @@
     "functionName": "LiverySessionDevFestPreview",
     "module": "livery:android",
     "renderBasename": "LiverySessionDevFestPreview_DevFest-c825bcb1.png",
-    "sha256": "638d8bd4eee4d3564df7ad2c9a1165778778819ef96c9b6338fee86d482261fb",
+    "sha256": "82f0bee191626765fb4dbf4b29c55ec5f7062900ded3d631813c53de74aed4cc",
     "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiveryPreviews.kt"
   },
   "livery:android/dev.johnoreilly.confetti.ui.livery.LiveryPreviewsKt.LiverySessionDroidconPreview_droidcon": {

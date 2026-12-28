@@ -61,7 +61,7 @@ import ee.schimke.livery.share.rememberCardSharer
 import ee.schimke.livery.share.rememberCardSnapshot
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * Shares a session: shows its card in the conference's look, and sends it as that picture or as a

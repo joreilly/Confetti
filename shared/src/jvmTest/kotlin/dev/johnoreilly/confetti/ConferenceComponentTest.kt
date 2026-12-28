@@ -15,7 +15,7 @@ import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.decompose.DefaultConferenceComponent
 import dev.johnoreilly.confetti.decompose.HomeComponent
 import dev.johnoreilly.confetti.decompose.HomeTab
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -30,6 +30,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
@@ -54,7 +55,7 @@ class ConferenceComponentTest {
         System.setProperty("user.home", userHome.root.path)
         // Never run: the components' loading is not what is tested.
         Dispatchers.setMain(StandardTestDispatcher())
-        initKoin { modules(module { factory { ApolloClient.Builder().networkTransport(FakeServer()) } }) }
+        startKoin { modules(commonModule(), module { factory { ApolloClient.Builder().networkTransport(FakeServer()) } }) }
     }
 
     @After

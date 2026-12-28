@@ -3,6 +3,7 @@ import com.gradleup.tapmoc.configureJavaCompatibility
 plugins {
   kotlin("multiplatform")
   id("org.jetbrains.kotlin.plugin.serialization")
+  alias(libs.plugins.testballoon)
 }
 
 configureJavaCompatibility(17)
@@ -36,8 +37,8 @@ kotlin {
 
     val jvmTest by getting {
       dependencies {
-        implementation(libs.junit)
         implementation(libs.kotlin.test)
+        implementation(libs.testballoon.core)
       }
     }
   }

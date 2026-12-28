@@ -10,6 +10,12 @@ import androidx.glance.wear.tooling.preview.RectangularAllWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.RoundAllWidgetPreviewParams
 import androidx.glance.wear.tooling.preview.SquircleAllWidgetPreviewParams
 import androidx.test.core.app.ApplicationProvider
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testScope
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.wear.app.GraphTestApp
@@ -38,29 +44,156 @@ import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
 import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlin.math.abs
-import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 
 /**
  * The conference widgets drawn from the bundled catalogs: each series' Now & Next, countdown and
  * venue designs in the watch's containers, written into a Glance Wear document; the app's own
  * line when there is no conference; and taps that do what the app's own widgets do.
  */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = GraphTestApp::class)
-class ConferenceLiveryWidgetsTest {
-    private val context: GraphTestApp = ApplicationProvider.getApplicationContext()
-    private var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
+val ConferenceLiveryWidgetsTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+    robolectricTestSuite<ConferenceLiveryWidgetsTestContent>(
+        "SDK 35",
+        testConfig = TestConfig.robolectric {
+            sdk = 35
+            application = GraphTestApp::class
+        },
+    )
+}
 
-    @Before fun graph() {
+internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent({
+    testFixture { ConferenceLiveryWidgetsTestFixture() } asContextForEach {
+        test("eachSeriesDrawsItsOwnDesignOfEachWidget") {
+            for ((conference, series) in listOf("droidconlondon2025" to "droidcon", "kotlinconf2026" to "kotlinconf", "fosdem2025" to "confetti")) {
+                conference(conference)
+                for ((probe, kind) in probes) {
+                    val plan = (probe.widget as Opened).planFor(context, probe.slot(context))
+                    assertTrue("$conference $kind: $plan", plan is PlanResult.Ready)
+                    val template = (plan as PlanResult.Ready).plan.template
+                    assertEquals("$series-$kind", template.design?.id)
+                    assertEquals(if (probe.small) "wear:small" else "wear:large", template.entry.target.container)
+                }
+            }
+        }
+
+        test("theTemplatesAreInstantiatedForTheWatch") {
+            for ((probe, kind) in probes) {
+                val params = probe.params()
+                val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                val ops = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+                val buttons = ops.filterIsInstance<RcAccessibilitySemantics>()
+                    .filter { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
+                if (kind == "now-next") {
+                    // Agenda, session rows and navigation have distinct targets.
+                    assertTrue("$kind: $buttons", buttons.size >= 4)
+                } else {
+                    assertEquals("$kind: one action", 1, buttons.size)
+                }
+                buttons.forEach { button ->
+                    assertTrue("$kind: $button", button.contentDescriptionId > 0)
+                    assertEquals(kind, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
+                }
+                assertEquals("$kind: no fallback", emptyList<String>(), (probe.widget as Opened).fallbacks)
+            }
+            // Now & Next's speaker photos come from the watch's own loader, not the network.
+            assertTrue(asked.toString(), asked.isNotEmpty() && asked.all { it.startsWith("https://sessionize.com/") })
+        }
+
+        /**
+         * The renderer Wear OS 7 shipped with lists the fewest operations, and [WearWidgetParams] names it unless a
+         * watch says otherwise. Every series' widgets keep to them, in every container a watch may give:
+         * Livery would draw its "update your watch" prompt instead of the design, not a fallback of the app's.
+         */
+        test("noDesignAsksForANewerRenderer") {
+            val prompt = context.getString(LiveryR.string.livery_wear_update_text)
+            val hosts = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values + RectangularAllWidgetPreviewParams().values
+            val tile = WearWidgetParams(WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, 165.6f, 114.2272f, 8f, 8f, 26f)
+            for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+                conference(series)
+                for ((probe, kind) in probes) {
+                    val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                    for (params in hosts.filter { it.containerType == type } + tile) {
+                        val case = "$series $kind small=${probe.small} ${params.widthDp} x ${params.heightDp}"
+                        val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                        val texts = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
+                        assertTrue(case, texts.isNotEmpty() && prompt !in texts)
+                        assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
+                    }
+                }
+            }
+        }
+
+        /**
+         * Wear OS 7 draws a widget on a page of its own over the size it reports and the padding again.
+         * A background drawn to the reported size would stop short of its edges, so none is written in.
+         */
+        test("noBackgroundIsFixedAtTheReportedSize") {
+            val density = context.resources.displayMetrics.density
+            for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
+                conference(series)
+                for ((probe, kind) in probes) {
+                    val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                    val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 187.392f, if (probe.small) 72f else 112f, 8f, 8f, 26f)
+                    val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                    val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+                        .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
+                    assertTrue("$series $kind small=${probe.small}", constants.none { abs(it - params.widthDp * density) < 0.01f })
+                }
+            }
+        }
+
+        test("noConferenceDrawsTheAppsOwnLine") {
+            result = ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference)
+            val probe = Probe(Opened.NowNextSmall(), small = true)
+            probe.widget.provideWidgetData(context, probe.params()).captureRawContent(context, probe.params(), false)
+            assertEquals(listOf("message:${NoSnapshot.NoConference.message}"), (probe.widget as Opened).fallbacks)
+        }
+
+        test("nowNextTapsStepAndOpenTheSessionsItDrew") {
+            val widget = Opened.NowNextLarge()
+            widget.planFor(context, Probe(widget, small = false).slot(context, instance = 7))
+            // 10:20: the 10:15 slot, its bookmark (a1) first, then by room.
+            assertEquals("confetti://confetti/session/kotlinconf2026/b1", shadowOf(widget.tap(context, 7, "open1")).savedIntent.data.toString())
+            assertEquals("confetti://confetti/sessions/kotlinconf2026/2026-05-21", shadowOf(widget.tap(context, 7, "agenda")).savedIntent.data.toString())
+            assertTrue(widget.tap(context, 7, "next").isBroadcast)
+        }
+
+        test("venueTapsOpenDirections") {
+            val widget = Opened.VenueLarge()
+            widget.planFor(context, Probe(widget, small = false).slot(context, instance = 3))
+            val intent = shadowOf(widget.tap(context, 3, "directions")).savedIntent
+            assertEquals(DirectionsActivity::class.java.name, intent.component?.className)
+        }
+    }
+})
+
+private class ConferenceLiveryWidgetsTestFixture {
+    val context: GraphTestApp = ApplicationProvider.getApplicationContext()
+    var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
+
+    /** Each photo asked for, drawn as a 64 px square of colour: no network. */
+    val asked = mutableListOf<String>()
+    val photos = SpeakerPhotos { _, urls ->
+        asked += urls
+        urls.associateWith { ImageBitmap(SpeakerPhotos.SIZE_PX, SpeakerPhotos.SIZE_PX) }
+    }
+
+    fun conference(id: String) {
+        result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot.copy(id = id))
+    }
+
+    val probes get() = listOf(
+        Probe(Opened.NowNextSmall(), small = true) to "now-next",
+        Probe(Opened.NowNextLarge(), small = false) to "now-next",
+        Probe(Opened.Countdown(), small = true) to "countdown",
+        Probe(Opened.VenueSmall(), small = true) to "venue",
+        Probe(Opened.VenueLarge(), small = false) to "venue",
+    )
+
+    init {
         context.graph = object : ConferenceWidgetGraph {
             override val liveryStyling = confettiLiveryStyling(
                 context, liveryHttpClient(OkHttpClient()), refresh = false,
@@ -69,196 +202,75 @@ class ConferenceLiveryWidgetsTest {
             override val conferenceSnapshots = ConferenceSnapshotSource { result }
         }
     }
+}
 
-    /** Each photo asked for, drawn as a 64 px square of colour: no network. */
-    private val asked = mutableListOf<String>()
-    private val photos = SpeakerPhotos { _, urls ->
-        asked += urls
-        urls.associateWith { ImageBitmap(SpeakerPhotos.SIZE_PX, SpeakerPhotos.SIZE_PX) }
+/** A widget with what a test needs of it open: its plan, its taps, and why it fell back. */
+private class Probe(val widget: ConferenceLiveryWidget, val small: Boolean) {
+    fun slot(context: Context, instance: Int = 1): WearWidgetSlot {
+        val container = if (small) WearWidgetSlot.CONTAINER_SMALL else WearWidgetSlot.CONTAINER_LARGE
+        val frame = if (small) RcWearHost.Pixel.small else RcWearHost.Pixel.large
+        return WearWidgetSlot(instance, frame, (widget as Opened).caps(context, container))
     }
 
-    private fun conference(id: String) {
-        result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot.copy(id = id))
+    fun params(instance: Int = 1): WearWidgetParams {
+        val frame = if (small) RcWearHost.Pixel.small else RcWearHost.Pixel.large
+        return WearWidgetParams(
+            WidgetInstanceId("test", instance),
+            if (small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE,
+            frame.widthDp, frame.heightDp, frame.horizontalPaddingDp, frame.verticalPaddingDp, frame.cornerRadiusDp,
+        )
+    }
+}
+
+/** The widgets with their protected plan, capabilities and taps opened up. */
+private interface Opened {
+    val fallbacks: MutableList<String>
+    fun caps(context: Context, container: String): ee.schimke.livery.protocol.PlayerCapabilities
+    suspend fun planFor(context: Context, slot: WearWidgetSlot): PlanResult
+    fun tap(context: Context, instance: Int, action: String): PendingIntent
+
+    class NowNextSmall : LiveryNowNextSmallWidget(), Opened {
+        override val fallbacks = mutableListOf<String>()
+        override fun caps(context: Context, container: String) = capabilities(context, container)
+        override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
+        override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
+        override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
+            super.fallback(context, slot, reason).also { fallbacks += reason }
     }
 
-    /** A widget with what a test needs of it open: its plan, its taps, and why it fell back. */
-    private class Probe(val widget: ConferenceLiveryWidget, val small: Boolean) {
-        fun slot(context: Context, instance: Int = 1): WearWidgetSlot {
-            val container = if (small) WearWidgetSlot.CONTAINER_SMALL else WearWidgetSlot.CONTAINER_LARGE
-            val frame = if (small) RcWearHost.Pixel.small else RcWearHost.Pixel.large
-            return WearWidgetSlot(instance, frame, (widget as Opened).caps(context, container))
-        }
-
-        fun params(instance: Int = 1): WearWidgetParams {
-            val frame = if (small) RcWearHost.Pixel.small else RcWearHost.Pixel.large
-            return WearWidgetParams(
-                WidgetInstanceId("test", instance),
-                if (small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE,
-                frame.widthDp, frame.heightDp, frame.horizontalPaddingDp, frame.verticalPaddingDp, frame.cornerRadiusDp,
-            )
-        }
+    class NowNextLarge : LiveryNowNextLargeWidget(), Opened {
+        override val fallbacks = mutableListOf<String>()
+        override fun caps(context: Context, container: String) = capabilities(context, container)
+        override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
+        override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
+        override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
+            super.fallback(context, slot, reason).also { fallbacks += reason }
     }
 
-    private val probes get() = listOf(
-        Probe(Opened.NowNextSmall(), small = true) to "now-next",
-        Probe(Opened.NowNextLarge(), small = false) to "now-next",
-        Probe(Opened.Countdown(), small = true) to "countdown",
-        Probe(Opened.VenueSmall(), small = true) to "venue",
-        Probe(Opened.VenueLarge(), small = false) to "venue",
-    )
-
-    @Test fun eachSeriesDrawsItsOwnDesignOfEachWidget() = runBlocking {
-        for ((conference, series) in listOf("droidconlondon2025" to "droidcon", "kotlinconf2026" to "kotlinconf", "fosdem2025" to "confetti")) {
-            conference(conference)
-            for ((probe, kind) in probes) {
-                val plan = (probe.widget as Opened).planFor(context, probe.slot(context))
-                assertTrue("$conference $kind: $plan", plan is PlanResult.Ready)
-                val template = (plan as PlanResult.Ready).plan.template
-                assertEquals("$series-$kind", template.design?.id)
-                assertEquals(if (probe.small) "wear:small" else "wear:large", template.entry.target.container)
-            }
-        }
+    class Countdown : LiveryCountdownWidget(), Opened {
+        override val fallbacks = mutableListOf<String>()
+        override fun caps(context: Context, container: String) = capabilities(context, container)
+        override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
+        override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
+        override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
+            super.fallback(context, slot, reason).also { fallbacks += reason }
     }
 
-    @Test fun theTemplatesAreInstantiatedForTheWatch() = runBlocking {
-        for ((probe, kind) in probes) {
-            val params = probe.params()
-            val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-            val ops = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
-            val buttons = ops.filterIsInstance<RcAccessibilitySemantics>()
-                .filter { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
-            if (kind == "now-next") {
-                // Agenda, session rows and navigation have distinct targets.
-                assertTrue("$kind: $buttons", buttons.size >= 4)
-            } else {
-                assertEquals("$kind: one action", 1, buttons.size)
-            }
-            buttons.forEach { button ->
-                assertTrue("$kind: $button", button.contentDescriptionId > 0)
-                assertEquals(kind, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
-            }
-            assertEquals("$kind: no fallback", emptyList<String>(), (probe.widget as Opened).fallbacks)
-        }
-        // Now & Next's speaker photos come from the watch's own loader, not the network.
-        assertTrue(asked.toString(), asked.isNotEmpty() && asked.all { it.startsWith("https://sessionize.com/") })
+    class VenueSmall : LiveryVenueSmallWidget(), Opened {
+        override val fallbacks = mutableListOf<String>()
+        override fun caps(context: Context, container: String) = capabilities(context, container)
+        override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
+        override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
+        override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
+            super.fallback(context, slot, reason).also { fallbacks += reason }
     }
 
-    /**
-     * The renderer Wear OS 7 shipped with lists the fewest operations, and [WearWidgetParams] names it unless a
-     * watch says otherwise. Every series' widgets keep to them, in every container a watch may give:
-     * Livery would draw its "update your watch" prompt instead of the design, not a fallback of the app's.
-     */
-    @Test fun noDesignAsksForANewerRenderer() = runBlocking {
-        val prompt = context.getString(LiveryR.string.livery_wear_update_text)
-        val hosts = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values + RectangularAllWidgetPreviewParams().values
-        val tile = WearWidgetParams(WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, 165.6f, 114.2272f, 8f, 8f, 26f)
-        for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
-            conference(series)
-            for ((probe, kind) in probes) {
-                val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
-                for (params in hosts.filter { it.containerType == type } + tile) {
-                    val case = "$series $kind small=${probe.small} ${params.widthDp} x ${params.heightDp}"
-                    val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-                    val texts = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
-                    assertTrue(case, texts.isNotEmpty() && prompt !in texts)
-                    assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
-                }
-            }
-        }
-    }
-
-    /**
-     * Wear OS 7 draws a widget on a page of its own over the size it reports and the padding again.
-     * A background drawn to the reported size would stop short of its edges, so none is written in.
-     */
-    @Test fun noBackgroundIsFixedAtTheReportedSize() = runBlocking {
-        val density = context.resources.displayMetrics.density
-        for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
-            conference(series)
-            for ((probe, kind) in probes) {
-                val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
-                val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 187.392f, if (probe.small) 72f else 112f, 8f, 8f, 26f)
-                val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-                val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
-                    .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
-                assertTrue("$series $kind small=${probe.small}", constants.none { abs(it - params.widthDp * density) < 0.01f })
-            }
-        }
-    }
-
-    @Test fun noConferenceDrawsTheAppsOwnLine() = runBlocking {
-        result = ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference)
-        val probe = Probe(Opened.NowNextSmall(), small = true)
-        probe.widget.provideWidgetData(context, probe.params()).captureRawContent(context, probe.params(), false)
-        assertEquals(listOf("message:${NoSnapshot.NoConference.message}"), (probe.widget as Opened).fallbacks)
-    }
-
-    @Test fun nowNextTapsStepAndOpenTheSessionsItDrew() = runBlocking {
-        val widget = Opened.NowNextLarge()
-        widget.planFor(context, Probe(widget, small = false).slot(context, instance = 7))
-        // 10:20: the 10:15 slot, its bookmark (a1) first, then by room.
-        assertEquals("confetti://confetti/session/kotlinconf2026/b1", shadowOf(widget.tap(context, 7, "open1")).savedIntent.data.toString())
-        assertEquals("confetti://confetti/sessions/kotlinconf2026/2026-05-21", shadowOf(widget.tap(context, 7, "agenda")).savedIntent.data.toString())
-        assertTrue(widget.tap(context, 7, "next").isBroadcast)
-    }
-
-    @Test fun venueTapsOpenDirections() = runBlocking {
-        val widget = Opened.VenueLarge()
-        widget.planFor(context, Probe(widget, small = false).slot(context, instance = 3))
-        val intent = shadowOf(widget.tap(context, 3, "directions")).savedIntent
-        assertEquals(DirectionsActivity::class.java.name, intent.component?.className)
-    }
-
-    /** The widgets with their protected plan, capabilities and taps opened up. */
-    private interface Opened {
-        val fallbacks: MutableList<String>
-        fun caps(context: Context, container: String): ee.schimke.livery.protocol.PlayerCapabilities
-        suspend fun planFor(context: Context, slot: WearWidgetSlot): PlanResult
-        fun tap(context: Context, instance: Int, action: String): PendingIntent
-
-        class NowNextSmall : LiveryNowNextSmallWidget(), Opened {
-            override val fallbacks = mutableListOf<String>()
-            override fun caps(context: Context, container: String) = capabilities(context, container)
-            override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
-            override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
-            override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
-                super.fallback(context, slot, reason).also { fallbacks += reason }
-        }
-
-        class NowNextLarge : LiveryNowNextLargeWidget(), Opened {
-            override val fallbacks = mutableListOf<String>()
-            override fun caps(context: Context, container: String) = capabilities(context, container)
-            override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
-            override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
-            override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
-                super.fallback(context, slot, reason).also { fallbacks += reason }
-        }
-
-        class Countdown : LiveryCountdownWidget(), Opened {
-            override val fallbacks = mutableListOf<String>()
-            override fun caps(context: Context, container: String) = capabilities(context, container)
-            override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
-            override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
-            override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
-                super.fallback(context, slot, reason).also { fallbacks += reason }
-        }
-
-        class VenueSmall : LiveryVenueSmallWidget(), Opened {
-            override val fallbacks = mutableListOf<String>()
-            override fun caps(context: Context, container: String) = capabilities(context, container)
-            override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
-            override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
-            override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
-                super.fallback(context, slot, reason).also { fallbacks += reason }
-        }
-
-        class VenueLarge : LiveryVenueLargeWidget(), Opened {
-            override val fallbacks = mutableListOf<String>()
-            override fun caps(context: Context, container: String) = capabilities(context, container)
-            override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
-            override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
-            override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
-                super.fallback(context, slot, reason).also { fallbacks += reason }
-        }
+    class VenueLarge : LiveryVenueLargeWidget(), Opened {
+        override val fallbacks = mutableListOf<String>()
+        override fun caps(context: Context, container: String) = capabilities(context, container)
+        override suspend fun planFor(context: Context, slot: WearWidgetSlot) = plan(context, slot)
+        override fun tap(context: Context, instance: Int, action: String) = tapIntent(context, instance, 0, WidgetTap(action, emptyMap()))
+        override fun fallback(context: Context, slot: WearWidgetSlot, reason: String): WearWidgetData =
+            super.fallback(context, slot, reason).also { fallbacks += reason }
     }
 }

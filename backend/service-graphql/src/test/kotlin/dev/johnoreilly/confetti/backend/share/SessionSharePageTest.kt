@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.backend.share
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testScope
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.livery.ConferenceLook
 import dev.johnoreilly.confetti.livery.SessionLinkCard
 import kotlinx.coroutines.runBlocking
@@ -8,11 +11,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Test
 
-class SessionSharePageTest {
-  @Test
-  fun sessionUrlMatchesTheAppDeepLink() {
+val SessionSharePageTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+  val noImages = SessionSharePage.ImageVersion { _, _, _ -> null }
+
+  test("sessionUrlMatchesTheAppDeepLink") {
     assertEquals(
       "https://confetti-app.dev/conference/droidconberlin2026/session/session_999",
       SessionSharePage.sessionUrl("droidconberlin2026", "session_999"),
@@ -23,8 +26,7 @@ class SessionSharePageTest {
     )
   }
 
-  @Test
-  fun rendersPreviewTagsAndEscapesContent() {
+  test("rendersPreviewTagsAndEscapesContent") {
     val html = SessionSharePage.render(
       SessionSharePage.Model(
         url = "https://confetti-app.dev/conference/test/session/s1",
@@ -50,8 +52,7 @@ class SessionSharePageTest {
     assertTrue(!html.contains("<3"))
   }
 
-  @Test
-  fun aWideImageIsDrawnAcrossThePreview() {
+  test("aWideImageIsDrawnAcrossThePreview") {
     val model = runBlocking { SessionSharePage.load("test", "session0", noImages) }!!
     val html = SessionSharePage.render(
       model.copy(image = SessionSharePage.PreviewImage("https://confetti-app.dev/card.png", "The session's card", 1200, 630))
@@ -61,16 +62,14 @@ class SessionSharePageTest {
     assertTrue(html.contains("""<meta name="twitter:card" content="summary_large_image">"""))
   }
 
-  @Test
-  fun loadsATestConferenceSession() = runBlocking {
+  test("loadsATestConferenceSession") {
     val model = SessionSharePage.load("test", "session0", noImages)
     assertNotNull(model)
     assertEquals("https://confetti-app.dev/conference/test/session/session0", model!!.url)
     assertTrue(SessionSharePage.render(model).contains("og:description"))
   }
 
-  @Test
-  fun aSessionsPageNamesItsOwnPicture() = runBlocking {
+  test("aSessionsPageNamesItsOwnPicture") {
     var card: SessionLinkCard? = null
     val model = SessionSharePage.load("test", "session0", imageVersion = { conference, session, shown ->
       assertEquals("test" to "session0", conference to session)
@@ -84,14 +83,12 @@ class SessionSharePageTest {
     assertTrue(html.contains("""<meta property="og:image:width" content="1200">"""))
   }
 
-  @Test
-  fun aPictureThatFailsStillLeavesAPage() = runBlocking {
+  test("aPictureThatFailsStillLeavesAPage") {
     val model = SessionSharePage.load("test", "session0", imageVersion = { _, _, _ -> error("down") })!!
     assertEquals(SessionSharePage.load("test", "session0", noImages)!!.image, model.image)
   }
 
-  @Test
-  fun aConferencesColourIsReadableInLightAndDark() {
+  test("aConferencesColourIsReadableInLightAndDark") {
     assertEquals(0x3DDC84, PageStyle.parseColor("0xFF3DDC84"))
     assertEquals(0x3DDC84, PageStyle.parseColor("#3DDC84"))
     assertNull(PageStyle.parseColor("red;}"))
@@ -106,16 +103,14 @@ class SessionSharePageTest {
     }
   }
 
-  @Test
-  fun aBrandColourTooDimForTextIsLightened() {
+  test("aBrandColourTooDimForTextIsLightened") {
     val text = PageStyle.readable(0x7F52FF, ink = 0xFFFFFF, surface = 0x19191C)
     assertTrue(PageStyle.contrast(0x7F52FF, 0x19191C) < 4.5)
     assertTrue(PageStyle.contrast(text, 0x19191C) >= 4.5)
     assertEquals(0x3DDC84, PageStyle.readable(0x3DDC84, ink = 0xF5F7FA, surface = 0x0E1116))
   }
 
-  @Test
-  fun aSeriesLookStylesThePage() = runBlocking {
+  test("aSeriesLookStylesThePage") {
     val light = ConferenceLook.Colors(0x0B7A43, 0xFFFFFF, 0x4D6300, 0x1A56C4, 0xF4F7F5, 0x0E1116, 0x555F6B)
     val look = ConferenceLook(light, light.copy(surface = 0x000012), listOf(ConferenceLook.Font("abc", 700, italic = false)))
     val html = SessionSharePage.render(SessionSharePage.load("test", "session0", noImages) { look }!!)
@@ -124,12 +119,9 @@ class SessionSharePageTest {
     assertTrue(html.contains("""src:url("/images/font/test/abc");font-weight:700"""))
   }
 
-  @Test
-  fun unknownConferenceOrSessionIsNotFound() = runBlocking {
+  test("unknownConferenceOrSessionIsNotFound") {
     assertNull(SessionSharePage.load("not-a-conference", "session0", noImages))
     assertNull(SessionSharePage.load("test", "no-such-session", noImages))
     assertNull(SessionSharePage.linkImage("test", "no-such-session"))
   }
-
-  private val noImages = SessionSharePage.ImageVersion { _, _, _ -> null }
 }

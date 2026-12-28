@@ -1,20 +1,18 @@
 package dev.johnoreilly.confetti.agent
 
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
-import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class FollowUpsTest {
+val FollowUpsTest by testSuite {
+    val testing = Event.Session("compose-testing", "Compose Testing", listOf("Jane Doe"), listOf("Android", "Compose"))
+    val previews = Event.Session("previews-at-scale", "Previews at Scale", listOf("Sam Lee"), listOf("Compose", "Tooling"))
+    val panel = Event.Session("closing-panel", "Closing Panel", emptyList(), emptyList())
 
-    private val testing = Event.Session("compose-testing", "Compose Testing", listOf("Jane Doe"), listOf("Android", "Compose"))
-    private val previews = Event.Session("previews-at-scale", "Previews at Scale", listOf("Sam Lee"), listOf("Compose", "Tooling"))
-    private val panel = Event.Session("closing-panel", "Closing Panel", emptyList(), emptyList())
+    fun sessions(vararg sessions: Event.Session) = Event.ToolResult(sessions = sessions.toList())
+    fun speakers(vararg speakers: Event.Speaker) = Event.ToolResult(speakers = speakers.toList())
 
-    private fun sessions(vararg sessions: Event.Session) = Event.ToolResult(sessions = sessions.toList())
-    private fun speakers(vararg speakers: Event.Speaker) = Event.ToolResult(speakers = speakers.toList())
-
-    @Test
-    fun sessionSearchOffersTheFirstOneItsSpeakerAndTheSharedTopic() {
+    test("sessionSearchOffersTheFirstOneItsSpeakerAndTheSharedTopic") {
         assertEquals(
             listOf(
                 "Tell me more about \"Compose Testing\"",
@@ -25,8 +23,7 @@ class FollowUpsTest {
         )
     }
 
-    @Test
-    fun aTopicOrSpeakerJustAskedAboutIsNotOfferedAgain() {
+    test("aTopicOrSpeakerJustAskedAboutIsNotOfferedAgain") {
         assertEquals(
             listOf(
                 "Tell me more about \"Compose Testing\"",
@@ -45,8 +42,7 @@ class FollowUpsTest {
         )
     }
 
-    @Test
-    fun oneSessionOffersItsSpeakerAndTopics() {
+    test("oneSessionOffersItsSpeakerAndTopics") {
         assertEquals(
             listOf("Who is Jane Doe?", "Which sessions are about Android?", "Which sessions is Jane Doe giving?"),
             followUpPrompts(
@@ -57,8 +53,7 @@ class FollowUpsTest {
         )
     }
 
-    @Test
-    fun speakerSearchOffersTheirSessionAndAnotherSpeaker() {
+    test("speakerSearchOffersTheirSessionAndAnotherSpeaker") {
         assertEquals(
             listOf("Who is Jane Doe?", "Tell me more about \"Compose Testing\"", "Who is Sam Lee?"),
             followUpPrompts(
@@ -68,24 +63,21 @@ class FollowUpsTest {
         )
     }
 
-    @Test
-    fun aSpeakersProfileOffersTheirSessions() {
+    test("aSpeakersProfileOffersTheirSessions") {
         assertEquals(
             listOf("Which sessions is Jane Doe giving?"),
             followUpPrompts(listOf(speakers(Event.Speaker("jane-doe", "Jane Doe", emptyList()))), listOf("Who is Jane Doe?")),
         )
     }
 
-    @Test
-    fun anEmptySearchAfterOneThatFoundSomethingIsIgnored() {
+    test("anEmptySearchAfterOneThatFoundSomethingIsIgnored") {
         assertEquals(
             "Tell me more about \"Compose Testing\"",
             followUpPrompts(listOf(sessions(testing, previews), sessions()), listOf("UI talks?")).first(),
         )
     }
 
-    @Test
-    fun nothingFoundOffersGeneralQuestionsNotYetAsked() {
+    test("nothingFoundOffersGeneralQuestionsNotYetAsked") {
         assertEquals(
             listOf("Who is speaking about AI?"),
             followUpPrompts(listOf(sessions()), listOf("what's on the first day? ", "Any talks about COBOL?")),
@@ -93,8 +85,7 @@ class FollowUpsTest {
         assertEquals(2, followUpPrompts(emptyList(), listOf("Hello")).size)
     }
 
-    @Test
-    fun levelsFormatsAndLanguagesAreNotTopics() {
+    test("levelsFormatsAndLanguagesAreNotTopics") {
         val session = Event.Session(
             "compose-testing", "Compose Testing", emptyList(),
             listOf("Intermediate", "Lightning talk", "Office Hours", "English", "Other", "🌍 Web", "Advanced Kotlin"),
@@ -105,8 +96,7 @@ class FollowUpsTest {
         )
     }
 
-    @Test
-    fun sessionsWithoutSpeakersOrTagsStillOfferSomething() {
+    test("sessionsWithoutSpeakersOrTagsStillOfferSomething") {
         assertEquals(
             listOf("Tell me more about \"Closing Panel\"", "Tell me more about \"Compose Testing\""),
             followUpPrompts(listOf(sessions(panel, testing)), listOf("Android and compose?")),

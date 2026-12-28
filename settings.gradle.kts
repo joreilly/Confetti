@@ -149,3 +149,20 @@ check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
 }
 
 includeBuild("build-logic")
+
+// Live data in Livery cards, a prototype (livery/live/README.md). It needs Livery and rc-players
+// modules that aren't published, so it is only in a workspace with their sources:
+//   ./gradlew -Pconfetti.livery=../livery -Plivery.rcPlayers=../rc-players :livery:live:test
+// which also builds everything else here against those sources. Without the property nothing changes.
+providers.gradleProperty("confetti.livery").orNull?.let { livery ->
+    include(":livery:live")
+    includeBuild(livery) {
+        // Not "livery", which is a project of this build.
+        name = "livery-source"
+        // Every module by its name, which is its artifact's: with a rule for one, Gradle looks for no other.
+        val modules = file(livery).listFiles { dir -> dir.name.startsWith("livery-") && dir.name != "livery-bom" && dir.resolve("build.gradle.kts").isFile }
+        dependencySubstitution {
+            for (module in modules.orEmpty()) substitute(module("ee.schimke.composeai:${module.name}")).using(project(":${module.name}"))
+        }
+    }
+}

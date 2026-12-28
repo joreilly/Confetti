@@ -148,7 +148,7 @@ private fun NativeSessionCard(
                         },
                         icon = {
                             Icon(
-                                if (isBookmarked) MaterialSymbols.BookmarkAddedFilled else MaterialSymbols.Bookmark,
+                                if (isBookmarked) MaterialSymbols.BookmarkFilled else MaterialSymbols.Bookmark,
                                 contentDescription = if (isBookmarked) "Remove Bookmark" else "Bookmark"
                             )
                         },

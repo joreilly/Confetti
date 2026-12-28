@@ -10,6 +10,7 @@ plugins {
     id("com.google.firebase.crashlytics")
     id("io.github.takahirom.roborazzi")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.koin.compiler)
     alias(libs.plugins.screenshot)
     // Design-catalog sticker sheet: discovers the @Preview functions in ComponentCatalog.kt /
     // AndroidScreenPreviews.kt and renders them for the published mobile catalog (see

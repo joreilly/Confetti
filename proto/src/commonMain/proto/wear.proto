@@ -11,16 +11,8 @@ message WearSettings {
 }
 
 message WearPreferences {
-  NetworkDetail showNetworks = 1;
+  reserved 1, 3;
   NetworkPreferences networkPreferences = 2;
-  reserved 3;  // was Typography — dropped; Expressive is now the ship default.
-}
-
-enum NetworkDetail {
-  NETWORK_DETAIL_UNSPECIFIED = 0;
-  NETWORK_DETAIL_NONE = 1;
-  NETWORK_DETAIL_NETWORKS = 2;
-  NETWORK_DETAIL_NETWORKS_AND_DATA = 3;
 }
 
 message NetworkPreferences {

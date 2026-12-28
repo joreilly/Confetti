@@ -57,10 +57,6 @@ fun AccountIcon(
                 )
             }
 
-            info != null -> {
-                Icon(MaterialSymbols.AccountCircleFilled, contentDescription = "menu")
-            }
-
             else -> {
                 Icon(MaterialSymbols.AccountCircle, contentDescription = "menu")
             }

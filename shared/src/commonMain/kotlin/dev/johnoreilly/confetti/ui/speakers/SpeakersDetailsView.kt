@@ -195,7 +195,7 @@ fun SpeakerDetailsHeader(
             },
             error = {
                 Icon(
-                    imageVector = MaterialSymbols.PersonFilled,
+                    imageVector = MaterialSymbols.Person,
                     contentDescription = null,
                     modifier = Modifier
                         .size(200.dp)

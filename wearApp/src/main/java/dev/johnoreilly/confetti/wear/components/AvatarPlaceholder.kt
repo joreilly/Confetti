@@ -93,7 +93,7 @@ fun AvatarPlaceholder(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MaterialSymbols.PersonFilled,
+            imageVector = MaterialSymbols.Person,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.fillMaxSize(0.6f),

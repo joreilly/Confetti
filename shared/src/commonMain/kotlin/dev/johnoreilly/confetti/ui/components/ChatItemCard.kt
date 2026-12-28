@@ -60,7 +60,7 @@ internal fun ChatItemCard(item: ChatItemModel) {
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MaterialSymbols.PersonFilled, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(MaterialSymbols.Person, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 AsyncImage(model = item.photoUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(32.dp))
             }
         }

@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The [Material Symbols](https://fonts.google.com/icons) Confetti draws: Outlined, 24dp, weight 400.
- * `Filled` ones mark what is selected or saved, and the placeholders for a photo.
+ * `Filled` ones only mark what is selected or saved.
  *
  * To add one, copy the `d` of its 24px SVG, for example
  * `https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/bookmark/default/24px.svg`
@@ -33,29 +33,14 @@ object MaterialSymbols {
     val ArrowBackIosNew: ImageVector by lazy {
         symbol("ArrowBackIosNew", "M640-80 240-480l400-400 71 71-329 329 329 329-71 71Z")
     }
-    val ArrowDropDown: ImageVector by lazy {
-        symbol("ArrowDropDown", "M480-360 280-560h400L480-360Z")
-    }
-    val ArrowDropUp: ImageVector by lazy {
-        symbol("ArrowDropUp", "m280-400 200-200 200 200H280Z")
-    }
-    val ArrowForward: ImageVector by lazy {
-        symbol("ArrowForward", "M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z", autoMirror = true)
-    }
     val Assistant: ImageVector by lazy {
         symbol("Assistant", "M480-40 360-160H200q-33 0-56.5-23.5T120-240v-560q0-33 23.5-56.5T200-880h560q33 0 56.5 23.5T840-800v560q0 33-23.5 56.5T760-160H600L480-40ZM200-240h192l88 88 88-88h192v-560H200v560Zm218-218 62 138 62-138 138-62-138-62-62-138-62 138-138 62 138 62Zm62-62Z")
     }
-    val BoltFilled: ImageVector by lazy {
-        symbol("BoltFilled", "m320-80 40-280H160l360-520h80l-40 320h240L400-80h-80Z")
+    val Bolt: ImageVector by lazy {
+        symbol("Bolt", "m422-232 207-248H469l29-227-185 267h139l-30 208ZM320-80l40-280H160l360-520h80l-40 320h240L400-80h-80Zm151-390Z")
     }
     val Bookmark: ImageVector by lazy {
         symbol("Bookmark", "M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Zm80-122 200-86 200 86v-518H280v518Zm0-518h400-400Z")
-    }
-    val BookmarkAdd: ImageVector by lazy {
-        symbol("BookmarkAdd", "M200-120v-640q0-33 23.5-56.5T280-840h240v80H280v518l200-86 200 86v-278h80v400L480-240 200-120Zm80-640h240-240Zm400 160v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80Z")
-    }
-    val BookmarkAddedFilled: ImageVector by lazy {
-        symbol("BookmarkAddedFilled", "M713-600 600-713l56-57 57 57 141-142 57 57-198 198ZM200-120v-640q0-33 23.5-56.5T280-840h280q-20 30-30 57.5T520-720q0 72 45.5 127T680-524q23 3 40 3t40-3v404L480-240 200-120Z")
     }
     val BookmarkFilled: ImageVector by lazy {
         symbol("BookmarkFilled", "M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Z")
@@ -135,9 +120,6 @@ object MaterialSymbols {
     val MeetingRoom: ImageVector by lazy {
         symbol("MeetingRoom", "M120-120v-80h80v-640h400v40h160v600h80v80H680v-600h-80v600H120Zm160-640v560-560Zm188.5 308.5Q480-463 480-480t-11.5-28.5Q457-520 440-520t-28.5 11.5Q400-497 400-480t11.5 28.5Q423-440 440-440t28.5-11.5ZM280-200h240v-560H280v560Z")
     }
-    val NetworkPing: ImageVector by lazy {
-        symbol("NetworkPing", "M160-240v-80h260L80-660l56-56 344 343 208-208q-4-9-6-18.5t-2-20.5q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29q-9 0-17.5-1.5T746-526L540-320h260v80H160Z")
-    }
     val Notifications: ImageVector by lazy {
         symbol("Notifications", "M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z")
     }
@@ -152,9 +134,6 @@ object MaterialSymbols {
     }
     val Person: ImageVector by lazy {
         symbol("Person", "M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q560-607 560-640t-23.5-56.5Q513-720 480-720t-56.5 23.5Q400-673 400-640t23.5 56.5Q447-560 480-560t56.5-23.5ZM480-640Zm0 400Z")
-    }
-    val PersonFilled: ImageVector by lazy {
-        symbol("PersonFilled", "M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Z")
     }
     val PlayCircle: ImageVector by lazy {
         symbol("PlayCircle", "m380-300 280-180-280-180v360ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z")

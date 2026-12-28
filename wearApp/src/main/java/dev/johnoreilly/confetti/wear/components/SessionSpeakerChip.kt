@@ -56,7 +56,7 @@ fun SessionSpeakerChip(
                 },
                 error = {
                     Icon(
-                        imageVector = MaterialSymbols.PersonFilled,
+                        imageVector = MaterialSymbols.Person,
                         contentDescription = speaker.name,
                         modifier = Modifier
                             .size(ButtonDefaults.LargeIconSize)

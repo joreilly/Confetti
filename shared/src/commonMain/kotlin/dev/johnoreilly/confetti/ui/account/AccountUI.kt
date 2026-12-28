@@ -333,7 +333,7 @@ private fun UserAccountCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = MaterialSymbols.AccountCircleFilled,
+                                imageVector = MaterialSymbols.AccountCircle,
                                 contentDescription = null,
                                 modifier = Modifier.size(30.dp),
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -431,7 +431,7 @@ private fun AccountGroupItem(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    trailingIcon: ImageVector = MaterialSymbols.ArrowForward,
+    trailingIcon: ImageVector = MaterialSymbols.KeyboardArrowRight,
 ) {
     Row(
         modifier = modifier

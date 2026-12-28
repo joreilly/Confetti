@@ -50,7 +50,6 @@ import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.wear.components.ScreenHeader
 import dev.johnoreilly.confetti.wear.components.bodyTextModifier
 import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold
-import dev.johnoreilly.confetti.wear.proto.NetworkDetail
 import dev.johnoreilly.confetti.wear.proto.NetworkPreferences
 import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import java.time.Instant
@@ -211,47 +210,6 @@ fun SettingsListView(
                                             ?: NetworkPreferences()).copy(
                                             allowLte = it
                                         )
-                                    )
-                                )
-                            }
-                        },
-                        enabled = wearPreferences != null
-                    )
-                }
-
-                item {
-                    Button(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding
-                            ),
-                        transformation = SurfaceTransformation(transformationSpec),
-                        label = {
-                            Text(
-                                when (wearPreferences?.showNetworks) {
-                                    NetworkDetail.NETWORK_DETAIL_NETWORKS_AND_DATA -> stringResource(R.string.settings_show_networks_and_data)
-                                    NetworkDetail.NETWORK_DETAIL_NETWORKS -> stringResource(R.string.settings_show_networks)
-                                    else -> stringResource(R.string.settings_hide_networks)
-                                }
-                            )
-                        },
-                        icon = {
-                            androidx.wear.compose.material3.Icon(
-                                imageVector = MaterialSymbols.NetworkPing,
-                                contentDescription = null
-                            )
-                        },
-                        onClick = {
-                            if (wearPreferences != null) {
-                                updatePreferences(
-                                    wearPreferences.copy(
-                                        showNetworks = when (wearPreferences.showNetworks) {
-                                            NetworkDetail.NETWORK_DETAIL_NETWORKS_AND_DATA -> NetworkDetail.NETWORK_DETAIL_NETWORKS
-                                            NetworkDetail.NETWORK_DETAIL_NETWORKS -> NetworkDetail.NETWORK_DETAIL_NONE
-                                            else -> NetworkDetail.NETWORK_DETAIL_NETWORKS_AND_DATA
-                                        }
                                     )
                                 )
                             }

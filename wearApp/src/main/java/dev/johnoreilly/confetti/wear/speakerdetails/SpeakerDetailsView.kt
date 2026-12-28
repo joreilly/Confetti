@@ -84,7 +84,7 @@ fun SpeakerDetailsView(
             if (uiState is SpeakerDetailsUiState.Loading) {
                 item {
                     Icon(
-                        imageVector = MaterialSymbols.PersonFilled,
+                        imageVector = MaterialSymbols.Person,
                         contentDescription = "",
                         modifier = Modifier
                             .graphicsLayer {
@@ -178,7 +178,7 @@ fun SpeakerDetailsView(
                                 },
                                 error = {
                                     Icon(
-                                        imageVector = MaterialSymbols.PersonFilled,
+                                        imageVector = MaterialSymbols.Person,
                                         contentDescription = null,
                                         modifier = Modifier
                                             .size(80.dp)

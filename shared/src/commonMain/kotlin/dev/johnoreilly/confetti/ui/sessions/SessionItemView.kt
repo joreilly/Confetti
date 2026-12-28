@@ -225,7 +225,7 @@ private fun TalkSessionItemView(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        imageVector = MaterialSymbols.BoltFilled,
+                                        imageVector = MaterialSymbols.Bolt,
                                         contentDescription = "lightning",
                                         modifier = Modifier.size(12.dp),
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,

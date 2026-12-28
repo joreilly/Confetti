@@ -10,6 +10,7 @@ import coil3.request.ImageRequest
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
 import com.sun.net.httpserver.HttpServer
+import dev.johnoreilly.confetti.appKoin
 import dev.johnoreilly.confetti.di.KoinTestApp
 import dev.johnoreilly.confetti.work.PhotoCache
 import io.ktor.client.HttpClient
@@ -20,7 +21,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -56,7 +56,7 @@ class SpeakerPhotoLoadingTest {
 
     /** The refresh saves photos where the screens look for them, so they show with no network. */
     @Test fun photosTheRefreshSavedShowOffline() = withPhotoServer { url, hits, stopServer ->
-        val cache = GlobalContext.get().get<PhotoCache>()
+        val cache = appKoin().get<PhotoCache>()
         assertFalse(cache.contains(url))
         assertTrue(runBlocking { cache.fetch(url) })
         assertTrue(cache.contains(url))

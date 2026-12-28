@@ -10,10 +10,11 @@ import dev.johnoreilly.confetti.builder.Data
 import dev.johnoreilly.confetti.builder.buildPageInfo
 import dev.johnoreilly.confetti.builder.buildSessionConnection
 import dev.johnoreilly.confetti.builder.resolver.DefaultFakeResolver
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDateTime
+import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
 
@@ -47,8 +48,8 @@ private fun testModule() = module {
 
 @Suppress("UNUSED_PARAMETER")
 suspend fun main(args: Array<String>) {
-    val koin = initKoin {
-        modules(testModule())
+    val koin = startKoin {
+        modules(commonModule(), testModule())
     }.koin
     val repo = koin.get<ConfettiRepository>()
     val clientCache = koin.get<ApolloClientCache>()

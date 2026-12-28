@@ -578,7 +578,7 @@ internal fun SessionGridCard(
                 Row(verticalAlignment = Alignment.Top) {
                     if (isLightning) {
                         Icon(
-                            imageVector = MaterialSymbols.BoltFilled,
+                            imageVector = MaterialSymbols.Bolt,
                             contentDescription = "lightning",
                             modifier = Modifier
                                 .size(if (compact) 12.dp else 16.dp)
@@ -733,7 +733,7 @@ private fun Bookmark(
             }
         ) {
             Icon(
-                imageVector = MaterialSymbols.BookmarkAdd,
+                imageVector = MaterialSymbols.Bookmark,
                 contentDescription = "add bookmark",
                 modifier = Modifier.padding(8.dp)
             )

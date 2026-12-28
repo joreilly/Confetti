@@ -99,7 +99,7 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 },
                 error = {
                     Icon(
-                        imageVector = MaterialSymbols.PersonFilled,
+                        imageVector = MaterialSymbols.Person,
                         contentDescription = speaker.name,
                         modifier = Modifier
                             .size(80.dp)

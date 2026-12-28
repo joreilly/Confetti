@@ -46,7 +46,7 @@ class SpeakerDetailsScreen(
             onFinished = { screenManager.pop() },
         )
 
-    private var image = CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_filled_person)).build()
+    private var image = CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_outlined_person)).build()
 
     init {
         component.uiState.subscribe {

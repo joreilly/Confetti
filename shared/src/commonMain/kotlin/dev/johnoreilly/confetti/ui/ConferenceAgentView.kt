@@ -514,7 +514,7 @@ private fun MessageBubble(
                     )
                 } else {
                     MessageAvatar(
-                        imageVector = MaterialSymbols.PersonFilled,
+                        imageVector = MaterialSymbols.Person,
                         contentDescription = "User",
                         containerColor = MaterialTheme.colorScheme.primary,
                         iconColor = MaterialTheme.colorScheme.onPrimary
@@ -611,7 +611,7 @@ private fun ToolCallGroupBubble(group: RenderMessage.ToolCallGroup) {
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = if (expanded) MaterialSymbols.ArrowDropUp else MaterialSymbols.ArrowDropDown,
+                imageVector = if (expanded) MaterialSymbols.ExpandLess else MaterialSymbols.ExpandMore,
                 contentDescription = if (expanded) "Collapse" else "Expand",
                 tint = MaterialTheme.colorScheme.outline
             )

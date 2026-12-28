@@ -17,7 +17,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
-import org.koin.core.context.GlobalContext
 import org.koin.core.context.GlobalContext.stopKoin
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -33,7 +32,7 @@ class SessionNotificationTest {
     @Before
     fun stopAppBackgroundWork() {
         shadowOf(Looper.getMainLooper()).idle()
-        val appScope = GlobalContext.get().get<CoroutineScope>()
+        val appScope = appKoin().get<CoroutineScope>()
         runBlocking { appScope.coroutineContext[Job]?.cancelAndJoin() }
     }
 

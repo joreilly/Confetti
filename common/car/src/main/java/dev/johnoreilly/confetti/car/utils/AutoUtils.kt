@@ -30,7 +30,7 @@ suspend fun fetchImage(carContext: CarContext, link: String): Bitmap? {
 
     val request = ImageRequest.Builder(carContext)
         .data(link)
-        .fallback(R.drawable.ic_filled_person)
+        .fallback(R.drawable.ic_outlined_person)
         .allowHardware(false)
         .build()
 

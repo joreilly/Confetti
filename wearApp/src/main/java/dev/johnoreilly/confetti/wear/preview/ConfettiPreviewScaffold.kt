@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.preview
 
+import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import androidx.compose.foundation.background
@@ -49,7 +50,7 @@ fun ConfettiPreviewScaffold(
                 .background(MaterialTheme.colorScheme.background),
             timeText = { TimeText(timeSource = FixedTimeSource) },
         ) {
-            PreviewSpeakerPhotos { content(components) }
+            PreviewImages { content(components) }
         }
     }
 }

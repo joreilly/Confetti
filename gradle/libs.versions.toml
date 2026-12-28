@@ -28,7 +28,6 @@ doistx-normalize = "1.4.0"
 essenty = "2.7.1"
 googleid = "1.2.1"
 horologist = "0.8.3-alpha"
-io-coil-kt = "2.7.0"
 io-coil3-kt = "3.6.3"
 kermit = "2.2.0"
 kmmbridge = "1.2.1"
@@ -36,7 +35,6 @@ kotlin-csv = "2.1.1"
 koin = "4.2.2"
 materialkolor = "5.0.1"
 multiplatform-settings = "1.3.0"
-nav-compose = "2.10.2"
 okhttp = "5.5.1"
 okio = "3.18.2"
 permissions = "0.20.1"
@@ -107,7 +105,6 @@ adk-firebase = { module = "com.google.adk:google-adk-kotlin-firebase-android", v
 mlkit-genai-agent = { module = "com.google.mlkit:genai-agent", version.ref = "mlkit-genai-agent" }
 androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "androidx-appfunctions" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
-coil-bom = { module = "io.coil-kt:coil-bom", version.ref = "io-coil-kt" }
 coil3-bom = { module = "io.coil-kt.coil3:coil-bom", version.ref = "io-coil3-kt" }
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }
 kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "kotlinx-coroutines" }
@@ -125,7 +122,6 @@ androidx-credentials = { module = "androidx.credentials:credentials", version.re
 androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
 androidx-datastore = { module = "androidx.datastore:datastore", version.ref = "androidx-datastore" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
-androidx-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle" }
 androidx-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "protolayout" }
@@ -133,8 +129,6 @@ androidx-protolayout-expression-pipeline = { module = "androidx.wear.protolayout
 androidx-protolayout-material = { module = "androidx.wear.protolayout:protolayout-material", version.ref = "protolayout" }
 androidx-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-material3", version.ref = "protolayout" }
 androidx-protolayout-proto = { module = "androidx.wear.protolayout:protolayout-proto", version.ref = "protolayout" }
-androidx-tiles-tooling-preview = { module = "androidx.wear.tiles:tiles-tooling-preview", version.ref = "tiles-tooling-preview" }
-androidx-tiles-tooling = { module = "androidx.wear.tiles:tiles-tooling", version.ref = "tiles-tooling-preview" }
 androidx-remote-core = { module = "androidx.compose.remote:remote-core", version.ref = "remote-compose" }
 androidx-remote-player-core = { module = "androidx.compose.remote:remote-player-core", version.ref = "remote-compose" }
 androidx-remote-player-view = { module = "androidx.compose.remote:remote-player-view", version.ref = "remote-compose" }
@@ -178,12 +172,12 @@ atomicfu = "org.jetbrains.kotlinx:atomicfu:0.33.0"
 bare-graphQL = "net.mbonnin.bare-graphql:bare-graphql:0.0.2"
 car-app-auto = "androidx.car.app:app:1.8.0"
 car-app-automotive = "androidx.car.app:app-automotive:1.8.0"
-coil-base = { module = "io.coil-kt:coil-base" }
-coil-compose = { module = "io.coil-kt:coil-compose" }
-coil-svg = { module = "io.coil-kt:coil-svg" }
-coil-test = { module = "io.coil-kt:coil-test" }
 coil3-compose = { module = "io.coil-kt.coil3:coil-compose" }
+coil3-core = { module = "io.coil-kt.coil3:coil" }
 coil3-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3" }
+coil3-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp" }
+coil3-svg = { module = "io.coil-kt.coil3:coil-svg" }
+coil3-test = { module = "io.coil-kt.coil3:coil-test" }
 ktor-client-java = { module = "io.ktor:ktor-client-java" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp" }
 ktor-client-js = { module = "io.ktor:ktor-client-js" }
@@ -191,7 +185,6 @@ materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "ma
 
 compose-material = { module = "androidx.compose.material:material" }
 compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
-compose-navigation = { module = "androidx.navigation:navigation-compose", version.ref = "nav-compose" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
@@ -220,12 +213,9 @@ google-cloud-bom = "com.google.cloud:libraries-bom:26.97.0"
 google-cloud-storage = { module = "com.google.cloud:google-cloud-storage" }
 google-cloud-datastore = { module = "com.google.cloud:google-cloud-datastore" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
-horologist-compose-layout = { module = "com.google.android.horologist:horologist-compose-layout", version.ref = "horologist" }
-horologist-compose-tools = { module = "com.google.android.horologist:horologist-compose-tools", version.ref = "horologist" }
 horologist-datalayer = { module = "com.google.android.horologist:horologist-datalayer", version.ref = "horologist" }
 horologist-datalayer-phone = { module = "com.google.android.horologist:horologist-datalayer-phone", version.ref = "horologist" }
 horologist-datalayer-watch = { module = "com.google.android.horologist:horologist-datalayer-watch", version.ref = "horologist" }
-horologist-images-coil = { module = "com.google.android.horologist:horologist-images-coil", version.ref = "horologist" }
 horologist-networkawareness-okhttp = { module = "com.google.android.horologist:horologist-network-awareness-okhttp", version.ref = "horologist" }
 horologist-roboscreenshots = { module = "com.google.android.horologist:horologist-roboscreenshots", version.ref = "horologist" }
 jsonpath = "com.eygraber:jsonpathkt-kotlinx:4.0.0"
@@ -252,8 +242,13 @@ kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-
 ktor-cio = { module = "io.ktor:ktor-server-cio" }
 ktor-status-pages = { module = "io.ktor:ktor-server-status-pages" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
-jetbrains-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform-material3" }
 material3-core = { module = "androidx.compose.material3:material3" }
+jetbrains-compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
+jetbrains-compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+jetbrains-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform-material3" }
+jetbrains-compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+jetbrains-compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+jetbrains-compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
 compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "composeAdaptive" }
 
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }

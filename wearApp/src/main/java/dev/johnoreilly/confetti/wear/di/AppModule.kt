@@ -6,8 +6,10 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.os.BatteryManager
 import androidx.credentials.CredentialManager
-import coil.ImageLoader
-import coil.decode.SvgDecoder
+import coil3.ImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
+import coil3.svg.SvgDecoder
 import com.apollographql.cache.normalized.FetchPolicy
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
@@ -34,7 +36,6 @@ import dev.johnoreilly.confetti.wear.widget.WidgetRefreshWorker
 import dev.johnoreilly.confetti.wear.work.WearConferenceSetting
 import dev.johnoreilly.confetti.work.AvatarType
 import dev.johnoreilly.confetti.work.ConferenceSetting
-import dev.johnoreilly.confetti.work.PhotoCache
 import dev.johnoreilly.confetti.work.RefreshWorker
 import dev.johnoreilly.confetti.work.WorkManagerConferenceRefresh
 import okhttp3.OkHttpClient
@@ -44,7 +45,6 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import dev.johnoreilly.confetti.wear.components.NativeWearComponents
 import dev.johnoreilly.confetti.wear.components.WearComponents
-import dev.johnoreilly.confetti.wear.work.WearPhotoCache
 import kotlinx.coroutines.flow.map
 import org.koin.dsl.module
 
@@ -111,22 +111,17 @@ val appModule = module {
 
     single<ImageLoader> {
         ImageLoader.Builder(androidContext())
-            .callFactory { get<OkHttpClient>() }
             .crossfade(false)
-            .respectCacheHeaders(false)
             .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { get<OkHttpClient>() }))
                 add(SvgDecoder.Factory())
             }
             .build()
     }
 
-    // The refresh fills the cache of the loader above, which the screens and widgets use.
-    single<PhotoCache> { WearPhotoCache(androidContext(), get()) }
-
     single<AvatarType> {
         { wearPhotoUrl }
     }
-
 
     single<WearDataLayerAppHelper> {
         WearDataLayerAppHelper(context = androidContext(), registry = get(), scope = get())

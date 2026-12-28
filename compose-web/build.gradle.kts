@@ -38,11 +38,11 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(compose.ui)
-                implementation(compose.runtime)
-                implementation(compose.foundation)
+                implementation(libs.jetbrains.compose.ui)
+                implementation(libs.jetbrains.compose.runtime)
+                implementation(libs.jetbrains.compose.foundation)
                 implementation(libs.jetbrains.compose.material3)
-                implementation(compose.components.resources)
+                implementation(libs.jetbrains.compose.components.resources)
                 implementation(projects.shared)
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(libs.kotlinx.serialization)

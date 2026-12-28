@@ -485,7 +485,7 @@ private fun AccountGroupItem(
     }
 }
 
-@org.jetbrains.compose.ui.tooling.preview.Preview
+@androidx.compose.ui.tooling.preview.Preview
 @Composable
 private fun AccountViewSignedOutPreview() {
     AccountView(
@@ -503,7 +503,7 @@ private fun AccountViewSignedOutPreview() {
     )
 }
 
-@org.jetbrains.compose.ui.tooling.preview.Preview
+@androidx.compose.ui.tooling.preview.Preview
 @Composable
 private fun AccountViewSignedInPreview() {
     AccountView(

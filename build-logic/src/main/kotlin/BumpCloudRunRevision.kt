@@ -8,6 +8,7 @@ import com.google.cloud.run.v2.ServicesClient
 import com.google.cloud.run.v2.ServicesSettings
 import gratatouille.tasks.GTask
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import java.io.ByteArrayInputStream
 import java.util.*
@@ -52,8 +53,8 @@ private fun revision(): String {
         Locale.ROOT,
         "%4d-%02d-%02d-%02d%02d%02d",
         now.year,
-        now.monthNumber,
-        now.dayOfMonth,
+        now.month.number,
+        now.day,
         now.hour,
         now.minute,
         now.second

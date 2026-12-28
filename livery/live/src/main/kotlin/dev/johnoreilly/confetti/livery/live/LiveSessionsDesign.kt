@@ -27,10 +27,14 @@ import ee.schimke.composeai.rccreation.compose.text.RemoteFontWeight
 import ee.schimke.composeai.rcdata.ExperimentalRcStructuredData
 import ee.schimke.composeai.rcdata.creation.RemoteData
 import ee.schimke.composeai.rcdata.creation.RemoteForEach
+import ee.schimke.composeai.rcdata.creation.get
 import ee.schimke.composeai.rcdata.creation.getValue
+import ee.schimke.composeai.rcdata.creation.value
 import ee.schimke.livery.live.LiveValues
 import ee.schimke.livery.live.action
 
+private val RemoteData<SessionList>.note by SessionList::note
+private val RemoteData<SessionList>.sessions by SessionList::sessions
 private val RemoteData<SessionRow>.title by SessionRow::title
 private val RemoteData<SessionRow>.speakers by SessionRow::speakers
 private val RemoteData<SessionRow>.where by SessionRow::where
@@ -39,15 +43,15 @@ private val RemoteData<SessionRow>.bookmarked by SessionRow::bookmarked
 /** The list as one document: the row is written once, and the document repeats it for the data it has. */
 @Composable
 @RemoteComposable
-fun LiveSessionsDesign(v: LiveValues) {
+fun LiveSessionsDesign(v: LiveValues<SessionList>) {
     val c = LiveSessionsContract
     val surface = v.host.color("theme.surface", Color(0xFFF7F2FA))
     val onSurface = v.host.color("theme.onSurface", Color(0xFF1D1B20))
     val primary = v.host.color("theme.primary", Color(0xFF6750A4))
     RemoteColumn(RemoteModifier.fillMaxWidth().padding(16.rdp), verticalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
-        RemoteText(v.string(c.title), color = onSurface, fontSize = 22.rsp, fontWeight = RemoteFontWeight.Bold)
-        RemoteText(v.string(c.note), color = primary, fontSize = 13.rsp)
-        RemoteForEach(v.list<SessionRow>(c.sessions)) { session ->
+        RemoteText(v.data[SessionList::title].value, color = onSurface, fontSize = 22.rsp, fontWeight = RemoteFontWeight.Bold)
+        RemoteText(v.data.note, color = primary, fontSize = 13.rsp)
+        RemoteForEach(v.data.sessions) { session ->
             RemoteRow(
                 RemoteModifier.fillMaxWidth().clip(RemoteRoundedCornerShape(12.rdp)).background(surface).clickable(session.action(c.open)).padding(12.rdp),
                 verticalAlignment = RemoteAlignment.CenterVertically,

@@ -256,7 +256,7 @@ private class App(onBookmark: suspend (String) -> Unit, onOpen: (String) -> Unit
     private fun catalog(): CatalogBuilder.Output {
         val dir = java.nio.file.Files.createTempDirectory("live-sessions").toFile()
         val target = Target(Surfaces.IN_APP, 7, listOf("androidx", LiveContract.PROFILE))
-        val template = runBlocking { LiveTemplates.capture(LiveSessionsContract.live, target, 412, 900) { LiveSessionsDesign(it) } }
+        val template = runBlocking { LiveTemplates.capture(LiveSessionsContract, target, 412, 900) { LiveSessionsDesign(it) } }
         CatalogSource(dir).apply {
             writeCatalog("confetti-live")
             writeContract(LiveSessionsContract)

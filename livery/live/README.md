@@ -17,8 +17,8 @@ list with the Compose player and write the pictures above to `build/pictures`.
 
 ## How it works
 
-- `SessionRow` is one session for the contract, the data and the template, which repeats a structured
-  data list of them.
+- `SessionList`, with a `SessionRow` for each session, is the one class for the contract, the data and the
+  template. The contract declares its inputs from their properties, so a wrong name doesn't compile.
 - `LiveSessions` watches the sessions and bookmarks queries and makes one dataset of them. It calls
   the existing `ConfettiRepository.addBookmark` and `removeBookmark`; no existing app code changed.
 - Livery (`livery-live`, see its `docs/LIVE_DATA.md`) finds the smallest change and applies it to

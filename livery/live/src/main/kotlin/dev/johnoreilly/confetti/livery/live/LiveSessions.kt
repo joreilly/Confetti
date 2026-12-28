@@ -5,7 +5,7 @@ import com.apollographql.cache.normalized.watch
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.TokenProvider
 import dev.johnoreilly.confetti.fragment.SessionDetails
-import ee.schimke.livery.live.rows
+import ee.schimke.livery.live.field
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -55,22 +55,15 @@ class LiveSessions(
         emitAll(repository.watchBookmarks(conference, uid, tokenProvider, initial).mapNotNull { it.data })
     }.map { it?.bookmarks?.sessionIds.orEmpty().toSet() }.onEach { bookmarked = it }
 
-    private fun dataset(sessions: List<SessionDetails>, bookmarked: Set<String>, note: String?): JsonObject = with(LiveSessionsContract) {
-        data(
-            mapOf(
-                title to "Sessions",
-                this.note to note,
-                this.sessions to this.sessions.rows(sessions.map { row(it, it.id in bookmarked) }),
-            ),
-        )
-    }
+    private fun dataset(sessions: List<SessionDetails>, bookmarked: Set<String>, note: String?): JsonObject =
+        LiveSessionsContract.data(SessionList("Sessions", note, sessions.map { row(it, it.id in bookmarked) }))
 
     private fun row(session: SessionDetails, bookmarked: Boolean) = with(LiveSessionsContract.sessions) {
         SessionRow(
             id = session.id,
-            title = field("title").fit(session.title),
-            where = field("where").fit(listOfNotNull("${session.startsAt.time} – ${session.endsAt.time}", session.room?.name).joinToString(" · ")),
-            speakers = field("speakers").fit(session.speakers.joinToString { it.sessionSpeakerDetails.name }),
+            title = field(SessionRow::title).fit(session.title),
+            where = field(SessionRow::where).fit(listOfNotNull("${session.startsAt.time} – ${session.endsAt.time}", session.room?.name).joinToString(" · ")),
+            speakers = field(SessionRow::speakers).fit(session.speakers.joinToString { it.sessionSpeakerDetails.name }),
             bookmarked = bookmarked,
         )
     }

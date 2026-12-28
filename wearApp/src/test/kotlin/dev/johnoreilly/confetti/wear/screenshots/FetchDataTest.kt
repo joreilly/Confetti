@@ -2,7 +2,9 @@
 
 package dev.johnoreilly.confetti.wear.screenshots
 
+import android.content.Context
 import android.util.Log
+import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
 import androidx.work.impl.utils.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -10,32 +12,30 @@ import com.apollographql.cache.normalized.sql.ApolloInitializer
 import dev.johnoreilly.confetti.ApolloClientCache
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetSessionsQuery
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SessionSpeakerDetails
-import dev.johnoreilly.confetti.wear.app.KoinTestApp
+import dev.johnoreilly.confetti.wear.app.WearTestApp
+import dev.johnoreilly.confetti.wear.di.WearGraph
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Before
 import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
-import org.koin.test.KoinTest
-import org.koin.test.get
-import org.koin.test.inject
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = KoinTestApp::class, sdk = [30])
+@Config(application = WearTestApp::class, sdk = [30])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Ignore("For manual runs")
-class FetchDataTest : KoinTest {
+class FetchDataTest {
 
-    val apolloClientCache: ApolloClientCache by inject()
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    val apolloClientCache: ApolloClientCache by lazy { context.graph<WearGraph>().apolloClientCache }
 
     @Before
     fun setUp() {
@@ -43,14 +43,9 @@ class FetchDataTest : KoinTest {
             .setMinimumLoggingLevel(Log.DEBUG)
             .setExecutor(SynchronousExecutor())
             .build()
-        WorkManagerTestInitHelper.initializeTestWorkManager(get(), config)
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
 
-        ApolloInitializer().create(get())
-    }
-
-    @After
-    fun after() {
-        stopKoin()
+        ApolloInitializer().create(context)
     }
 
     fun GetConferencesQuery.Conference.inspect() = "Conference(\"${id}\", listOf(${

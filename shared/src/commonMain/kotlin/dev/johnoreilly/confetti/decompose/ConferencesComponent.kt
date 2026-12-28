@@ -15,8 +15,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface ConferencesComponent {
 
@@ -37,13 +38,14 @@ interface ConferencesComponent {
     }
 }
 
+@AssistedInject
 class DefaultConferencesComponent(
-    componentContext: ComponentContext,
-    override val onBack: (() -> Unit)? = null,
-    private val onConferenceSelected: (conference: GetConferencesQuery.Conference) -> Unit,
-) : ConferencesComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted override val onBack: (() -> Unit)?,
+    @Assisted private val onConferenceSelected: (conference: GetConferencesQuery.Conference) -> Unit,
+    val repository: ConfettiRepository,
+) : ConferencesComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
-    val repository: ConfettiRepository = get()
 
     private var job: Job? = null
 
@@ -118,5 +120,14 @@ class DefaultConferencesComponent(
     private companion object {
         const val NETWORK_ATTEMPTS = 3
         const val RETRY_BASE_DELAY_MS = 1_000L
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            onBack: (() -> Unit)? = null,
+            onConferenceSelected: (conference: GetConferencesQuery.Conference) -> Unit,
+        ): DefaultConferencesComponent
     }
 }

@@ -3,7 +3,7 @@ plugins {
     // Firebase Remote Config's livery_enabled switches Livery on, as on the phone and watch.
     id("com.google.gms.google-services")
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.metro)
 }
 
 configureCompilerOptions()
@@ -74,7 +74,6 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
 
     implementation(enforcedPlatform(libs.compose.bom))
-    implementation(platform(libs.koin.bom))
     implementation(platform(libs.coil3.bom))
 
     implementation(libs.activity.compose)
@@ -82,7 +81,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.androidx.tv.material)
     implementation(libs.coil3.compose)
-    implementation(libs.koin.android)
     implementation(libs.kotlinx.datetime)
 
     coreLibraryDesugaring(libs.desugar)

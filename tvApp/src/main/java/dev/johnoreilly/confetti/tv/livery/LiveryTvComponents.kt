@@ -1,8 +1,10 @@
 package dev.johnoreilly.confetti.tv.livery
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.livery.BuildConfig
 import dev.johnoreilly.confetti.livery.FirebaseSduiArms
 import dev.johnoreilly.confetti.livery.SessionCard
@@ -16,8 +18,11 @@ import dev.johnoreilly.confetti.tv.ui.timeRange
 import dev.johnoreilly.confetti.ui.livery.ConferenceSlot
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import dev.johnoreilly.confetti.ui.livery.LocalSlotsDark
-import org.koin.android.ext.koin.androidContext
-import org.koin.dsl.module
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+import okhttp3.OkHttpClient
 
 /**
  * The display's session cards in each conference's Livery designs (`confetti/session@1`): a
@@ -67,17 +72,20 @@ fun TvSession.toSessionCard(live: Boolean) = SessionCard(
 )
 
 /**
- * The TV's Livery Koin module, added after shared's: its [TvComponents]. Livery draws only once
- * Remote Config's `livery_enabled` is `true` (read once, at launch); until then the TV draws its
- * own cards and Livery is never built. `-Pconfetti.livery.arm=native|livery` pins it for QA.
+ * The TV's session cards. Livery draws only once Remote Config's `livery_enabled` is `true` (read
+ * once, at launch); until then the TV draws its own cards and Livery is never built.
+ * `-Pconfetti.livery.arm=native|livery` pins it for QA.
  */
-val tvSduiModule = module {
-    single<TvComponents> {
+@BindingContainer
+object TvLiveryBindings {
+    @Provides
+    @SingleIn(AppScope::class)
+    fun tvComponents(context: Context, client: OkHttpClient, analytics: AnalyticsLogger): TvComponents {
         val arms = FirebaseSduiArms(forced = BuildConfig.FORCED_ARM.ifEmpty { null }, enabledByDefault = false)
-        if (!arms.liveryEnabled) return@single NativeTvComponents
-        LiveryTvComponents(
+        if (!arms.liveryEnabled) return NativeTvComponents
+        return LiveryTvComponents(
             confettiLiveryStyling(
-                androidContext(), liveryHttpClient(get()), get(),
+                context, liveryHttpClient(client), analytics,
                 templatesUrl = BuildConfig.TEMPLATES_URL,
             ),
         )

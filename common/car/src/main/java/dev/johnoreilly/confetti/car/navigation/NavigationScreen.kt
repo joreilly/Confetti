@@ -24,10 +24,11 @@ import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.content.ContextCompat
 import dev.johnoreilly.confetti.decompose.ConferencesVenueComponent
-import dev.johnoreilly.confetti.decompose.DefaultConferencesVenueComponent
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetVenueQuery
+import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.car.navigation.details.NavigationDetailsScreen
 import dev.johnoreilly.confetti.car.sessions.SessionsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
@@ -42,7 +43,7 @@ class NavigationScreen(
     private var defaultLocation: Location? = null
 
     private val component: ConferencesVenueComponent =
-        DefaultConferencesVenueComponent(
+        carContext.graph<CarGraph>().conferencesVenueComponent.create(
             componentContext = defaultComponentContext(),
             onConferenceSelected = { id -> screenManager.push(SessionsScreen(carContext, id)) },
         )

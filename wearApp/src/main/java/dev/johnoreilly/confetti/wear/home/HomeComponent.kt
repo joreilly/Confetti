@@ -15,8 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface HomeComponent {
     /** The conference whose home this is. */
@@ -37,18 +38,19 @@ interface HomeComponent {
     fun removeBookmark(sessionId: String)
 }
 
+@AssistedInject
 class DefaultHomeComponent(
-    componentContext: ComponentContext,
-    override val conference: String,
-    private val user: User?,
-    private val onSessionSelected: (String) -> Unit,
-    private val onDaySelected: (LocalDate) -> Unit,
-    private val onSettingsSelected: () -> Unit,
-    private val onBookmarksToggled: () -> Unit,
-) : HomeComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted override val conference: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (String) -> Unit,
+    @Assisted private val onDaySelected: (LocalDate) -> Unit,
+    @Assisted private val onSettingsSelected: () -> Unit,
+    @Assisted private val onBookmarksToggled: () -> Unit,
+    val repository: ConfettiRepository,
+) : HomeComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
-    val repository: ConfettiRepository by inject()
 
     override val canBookmark: Boolean = user != null
 
@@ -103,5 +105,18 @@ class DefaultHomeComponent(
             config.name,
             config.days,
         )
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            user: User?,
+            onSessionSelected: (String) -> Unit,
+            onDaySelected: (LocalDate) -> Unit,
+            onSettingsSelected: () -> Unit,
+            onBookmarksToggled: () -> Unit,
+        ): DefaultHomeComponent
     }
 }

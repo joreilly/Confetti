@@ -18,8 +18,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface SearchComponent {
 
@@ -39,23 +40,24 @@ interface SearchComponent {
     fun onSignInClicked()
 }
 
+@AssistedInject
 class DefaultSearchComponent(
-    componentContext: ComponentContext,
-    override val conference: String,
-    private val user: User?,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSpeakerSelected: (id: String) -> Unit,
-    private val onSignIn: () -> Unit,
-) : SearchComponent, KoinComponent, ComponentContext by componentContext {
-
-    private val repository: ConfettiRepository by inject()
+    @Assisted componentContext: ComponentContext,
+    @Assisted override val conference: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    private val repository: ConfettiRepository,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+) : SearchComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
     private val _search = MutableStateFlow("")
     override val search: Flow<String> = _search.asStateFlow()
 
     private val sessionsComponent =
-        SessionsSimpleComponent(
+        sessionsFactory.create(
             componentContext = childContext("Sessions"),
             conference = conference,
             user = user,
@@ -179,5 +181,17 @@ class DefaultSearchComponent(
 
     override fun onSignInClicked() {
         onSignIn()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            user: User?,
+            onSessionSelected: (id: String) -> Unit,
+            onSpeakerSelected: (id: String) -> Unit,
+            onSignIn: () -> Unit,
+        ): DefaultSearchComponent
     }
 }

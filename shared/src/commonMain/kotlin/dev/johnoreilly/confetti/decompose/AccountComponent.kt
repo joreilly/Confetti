@@ -10,10 +10,11 @@ import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.coroutineScope
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 import kotlinx.datetime.LocalDate
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface AccountComponent {
     val conference: String
@@ -38,18 +39,18 @@ sealed interface AccountUiState {
     data object Error : AccountUiState
 }
 
+@AssistedInject
 class DefaultAccountComponent(
-    componentContext: ComponentContext,
-    override val conference: String,
-    override val user: User?,
-    private val onVenueSelected: () -> Unit,
-    private val onSwitchConference: () -> Unit,
-    private val onShowSettings: () -> Unit,
-    private val onSignIn: () -> Unit,
-    private val onSignOut: () -> Unit,
-) : AccountComponent, KoinComponent, ComponentContext by componentContext {
-
-    private val repository: ConfettiRepository by inject()
+    @Assisted componentContext: ComponentContext,
+    @Assisted override val conference: String,
+    @Assisted override val user: User?,
+    @Assisted private val onVenueSelected: () -> Unit,
+    @Assisted private val onSwitchConference: () -> Unit,
+    @Assisted private val onShowSettings: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    private val repository: ConfettiRepository,
+) : AccountComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
     private val _uiState = MutableValue<AccountUiState>(AccountUiState.Loading)
@@ -99,4 +100,18 @@ class DefaultAccountComponent(
     override fun onSettingsClicked() = onShowSettings()
     override fun onSignInClicked() = onSignIn()
     override fun onSignOutClicked() = onSignOut()
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            user: User?,
+            onVenueSelected: () -> Unit,
+            onSwitchConference: () -> Unit,
+            onShowSettings: () -> Unit,
+            onSignIn: () -> Unit,
+            onSignOut: () -> Unit,
+        ): DefaultAccountComponent
+    }
 }

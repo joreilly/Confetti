@@ -10,8 +10,9 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultSpeakersComponent
+import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.decompose.SpeakersUiState
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.speakers.details.SpeakerDetailsScreen
@@ -32,7 +33,7 @@ class SpeakersScreen(
 ) : Screen(carContext) {
 
     private val component =
-        DefaultSpeakersComponent(
+        carContext.graph<CarGraph>().speakersComponent.create(
             componentContext = defaultComponentContext(),
             conference = conference,
             onSpeakerSelected = { id ->

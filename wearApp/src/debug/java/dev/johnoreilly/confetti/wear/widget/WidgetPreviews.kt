@@ -116,24 +116,24 @@ private fun ConferencePreview(params: WearWidgetParams, card: PreviewCard, missi
         } else fixture
         when (card) {
             PreviewCard.NowNextSmall -> object : LiveryNowNextSmallWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.NowNextLarge -> object : LiveryNowNextLargeWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.Countdown -> object : LiveryCountdownWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.VenueSmall -> object : LiveryVenueSmallWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.VenueLarge -> object : LiveryVenueLargeWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
         }
     }
@@ -178,8 +178,8 @@ private fun WidgetImage(params: WearWidgetParams, render: () -> Bitmap) {
 @Suppress("RestrictedApi", "RestrictedApiAndroidX")
 internal fun renderSessionPreview(context: Context, params: WearWidgetParams): Bitmap {
     val widget = object : NextSessionWidget() {
-        override val styling = widgetPreviewStyling(context)
-        override val sessions = NextSessionSource { widgetPreviewSession() }
+        override fun styling(context: Context) = widgetPreviewStyling(context)
+        override fun sessions(context: Context) = NextSessionSource { widgetPreviewSession() }
     }
     return renderWidgetPreview(context, params, widget)
 }

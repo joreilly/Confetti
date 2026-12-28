@@ -5,12 +5,10 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
-import dev.johnoreilly.confetti.ConfettiRepository
+import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.tv.ui.ConfettiTvApp
 import dev.johnoreilly.confetti.tv.ui.LocalTvComponents
-import dev.johnoreilly.confetti.tv.ui.TvComponents
 import kotlinx.datetime.LocalDateTime
-import org.koin.android.ext.android.get
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,10 +20,11 @@ class MainActivity : ComponentActivity() {
             ?.takeIf { BuildConfig.DEBUG }
             ?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
 
-        val repository = TvRepository(get<ConfettiRepository>())
+        val graph = graph<TvGraph>()
+        val repository = TvRepository(graph.repository)
         val settings = KioskSettings(this)
         val clock = TvClock(simulatedNow)
-        val components = get<TvComponents>()
+        val components = graph.tvComponents
 
         setContent {
             CompositionLocalProvider(LocalTvComponents provides components) {

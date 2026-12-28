@@ -4,6 +4,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.wear.di.ConferenceWidgetGraph
 import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
@@ -41,8 +43,6 @@ import ee.schimke.livery.client.PlanResult
 import ee.schimke.livery.client.TemplateQuery
 import ee.schimke.livery.instantiate.WidgetTap
 import ee.schimke.livery.widgets.wear.WearWidgetSlot
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import java.util.concurrent.ConcurrentHashMap
 
 /** The app image key a speaker photo at [url] is bound as (see [speakerPhotoImages]). */
@@ -74,9 +74,10 @@ private val CLEAR_PNG = android.util.Base64.decode(
  * Bind a snapshot of the watch cache to the conference catalog's dark widget design.
  * Taps open the session, agenda or venue that this instance last drew.
  */
-abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, private val small: Boolean) : StyledWearWidget(), KoinComponent {
-    override val styling: LiveryStyling by inject()
-    protected open val source: ConferenceSnapshotSource by inject()
+abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, private val small: Boolean) : StyledWearWidget() {
+    override fun styling(context: Context): LiveryStyling = context.graph<ConferenceWidgetGraph>().liveryStyling
+    protected open fun source(context: Context): ConferenceSnapshotSource =
+        context.graph<ConferenceWidgetGraph>().conferenceSnapshots
 
     // A tile host requests TILE_COMPAT, which otherwise selects large even for a small service.
     override fun capabilities(context: Context, container: String) =
@@ -97,7 +98,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, pr
     data class Drawn(val conference: String, val sessions: List<String> = emptyList(), val day: String? = null)
 
     override suspend fun plan(context: Context, slot: WearWidgetSlot): PlanResult {
-        val snapshot = when (val result = source.load()) {
+        val snapshot = when (val result = source(context).load()) {
             is ConferenceSnapshotSource.Result.Ready -> result.snapshot
             is ConferenceSnapshotSource.Result.Missing -> return PlanResult.Fallback(message(result.reason.message))
         }
@@ -105,7 +106,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, pr
             is Bound.Message -> return PlanResult.Fallback("$HOME${snapshot.id}:${b.text}")
             is Bound.Card -> b
         }
-        val catalog = styling.catalog(snapshot.id) ?: return PlanResult.Fallback("no catalog for ${snapshot.id}")
+        val catalog = styling(context).catalog(snapshot.id) ?: return PlanResult.Fallback("no catalog for ${snapshot.id}")
         drawn[slot.instanceId] = bound.drawn
         // The series' design for this contract and container, as the app's own slots ask (by series tag).
         val query = TemplateQuery(
@@ -123,7 +124,7 @@ abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, pr
 
     // Every catalog shares the app's image rules (Now & Next's speaker photos).
     override fun images(context: Context): ImageResolver =
-        styling.catalogs.values.firstNotNullOf { it.imageResolver }
+        styling(context).catalogs.values.firstNotNullOf { it.imageResolver }
 
     override fun tapIntent(context: Context, instanceId: Int, index: Int, tap: WidgetTap): PendingIntent =
         tap(context, instanceId, drawn[instanceId], tap.action)

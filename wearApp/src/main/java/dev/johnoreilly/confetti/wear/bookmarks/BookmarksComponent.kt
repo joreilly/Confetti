@@ -16,8 +16,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDateTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface BookmarksComponent {
     val uiState: StateFlow<QueryResult<BookmarksUiState>>
@@ -25,16 +26,17 @@ interface BookmarksComponent {
     fun onSessionClicked(session: String)
 }
 
+@AssistedInject
 class DefaultBookmarksComponent(
-    componentContext: ComponentContext,
-    conference: String,
-    user: User?,
-    private val onSessionSelected: (String) -> Unit,
-) : BookmarksComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted conference: String,
+    @Assisted user: User?,
+    @Assisted private val onSessionSelected: (String) -> Unit,
+    val repository: ConfettiRepository,
+    private val surfaceUpdater: SurfaceUpdater,
+) : BookmarksComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
-    val repository: ConfettiRepository by inject()
-    private val surfaceUpdater: SurfaceUpdater by inject()
 
     override val uiState: StateFlow<QueryResult<BookmarksUiState>> =
         repository.bookmarkedSessionsQuery(conference, user?.uid, user, FetchPolicy.NetworkFirst)
@@ -69,5 +71,15 @@ class DefaultBookmarksComponent(
 
             return BookmarksUiState(this.config.id, upcoming, past, now)
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            user: User?,
+            onSessionSelected: (String) -> Unit,
+        ): DefaultBookmarksComponent
     }
 }

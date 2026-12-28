@@ -14,8 +14,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface SettingsComponent {
     val uiState: StateFlow<SettingsUiState>
@@ -28,19 +29,19 @@ interface SettingsComponent {
     fun updatePreferences(wearPreferences: WearPreferences)
 }
 
+@AssistedInject
 class DefaultSettingsComponent(
-    componentContext: ComponentContext,
-    val onNavigateToConferences: () -> Unit,
-    private val onSignOut: () -> Unit,
-    private val onSignIn: () -> Unit,
-) : SettingsComponent, KoinComponent, ComponentContext by componentContext {
-    private val appSettings: AppSettings by inject()
-    private val phoneSettingsSync: PhoneSettingsSync by inject()
-    private val workManagerConferenceRefresh: WorkManagerConferenceRefresh by inject()
-    private val wearPreferencesStore: WearPreferencesStore by inject()
-    private val authentication: Authentication by inject()
-    private val phoneRequests: PhoneRequests by inject()
-
+    @Assisted componentContext: ComponentContext,
+    @Assisted val onNavigateToConferences: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    private val appSettings: AppSettings,
+    private val phoneSettingsSync: PhoneSettingsSync,
+    private val workManagerConferenceRefresh: WorkManagerConferenceRefresh,
+    private val wearPreferencesStore: WearPreferencesStore,
+    private val authentication: Authentication,
+    private val phoneRequests: PhoneRequests,
+) : SettingsComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
     override val uiState: StateFlow<SettingsUiState> =
@@ -99,5 +100,15 @@ class DefaultSettingsComponent(
                 wearPreferences
             }
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            onNavigateToConferences: () -> Unit,
+            onSignOut: () -> Unit,
+            onSignIn: () -> Unit,
+        ): DefaultSettingsComponent
     }
 }

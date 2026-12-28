@@ -35,7 +35,7 @@ import dev.johnoreilly.confetti.wear.components.ScreenHeader
 import dev.johnoreilly.confetti.wear.components.SessionCard
 import dev.johnoreilly.confetti.wear.components.SessionSpeakerChip
 import dev.johnoreilly.confetti.wear.home.DayChip
-import dev.johnoreilly.confetti.wear.preview.PreviewSpeakerPhotos
+import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
 import dev.johnoreilly.confetti.wear.ui.component.SocialIcon
 import kotlinx.datetime.toKotlinLocalDateTime
@@ -113,7 +113,7 @@ fun SessionCardBookmarkedPreview() {
 @Composable
 fun SessionSpeakerChipPreview() {
     ConfettiThemeFixed {
-        PreviewSpeakerPhotos {
+        PreviewImages {
             SessionSpeakerChip(
                 speaker = TestFixtures.JohnOreilly.sessionSpeakerDetails,
                 navigateToSpeaker = {},

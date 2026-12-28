@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.speakerdetails
 
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,8 +41,6 @@ import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsComponent
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
 import dev.johnoreilly.confetti.wear.components.InspectionSpeakerImage
 import dev.johnoreilly.confetti.wear.components.bodyTextItems
 import dev.johnoreilly.confetti.wear.components.bodyTextModifier
@@ -85,7 +84,7 @@ fun SpeakerDetailsView(
             if (uiState is SpeakerDetailsUiState.Loading) {
                 item {
                     Icon(
-                        imageVector = ConfettiIcons.Person,
+                        imageVector = MaterialSymbols.PersonFilled,
                         contentDescription = "",
                         modifier = Modifier
                             .graphicsLayer {
@@ -179,7 +178,7 @@ fun SpeakerDetailsView(
                                 },
                                 error = {
                                     Icon(
-                                        imageVector = ConfettiIcons.Person,
+                                        imageVector = MaterialSymbols.PersonFilled,
                                         contentDescription = null,
                                         modifier = Modifier
                                             .size(80.dp)

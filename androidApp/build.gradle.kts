@@ -191,7 +191,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling)
     implementation(libs.compose.material)
-    implementation(libs.compose.material.icons.extended)
     implementation(libs.coil.compose)
     // coil3 (used by the shared CMP components) — needed for the design-catalog preview image handler.
     implementation(libs.coil3.compose)

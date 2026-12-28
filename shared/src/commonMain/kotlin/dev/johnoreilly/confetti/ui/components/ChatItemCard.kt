@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +31,7 @@ import confetti.shared.generated.resources.agent_show_summary
 import dev.johnoreilly.confetti.avatarUrl
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.sessions.detailsTimeString
 import org.jetbrains.compose.resources.stringResource
 
@@ -63,7 +60,7 @@ internal fun ChatItemCard(item: ChatItemModel) {
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(MaterialSymbols.PersonFilled, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 AsyncImage(model = item.photoUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(32.dp))
             }
         }
@@ -95,7 +92,7 @@ internal fun ChatItemCard(item: ChatItemModel) {
         if (item.summary != null) {
             IconButton(onClick = item.onToggle) {
                 Icon(
-                    if (item.isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    if (item.isExpanded) MaterialSymbols.ExpandLess else MaterialSymbols.ExpandMore,
                     contentDescription = stringResource(
                         if (item.isExpanded) Res.string.agent_hide_summary else Res.string.agent_show_summary, item.title,
                     ),

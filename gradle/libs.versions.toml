@@ -191,7 +191,6 @@ ktor-client-js = { module = "io.ktor:ktor-client-js" }
 materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 
 compose-material = { module = "androidx.compose.material:material" }
-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 compose-navigation = { module = "androidx.navigation:navigation-compose", version.ref = "nav-compose" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-manifest = { module = "androidx.compose.ui:ui-test-manifest" }

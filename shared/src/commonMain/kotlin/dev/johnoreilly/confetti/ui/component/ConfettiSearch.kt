@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +29,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @Composable
 fun ConfettiSearch(
@@ -58,7 +55,7 @@ fun ConfettiSearch(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onBackClick) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
         }
         TextField(
             modifier = Modifier
@@ -71,14 +68,14 @@ fun ConfettiSearch(
             value = value,
             onValueChange = onValueChange,
             placeholder = { Text(placeholder) },
-            leadingIcon = { Icon(Icons.Filled.Search, "Search") },
+            leadingIcon = { Icon(MaterialSymbols.Search, "Search") },
             trailingIcon = {
                 if (value.isNotEmpty()) {
                     IconButton(onClick = {
                         keyboardController?.hide()
                         onValueChange("")
                     }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Clear")
+                        Icon(MaterialSymbols.Close, contentDescription = "Clear")
                     }
                 }
             },

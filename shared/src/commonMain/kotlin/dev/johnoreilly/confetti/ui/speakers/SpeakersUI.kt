@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.johnoreilly.confetti.ui.HomeScaffold
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.speakers
@@ -34,7 +34,7 @@ fun SpeakersUI(
     topBarNavigationIcon: @Composable () -> Unit = {},
     topBarActions: @Composable RowScope.() -> Unit = {},
 ) {
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
 
     val title = stringResource(Res.string.speakers)
     val conference = (uiState as? SpeakersUiState.Success)?.conference
@@ -59,7 +59,7 @@ fun SpeakersUI(
 context(components: ConferenceComponents)
 fun SpeakerDetailsUI(component: SpeakerDetailsComponent) {
     val uriHandler = LocalUriHandler.current
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
 
     when (val state = uiState) {
         is SpeakerDetailsUiState.Loading -> LoadingView()

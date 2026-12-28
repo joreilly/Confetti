@@ -6,16 +6,19 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
-import com.arkivanov.decompose.defaultComponentContext
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.firebase.FirebaseApp
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
-import dev.johnoreilly.confetti.wear.navigation.DefaultWearAppComponent
+import dev.johnoreilly.confetti.wear.navigation.WearAppViewModel
 import dev.johnoreilly.confetti.wear.navigation.NavigationHelper.logNavigationEvent
-import dev.johnoreilly.confetti.wear.navigation.WearAppComponent
 import dev.johnoreilly.confetti.wear.ui.ConfettiApp
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import kotlinx.coroutines.launch
@@ -26,7 +29,11 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.annotation.KoinInternalApi
 
 class MainActivity : ComponentActivity() {
-    internal lateinit var appComponent: WearAppComponent
+    internal val appComponent: WearAppViewModel by viewModels {
+        viewModelFactory {
+            initializer { WearAppViewModel(createSavedStateHandle(), intent) }
+        }
+    }
     private val analyticsLogger: AnalyticsLogger by inject()
 
     val signInProcess: SignInProcess by inject()
@@ -36,22 +43,6 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
 
-        appComponent =
-            DefaultWearAppComponent(
-                componentContext = defaultComponentContext(),
-                intent = intent,
-                onSignOut = {
-                    lifecycleScope.launch {
-                        signInProcess.signOut()
-                    }
-                },
-                onSignIn = {
-                    lifecycleScope.launch {
-                        signInProcess.signIn(this@MainActivity)
-                    }
-                }
-            )
-
         setContent {
             KoinAndroidContext {
                 splashScreen.setKeepOnScreenCondition {
@@ -60,6 +51,8 @@ class MainActivity : ComponentActivity() {
 
                 ConfettiApp(
                     component = appComponent,
+                    onSignIn = { lifecycleScope.launch { signInProcess.signIn(this@MainActivity) } },
+                    onSignOut = { lifecycleScope.launch { signInProcess.signOut() } },
                 )
 
                 LaunchedEffect(Unit) {
@@ -86,10 +79,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun logNavigationEvents() {
+    private suspend fun logNavigationEvents() {
         if (isFirebaseInstalled) {
-            appComponent.stack.subscribe {
-                analyticsLogger.logNavigationEvent(it.active.configuration)
+            snapshotFlow { appComponent.config }.collect {
+                analyticsLogger.logNavigationEvent(it)
             }
         }
     }

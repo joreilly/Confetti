@@ -1,8 +1,11 @@
 package dev.johnoreilly.confetti.decompose
 
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.value.Value
-import com.arkivanov.essenty.instancekeeper.getOrCreate
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.savedstate.SavedState
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.AgentUi
 import dev.johnoreilly.confetti.agent.AnswerLayout
@@ -15,7 +18,7 @@ import org.koin.core.component.inject
 
 interface ConferenceAgentComponent {
     val conference: String
-    val uiState: Value<UiState>
+    val uiState: StateFlow<UiState>
 
     fun updateInputText(text: String)
     fun sendMessage()
@@ -75,29 +78,31 @@ interface ConferenceAgentComponent {
     data class ModelDownload(val progress: Float? = null, val failed: Boolean = false)
 }
 
-class DefaultConferenceAgentComponent(
-    componentContext: ComponentContext,
+class ConferenceAgentViewModel(
     override val conference: String,
     user: User?,
+    savedStateHandle: SavedStateHandle,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSpeakerSelected: (id: String) -> Unit,
-) : ConferenceAgentComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), ConferenceAgentComponent, KoinComponent {
 
     private val repository: ConfettiRepository by inject()
 
-    /** Outlives this component when the activity is recreated, e.g. by a rotation, mid-answer included. */
-    private val chat: AgentChat
+    private val chat = agentChat(
+        conference, user, getKoin().getOrNull<ConferenceAssistant>(), repository,
+        saved = savedStateHandle.get<SavedState>(KEY_CHAT)
+            ?.let { decodeFromSavedState(SavedAgentChat.serializer(), it) },
+    )
 
     init {
-        val saved = stateKeeper.consume(CHAT_KEY, SavedAgentChat.serializer())
-        chat = instanceKeeper.getOrCreate(CHAT_KEY) {
-            agentChat(conference, user, getKoin().getOrNull<ConferenceAssistant>(), repository, saved)
+        savedStateHandle.setSavedStateProvider(KEY_CHAT) {
+            encodeToSavedState(SavedAgentChat.serializer(), chat.save())
         }
-        stateKeeper.register(CHAT_KEY, SavedAgentChat.serializer()) { chat.save() }
     }
 
-    override val uiState: Value<ConferenceAgentComponent.UiState> =
-        chat.state.asValue(lifecycle = lifecycle)
+    override val uiState: StateFlow<ConferenceAgentComponent.UiState> = chat.state
+
+    override fun onCleared() = chat.close()
 
     override fun updateInputText(text: String) = chat.updateInputText(text)
 
@@ -112,7 +117,7 @@ class DefaultConferenceAgentComponent(
     override fun onSpeakerClicked(id: String) = onSpeakerSelected(id)
 
     private companion object {
-        const val CHAT_KEY = "AgentChat"
+        const val KEY_CHAT = "chat"
     }
 }
 

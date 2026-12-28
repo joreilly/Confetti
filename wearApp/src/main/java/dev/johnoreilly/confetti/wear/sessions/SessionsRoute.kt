@@ -4,7 +4,7 @@ import dev.johnoreilly.confetti.wear.components.WearComponents
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.johnoreilly.confetti.BuildConfig
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 
@@ -13,7 +13,7 @@ context(components: WearComponents)
 fun SessionsRoute(
     component: ConferenceSessionsComponent,
 ) {
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
 
     if (!BuildConfig.DEBUG) {
         ReportDrawnWhen {

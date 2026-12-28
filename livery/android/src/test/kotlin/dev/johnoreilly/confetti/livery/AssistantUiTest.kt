@@ -21,8 +21,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
 import dev.johnoreilly.confetti.agent.AgentUi
 import dev.johnoreilly.confetti.agent.AssistantUi
 import dev.johnoreilly.confetti.analytics.AnalyticsEvent
@@ -37,6 +35,8 @@ import dev.johnoreilly.confetti.ui.livery.AssistantContracts
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
 import java.io.File
 import java.util.Collections
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -273,7 +273,7 @@ class AssistantUiTest {
         val did = mutableListOf<String>()
         override val conference = "kotlinconf2026"
         private var input = ""
-        override val uiState: Value<ConferenceAgentComponent.UiState> = MutableValue(
+        override val uiState: StateFlow<ConferenceAgentComponent.UiState> = MutableStateFlow(
             ConferenceAgentComponent.UiState(listOf(Message.User("Help me plan"), Message.Agent(answer), Message.Ui(ui))),
         )
 

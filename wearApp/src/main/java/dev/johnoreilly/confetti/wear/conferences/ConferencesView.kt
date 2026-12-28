@@ -41,7 +41,7 @@ import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import androidx.wear.compose.ui.tooling.preview.WearPreviewLargeRound
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
 import dev.johnoreilly.confetti.BuildConfig
@@ -60,7 +60,7 @@ context(components: WearComponents)
 fun ConferencesRoute(
     component: ConferencesComponent,
 ) {
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
 
     // Gets the listed conferences' designs ready while the list is open, so the one tapped opens
     // without waiting for them (the app waits up to a second for them before showing its home).

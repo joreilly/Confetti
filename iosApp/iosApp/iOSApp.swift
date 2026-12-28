@@ -52,7 +52,7 @@ struct ConfettiIosApp : View {
     
     
     var body: some View {
-        ConfettiApp(component: appDelegate.appComponent, backDispatcher: appDelegate.backDispatcher)
+        ConfettiApp(appDelegate: appDelegate)
     }
 }
 

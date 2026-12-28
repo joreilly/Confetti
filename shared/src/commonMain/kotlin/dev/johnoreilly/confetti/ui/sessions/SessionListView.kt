@@ -8,22 +8,25 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import dev.johnoreilly.confetti.decompose.ConferencePage
+import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.sessionsSuccessState
+import dev.johnoreilly.confetti.ui.LocalOpenDetail
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
 import dev.johnoreilly.confetti.ui.icons.AccessTime
@@ -31,8 +34,6 @@ import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
 import kotlin.math.abs
 
 import androidx.compose.foundation.layout.PaddingValues
-import dev.johnoreilly.confetti.isBreak
-import dev.johnoreilly.confetti.isService
 import dev.johnoreilly.confetti.listTags
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
@@ -74,8 +75,11 @@ fun SessionListView(
         is SessionsUiState.Success -> {
             val scrollBehavior = if (daysScrollAway) TopAppBarDefaults.enterAlwaysScrollBehavior() else null
             Column(Modifier.thenNotNull(scrollBehavior) { nestedScroll(it.nestedScrollConnection) }) {
+                // Beside an open session, starts at it; otherwise at the time it is now.
+                val openDetail = LocalOpenDetail.current
+                val openSession = (openDetail as? ConferencePage.Session)?.id
                 val initialPageIndex by remember {
-                    derivedStateOf { uiState.confDates.indexOf(uiState.now.date) }
+                    derivedStateOf { uiState.initialPage(openSession) }
                 }
 
                 val trackNames = remember(uiState.tracks) { uiState.tracks.map { it.name }.toSet() }
@@ -102,11 +106,12 @@ fun SessionListView(
 
                             // Retrieves the initial item matching an hour block, including the
                             // aggregated index (ignores time grouping).
-                            val initialItem = sessions
+                            val items = sessions
                                 .values
                                 .flatten()
                                 .withIndex()
-                                .minByOrNull { (_, session) ->
+                            val initialItem = items.firstOrNull { (_, session) -> session.id == openSession }
+                                ?: items.minByOrNull { (_, session) ->
                                     val timeOfNowInMillis = uiState
                                         .now
                                         .time
@@ -135,7 +140,7 @@ fun SessionListView(
                         }
                     }
 
-                    val listState = rememberLazyListState(initialItemIndex)
+                    val listState = key(openDetail != null) { rememberLazyListState(initialItemIndex) }
 
                     Box(
                         Modifier
@@ -186,7 +191,14 @@ fun SessionListView(
                                         onNavigateToSignIn = onNavigateToSignIn,
                                         speakerSelected = speakerSelected,
                                     )
-                                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                                    // Never empty either: while the design loads, cards with no
+                                    // height would all fit, and the list go back to its top.
+                                    Box(
+                                        modifier = Modifier
+                                            .markOpenDetail(ConferencePage.Session(session.id))
+                                            .heightIn(min = 72.dp)
+                                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                                    ) {
                                         components.SessionCard(card)
                                     }
                                 }

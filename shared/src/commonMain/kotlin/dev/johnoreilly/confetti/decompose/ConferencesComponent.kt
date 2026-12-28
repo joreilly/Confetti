@@ -1,8 +1,11 @@
 package dev.johnoreilly.confetti.decompose
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.value.Value
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferencesQuery
@@ -11,16 +14,14 @@ import dev.johnoreilly.confetti.decompose.ConferencesComponent.Loading
 import dev.johnoreilly.confetti.decompose.ConferencesComponent.Success
 import dev.johnoreilly.confetti.decompose.ConferencesComponent.UiState
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
 interface ConferencesComponent {
 
-    val uiState: Value<UiState>
+    val uiState: StateFlow<UiState>
     val onBack: (() -> Unit)?
 
     fun refresh()
@@ -37,27 +38,20 @@ interface ConferencesComponent {
     }
 }
 
-class DefaultConferencesComponent(
-    componentContext: ComponentContext,
+class ConferencesViewModel(
     override val onBack: (() -> Unit)? = null,
     private val onConferenceSelected: (conference: GetConferencesQuery.Conference) -> Unit,
-) : ConferencesComponent, KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
+) : ViewModel(), ConferencesComponent, KoinComponent {
     val repository: ConfettiRepository = get()
 
     private var job: Job? = null
 
-    private val channel = Channel<UiState>()
+    private val _uiState = MutableStateFlow<UiState>(Loading)
+    override val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     init {
         refresh(true)
     }
-
-    override val uiState: Value<UiState> = flow {
-        for (uiState in channel) {
-            emit(uiState)
-        }
-    }.asValue(initialValue = Loading, lifecycle = lifecycle)
 
     override fun refresh() = refresh(false)
 
@@ -65,9 +59,9 @@ class DefaultConferencesComponent(
 
     private fun refresh(initial: Boolean) {
         job?.cancel()
-        job = coroutineScope.launch {
+        job = viewModelScope.launch {
             // Retrying from the error screen: show progress rather than leaving the error up
-            if (showingError) channel.send(Loading)
+            if (showingError) _uiState.value = Loading
             showingError = false
 
             val currentConference = repository.getConference().takeIf { it != AppSettings.CONFERENCE_NOT_SET }
@@ -77,17 +71,17 @@ class DefaultConferencesComponent(
                 // too, doubling up with the fetch below
                 repository.conferences(FetchPolicy.CacheOnly).data?.conferences?.let {
                     hasConferences = true
-                    channel.send(Success(groupConferencesByYear(it), currentConference))
+                    _uiState.value = Success(groupConferencesByYear(it), currentConference)
                 }
             }
             fetchConferencesFromNetwork()?.let {
                 hasConferences = true
-                channel.send(Success(groupConferencesByYear(it), currentConference))
+                _uiState.value = Success(groupConferencesByYear(it), currentConference)
             }
 
             if (!hasConferences) {
                 showingError = true
-                channel.send(Error)
+                _uiState.value = Error
             }
         }
     }

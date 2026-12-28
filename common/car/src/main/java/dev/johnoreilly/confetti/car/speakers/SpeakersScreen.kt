@@ -10,14 +10,15 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultSpeakersComponent
+import dev.johnoreilly.confetti.decompose.SpeakersViewModel
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.decompose.SpeakersUiState
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.speakers.details.SpeakerDetailsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
 import dev.johnoreilly.confetti.car.utils.fetchImage
+import dev.johnoreilly.confetti.car.utils.invalidateOn
+import dev.johnoreilly.confetti.car.utils.screenViewModel
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -32,20 +33,21 @@ class SpeakersScreen(
 ) : Screen(carContext) {
 
     private val component =
-        DefaultSpeakersComponent(
-            componentContext = defaultComponentContext(),
-            conference = conference,
-            onSpeakerSelected = { id ->
-                screenManager.push(
-                    SpeakerDetailsScreen(
-                        carContext = carContext,
-                        conference = conference,
-                        user = user,
-                        speakerId = id,
+        screenViewModel {
+            SpeakersViewModel(
+                conference = conference,
+                onSpeakerSelected = { id ->
+                    screenManager.push(
+                        SpeakerDetailsScreen(
+                            carContext = carContext,
+                            conference = conference,
+                            user = user,
+                            speakerId = id,
+                        )
                     )
-                )
-            },
-        )
+                },
+            )
+        }
 
     private var images: Map<String, CarIcon> = emptyMap()
 
@@ -54,9 +56,7 @@ class SpeakersScreen(
     ).build()
 
     init {
-        component.uiState.subscribe { state ->
-            invalidate()
-
+        invalidateOn(component.uiState) { state ->
             lifecycleScope.launch {
                 fetchImages(state).collect { newImages ->
                     images = newImages

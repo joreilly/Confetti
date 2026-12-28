@@ -1,18 +1,16 @@
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.PromptConferenceAssistant
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apollographql.apollo.ApolloClient
-import com.arkivanov.decompose.DefaultComponentContext
-import com.arkivanov.essenty.lifecycle.Lifecycle
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import dev.johnoreilly.confetti.decompose.DefaultAppComponent
+import dev.johnoreilly.confetti.decompose.AppViewModel
 import dev.johnoreilly.confetti.di.initKoin
 import dev.johnoreilly.confetti.ui.App
-import kotlinx.coroutines.MainScope
 import org.koin.dsl.module
 
 
@@ -40,22 +38,13 @@ val koin = initKoin {
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-    val lifecycle = LifecycleRegistry(Lifecycle.State.STARTED)
-
-    val appComponent =
-        DefaultAppComponent(
-            componentContext = DefaultComponentContext(lifecycle),
-            onSignOut = {},
-            onSignIn = {},
-            initialRoute = BrowserAddress.current(),
-        )
-    BrowserAddress(appComponent).start()
-    WebMcp(appComponent, repository = koin.get(), scope = MainScope()).start()
-
     ComposeViewport(content = {
-            MaterialTheme {
-                WithConferenceComponents { App(appComponent) }
-            }
-        })
-}
+        val viewModel = viewModel { AppViewModel(initialRoute = BrowserAddress.current()) }
+        LaunchedEffect(viewModel) { BrowserAddress(viewModel).keepInStep() }
+        LaunchedEffect(viewModel) { WebMcp(viewModel, repository = koin.get()).offerTools() }
 
+        MaterialTheme {
+            WithConferenceComponents { App(viewModel) }
+        }
+    })
+}

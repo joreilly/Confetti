@@ -1,9 +1,9 @@
 package dev.johnoreilly.confetti.decompose
 
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.apollo.api.ApolloResponse
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.value.Value
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetBookmarksQuery
 import dev.johnoreilly.confetti.GetSessionQuery
@@ -28,7 +28,7 @@ interface SessionDetailsComponent {
 
     val addErrorChannel: Channel<Int>
     val removeErrorChannel: Channel<Int>
-    val uiState: Value<SessionDetailsUiState>
+    val uiState: StateFlow<SessionDetailsUiState>
     val isBookmarked: StateFlow<Boolean>
     val isLoggedIn: Boolean
 
@@ -50,8 +50,7 @@ sealed class SessionDetailsUiState {
     data class Success(val conference: String, val sessionDetails: SessionDetails) : SessionDetailsUiState()
 }
 
-class DefaultSessionDetailsComponent(
-    componentContext: ComponentContext,
+class SessionDetailsViewModel(
     private val conference: String,
     private val sessionId: String,
     private val user: User?,
@@ -59,9 +58,8 @@ class DefaultSessionDetailsComponent(
     private val onSignIn: () -> Unit = {},
     private val onSpeakerSelected: (id: String) -> Unit,
     private val onVenueSelected: () -> Unit = {},
-) : SessionDetailsComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), SessionDetailsComponent, KoinComponent {
     private val repository: ConfettiRepository by inject()
-    private val coroutineScope = coroutineScope()
 
     override val isLoggedIn: Boolean = user != null
 
@@ -72,7 +70,7 @@ class DefaultSessionDetailsComponent(
 
     private val refreshTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    override val uiState: Value<SessionDetailsUiState> =
+    override val uiState: StateFlow<SessionDetailsUiState> =
         flow {
             emit(FetchPolicy.CacheFirst)
             refreshTrigger.collect {
@@ -90,7 +88,7 @@ class DefaultSessionDetailsComponent(
                 SessionDetailsUiState.Error
             }
         }
-        .asValue(initialValue = SessionDetailsUiState.Loading, lifecycle = lifecycle)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SessionDetailsUiState.Loading)
 
     override fun refresh() {
         refreshTrigger.tryEmit(Unit)
@@ -108,14 +106,14 @@ class DefaultSessionDetailsComponent(
                 .onStart { emit(response.data?.bookmarks.hasSessionId()) }
                 .map { it.data?.bookmarks.hasSessionId() }
         )
-    }.stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), false)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     override val conferenceName: StateFlow<String?> = flow {
         emit(repository.conferenceData(conference, FetchPolicy.CacheFirst).data?.config?.name)
-    }.stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), null)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     override fun addBookmark() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             val success = repository.addBookmark(conference, user?.uid, user, sessionId)
             if (!success) {
                 addErrorChannel.send(addErrorCount++)
@@ -124,7 +122,7 @@ class DefaultSessionDetailsComponent(
     }
 
     override fun removeBookmark() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             val success = repository.removeBookmark(conference, user?.uid, user, sessionId)
             if (!success) {
                 removeErrorChannel.send(removeErrorCount++)

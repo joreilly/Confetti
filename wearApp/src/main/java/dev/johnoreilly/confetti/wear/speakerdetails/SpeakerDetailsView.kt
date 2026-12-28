@@ -35,7 +35,7 @@ import androidx.wear.compose.material3.rememberPlaceholderState
 import androidx.wear.compose.ui.tooling.preview.WearPreviewLargeRound
 import androidx.wear.compose.ui.tooling.preview.WearPreviewSmallRound
 import coil.compose.SubcomposeAsyncImage
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsComponent
@@ -54,7 +54,7 @@ context(components: WearComponents)
 fun SpeakerDetailsRoute(
     component: SpeakerDetailsComponent,
 ) {
-    val uiState by component.uiState.subscribeAsState()
+    val uiState by component.uiState.collectAsStateWithLifecycle()
     SpeakerDetailsView(uiState)
 }
 

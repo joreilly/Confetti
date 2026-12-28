@@ -1,6 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
-import com.arkivanov.decompose.ComponentContext
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.auth.Authentication
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -12,16 +14,14 @@ interface SignInComponent {
     fun onCloseClicked()
 }
 
-class DefaultSignInComponent(
-    componentContext: ComponentContext,
+class SignInViewModel(
     private val onClosed: () -> Unit,
-) : SignInComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), SignInComponent, KoinComponent {
 
     private val authentication: Authentication by inject()
-    private val coroutineScope = coroutineScope()
 
     override fun signIn(idToken: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             authentication.signIn(idToken)
         }
     }

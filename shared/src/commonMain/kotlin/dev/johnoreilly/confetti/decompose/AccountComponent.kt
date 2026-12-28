@@ -1,14 +1,14 @@
 package dev.johnoreilly.confetti.decompose
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.BuildKonfig
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.User
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -18,7 +18,7 @@ import kotlinx.datetime.LocalDate
 interface AccountComponent {
     val conference: String
     val user: User?
-    val uiState: Value<AccountUiState>
+    val uiState: StateFlow<AccountUiState>
 
     fun onVenueClicked()
     fun onSwitchConferenceClicked()
@@ -38,8 +38,7 @@ sealed interface AccountUiState {
     data object Error : AccountUiState
 }
 
-class DefaultAccountComponent(
-    componentContext: ComponentContext,
+class AccountViewModel(
     override val conference: String,
     override val user: User?,
     private val onVenueSelected: () -> Unit,
@@ -47,16 +46,15 @@ class DefaultAccountComponent(
     private val onShowSettings: () -> Unit,
     private val onSignIn: () -> Unit,
     private val onSignOut: () -> Unit,
-) : AccountComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), AccountComponent, KoinComponent {
 
     private val repository: ConfettiRepository by inject()
-    private val coroutineScope = coroutineScope()
 
-    private val _uiState = MutableValue<AccountUiState>(AccountUiState.Loading)
-    override val uiState: Value<AccountUiState> = _uiState
+    private val _uiState = MutableStateFlow<AccountUiState>(AccountUiState.Loading)
+    override val uiState: StateFlow<AccountUiState> = _uiState
 
     init {
-        coroutineScope.launch {
+        viewModelScope.launch {
             try {
                 val response = repository.conferenceData(conference, FetchPolicy.CacheFirst)
                 val config = response.data?.config

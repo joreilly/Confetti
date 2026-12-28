@@ -49,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -56,17 +57,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
-import com.arkivanov.decompose.extensions.compose.stack.Children
-import com.arkivanov.decompose.extensions.compose.stack.animation.fade
-import com.arkivanov.decompose.extensions.compose.stack.animation.plus
-import com.arkivanov.decompose.extensions.compose.stack.animation.scale
-import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import dev.johnoreilly.confetti.decompose.ConferencesComponent
 import kotlin.coroutines.cancellation.CancellationException
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.agent_assistant
@@ -76,10 +70,29 @@ import confetti.shared.generated.resources.speakers
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.hazeBlur
-import dev.johnoreilly.confetti.decompose.AppComponent
-import dev.johnoreilly.confetti.decompose.ConferenceComponent
-import dev.johnoreilly.confetti.decompose.DefaultAppComponent
+import dev.johnoreilly.confetti.decompose.AccountViewModel
+import androidx.window.core.layout.WindowSizeClass
+import dev.johnoreilly.confetti.decompose.AppScreen
+import dev.johnoreilly.confetti.decompose.AppViewModel
+import dev.johnoreilly.confetti.decompose.BookmarksViewModel
+import dev.johnoreilly.confetti.decompose.ConferenceAgentViewModel
+import dev.johnoreilly.confetti.decompose.ConferenceNavigation
+import dev.johnoreilly.confetti.decompose.ConferencePage
+import dev.johnoreilly.confetti.decompose.ConferencesComponent
+import dev.johnoreilly.confetti.decompose.ConferencesViewModel
 import dev.johnoreilly.confetti.decompose.HomeComponent
+import dev.johnoreilly.confetti.decompose.HomeTab
+import dev.johnoreilly.confetti.decompose.HomeViewModel
+import dev.johnoreilly.confetti.decompose.OnboardingViewModel
+import dev.johnoreilly.confetti.decompose.SearchViewModel
+import dev.johnoreilly.confetti.decompose.SessionDetailsViewModel
+import dev.johnoreilly.confetti.decompose.SessionsViewModel
+import dev.johnoreilly.confetti.decompose.SettingsComponent
+import dev.johnoreilly.confetti.decompose.SettingsViewModel
+import dev.johnoreilly.confetti.decompose.SpeakerDetailsViewModel
+import dev.johnoreilly.confetti.decompose.SpeakersViewModel
+import dev.johnoreilly.confetti.decompose.VenueViewModel
+import dev.johnoreilly.confetti.ui.account.AccountUI
 import dev.johnoreilly.confetti.ui.bookmarks.BookmarksUI
 import dev.johnoreilly.confetti.ui.component.LoadingView
 import dev.johnoreilly.confetti.ui.component.ShrinkToFit
@@ -91,24 +104,63 @@ import dev.johnoreilly.confetti.ui.speakers.SpeakerDetailsUI
 import dev.johnoreilly.confetti.ui.speakers.SpeakersUI
 import dev.johnoreilly.confetti.ui.venue.VenueUI
 import dev.johnoreilly.confetti.utils.currentWindowSizeClass
-import dev.johnoreilly.confetti.utils.isExpanded
+import dev.johnoreilly.confetti.utils.isCompact
 import org.jetbrains.compose.resources.stringResource
 
+/** The whole app. [onSignIn] and [onSignOut] show and undo the platform's own sign-in. */
 @Composable
 context(components: ConferenceComponents)
-fun App(component: DefaultAppComponent) {
-    Children(
-        stack = component.stack,
-        animation = stackAnimation(animator = fade() + scale())
-    ) {
-        when (val child = it.instance) {
-            is AppComponent.Child.Initializing -> LoadingView()
-            is AppComponent.Child.Onboarding -> OnboardingUI(child.component)
-            is AppComponent.Child.Conferences -> {
-                PrepareConferences(child.component)
-                ConferenceListView(child.component)
+fun App(
+    viewModel: AppViewModel,
+    onSignIn: () -> Unit = {},
+    onSignOut: () -> Unit = {},
+) {
+    val currentOnSignIn by rememberUpdatedState(onSignIn)
+    val currentOnSignOut by rememberUpdatedState(onSignOut)
+    LaunchedEffect(viewModel) {
+        viewModel.authRequests.collect { request ->
+            when (request) {
+                AppViewModel.AuthRequest.SignIn -> currentOnSignIn()
+                AppViewModel.AuthRequest.SignOut -> currentOnSignOut()
             }
-            is AppComponent.Child.Conference -> ConferenceView(child.component)
+        }
+    }
+
+    // The app's own, not the settings page's, so the page opens with the settings already read.
+    val settings = viewModel { SettingsViewModel() }
+    val navigation = viewModel.navigation
+    AppNavDisplay(
+        backStack = navigation.stack,
+        onBack = navigation::back,
+    ) { screen ->
+        when (screen) {
+            AppScreen.Loading -> LoadingView()
+
+            AppScreen.Onboarding -> OnboardingUI(
+                viewModel {
+                    OnboardingViewModel(
+                        onSignInRequested = viewModel::signIn,
+                        onFinished = viewModel::onOnboardingFinished,
+                    )
+                }
+            )
+
+            is AppScreen.Conferences -> {
+                val conferences = viewModel {
+                    ConferencesViewModel(
+                        onBack = if (screen.isSwitching) navigation::back else null,
+                        onConferenceSelected = viewModel::onConferenceSelected,
+                    )
+                }
+                PrepareConferences(conferences)
+                ConferenceListView(conferences)
+            }
+
+            is AppScreen.Conference -> {
+                // Remembered: while another conference replaces this one, it stays as it was.
+                val pages = remember { navigation.conference } ?: return@AppNavDisplay
+                ConferenceView(screen, pages, viewModel, settings)
+            }
         }
     }
 }
@@ -120,7 +172,7 @@ fun App(component: DefaultAppComponent) {
 @Composable
 context(components: ConferenceComponents)
 private fun PrepareConferences(component: ConferencesComponent) {
-    val state by component.uiState.subscribeAsState()
+    val state by component.uiState.collectAsStateWithLifecycle()
     val conferences = (state as? ConferencesComponent.Success)?.conferenceListByYear?.values?.flatten()?.map { it.id }.orEmpty()
     LaunchedEffect(conferences) {
         for (conference in conferences) {
@@ -135,52 +187,103 @@ private fun PrepareConferences(component: ConferencesComponent) {
     }
 }
 
-@OptIn(ExperimentalDecomposeApi::class)
 @Composable
 context(components: ConferenceComponents)
-fun ConferenceView(component: ConferenceComponent) {
-    val windowSizeClass = currentWindowSizeClass()
-    components.ConferenceTheme(component.conference, component.conferenceThemeColor) {
-        ChildStack(
-            stack = component.stack,
-            animation = predictiveBackAnimation(
-                backHandler = component.backHandler,
-                onBack = component::onBackClicked,
-            ),
-        ) {
-            when (val child = it.instance) {
-                is ConferenceComponent.Child.Home -> HomeView(child.component)
-                is ConferenceComponent.Child.SessionDetails -> SessionDetailsUI(child.component)
-                is ConferenceComponent.Child.SpeakerDetails -> SpeakerDetailsUI(child.component)
-                is ConferenceComponent.Child.Venue ->
-                    VenueUI(
-                        component = child.component,
+private fun ConferenceView(
+    screen: AppScreen.Conference,
+    navigation: ConferenceNavigation,
+    app: AppViewModel,
+    settings: SettingsComponent,
+) {
+    val conference = screen.conference
+    // Until something is opened from it, a list has the window to itself.
+    val hasDetail = navigation.pages.last().isDetail
+    val listDetail = rememberListDetailStrategy(hasDetail)
+    val showsTwoPanes = hasDetail && hasRoomForTwoPanes()
+    val windowSizeClass = currentWindowSizeClass().let { if (showsTwoPanes) it.listPane() else it }
+
+    components.ConferenceTheme(conference, screen.conferenceThemeColor) {
+        AppNavDisplay(
+            backStack = navigation.pages,
+            onBack = navigation::back,
+            // Between the panes too.
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
+            sceneStrategies = listOfNotNull(listDetail),
+            metadata = ConferencePage::paneMetadata,
+        ) { page ->
+            val openSession: (String) -> Unit = { navigation.open(ConferencePage.Session(it), from = page) }
+            val openSpeaker: (String) -> Unit = { navigation.open(ConferencePage.Speaker(it), from = page) }
+            val openVenue: () -> Unit = { navigation.open(ConferencePage.Venue, from = page) }
+
+            val openDetail = navigation.openedFrom(page).takeIf { showsTwoPanes && !page.isDetail }
+            CompositionLocalProvider(LocalOpenDetail provides openDetail) {
+                when (page) {
+                    is ConferencePage.Home -> HomeView(page, conference, navigation, app, windowSizeClass)
+
+                    is ConferencePage.Session -> SessionDetailsUI(
+                        viewModel {
+                            SessionDetailsViewModel(
+                                conference = conference,
+                                sessionId = page.id,
+                                user = app.user,
+                                onFinished = navigation::back,
+                                onSignIn = app::signIn,
+                                onSpeakerSelected = openSpeaker,
+                                onVenueSelected = openVenue,
+                            )
+                        }
+                    )
+
+                    is ConferencePage.Speaker -> SpeakerDetailsUI(
+                        viewModel {
+                            SpeakerDetailsViewModel(
+                                conference = conference,
+                                speakerId = page.id,
+                                user = app.user,
+                                onSessionSelected = openSession,
+                                onSignIn = app::signIn,
+                                onFinished = navigation::back,
+                            )
+                        }
+                    )
+
+                    ConferencePage.Settings -> SettingsUI(settings, navigation::back)
+
+                    ConferencePage.Assistant -> ConferenceAgentView(
+                        component = viewModel {
+                            ConferenceAgentViewModel(
+                                conference = conference,
+                                user = app.user,
+                                savedStateHandle = createSavedStateHandle(),
+                                onSessionSelected = openSession,
+                                onSpeakerSelected = openSpeaker,
+                            )
+                        },
+                        onCloseClick = navigation::back,
+                    )
+
+                    ConferencePage.Venue -> VenueUI(
+                        component = viewModel { VenueViewModel(conference) },
                         windowSizeClass = windowSizeClass,
                         topBarNavigationIcon = {
-                            IconButton(onClick = component::onBackClicked) {
+                            IconButton(onClick = navigation::back) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                             }
                         }
                     )
 
-                is ConferenceComponent.Child.Settings -> {
-                    child.component?.let { childComponent ->
-                        SettingsUI(childComponent, component::onBackClicked)
-                    }
-                }
-
-                is ConferenceComponent.Child.Agent -> {
-                    ConferenceAgentView(
-                        component = child.component,
-                        onCloseClick = component::onBackClicked
-                    )
-                }
-
-                is ConferenceComponent.Child.Search -> {
-                    SearchUI(
-                        component = child.component,
-                        windowSizeClass = currentWindowSizeClass(),
-                        onBackClick = component::onBackClicked,
+                    ConferencePage.Search -> SearchUI(
+                        component = viewModel {
+                            SearchViewModel(
+                                conference = conference,
+                                user = app.user,
+                                onSessionSelected = openSession,
+                                onSpeakerSelected = openSpeaker,
+                                onSignIn = app::signIn,
+                            )
+                        },
+                        windowSizeClass = windowSizeClass,
+                        onBackClick = navigation::back,
                     )
                 }
             }
@@ -191,9 +294,110 @@ fun ConferenceView(component: ConferenceComponent) {
 
 @Composable
 context(components: ConferenceComponents)
-fun HomeView(component: HomeComponent) {
-    val windowSizeClass = currentWindowSizeClass()
-    val shouldShowNavRail = windowSizeClass.isExpanded
+private fun HomeView(
+    page: ConferencePage.Home,
+    conference: String,
+    navigation: ConferenceNavigation,
+    app: AppViewModel,
+    /** Of the pane this is in, which is not the whole window while something is open beside it. */
+    windowSizeClass: WindowSizeClass,
+) {
+    val component = viewModel {
+        HomeViewModel(
+            conference = conference,
+            user = app.user,
+            onShowAgent = { navigation.open(ConferencePage.Assistant, from = page) },
+            onShowSearch = { navigation.open(ConferencePage.Search, from = page) },
+        )
+    }
+    val openSession: (String) -> Unit = { navigation.open(ConferencePage.Session(it), from = page) }
+    val openSpeaker: (String) -> Unit = { navigation.open(ConferencePage.Speaker(it), from = page) }
+    HomeFrame(component, navigation) { topBarNavigationIcon, topBarActions, snackbarHostState ->
+        AppNavDisplay(
+            backStack = navigation.tabs,
+            // What is open beside this goes first.
+            onBack = { if (navigation.pages.size > 1) navigation.back() else navigation.tabBack() },
+            animated = false,
+        ) { tab ->
+            when (tab) {
+                HomeTab.Sessions ->
+                    SessionsUI(
+                        component = viewModel {
+                            SessionsViewModel(
+                                conference = conference,
+                                user = app.user,
+                                onSessionSelected = openSession,
+                                onSignIn = app::signIn,
+                                persistTrackSelection = true,
+                                onSpeakerSelected = openSpeaker,
+                            )
+                        },
+                        windowSizeClass = windowSizeClass,
+                        topBarNavigationIcon = topBarNavigationIcon,
+                        topBarActions = topBarActions,
+                        snackbarHostState = snackbarHostState
+                    )
+
+                HomeTab.Speakers ->
+                    SpeakersUI(
+                        component = viewModel {
+                            SpeakersViewModel(conference = conference, onSpeakerSelected = openSpeaker)
+                        },
+                        windowSizeClass = windowSizeClass,
+                        topBarNavigationIcon = topBarNavigationIcon,
+                        topBarActions = topBarActions,
+                    )
+
+                HomeTab.Bookmarks ->
+                    BookmarksUI(
+                        component = viewModel {
+                            BookmarksViewModel(
+                                conference = conference,
+                                user = app.user,
+                                onSessionSelected = openSession,
+                                onSignIn = app::signIn,
+                                onSpeakerSelected = openSpeaker,
+                            )
+                        },
+                        windowSizeClass = windowSizeClass,
+                        topBarNavigationIcon = topBarNavigationIcon,
+                        topBarActions = topBarActions,
+                    )
+
+                HomeTab.Account ->
+                    AccountUI(
+                        component = viewModel {
+                            AccountViewModel(
+                                conference = conference,
+                                user = app.user,
+                                onVenueSelected = { navigation.open(ConferencePage.Venue, from = page) },
+                                onSwitchConference = app.navigation::showConferences,
+                                onShowSettings = { navigation.open(ConferencePage.Settings, from = page) },
+                                onSignIn = app::signIn,
+                                onSignOut = app::signOut,
+                            )
+                        },
+                        windowSizeClass = windowSizeClass,
+                        topBarNavigationIcon = topBarNavigationIcon,
+                        topBarActions = topBarActions,
+                    )
+            }
+        }
+    }
+}
+
+/** The home page's navigation, a rail or a bottom bar for the window's width, around a tab's [content]. */
+@Composable
+fun HomeFrame(
+    component: HomeComponent,
+    navigation: ConferenceNavigation,
+    content: @Composable (
+        topBarNavigationIcon: @Composable () -> Unit,
+        topBarActions: @Composable RowScope.() -> Unit,
+        snackbarHostState: SnackbarHostState,
+    ) -> Unit,
+) {
+    val shouldShowNavRail = !currentWindowSizeClass().isCompact
     val snackbarHostState = remember { SnackbarHostState() }
     val hazeState = remember { HazeState() }
 
@@ -202,7 +406,7 @@ fun HomeView(component: HomeComponent) {
         // not the conference's.
         Row(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             if (shouldShowNavRail) {
-                NavigationRail(component)
+                NavigationRail(component, navigation)
             }
 
             val agentEnabled by produceState(initialValue = false) {
@@ -230,7 +434,7 @@ fun HomeView(component: HomeComponent) {
                 bottomBar = {
                     if (!shouldShowNavRail) {
                         HazeBottomBar(hazeState = hazeState) {
-                            BottomBarItems(component)
+                            BottomBarItems(component, navigation)
                         }
                     }
                 },
@@ -251,43 +455,7 @@ fun HomeView(component: HomeComponent) {
                             .fillMaxSize()
                     ) {
 
-                        Children(stack = component.stack) {
-                            when (val child = it.instance) {
-                                is HomeComponent.Child.Sessions ->
-                                    SessionsUI(
-                                        component = child.component,
-                                        windowSizeClass = windowSizeClass,
-                                        topBarNavigationIcon = topBarNavigationIcon,
-                                        topBarActions = topBarActions,
-                                        snackbarHostState = snackbarHostState
-                                    )
-
-                                is HomeComponent.Child.Speakers ->
-                                    SpeakersUI(
-                                        component = child.component,
-                                        windowSizeClass = windowSizeClass,
-                                        topBarNavigationIcon = topBarNavigationIcon,
-                                        topBarActions = topBarActions,
-                                    )
-
-                                is HomeComponent.Child.Bookmarks ->
-                                    BookmarksUI(
-                                        component = child.component,
-                                        windowSizeClass = windowSizeClass,
-                                        topBarNavigationIcon = topBarNavigationIcon,
-                                        topBarActions = topBarActions,
-                                    )
-
-                                is HomeComponent.Child.Account ->
-                                    dev.johnoreilly.confetti.ui.account.AccountUI(
-                                        component = child.component,
-                                        windowSizeClass = windowSizeClass,
-                                        topBarNavigationIcon = topBarNavigationIcon,
-                                        topBarActions = topBarActions,
-                                    )
-                            }
-                        }
-
+                        content(topBarNavigationIcon, topBarActions, snackbarHostState)
                     }
                 }
             }
@@ -296,13 +464,13 @@ fun HomeView(component: HomeComponent) {
 }
 
 @Composable
-private fun NavigationRail(component: HomeComponent) {
+private fun NavigationRail(component: HomeComponent, navigation: ConferenceNavigation) {
     NavigationRail(
         modifier = Modifier.safeDrawingPadding(),
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
-        NavigationButtons(component = component) { isSelected, icon, text, badgeCount, onClick ->
+        NavigationButtons(component, navigation) { isSelected, icon, text, badgeCount, onClick ->
             val scale by animateFloatAsState(
                 targetValue = if (isSelected) 1.12f else 1.0f,
                 animationSpec = spring(
@@ -360,8 +528,8 @@ fun HazeBottomBar(
 }
 
 @Composable
-private fun RowScope.BottomBarItems(component: HomeComponent) {
-    NavigationButtons(component = component) { isSelected, icon, text, badgeCount, onClick ->
+private fun RowScope.BottomBarItems(component: HomeComponent, navigation: ConferenceNavigation) {
+    NavigationButtons(component, navigation) { isSelected, icon, text, badgeCount, onClick ->
         val scale by animateFloatAsState(
             targetValue = if (isSelected) 1.12f else 1.0f,
             animationSpec = spring(
@@ -414,6 +582,7 @@ private fun NavigationLabel(text: String) {
 @Composable
 private fun <T> T.NavigationButtons(
     component: HomeComponent,
+    navigation: ConferenceNavigation,
     content: @Composable T.(
         isSelected: Boolean,
         icon: @Composable () -> Unit,
@@ -422,50 +591,49 @@ private fun <T> T.NavigationButtons(
         onClick: () -> Unit,
     ) -> Unit,
 ) {
-    val stack by component.stack.subscribeAsState()
-    val activeChild = stack.active.instance
+    val tab = navigation.tab
     val upcomingBookmarksCount by component.upcomingBookmarksCount.collectAsStateWithLifecycle(initialValue = 0)
 
     content(
-        activeChild is HomeComponent.Child.Sessions,
+        tab == HomeTab.Sessions,
         {
             Icon(
-                imageVector = if (activeChild is HomeComponent.Child.Sessions) Icons.Filled.CalendarToday else Icons.Outlined.CalendarToday,
+                imageVector = if (tab == HomeTab.Sessions) Icons.Filled.CalendarToday else Icons.Outlined.CalendarToday,
                 contentDescription = stringResource(Res.string.schedule),
             )
         },
         stringResource(Res.string.schedule),
         0,
-        component::onSessionsTabClicked,
+        { navigation.show(ConferencePage.Home(HomeTab.Sessions)) },
     )
 
     content(
-        activeChild is HomeComponent.Child.Speakers,
+        tab == HomeTab.Speakers,
         {
             Icon(
-                imageVector = if (activeChild is HomeComponent.Child.Speakers) Icons.Filled.People else Icons.Outlined.People,
+                imageVector = if (tab == HomeTab.Speakers) Icons.Filled.People else Icons.Outlined.People,
                 contentDescription = stringResource(Res.string.speakers),
             )
         },
         stringResource(Res.string.speakers),
         0,
-        component::onSpeakersTabClicked,
+        { navigation.show(ConferencePage.Home(HomeTab.Speakers)) },
     )
 
     content(
-        activeChild is HomeComponent.Child.Bookmarks,
+        tab == HomeTab.Bookmarks,
         {
             Icon(
-                imageVector = if (activeChild is HomeComponent.Child.Bookmarks) Icons.Filled.Bookmarks else Icons.Outlined.Bookmarks,
+                imageVector = if (tab == HomeTab.Bookmarks) Icons.Filled.Bookmarks else Icons.Outlined.Bookmarks,
                 contentDescription = stringResource(Res.string.bookmarks),
             )
         },
         stringResource(Res.string.bookmarks),
         upcomingBookmarksCount,
-        component::onBookmarksTabClicked,
+        { navigation.show(ConferencePage.Home(HomeTab.Bookmarks)) },
     )
 
-    val isAccountSelected = activeChild is HomeComponent.Child.Account
+    val isAccountSelected = tab == HomeTab.Account
     val userPhotoUrl = component.user?.photoUrl
     content(
         isAccountSelected,
@@ -488,6 +656,6 @@ private fun <T> T.NavigationButtons(
         },
         "Account",
         0,
-        component::onAccountTabClicked,
+        { navigation.show(ConferencePage.Home(HomeTab.Account)) },
     )
 }

@@ -4,12 +4,6 @@ import ConfettiKit
 
 final class ConfettiTests: XCTestCase {
     
-    private let lifecycle = LifecycleRegistryKt.LifecycleRegistry(initialState: .resumed)
-    
-    private lazy var context: ComponentContext = {
-        DefaultComponentContext(lifecycle: lifecycle)
-    }()
-    
     override func setUp() {
         executionTimeAllowance = 60
         continueAfterFailure = true
@@ -22,8 +16,7 @@ final class ConfettiTests: XCTestCase {
     }
 
     func testGetConferences() async throws {
-        let viewModel = DefaultConferencesComponent(
-            componentContext: context,
+        let viewModel = ConferencesViewModel(
             onBack: nil,
             onConferenceSelected: { _ in }
         )
@@ -34,8 +27,7 @@ final class ConfettiTests: XCTestCase {
     }
     
     func testGetSessions() async throws {
-        let viewModel = DefaultSessionsComponent(
-            componentContext: context,
+        let viewModel = SessionsViewModel(
             conference: "test",
             user: nil,
             onSessionSelected: { _ in },

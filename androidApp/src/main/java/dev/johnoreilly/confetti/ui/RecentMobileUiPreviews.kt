@@ -3,8 +3,8 @@ package dev.johnoreilly.confetti.ui
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.decompose.AccountUiState
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
@@ -145,7 +145,7 @@ fun ConferenceSelectionPreview() {
 private class PreviewMobileConferencesComponent(
     state: ConferencesComponent.UiState,
 ) : ConferencesComponent {
-    override val uiState: Value<ConferencesComponent.UiState> = MutableValue(state)
+    override val uiState: StateFlow<ConferencesComponent.UiState> = MutableStateFlow(state)
     override val onBack: (() -> Unit)? = {}
 
     override fun refresh() = Unit
@@ -155,7 +155,7 @@ private class PreviewMobileConferencesComponent(
 
 private class PreviewConferenceAgentComponent : ConferenceAgentComponent {
     override val conference = "kotlinconf2023"
-    override val uiState: Value<ConferenceAgentComponent.UiState> = MutableValue(
+    override val uiState: StateFlow<ConferenceAgentComponent.UiState> = MutableStateFlow(
         ConferenceAgentComponent.UiState(
             messages = listOf(
                 ConferenceAgentComponent.Message.System(

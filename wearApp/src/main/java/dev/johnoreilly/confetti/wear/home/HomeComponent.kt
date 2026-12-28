@@ -1,15 +1,15 @@
 package dev.johnoreilly.confetti.wear.home
 
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferenceDataQuery
 import dev.johnoreilly.confetti.auth.User
-import dev.johnoreilly.confetti.decompose.coroutineScope
 import dev.johnoreilly.confetti.utils.ClientQuery.toUiState
 import dev.johnoreilly.confetti.utils.QueryResult
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksUiState
-import dev.johnoreilly.confetti.wear.bookmarks.DefaultBookmarksComponent.Companion.toUiState
+import dev.johnoreilly.confetti.wear.bookmarks.BookmarksViewModel.Companion.toUiState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -37,16 +37,14 @@ interface HomeComponent {
     fun removeBookmark(sessionId: String)
 }
 
-class DefaultHomeComponent(
-    componentContext: ComponentContext,
+class HomeViewModel(
     override val conference: String,
     private val user: User?,
     private val onSessionSelected: (String) -> Unit,
     private val onDaySelected: (LocalDate) -> Unit,
     private val onSettingsSelected: () -> Unit,
     private val onBookmarksToggled: () -> Unit,
-) : HomeComponent, KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
+) : ViewModel(), HomeComponent, KoinComponent {
 
     val repository: ConfettiRepository by inject()
 
@@ -56,7 +54,7 @@ class DefaultHomeComponent(
         repository.conferenceHomeData(conference = conference, fetchPolicy = FetchPolicy.CacheFirst).toUiState {
             it.toUiState()
         }
-            .stateIn(coroutineScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
 
     override val bookmarksUiState: StateFlow<QueryResult<BookmarksUiState>> =
         repository.bookmarkedSessionsQuery(
@@ -67,7 +65,7 @@ class DefaultHomeComponent(
         ).toUiState {
             it.toUiState()
         }
-            .stateIn(coroutineScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), QueryResult.Loading)
 
     override fun onSessionClicked(session: String) {
         onSessionSelected(session)
@@ -86,13 +84,13 @@ class DefaultHomeComponent(
     }
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.addBookmark(conference, user?.uid, user, sessionId)
         }
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             repository.removeBookmark(conference, user?.uid, user, sessionId)
         }
     }

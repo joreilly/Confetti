@@ -1,7 +1,6 @@
 package dev.johnoreilly.confetti.decompose
 
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.essenty.instancekeeper.InstanceKeeper
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.agent.AgentUi
 import dev.johnoreilly.confetti.agent.AnswerLayout
@@ -27,7 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
-/** The chat over the app's own data. A function of its own, so that it can't hold on to a component. */
+/** The chat over the app's own data. A function of its own, so that it can't hold on to a screen. */
 internal fun agentChat(
     conference: String,
     user: User?,
@@ -53,7 +52,7 @@ internal class AgentChat(
     saved: SavedAgentChat?,
     private val loadCards: suspend (CardChoice) -> ConferenceAgentComponent.Message.Cards?,
     context: CoroutineContext = Dispatchers.Main.immediate,
-) : InstanceKeeper.Instance {
+) : AutoCloseable {
 
     private val scope = CoroutineScope(context + SupervisorJob())
     private var assistant: ConferenceAssistant? = provider?.current
@@ -131,7 +130,7 @@ internal class AgentChat(
     }
 
     @OptIn(DelicateCoroutinesApi::class)
-    override fun onDestroy() {
+    override fun close() {
         scope.cancel()
         val current = chat
         chat = null

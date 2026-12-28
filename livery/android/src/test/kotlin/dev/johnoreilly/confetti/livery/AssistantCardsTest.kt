@@ -19,8 +19,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import dev.johnoreilly.confetti.analytics.AnalyticsEvent
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent
@@ -150,8 +150,8 @@ class AssistantCardsTest {
 
     private class FakeAssistant(override val conference: String) : ConferenceAgentComponent {
         val opened = mutableListOf<String>()
-        override val uiState: Value<ConferenceAgentComponent.UiState> =
-            MutableValue(ConferenceAgentComponent.UiState(listOf(
+        override val uiState: StateFlow<ConferenceAgentComponent.UiState> =
+            MutableStateFlow(ConferenceAgentComponent.UiState(listOf(
                 Message.User("Any short Compose talks? And is Martin speaking?"),
                 Message.ToolCall("searchSessions(query=Compose)"),
                 Message.Agent("**${lightningSession.title}**, at 14:50 in Veilingzaal. ${martinBonninSpeaker.name} is speaking too."),

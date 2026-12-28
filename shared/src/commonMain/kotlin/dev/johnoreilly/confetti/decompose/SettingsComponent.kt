@@ -2,7 +2,8 @@
 
 package dev.johnoreilly.confetti.decompose
 
-import com.arkivanov.decompose.ComponentContext
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.russhwolf.settings.ExperimentalSettingsApi
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.LiveryPreview
@@ -109,14 +110,11 @@ interface SettingsComponent {
 }
 
 @OptIn(ExperimentalSettingsApi::class)
-class DefaultSettingsComponent(
-    componentContext: ComponentContext,
-    private val appSettings: AppSettings,
-    private val authentication: Authentication,
-    private val notificationSender: NotificationSender?,
-) : SettingsComponent, KoinComponent, ComponentContext by componentContext {
+class SettingsViewModel : ViewModel(), SettingsComponent, KoinComponent {
+    private val appSettings: AppSettings by inject()
+    private val authentication: Authentication by inject()
+    private val notificationSender: NotificationSender? by inject()
 
-    private val coroutineScope = coroutineScope()
     private val settings = appSettings.settings
     override val applicationInfo: ApplicationInfo by inject()
     private val offersEngines = getKoin().getOrNull<ConferenceAssistant>()?.offersEngines == true
@@ -126,7 +124,7 @@ class DefaultSettingsComponent(
         if (!devMode) {
             flowOf(null)
         } else {
-            coroutineScope.launch {
+            viewModelScope.launch {
                 _liverySeasonalVariants.value = runCatching { components.availableSeasonalVariants() }.getOrDefault(emptyList())
             }
             combine(
@@ -149,7 +147,7 @@ class DefaultSettingsComponent(
             }
         }
     }.stateIn(
-        scope = coroutineScope,
+        scope = viewModelScope,
         started = SharingStarted.Eagerly,
         initialValue = null,
     )
@@ -168,56 +166,56 @@ class DefaultSettingsComponent(
                 notificationsEnabled = useNotifications
             )
         }.stateIn(
-            scope = coroutineScope,
+            scope = viewModelScope,
             started = SharingStarted.Eagerly,
             initialValue = null,
         )
 
     override fun updateDarkThemeConfig(darkThemeConfig: DarkThemeConfig) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             settings.putString(darkThemeConfigKey, darkThemeConfig.toString())
         }
     }
 
     override fun updateColorStyle(colorStyle: ColorStyle) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             settings.putString(colorStyleKey, colorStyle.name)
         }
     }
 
     override fun updateUseExperimentalFeatures(value: Boolean) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setExperimentalFeaturesEnabled(value)
         }
     }
 
     override fun updateNotificationsEnabled(value: Boolean) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setNotificationsEnabled(value)
             notificationSender?.updateSchedule(value)
         }
     }
 
     override fun updateForceEnableAssistant(value: Boolean) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setForceEnableAssistant(value)
         }
     }
 
     override fun updateAssistantEngine(value: AssistantEngine) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setAssistantEngine(value)
         }
     }
 
     override fun updateSlowLiveryLoading(value: Boolean) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setSlowLiveryLoading(value)
         }
     }
 
     override fun updateLiveryEnabledOverride(value: Boolean?) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setLiveryEnabledOverride(value)
         }
     }
@@ -228,7 +226,7 @@ class DefaultSettingsComponent(
     override val liveryRefreshStatus: StateFlow<String?> = _liveryRefreshStatus.asStateFlow()
 
     override fun refreshLiveryDesigns() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             _liveryRefreshStatus.value = "Refreshing…"
             _liveryRefreshStatus.value = runCatching { components.refreshDesigns() ?: "Livery isn't drawing: nothing to refresh" }
                 .getOrElse { "Failed: ${it.message}" }
@@ -237,25 +235,25 @@ class DefaultSettingsComponent(
     }
 
     override fun startLiveryPreview(pullRequest: Int) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setLiveryPreview(LiveryPreview(pullRequest, Clock.System.now().toEpochMilliseconds() + LiveryPreview.DURATION_MS))
         }
     }
 
     override fun endLiveryPreview() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setLiveryPreview(null)
         }
     }
 
     override fun updateLiveryForcedSeason(season: String?) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setLiveryForcedSeason(season)
         }
     }
 
     override fun updateDeveloperMode(enabled: Boolean) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setDeveloperMode(enabled)
             if (!enabled) {
                 appSettings.setExperimentalFeaturesEnabled(false)
@@ -267,13 +265,13 @@ class DefaultSettingsComponent(
     }
 
     override fun enableDeveloperMode() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             appSettings.setDeveloperMode(true)
         }
     }
 
     override fun sendNotifications() {
-        coroutineScope.launch {
+        viewModelScope.launch {
             notificationSender?.sendNotification(NotificationSender.AllBookmarked)
         }
     }

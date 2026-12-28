@@ -2,20 +2,16 @@ import androidx.compose.material3.MaterialTheme
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apollographql.apollo.ApolloClient
-import com.arkivanov.decompose.DefaultComponentContext
-import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.russhwolf.settings.ObservableSettings
-import dev.johnoreilly.confetti.decompose.DefaultAppComponent
+import dev.johnoreilly.confetti.decompose.AppViewModel
 import dev.johnoreilly.confetti.di.initKoin
 import dev.johnoreilly.confetti.ui.App
 import kotlinx.coroutines.flow.collectLatest
@@ -34,17 +30,6 @@ val koin = initKoin {
 }.koin
 
 fun main() {
-    val lifecycle = LifecycleRegistry()
-
-    val appComponent =
-        runOnUiThread {
-            DefaultAppComponent(
-                componentContext = DefaultComponentContext(lifecycle),
-                onSignOut = {},
-                onSignIn = {}
-            )
-        }
-
     val settings = koin.get<ObservableSettings>()
 
     application {
@@ -82,14 +67,8 @@ fun main() {
             state = windowState,
             title = "Confetti"
         ) {
-            LifecycleController(
-                lifecycleRegistry = lifecycle,
-                windowState = windowState,
-                windowInfo = LocalWindowInfo.current,
-            )
-
             MaterialTheme {
-                WithConferenceComponents { App(appComponent) }
+                WithConferenceComponents { App(viewModel { AppViewModel() }) }
             }
         }
     }

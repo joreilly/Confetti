@@ -9,13 +9,13 @@ import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.SearchTemplate.SearchCallback
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultSearchComponent
+import dev.johnoreilly.confetti.decompose.SearchViewModel
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
 import dev.johnoreilly.confetti.car.speakers.details.SpeakerDetailsScreen
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
 import dev.johnoreilly.confetti.car.utils.formatDateTime
+import dev.johnoreilly.confetti.car.utils.screenViewModel
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onEach
@@ -29,32 +29,33 @@ class SearchScreen(
 ) : Screen(carContext), KoinComponent {
 
     private val component =
-        DefaultSearchComponent(
-            componentContext = defaultComponentContext(),
-            conference = conference,
-            user = user,
-            onSessionSelected = { id ->
-                screenManager.push(
-                    SessionDetailsScreen(
-                        carContext = carContext,
-                        conference = conference,
-                        user = user,
-                        sessionId = id,
+        screenViewModel {
+            SearchViewModel(
+                conference = conference,
+                user = user,
+                onSessionSelected = { id ->
+                    screenManager.push(
+                        SessionDetailsScreen(
+                            carContext = carContext,
+                            conference = conference,
+                            user = user,
+                            sessionId = id,
+                        )
                     )
-                )
-            },
-            onSpeakerSelected = { id ->
-                screenManager.push(
-                    SpeakerDetailsScreen(
-                        carContext = carContext,
-                        conference = conference,
-                        user = user,
-                        speakerId = id,
+                },
+                onSpeakerSelected = { id ->
+                    screenManager.push(
+                        SpeakerDetailsScreen(
+                            carContext = carContext,
+                            conference = conference,
+                            user = user,
+                            speakerId = id,
+                        )
                     )
-                )
-            },
-            onSignIn = { /* Unused */ },
-        )
+                },
+                onSignIn = { /* Unused */ },
+            )
+        }
     private val sessionsState = component.sessions.onEach {
         invalidate()
     }.stateIn(lifecycleScope, started = SharingStarted.Eagerly, initialValue = null)

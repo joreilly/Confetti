@@ -9,12 +9,12 @@ import androidx.car.app.model.Row
 import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultBookmarksComponent
+import dev.johnoreilly.confetti.decompose.BookmarksViewModel
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
 import dev.johnoreilly.confetti.car.utils.formatDateTime
+import dev.johnoreilly.confetti.car.utils.screenViewModel
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onEach
@@ -29,22 +29,23 @@ class BookmarksScreen(
 ) : Screen(carContext), KoinComponent {
 
     private val component =
-        DefaultBookmarksComponent(
-            componentContext = defaultComponentContext(),
-            conference = conference,
-            user = user,
-            onSessionSelected = { id ->
-                screenManager.push(
-                    SessionDetailsScreen(
-                        carContext,
-                        conference,
-                        user,
-                        sessionId = id,
+        screenViewModel {
+            BookmarksViewModel(
+                conference = conference,
+                user = user,
+                onSessionSelected = { id ->
+                    screenManager.push(
+                        SessionDetailsScreen(
+                            carContext,
+                            conference,
+                            user,
+                            sessionId = id,
+                        )
                     )
-                )
-            },
-            onSignIn = { /* Unused */ },
-        )
+                },
+                onSignIn = { /* Unused */ },
+            )
+        }
 
     private val bookmarksState = component.upcomingSessions.onEach {
         invalidate()

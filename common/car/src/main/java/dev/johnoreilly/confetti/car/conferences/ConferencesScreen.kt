@@ -8,12 +8,13 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
-import dev.johnoreilly.confetti.decompose.DefaultConferencesComponent
+import dev.johnoreilly.confetti.decompose.ConferencesViewModel
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.ui.MoreScreen
-import dev.johnoreilly.confetti.car.utils.defaultComponentContext
+import dev.johnoreilly.confetti.car.utils.invalidateOn
+import dev.johnoreilly.confetti.car.utils.screenViewModel
 import org.koin.core.component.KoinComponent
 
 class ConferencesScreen(
@@ -21,13 +22,14 @@ class ConferencesScreen(
 ) : Screen(carContext), KoinComponent {
 
     private val component: ConferencesComponent =
-        DefaultConferencesComponent(
-            componentContext = defaultComponentContext(),
-            onConferenceSelected = { conference -> screenManager.push(MoreScreen(carContext, conference)) },
-        )
+        screenViewModel {
+            ConferencesViewModel(
+                onConferenceSelected = { conference -> screenManager.push(MoreScreen(carContext, conference)) },
+            )
+        }
 
     init {
-        component.uiState.subscribe { invalidate() }
+        invalidateOn(component.uiState)
     }
 
     override fun onGetTemplate(): Template {

@@ -9,21 +9,23 @@ import androidx.compose.material3.TextButton
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.childContext
-import com.arkivanov.decompose.defaultComponentContext
-import com.arkivanov.decompose.handleDeepLink
 import dev.johnoreilly.confetti.account.SignInProcess
-import dev.johnoreilly.confetti.decompose.AppComponent
+import dev.johnoreilly.confetti.decompose.AppRoute
+import dev.johnoreilly.confetti.decompose.AppScreen
+import dev.johnoreilly.confetti.decompose.AppViewModel
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.decompose.DarkThemeConfig
-import dev.johnoreilly.confetti.decompose.DefaultAppComponent
 import dev.johnoreilly.confetti.decompose.ThemeBrand
 import dev.johnoreilly.confetti.decompose.UserEditableSettings
 import dev.johnoreilly.confetti.ui.App
@@ -35,6 +37,18 @@ import org.koin.android.ext.android.inject
 import kotlin.time.Clock
 
 class MainActivity : ComponentActivity() {
+    // Read by its factory only when it is first made: after that the user is where they went since.
+    private val appViewModel: AppViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                AppViewModel(
+                    savedStateHandle = createSavedStateHandle(),
+                    initialRoute = intent?.data?.extractDeepLinkInfoOrNull()?.toRoute(),
+                )
+            }
+        }
+    }
+
     /** A pull request a link asked to preview Livery's catalogs from, until the user answers. */
     private var previewRequest by mutableStateOf<Int?>(null)
 
@@ -43,7 +57,6 @@ class MainActivity : ComponentActivity() {
         intent.data?.liveryPreviewPullRequestOrNull()?.let { previewRequest = it }
     }
 
-    @OptIn(ExperimentalDecomposeApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         enableEdgeToEdge()
@@ -52,28 +65,7 @@ class MainActivity : ComponentActivity() {
         var userEditableSettings by mutableStateOf<UserEditableSettings?>(null)
         val signInProcess: SignInProcess by inject()
 
-        val appComponent =
-            handleDeepLink { uri ->
-                val deepLinkInfo = uri?.extractDeepLinkInfoOrNull()
-                val rootComponentContext = defaultComponentContext(discardSavedState = deepLinkInfo != null)
-
-                val appComponent = DefaultAppComponent(
-                    componentContext = rootComponentContext.childContext("app"),
-                    initialConferenceId = deepLinkInfo?.conferenceId,
-                    initialSessionId = deepLinkInfo?.sessionId,
-                    onSignOut = {
-                        lifecycleScope.launch {
-                            signInProcess.signOut()
-                        }
-                    },
-                    onSignIn = {
-                        lifecycleScope.launch {
-                            signInProcess.signIn(this@MainActivity)
-                        }
-                    }
-                )
-                appComponent
-            } ?: return
+        if (restartForDeepLink()) return
 
         if (savedInstanceState == null) previewRequest = intent?.data?.liveryPreviewPullRequestOrNull()
         val appSettings: AppSettings by inject()
@@ -86,12 +78,12 @@ class MainActivity : ComponentActivity() {
         var prepared = false
         var preparing: Job? = null
         splashScreen.setKeepOnScreenCondition {
-            val child = appComponent.stack.value.active.instance
-            if (child is AppComponent.Child.Initializing) return@setKeepOnScreenCondition true
+            val screen = appViewModel.navigation.current
+            if (screen is AppScreen.Loading) return@setKeepOnScreenCondition true
             if (preparing == null) {
                 preparing = lifecycleScope.launch {
-                    if (child is AppComponent.Child.Conference) {
-                        val conference = child.component.conference
+                    if (screen is AppScreen.Conference) {
+                        val conference = screen.conference
                         val ready = withTimeoutOrNull(SPLASH_PREPARE_MS) {
                             runCatching { components.prepare(conference) }
                         }
@@ -107,7 +99,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             // The screens draw their conference components with the ones bound in Koin.
-            WithConferenceComponents { App(component = appComponent) }
+            WithConferenceComponents {
+                App(
+                    viewModel = appViewModel,
+                    onSignIn = { lifecycleScope.launch { signInProcess.signIn(this@MainActivity) } },
+                    onSignOut = { lifecycleScope.launch { signInProcess.signOut() } },
+                )
+            }
 
             previewRequest?.let { pr ->
                 LiveryPreviewDialog(
@@ -126,6 +124,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private fun DeepLinkInfo.toRoute(): AppRoute = AppRoute.Conference(
+    conference = conferenceId,
+    page = sessionId?.let(ConferencePage::Session) ?: ConferencePage.Home(),
+)
 
 /**
  * Asks before a link turns on a pull request's Livery catalogs: they are unreviewed, unsigned

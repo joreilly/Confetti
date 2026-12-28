@@ -2,12 +2,11 @@
 
 package dev.johnoreilly.confetti.decompose
 
+import kotlinx.coroutines.CoroutineScope
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.apollo.api.ApolloResponse
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
-import com.arkivanov.decompose.value.Value
-import com.arkivanov.essenty.lifecycle.doOnStart
 import conferenceDateFormat
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
@@ -57,7 +56,7 @@ interface SessionsComponent {
     val isLoggedIn: Boolean
     val addErrorChannel: Channel<Int>
     val removeErrorChannel: Channel<Int>
-    val uiState: Value<SessionsUiState>
+    val uiState: StateFlow<SessionsUiState>
 
     fun addBookmark(sessionId: String)
     fun removeBookmark(sessionId: String)
@@ -72,24 +71,22 @@ interface SessionsComponent {
     fun onSignInClicked()
 }
 
-class DefaultSessionsComponent(
-    componentContext: ComponentContext,
+class SessionsViewModel(
     private val conference: String,
     private val user: User?,
     private val onSessionSelected: (id: String) -> Unit,
     private val onSignIn: () -> Unit,
     persistTrackSelection: Boolean = false,
     private val onSpeakerSelected: (id: String) -> Unit = {},
-) : SessionsComponent, KoinComponent, ComponentContext by componentContext {
+) : ViewModel(), SessionsComponent, KoinComponent {
     private val simpleComponent =
         SessionsSimpleComponent(
-            componentContext = childContext(key = "Sessions"),
+            coroutineScope = viewModelScope,
             conference = conference,
             user = user,
             persistTrackSelection = persistTrackSelection,
         )
 
-    private val coroutineScope = coroutineScope()
     private val repository: ConfettiRepository by inject()
     private var addErrorCount = 1
     private var removeErrorCount = 1
@@ -97,10 +94,10 @@ class DefaultSessionsComponent(
     override val isLoggedIn: Boolean = user != null
     override val addErrorChannel: Channel<Int> = Channel<Int>()
     override val removeErrorChannel: Channel<Int> = Channel<Int>()
-    override val uiState: Value<SessionsUiState> = simpleComponent.uiState.asValue(lifecycle = lifecycle)
+    override val uiState: StateFlow<SessionsUiState> = simpleComponent.uiState
 
     override fun addBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             val success = repository.addBookmark(conference, user?.uid, user, sessionId)
             if (!success) {
                 addErrorChannel.send(addErrorCount++)
@@ -109,7 +106,7 @@ class DefaultSessionsComponent(
     }
 
     override fun removeBookmark(sessionId: String) {
-        coroutineScope.launch {
+        viewModelScope.launch {
             val success = repository.removeBookmark(conference, user?.uid, user, sessionId)
             if (!success) {
                 removeErrorChannel.send(removeErrorCount++)
@@ -147,15 +144,14 @@ class DefaultSessionsComponent(
 }
 
 class SessionsSimpleComponent(
-    componentContext: ComponentContext,
+    private val coroutineScope: CoroutineScope,
     private val conference: String,
     private val user: User?,
     private val date: LocalDate? = null,
     // Only screens that show the track filter row should persist (and so apply) the saved
     // selection - Home/Bookmarks/Search reuse this component and must stay unfiltered.
     private val persistTrackSelection: Boolean = false,
-) : KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
+) : KoinComponent {
     private val repository: ConfettiRepository by inject()
     private val dateService: DateService by inject()
     private val responseDatas = MutableStateFlow<ResponseData?>(null)
@@ -177,13 +173,11 @@ class SessionsSimpleComponent(
             // Run heavy mapping and filtering operations on Default dispatcher to avoid blocking UI.
             // Default dispatcher is preferred over IO dispatcher because these are CPU-bound memory tasks.
             .flowOn(Dispatchers.Default)
+            // When a screen first shows it, and when one comes back after the state was let go.
+            .onStart { refresh(showLoading = responseDatas.value == null) }
             .stateIn(coroutineScope, SharingStarted.WhileSubscribed(5000), SessionsUiState.Loading)
 
     private var job: Job? = null
-
-    init {
-        lifecycle.doOnStart { refresh(showLoading = uiState.value !is SessionsUiState.Success) }
-    }
 
     fun refresh(showLoading: Boolean = false, forceRefresh: Boolean = false) {
         job?.cancel()

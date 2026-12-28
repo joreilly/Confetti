@@ -19,7 +19,6 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import com.arkivanov.decompose.value.MutableValue
 import dev.johnoreilly.confetti.decompose.SessionsComponent
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.preview.ComponentsPreview
@@ -29,6 +28,7 @@ import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
@@ -168,7 +168,7 @@ class ScheduleDayTest {
         override val isLoggedIn = false
         override val addErrorChannel = Channel<Int>()
         override val removeErrorChannel = Channel<Int>()
-        override val uiState = MutableValue(state)
+        override val uiState = MutableStateFlow(state)
         override fun addBookmark(sessionId: String) = Unit
         override fun removeBookmark(sessionId: String) = Unit
         override fun refresh() = Unit

@@ -1,19 +1,20 @@
 package dev.johnoreilly.confetti.decompose
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModel
 import com.apollographql.cache.normalized.FetchPolicy
-import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.value.Value
 import dev.johnoreilly.confetti.ConfettiRepository
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
 interface VenueComponent {
 
-    val uiState: Value<UiState>
+    val uiState: StateFlow<UiState>
 
     fun refresh()
 
@@ -23,32 +24,25 @@ interface VenueComponent {
     class Success(val data: Venue) : UiState
 }
 
-class DefaultVenueComponent(
-    componentContext: ComponentContext,
+class VenueViewModel(
     private val conference: String
-) : VenueComponent, KoinComponent, ComponentContext by componentContext {
-    private val coroutineScope = coroutineScope()
+) : ViewModel(), VenueComponent, KoinComponent {
     val repository: ConfettiRepository = get()
 
     private var job: Job? = null
 
-    private val channel = Channel<VenueComponent.UiState>()
+    private val _uiState = MutableStateFlow<VenueComponent.UiState>(VenueComponent.Loading)
+    override val uiState: StateFlow<VenueComponent.UiState> = _uiState.asStateFlow()
 
     init {
         refresh(true)
     }
 
-    override val uiState: Value<VenueComponent.UiState> = flow {
-        for (uiState in channel) {
-            emit(uiState)
-        }
-    }.asValue(initialValue = VenueComponent.Loading, lifecycle = lifecycle)
-
     override fun refresh() = refresh(false)
 
     private fun refresh(initial: Boolean) {
         job?.cancel()
-        job = coroutineScope.launch {
+        job = viewModelScope.launch {
             if (initial) {
                 repository.conferenceVenue(conference, FetchPolicy.CacheFirst).data?.let {
                     it.venues.firstOrNull()?.let { venue ->
@@ -63,7 +57,7 @@ class DefaultVenueComponent(
                             floorPlanUrl = venue.floorPlanUrl,
                             mapLink = buildMapLink(venue.name, venue.address)
                         )
-                        channel.send(VenueComponent.Success(data))
+                        _uiState.value = VenueComponent.Success(data)
                     }
                 }
             }

@@ -67,7 +67,7 @@ class AgentChatTest {
         first.updateInputText("And on")
         val before = first.state.value
         val saved = first.saved()
-        first.onDestroy()
+        first.close()
 
         val assistant = FakeAssistant()
         val second = chat(assistant, saved)
@@ -76,7 +76,7 @@ class AgentChatTest {
         second.ask("And on Friday?")
         assertEquals(listOf(listOf(Exchange("AI talks?", "Answer to AI talks?"))), assistant.histories)
         assertEquals(Message.Agent("Answer to And on Friday?"), second.state.value.messages.last())
-        second.onDestroy()
+        second.close()
     }
 
     @Test
@@ -91,8 +91,8 @@ class AgentChatTest {
         assertEquals(listOf(Message.System("On device"), Message.User("First?"), Message.Agent("One.")), state.messages)
         assertEquals("Second?", state.inputText)
         assertFalse(state.isLoading)
-        chat.onDestroy()
-        restored.onDestroy()
+        chat.close()
+        restored.close()
     }
 
     @Test
@@ -131,7 +131,7 @@ class AgentChatTest {
             chat.state.value.messages,
         )
         assertEquals(saved.messages + more, chat.save().messages)
-        chat.onDestroy()
+        chat.close()
     }
 
     @Test
@@ -141,7 +141,7 @@ class AgentChatTest {
         val first = chat(cloud)
         first.ask("AI talks?")
         val saved = first.saved()
-        first.onDestroy()
+        first.close()
 
         // Just after launch the choice isn't read yet, and the default is on the device.
         val choice = CompletableDeferred<ConferenceAssistant>()
@@ -149,13 +149,13 @@ class AgentChatTest {
         assertEquals(saved, again.save())
         choice.complete(cloud)
         assertEquals(first.state.value.messages, again.state.value.messages)
-        again.onDestroy()
+        again.close()
 
         val other = chat(onDevice, saved)
         assertEquals(listOf<Message>(Message.System("On device")), other.state.value.messages)
         other.ask("Hello?")
         assertEquals(listOf(emptyList()), onDevice.histories)
-        other.onDestroy()
+        other.close()
     }
 
     @Test
@@ -167,7 +167,7 @@ class AgentChatTest {
         assertEquals(SavedAgentChat("On device"), chat.save())
         chat.ask("B?")
         assertEquals(listOf(emptyList()), assistant.histories)
-        chat.onDestroy()
+        chat.close()
     }
 
     @Test

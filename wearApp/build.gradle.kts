@@ -201,8 +201,9 @@ dependencies {
 
     implementation(libs.material3.core)
 
-    implementation(libs.decompose.decompose)
-    implementation(libs.decompose.extensions.compose)
+    implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+    implementation(libs.jetbrains.navigation3.ui)
+    implementation(libs.wear.compose.navigation3)
 
     val excludeCrashlyticsConflicts = Action<ExternalModuleDependency> {
         // Crashlytics and PerfMon depend on datastore v1.0 but we're using v1.1
@@ -215,8 +216,6 @@ dependencies {
     implementation(libs.firebase.performance, excludeCrashlyticsConflicts)
     implementation(libs.firebase.auth, excludeCrashlyticsConflicts)
 
-    implementation(libs.decompose.decompose)
-    implementation(libs.decompose.extensions.compose)
     implementation(libs.room.runtime)
     api(libs.coil.base)
 

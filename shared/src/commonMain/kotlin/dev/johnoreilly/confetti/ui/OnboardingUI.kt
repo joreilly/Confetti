@@ -13,14 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Star
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.johnoreilly.confetti.auth.User
 import androidx.compose.material3.*
@@ -40,6 +32,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.johnoreilly.confetti.decompose.OnboardingComponent
 import dev.johnoreilly.confetti.permissions.rememberNotificationPermissionState
 import dev.johnoreilly.confetti.ui.component.ConfettiAlertDialog
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlinx.coroutines.launch
 
 @Composable
@@ -300,7 +293,7 @@ fun OnboardingWelcomeStep(visible: Boolean) {
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Event,
+                imageVector = MaterialSymbols.Event,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -339,7 +332,7 @@ fun OnboardingFeaturesStep(visible: Boolean) {
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Bookmarks,
+                imageVector = MaterialSymbols.Bookmarks,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -372,7 +365,7 @@ private fun FeatureRow(text: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.Star,
+            imageVector = MaterialSymbols.Star,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(16.dp)
@@ -405,7 +398,7 @@ fun OnboardingNotificationsStep(
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Notifications,
+                imageVector = MaterialSymbols.Notifications,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -469,7 +462,7 @@ fun OnboardingSignInStep(
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = Icons.Default.AccountCircle,
+                imageVector = MaterialSymbols.AccountCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -499,7 +492,7 @@ fun OnboardingSignInStep(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = MaterialSymbols.Check,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -516,7 +509,7 @@ fun OnboardingSignInStep(
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Lock,
+                        imageVector = MaterialSymbols.Lock,
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp)
                     )

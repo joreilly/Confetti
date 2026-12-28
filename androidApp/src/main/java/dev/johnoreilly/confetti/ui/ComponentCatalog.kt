@@ -24,8 +24,7 @@ import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.preview.sessionsSuccessState
 import dev.johnoreilly.confetti.ui.bookmarks.Bookmark
 import dev.johnoreilly.confetti.ui.component.ConfettiHeader
-import dev.johnoreilly.confetti.ui.icons.AccessTime
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.sessions.SessionDetailViewShared
 import dev.johnoreilly.confetti.ui.sessions.SessionItemView
 import dev.johnoreilly.confetti.ui.sessions.SessionListView
@@ -146,7 +145,7 @@ fun SpeakerItemPreview() {
 @CatalogModes
 @Composable
 fun ConfettiHeaderPreview() {
-    CatalogTheme { ConfettiHeader(text = "14:00", icon = ConfettiIcons.AccessTime) }
+    CatalogTheme { ConfettiHeader(text = "14:00", icon = MaterialSymbols.Schedule) }
 }
 
 // ---------------------------------------------------------------------------

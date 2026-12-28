@@ -52,7 +52,7 @@ class SpeakersScreen(
     private var images: Map<String, CarIcon> = emptyMap()
 
     private val fallbackImage = CarIcon.Builder(
-        IconCompat.createWithResource(carContext, R.drawable.ic_filled_person)
+        IconCompat.createWithResource(carContext, R.drawable.ic_outlined_person)
     ).build()
 
     init {

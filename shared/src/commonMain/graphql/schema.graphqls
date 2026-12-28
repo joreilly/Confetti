@@ -1,6 +1,7 @@
 schema {
   query: Query
   mutation: Mutation
+  subscription: Subscription
 }
 
 """
@@ -17,6 +18,17 @@ scalar LocalDate
  A type representing a formatted kotlinx.datetime.LocalDateTime
 """
 scalar LocalDateTime
+
+enum CardRefusal {
+  SIGN_IN_NEEDED
+
+  CLOSED
+
+  """
+   There is no such card, or it has no such action or choice.
+  """
+  NOT_FOUND
+}
 
 enum ConferenceField {
   DAYS
@@ -42,6 +54,14 @@ enum SessionField {
   STARTS_AT
 }
 
+enum VoteRefusal {
+  SIGN_IN_NEEDED
+
+  POLL_CLOSED
+
+  NOT_FOUND
+}
+
 type BookmarkConnection {
   nodes: [Session!]!
 }
@@ -50,6 +70,15 @@ type Bookmarks {
   sessionIds: [String!]!
 
   id: String!
+}
+
+type CardAnswer {
+  """
+   The card after the answer, or as it is if the answer was refused.
+  """
+  card: PlaceCard
+
+  refusal: CardRefusal
 }
 
 type Conference {
@@ -78,6 +107,16 @@ type Mutation {
   removeBookmark(sessionId: String!): Bookmarks!
 
   """
+   Picks an option of a poll, in place of the one picked before. Sending the same vote again is harmless.
+  """
+  votePoll(pollId: String!, optionId: String!): VoteResult!
+
+  """
+   Does one of the actions of a card. What there is to do depends on its kind.
+  """
+  answerCard(id: String!, action: String!, arguments: [CardArgument!]!): CardAnswer!
+
+  """
    Deletes the current user account, requires authentication
   """
   deleteAccount: Boolean!
@@ -102,6 +141,65 @@ type PartnerGroup {
   title: String!
 
   partners: [Partner!]!
+}
+
+"""
+ Something to show in one of the app's places. The app doesn't know what: it looks [kind] up in its
+ Livery catalog, which says how [value] is drawn. So a new kind needs this server and the catalog,
+ and no new app.
+"""
+type PlaceCard {
+  id: String!
+
+  """
+   What this is, such as `confetti.poll`. A client whose catalog doesn't know it shows nothing.
+  """
+  kind: String!
+
+  """
+   What this person sees, as a JSON object. Its fields are the kind's own.
+  """
+  value: String!
+
+  """
+   Goes up by one with each change, so that a client can tell which of two copies is the newer.
+  """
+  revision: Int!
+}
+
+"""
+ A question with a few answers, of which each person picks one.
+"""
+type Poll {
+  id: String!
+
+  question: String!
+
+  options: [PollOption!]!
+
+  """
+   Goes up by one with each change, so that a client can tell which of two copies is the newer:
+   a mutation's answer and a subscription's event can arrive in either order.
+  """
+  revision: Int!
+
+  """
+   No more votes are taken, and the counts are final.
+  """
+  closed: Boolean!
+
+  """
+   The id of the option this person picked. Always counted in this same copy's votes.
+  """
+  myVote: String
+}
+
+type PollOption {
+  id: String!
+
+  text: String!
+
+  votes: Int!
 }
 
 type Query {
@@ -132,6 +230,13 @@ type Query {
   bookmarks: Bookmarks @deprecated(reason: "Use bookmarkConnection instead")
 
   bookmarkConnection: BookmarkConnection
+
+  poll(id: String!): Poll
+
+  """
+   What to show in one of the app's places, such as `home`, in order.
+  """
+  cards(place: String!): [PlaceCard!]!
 
   conferences(orderBy: ConferenceOrderByInput = null): [Conference!]!
 }
@@ -240,6 +345,13 @@ type SpeakerConnection {
   pageInfo: PageInfo!
 }
 
+type Subscription {
+  """
+   The poll as it is now, and after each change. A slow client gets the newest, not every one.
+  """
+  poll(id: String!): Poll!
+}
+
 type Track {
   name: String!
 
@@ -269,6 +381,24 @@ type Venue {
   descriptionFr: String! @deprecated(reason: "use description(language: \"fr\") instead")
 
   description(language: String = "en"): String!
+}
+
+"""
+ What became of a vote.
+"""
+type VoteResult {
+  """
+   The poll after the vote, or as it is if the vote was refused.
+  """
+  poll: Poll
+
+  refusal: VoteRefusal
+}
+
+input CardArgument {
+  name: String!
+
+  value: String!
 }
 
 input ConferenceOrderByInput {

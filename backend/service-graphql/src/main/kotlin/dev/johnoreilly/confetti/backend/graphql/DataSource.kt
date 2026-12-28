@@ -23,6 +23,10 @@ interface DataSource {
   fun removeBookmark(sessionId: String): Set<String>
   fun speaker(id: String): Speaker
   fun deleteUserData()
+
+  val polls: Polls get() = NoPolls
+
+  val cards: Cards get() = NoCards
 }
 
 /** Where a page of speakers ended. Unlike an id, it still works when that speaker is removed. */

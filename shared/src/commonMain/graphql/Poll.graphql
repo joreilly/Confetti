@@ -1,0 +1,33 @@
+fragment PollDetails on Poll {
+    id
+    question
+    options {
+        id
+        text
+        votes
+    }
+    revision
+    closed
+    myVote
+}
+
+query GetPoll($id: String!) {
+    poll(id: $id) {
+        ...PollDetails
+    }
+}
+
+mutation VotePoll($pollId: String!, $optionId: String!) {
+    votePoll(pollId: $pollId, optionId: $optionId) {
+        poll {
+            ...PollDetails
+        }
+        refusal
+    }
+}
+
+subscription PollChanges($id: String!) {
+    poll(id: $id) {
+        ...PollDetails
+    }
+}

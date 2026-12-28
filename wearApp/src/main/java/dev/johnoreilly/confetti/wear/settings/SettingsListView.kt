@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LteMobiledata
-import androidx.compose.material.icons.filled.NetworkPing
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +44,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import androidx.wear.compose.ui.tooling.preview.WearPreviewLargeRound
 import androidx.wear.compose.ui.tooling.preview.WearPreviewSmallRound
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import ee.schimke.composeai.preview.ScrollMode
 import ee.schimke.composeai.preview.ScrollingPreview
 import dev.johnoreilly.confetti.BuildConfig
@@ -53,7 +52,6 @@ import dev.johnoreilly.confetti.R
 import dev.johnoreilly.confetti.wear.components.ScreenHeader
 import dev.johnoreilly.confetti.wear.components.bodyTextModifier
 import dev.johnoreilly.confetti.wear.preview.ConfettiPreviewScaffold
-import dev.johnoreilly.confetti.wear.proto.NetworkDetail
 import dev.johnoreilly.confetti.wear.proto.NetworkPreferences
 import dev.johnoreilly.confetti.wear.proto.WearPreferences
 import java.time.Instant
@@ -214,47 +212,6 @@ fun SettingsListView(
                                             ?: NetworkPreferences()).copy(
                                             allowLte = it
                                         )
-                                    )
-                                )
-                            }
-                        },
-                        enabled = wearPreferences != null
-                    )
-                }
-
-                item {
-                    Button(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .transformedHeight(this, transformationSpec)
-                            .minimumVerticalContentPadding(
-                                ButtonDefaults.minimumVerticalListContentPadding
-                            ),
-                        transformation = SurfaceTransformation(transformationSpec),
-                        label = {
-                            Text(
-                                when (wearPreferences?.showNetworks) {
-                                    NetworkDetail.NETWORK_DETAIL_NETWORKS_AND_DATA -> stringResource(R.string.settings_show_networks_and_data)
-                                    NetworkDetail.NETWORK_DETAIL_NETWORKS -> stringResource(R.string.settings_show_networks)
-                                    else -> stringResource(R.string.settings_hide_networks)
-                                }
-                            )
-                        },
-                        icon = {
-                            androidx.wear.compose.material3.Icon(
-                                imageVector = Icons.Default.NetworkPing,
-                                contentDescription = null
-                            )
-                        },
-                        onClick = {
-                            if (wearPreferences != null) {
-                                updatePreferences(
-                                    wearPreferences.copy(
-                                        showNetworks = when (wearPreferences.showNetworks) {
-                                            NetworkDetail.NETWORK_DETAIL_NETWORKS_AND_DATA -> NetworkDetail.NETWORK_DETAIL_NETWORKS
-                                            NetworkDetail.NETWORK_DETAIL_NETWORKS -> NetworkDetail.NETWORK_DETAIL_NONE
-                                            else -> NetworkDetail.NETWORK_DETAIL_NETWORKS_AND_DATA
-                                        }
                                     )
                                 )
                             }

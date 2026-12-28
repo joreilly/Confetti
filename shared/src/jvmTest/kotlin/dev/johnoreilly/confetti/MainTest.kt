@@ -1,12 +1,13 @@
 package dev.johnoreilly.confetti
 
 import com.apollographql.cache.normalized.FetchPolicy
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import kotlinx.coroutines.runBlocking
 import org.junit.Ignore
 import org.junit.Test
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import org.koin.core.context.startKoin
 
 class MainTest {
     class TestComponent : KoinComponent {
@@ -16,7 +17,7 @@ class MainTest {
     @Test
     @Ignore
     fun conferenceDataCanBeCatched() = runBlocking {
-        val koin = initKoin()
+        val koin = startKoin { modules(commonModule()) }
         val testComponent = TestComponent()
         val conference = "fosdem2023"
 

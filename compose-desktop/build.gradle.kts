@@ -5,6 +5,7 @@ plugins {
     kotlin("multiplatform")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.koin.compiler)
     // version comes from the hot-reload plugin bundled with the Compose Multiplatform Gradle plugin
     id("org.jetbrains.compose.hot-reload")
 }
@@ -16,11 +17,11 @@ kotlin {
         @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
-            implementation(compose.ui)
-            implementation(compose.runtime)
-            implementation(compose.foundation)
+            implementation(libs.jetbrains.compose.ui)
+            implementation(libs.jetbrains.compose.runtime)
+            implementation(libs.jetbrains.compose.foundation)
             implementation(libs.jetbrains.compose.material3)
-            implementation(compose.components.resources)
+            implementation(libs.jetbrains.compose.components.resources)
 
             implementation(libs.decompose.decompose)
             implementation(libs.decompose.extensions.compose)

@@ -18,7 +18,7 @@ interface PhotoCache {
     suspend fun fetch(url: String): Boolean
 }
 
-/** The cache of Coil 3's singleton, which the shared Compose screens load their photos with. */
+/** The cache of Coil's singleton, which the screens load their photos with. */
 class SharedScreensPhotoCache(private val context: Context) : PhotoCache {
     private val imageLoader get() = SingletonImageLoader.get(context)
 

@@ -30,7 +30,7 @@ import confetti.shared.generated.resources.oops
 import confetti.shared.generated.resources.retry
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ErrorView(

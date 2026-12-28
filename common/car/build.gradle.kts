@@ -4,6 +4,7 @@ import java.util.*
 
 plugins {
     id("com.android.library")
+    alias(libs.plugins.koin.compiler)
 }
 
 configureCompilerOptions()
@@ -32,11 +33,11 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.coil.bom))
+    implementation(platform(libs.coil3.bom))
 
     implementation(projects.shared)
 
-    implementation(libs.coil.compose)
+    implementation(libs.coil3.core)
 
     implementation(libs.car.app.auto)
 

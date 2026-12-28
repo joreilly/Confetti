@@ -3,6 +3,7 @@ plugins {
     // Firebase Remote Config's livery_enabled switches Livery on, as on the phone and watch.
     id("com.google.gms.google-services")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.koin.compiler)
 }
 
 configureCompilerOptions()

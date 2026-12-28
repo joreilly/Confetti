@@ -80,7 +80,7 @@ fun HomeScaffold(
                 },
                 navigationIcon = topBarNavigationIcon,
                 actions = topBarActions,
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
                 ),

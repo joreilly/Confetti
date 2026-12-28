@@ -7,20 +7,50 @@ import android.content.pm.PackageManager
 import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetProviderInfo
 import androidx.test.core.app.ApplicationProvider
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryWidgetComponents
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class)
-class LiveryWidgetComponentsTest {
-    private val context = ApplicationProvider.getApplicationContext<Application>()
+val LiveryWidgetComponentsTest by testSuite {
+    robolectricTestSuite<LiveryWidgetComponentsTestContent>(
+        "SDK 35",
+        testConfig = TestConfig.robolectric {
+            sdk = 35
+            application = Application::class
+        },
+    )
+}
 
-    @Test fun allSevenWidgetsAreDiscoverableBeforeFirstLaunch() {
+internal class LiveryWidgetComponentsTestContent : RobolectricTestSuiteContent({
+    testFixture { LiveryWidgetComponentsTestFixture() } asContextForEach {
+        test("allSevenWidgetsAreDiscoverableBeforeFirstLaunch") {
+            assertAllSevenAreDiscoverable()
+        }
+
+        test("upgradingClearsTheOldRemoteConfigOverrides") {
+            val pm = context.packageManager
+            val components = LiveryWidgetComponents.services.map { ComponentName(context, it) }
+            for (component in components) {
+                pm.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            }
+            LiveryWidgetComponents().onReceive(context, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
+            for (component in components) {
+                assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, pm.getComponentEnabledSetting(component))
+            }
+            assertAllSevenAreDiscoverable()
+        }
+    }
+})
+
+private class LiveryWidgetComponentsTestFixture {
+    val context = ApplicationProvider.getApplicationContext<Application>()
+
+    fun assertAllSevenAreDiscoverable() {
         val services = LiveryWidgetComponents.services
         assertEquals(7, services.size)
         val pm = context.packageManager
@@ -39,18 +69,5 @@ class LiveryWidgetComponentsTest {
                 assertTrue(widget.containers.single().previewImage != 0)
             }
         }
-    }
-
-    @Test fun upgradingClearsTheOldRemoteConfigOverrides() {
-        val pm = context.packageManager
-        val components = LiveryWidgetComponents.services.map { ComponentName(context, it) }
-        for (component in components) {
-            pm.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
-        }
-        LiveryWidgetComponents().onReceive(context, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
-        for (component in components) {
-            assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, pm.getComponentEnabledSetting(component))
-        }
-        allSevenWidgetsAreDiscoverableBeforeFirstLaunch()
     }
 }

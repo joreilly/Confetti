@@ -1,6 +1,6 @@
 package dev.johnoreilly.confetti.agent
 
-import kotlinx.coroutines.test.runTest
+import de.infix.testBalloon.framework.core.testSuite
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.int
@@ -8,21 +8,100 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class ConferenceToolsTest {
+val ConferenceToolsTest by testSuite {
+    testFixture { ConferenceToolsTestFixture() } asContextForEach {
+        test("conferencesAreListedLatestFirst") {
+            val result = call("list_conferences")
+            assertEquals("example2026", result.getValue("shown").jsonPrimitive.content)
+            assertEquals(listOf("example2026", "other2026", "example2025"), result.ids("conferences"))
+            assertEquals(listOf("example2025"), call("list_conferences", "query" to "Example 2025").ids("conferences"))
+        }
 
-    private val longDescription = "All about Compose. ".repeat(100).trim()
+        test("sessionsAreSearchedInTheShownConference") {
+            val result = call("search_sessions", "query" to "compose")
+            assertEquals("example2026", result.getValue("conference").jsonPrimitive.content)
+            assertEquals(listOf("1"), result.ids("sessions"))
+            val description = result.getValue("sessions").jsonArray[0].jsonObject.getValue("description").jsonPrimitive.content
+            assertTrue(description.length < longDescription.length)
+        }
 
-    private fun talk(id: String, title: String, day: String, speaker: String, description: String = "About $title.") =
+        test("aLongListSaysHowManyThereAre") {
+            val result = call("search_sessions", "day" to SECOND)
+            assertEquals(20, result.total())
+            assertEquals(15, result.ids("sessions").size)
+            assertEquals(15, result.getValue("next_offset").jsonPrimitive.int)
+
+            val rest = call("search_sessions", "day" to SECOND, "offset" to "15")
+            assertEquals((18..22).map { "$it" }, rest.ids("sessions"))
+            assertFalse("next_offset" in rest)
+            assertTrue(call("search_sessions", "day" to SECOND, "offset" to "99").ids("sessions").isEmpty())
+        }
+
+        test("aDayTheConferenceLacksNamesItsDays") {
+            val error = assertFailsWith<IllegalArgumentException> { call("search_sessions", "day" to "2026-12-25") }
+            assertContains(error.message!!, FIRST)
+        }
+
+        test("speakersAreFoundByTheirSessionsAndCompany") {
+            assertEquals(listOf("b"), call("search_speakers", "query" to "server").ids("speakers"))
+            assertEquals(listOf("a"), call("search_speakers", "query" to "acme").ids("speakers"))
+            assertFailsWith<IllegalArgumentException> { call("search_speakers", "query" to " ") }
+        }
+
+        test("aSpeakersNameDoesNotFindThoseTheySpeakWith") {
+            assertEquals(listOf("b"), call("search_speakers", "query" to "Ben Low").ids("speakers"))
+        }
+
+        test("speakersAreFilteredByRole") {
+            assertEquals(listOf("a"), call("search_speakers", "role" to "Acme").ids("speakers"))
+            assertTrue(call("search_speakers", "role" to "acme", "query" to "server").ids("speakers").isEmpty())
+        }
+
+        test("openingASessionShowsItAndReturnsAllOfIt") {
+            val result = call("open_session", "session_id" to "1", "conference" to "other2026")
+            assertEquals(listOf("other2026" to "1"), opened)
+            val session = result.getValue("opened").jsonArray.single().jsonObject
+            assertEquals(longDescription, session.getValue("description").jsonPrimitive.content)
+        }
+
+        test("whatDoesNotExistIsNotOpened") {
+            assertFailsWith<IllegalArgumentException> { call("open_session", "session_id" to "99") }
+            assertFailsWith<IllegalArgumentException> { call("open_session", "session_id" to "1", "conference" to "made-up") }
+            shown = null
+            val error = assertFailsWith<IllegalArgumentException> { call("open_session", "session_id" to "1") }
+            assertContains(error.message!!, "list_conferences")
+            assertTrue(opened.isEmpty())
+        }
+
+        test("anExcerptShowsWhereALongDescriptionMatches") {
+            val text = "Servers and streams. ".repeat(30) + "We build an AI assistant live. " + "More on servers. ".repeat(30)
+            assertContains(text.excerpt("AI"), "build an AI assistant live.")
+            assertTrue(text.excerpt("AI").length < 500)
+            assertFalse("AI" in text.excerpt("servers"))
+            assertFalse("AI" in text.excerpt("kotlin"))
+            assertEquals("Short, about AI.", "Short, about AI.".excerpt("other"))
+        }
+
+        test("onlyOpeningChangesTheScreen") {
+            assertEquals(listOf("open_session"), tools.all.filterNot { it.isReadOnly }.map { it.name })
+            assertFalse(tools.all.any { it.description.isBlank() })
+        }
+    }
+}
+
+private class ConferenceToolsTestFixture {
+    val longDescription = "All about Compose. ".repeat(100).trim()
+
+    fun talk(id: String, title: String, day: String, speaker: String, description: String = "About $title.") =
         ConferenceProgramme.Talk(id, title, description, day, "$day 10:00", "Hall 1", listOf(speaker), emptyList())
 
-    private val programme = ConferenceProgramme(
+    val programme = ConferenceProgramme(
         name = "ExampleConf 2026",
         days = listOf(FIRST, SECOND),
         talks = listOf(
@@ -36,10 +115,10 @@ class ConferenceToolsTest {
         ),
     )
 
-    private var shown: String? = "example2026"
-    private val opened = mutableListOf<Pair<String, String>>()
+    var shown: String? = "example2026"
+    val opened = mutableListOf<Pair<String, String>>()
 
-    private val tools = ConferenceTools(
+    val tools = ConferenceTools(
         conferences = {
             listOf(
                 ConferenceTools.Conference("example2025", "ExampleConf 2025", listOf("2025-05-01")),
@@ -52,102 +131,12 @@ class ConferenceToolsTest {
         openSession = { conference, session -> opened += conference to session },
     )
 
-    private suspend fun call(name: String, vararg arguments: Pair<String, String>): JsonObject =
+    suspend fun call(name: String, vararg arguments: Pair<String, String>): JsonObject =
         tools.all.single { it.name == name }.call(buildJsonObject { arguments.forEach { put(it.first, it.second) } })
 
-    private fun JsonObject.ids(of: String) = getValue(of).jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content }
-    private fun JsonObject.total() = getValue("total").jsonPrimitive.int
-
-    @Test
-    fun conferencesAreListedLatestFirst() = runTest {
-        val result = call("list_conferences")
-        assertEquals("example2026", result.getValue("shown").jsonPrimitive.content)
-        assertEquals(listOf("example2026", "other2026", "example2025"), result.ids("conferences"))
-        assertEquals(listOf("example2025"), call("list_conferences", "query" to "Example 2025").ids("conferences"))
-    }
-
-    @Test
-    fun sessionsAreSearchedInTheShownConference() = runTest {
-        val result = call("search_sessions", "query" to "compose")
-        assertEquals("example2026", result.getValue("conference").jsonPrimitive.content)
-        assertEquals(listOf("1"), result.ids("sessions"))
-        val description = result.getValue("sessions").jsonArray[0].jsonObject.getValue("description").jsonPrimitive.content
-        assertTrue(description.length < longDescription.length)
-    }
-
-    @Test
-    fun aLongListSaysHowManyThereAre() = runTest {
-        val result = call("search_sessions", "day" to SECOND)
-        assertEquals(20, result.total())
-        assertEquals(15, result.ids("sessions").size)
-        assertEquals(15, result.getValue("next_offset").jsonPrimitive.int)
-
-        val rest = call("search_sessions", "day" to SECOND, "offset" to "15")
-        assertEquals((18..22).map { "$it" }, rest.ids("sessions"))
-        assertFalse("next_offset" in rest)
-        assertTrue(call("search_sessions", "day" to SECOND, "offset" to "99").ids("sessions").isEmpty())
-    }
-
-    @Test
-    fun aDayTheConferenceLacksNamesItsDays() = runTest {
-        val error = assertFailsWith<IllegalArgumentException> { call("search_sessions", "day" to "2026-12-25") }
-        assertContains(error.message!!, FIRST)
-    }
-
-    @Test
-    fun speakersAreFoundByTheirSessionsAndCompany() = runTest {
-        assertEquals(listOf("b"), call("search_speakers", "query" to "server").ids("speakers"))
-        assertEquals(listOf("a"), call("search_speakers", "query" to "acme").ids("speakers"))
-        assertFailsWith<IllegalArgumentException> { call("search_speakers", "query" to " ") }
-    }
-
-    @Test
-    fun aSpeakersNameDoesNotFindThoseTheySpeakWith() = runTest {
-        assertEquals(listOf("b"), call("search_speakers", "query" to "Ben Low").ids("speakers"))
-    }
-
-    @Test
-    fun speakersAreFilteredByRole() = runTest {
-        assertEquals(listOf("a"), call("search_speakers", "role" to "Acme").ids("speakers"))
-        assertTrue(call("search_speakers", "role" to "acme", "query" to "server").ids("speakers").isEmpty())
-    }
-
-    @Test
-    fun openingASessionShowsItAndReturnsAllOfIt() = runTest {
-        val result = call("open_session", "session_id" to "1", "conference" to "other2026")
-        assertEquals(listOf("other2026" to "1"), opened)
-        val session = result.getValue("opened").jsonArray.single().jsonObject
-        assertEquals(longDescription, session.getValue("description").jsonPrimitive.content)
-    }
-
-    @Test
-    fun whatDoesNotExistIsNotOpened() = runTest {
-        assertFailsWith<IllegalArgumentException> { call("open_session", "session_id" to "99") }
-        assertFailsWith<IllegalArgumentException> { call("open_session", "session_id" to "1", "conference" to "made-up") }
-        shown = null
-        val error = assertFailsWith<IllegalArgumentException> { call("open_session", "session_id" to "1") }
-        assertContains(error.message!!, "list_conferences")
-        assertTrue(opened.isEmpty())
-    }
-
-    @Test
-    fun anExcerptShowsWhereALongDescriptionMatches() {
-        val text = "Servers and streams. ".repeat(30) + "We build an AI assistant live. " + "More on servers. ".repeat(30)
-        assertContains(text.excerpt("AI"), "build an AI assistant live.")
-        assertTrue(text.excerpt("AI").length < 500)
-        assertFalse("AI" in text.excerpt("servers"))
-        assertFalse("AI" in text.excerpt("kotlin"))
-        assertEquals("Short, about AI.", "Short, about AI.".excerpt("other"))
-    }
-
-    @Test
-    fun onlyOpeningChangesTheScreen() {
-        assertEquals(listOf("open_session"), tools.all.filterNot { it.isReadOnly }.map { it.name })
-        assertFalse(tools.all.any { it.description.isBlank() })
-    }
-
-    private companion object {
-        const val FIRST = "2026-05-20"
-        const val SECOND = "2026-05-21"
-    }
+    fun JsonObject.ids(of: String) = getValue(of).jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content }
+    fun JsonObject.total() = getValue("total").jsonPrimitive.int
 }
+
+private const val FIRST = "2026-05-20"
+private const val SECOND = "2026-05-21"

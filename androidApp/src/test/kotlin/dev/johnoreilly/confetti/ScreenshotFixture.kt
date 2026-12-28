@@ -2,6 +2,7 @@
 
 package dev.johnoreilly.confetti
 
+import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -15,47 +16,31 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.johnoreilly.confetti.di.KoinTestApp
+import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.integration.robolectric.robolectric
 import dev.johnoreilly.confetti.ui.ConfettiTheme
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.runTest
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
-import org.junit.After
-import org.junit.Rule
-import org.junit.rules.TestName
-import org.junit.runner.RunWith
-import org.koin.core.context.stopKoin
-import org.koin.test.KoinTest
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
-@Config(
-    application = KoinTestApp::class,
-    sdk = [35],
-)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-abstract class BaseScreenshotTest(
-) : KoinTest {
+/** How Robolectric runs the screenshot tests. */
+fun screenshots() = TestConfig.robolectric {
+    application = Application::class
+    sdk = 35
+}
 
-    @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule()
-
-    @get:Rule
-    val testName = TestName()
-
-    open val tolerance: Float = 0.05f
+/** What each screenshot test draws with. Its pictures are kept in `snapshot/[suiteName]`. */
+class ScreenshotFixture(private val suiteName: String, private val tolerance: Float = 0.05f) : JUnit4RulesContext() {
+    val composeRule: ComposeContentTestRule = rule(createComposeRule())
 
     @OptIn(ExperimentalResourceApi::class)
-    @ExperimentalCoroutinesApi
-    fun takeScreenshot(
+    suspend fun takeScreenshot(
+        testName: String,
         darkTheme: Boolean,
         disableDynamicTheming: Boolean,
         checks: suspend (rule: ComposeContentTestRule) -> Unit,
         content: @Composable () -> Unit
-    ) = runTest {
+    ) {
         composeRule.setContent {
             TestScaffold {
                 CompositionLocalProvider(LocalInspectionMode provides true) {
@@ -68,7 +53,7 @@ abstract class BaseScreenshotTest(
 
         composeRule.onRoot()
             .captureRoboImage(
-                filePath = filename(), roborazziOptions = RoborazziOptions(
+                filePath = "snapshot/$suiteName/$testName.png", roborazziOptions = RoborazziOptions(
                     compareOptions = RoborazziOptions.CompareOptions(changeThreshold = tolerance)
                 )
             )
@@ -76,15 +61,8 @@ abstract class BaseScreenshotTest(
         checks(composeRule)
     }
 
-    open fun filename() = "snapshot/${this.javaClass.simpleName}/${testName.methodName}.png"
-
-    @After
-    fun teardown() {
-        stopKoin()
-    }
-
     @Composable
-    open fun TestScaffold(content: @Composable () -> Unit) {
+    fun TestScaffold(content: @Composable () -> Unit) {
         ConfettiTheme(
             darkTheme = true,
             androidTheme = true,

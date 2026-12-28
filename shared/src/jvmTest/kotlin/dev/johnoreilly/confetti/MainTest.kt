@@ -1,27 +1,19 @@
 package dev.johnoreilly.confetti
 
 import com.apollographql.cache.normalized.FetchPolicy
-import dev.johnoreilly.confetti.di.commonModule
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.disable
+import de.infix.testBalloon.framework.core.testScope
+import de.infix.testBalloon.framework.core.testSuite
 import kotlinx.coroutines.runBlocking
-import org.junit.Ignore
-import org.junit.Test
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import dev.johnoreilly.confetti.di.commonModule
 import org.koin.core.context.startKoin
 
-class MainTest {
-    class TestComponent : KoinComponent {
-        val apolloClientCache = get<ApolloClientCache>()
-    }
-
-    @Test
-    @Ignore
-    fun conferenceDataCanBeCatched() = runBlocking {
-        val koin = startKoin { modules(commonModule()) }
-        val testComponent = TestComponent()
+val MainTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+    test("conferenceDataCanBeCatched", testConfig = TestConfig.disable()) {
         val conference = "fosdem2023"
 
-        val apolloClient = testComponent.apolloClientCache.getClient(conference)
+        val apolloClient = startKoin { modules(commonModule()) }.koin.get<ApolloClientCache>().getClient(conference)
 
         runBlocking {
             // put in cache

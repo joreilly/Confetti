@@ -1,13 +1,12 @@
 package dev.johnoreilly.confetti.share
 
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.preview.sessionDetails
-import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class SessionShareTest {
-    @Test
-    fun shareUrlIsTheAppDeepLink() {
+val SessionShareTest by testSuite {
+    test("shareUrlIsTheAppDeepLink") {
         assertEquals(
             "https://confetti-app.dev/conference/droidconberlin2026/session/session_999",
             sessionShareUrl("droidconberlin2026", "session_999"),
@@ -18,8 +17,7 @@ class SessionShareTest {
         )
     }
 
-    @Test
-    fun theMessageHasTitleSpeakersTimeRoomConferenceAndLinkLast() {
+    test("theMessageHasTitleSpeakersTimeRoomConferenceAndLinkLast") {
         val card = sessionDetails.toSharedCard("kotlinconf2023", "KotlinConf 2023", png = null)
 
         assertEquals(sessionDetails.title, card.title)
@@ -33,8 +31,7 @@ class SessionShareTest {
         assertEquals(card.url, lines.last())
     }
 
-    @Test
-    fun whatIsNotKnownIsLeftOut() {
+    test("whatIsNotKnownIsLeftOut") {
         val card = sessionDetails.copy(speakers = emptyList(), room = null).toSharedCard("kotlinconf2023", null, png = null)
 
         assertEquals(listOf(sessionDetails.title, "", card.url), card.message.lines().filterIndexed { i, _ -> i != 1 })

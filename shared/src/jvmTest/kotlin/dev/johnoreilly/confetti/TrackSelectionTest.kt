@@ -3,36 +3,33 @@ package dev.johnoreilly.confetti
 import com.russhwolf.settings.PropertiesSettings
 import com.russhwolf.settings.observable.makeObservable
 import com.russhwolf.settings.coroutines.toFlowSettings
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testScope
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.ui.sessions.toggleTrack
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import java.util.Properties
-import org.junit.Test
 import kotlin.test.assertEquals
 
-class TrackSelectionTest {
-    private val tracks = listOf("droidCon", "swiftCon", "agentic codingCon")
+val TrackSelectionTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+    val tracks = listOf("droidCon", "swiftCon", "agentic codingCon")
 
-    @Test
-    fun tracksAreCumulative() {
+    test("tracksAreCumulative") {
         val selection = emptySet<String>()
             .toggleTrack("droidCon", tracks)
             .toggleTrack("swiftCon", tracks)
         assertEquals(setOf("droidCon", "swiftCon"), selection)
     }
 
-    @Test
-    fun tappingSelectedTrackRemovesIt() {
+    test("tappingSelectedTrackRemovesIt") {
         assertEquals(setOf("swiftCon"), setOf("droidCon", "swiftCon").toggleTrack("droidCon", tracks))
     }
 
-    @Test
-    fun selectingEveryTrackCollapsesToAll() {
+    test("selectingEveryTrackCollapsesToAll") {
         assertEquals(emptySet(), setOf("droidCon", "swiftCon").toggleTrack("agentic codingCon", tracks))
     }
 
-    @Test
-    fun selectionPersistedPerConference() = runBlocking {
+    test("selectionPersistedPerConference") {
         val appSettings = AppSettings(PropertiesSettings(Properties()).makeObservable().toFlowSettings())
 
         appSettings.setSelectedTracks("nextappcon2026", setOf("droidCon", "agentic codingCon"))

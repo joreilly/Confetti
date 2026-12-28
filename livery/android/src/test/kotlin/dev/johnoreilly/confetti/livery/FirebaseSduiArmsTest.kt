@@ -1,18 +1,18 @@
 package dev.johnoreilly.confetti.livery
 
+import de.infix.testBalloon.framework.core.testSuite
 import org.junit.Assert.assertEquals
-import org.junit.Test
 
-class FirebaseSduiArmsTest {
+val FirebaseSduiArmsTest by testSuite {
     /** The apps' default: native everywhere until Remote Config turns Livery on. */
-    @Test fun offByDefaultDrawsNative() {
+    test("offByDefaultDrawsNative") {
         val arms = FirebaseSduiArms(config = { null }, enabledByDefault = false)
         assertEquals(SduiExperiment.NATIVE, arms.arm("droidcon"))
         assertEquals(false, arms.liveryEnabled)
     }
 
     /** `livery_enabled=true` draws Livery for every conference: there's no per-series arm. */
-    @Test fun theSwitchTurnsLiveryOnEverywhere() {
+    test("theSwitchTurnsLiveryOnEverywhere") {
         val values = mapOf(FirebaseSduiArms.KILL_SWITCH to "true", "sdui_droidcon" to "native")
         val arms = FirebaseSduiArms(config = { values[it] }, enabledByDefault = false)
         assertEquals(SduiExperiment.LIVERY, arms.arm("droidcon"))
@@ -21,20 +21,20 @@ class FirebaseSduiArmsTest {
     }
 
     /** `false` is the kill switch, whatever the default. */
-    @Test fun theKillSwitchTurnsLiveryOffEverywhere() {
+    test("theKillSwitchTurnsLiveryOffEverywhere") {
         val arms = FirebaseSduiArms(config = { mapOf(FirebaseSduiArms.KILL_SWITCH to "false")[it] })
         assertEquals(SduiExperiment.NATIVE, arms.arm("droidcon"))
         assertEquals(SduiExperiment.NATIVE, arms.arm("kotlinconf"))
     }
 
     /** An unreadable switch value is the default: off stays off, only an explicit `true` turns it on. */
-    @Test fun anUnreadableValueIsTheDefault() {
+    test("anUnreadableValueIsTheDefault") {
         val values = mapOf(FirebaseSduiArms.KILL_SWITCH to "maybe")
         assertEquals(SduiExperiment.NATIVE, FirebaseSduiArms(config = { values[it] }, enabledByDefault = false).arm("droidcon"))
         assertEquals(SduiExperiment.LIVERY, FirebaseSduiArms(config = { values[it] }, enabledByDefault = true).arm("droidcon"))
     }
 
-    @Test fun aForcedArmWins() {
+    test("aForcedArmWins") {
         assertEquals(SduiExperiment.NATIVE, FirebaseSduiArms(forced = SduiExperiment.NATIVE).arm("kotlinconf"))
         val on = FirebaseSduiArms(forced = SduiExperiment.LIVERY, config = { null }, enabledByDefault = false)
         assertEquals(SduiExperiment.LIVERY, on.arm("kotlinconf"))
@@ -42,7 +42,7 @@ class FirebaseSduiArmsTest {
     }
 
     /** Shaders on Android 13+ unless Remote Config turns them off; nothing turns them on below 13. */
-    @Test fun shadersNeedAndroid13AndTheSwitch() {
+    test("shadersNeedAndroid13AndTheSwitch") {
         val none = FirebaseSduiArms.RemoteValues { null }
         val off = FirebaseSduiArms.RemoteValues { mapOf(FirebaseSduiArms.SHADERS_SWITCH to "false")[it] }
         val on = FirebaseSduiArms.RemoteValues { mapOf(FirebaseSduiArms.SHADERS_SWITCH to "true")[it] }

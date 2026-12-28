@@ -1,18 +1,21 @@
 package dev.johnoreilly.confetti.livery
 
+import de.infix.testBalloon.framework.core.testSuite
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
-import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** The link preview pictures; `:livery:link-images`' tests check which one a conference gets. */
-class SessionLinkDesignsTest {
+val SessionLinkDesignsTest by testSuite {
+    /** The pixels of the speakers' row: 52 dp of photos over 24 dp of padding, at two pixels a dp. */
+    fun BufferedImage.speakers(): IntArray = getRGB(0, height - 152, width, 152, null, 0, width)
+
     /**
      * The speakers' row sits at the bottom, so while everything fits, a longer title leaves it as it
      * was. Too tall a title pushes it down, where the picture's padding cuts it.
      */
-    @Test fun aLongTitleLeavesTheSpeakersWhole() {
+    test("aLongTitleLeavesTheSpeakersWhole") {
         val c = SessionLinkContract
         val designs = AllDesigns.filter { it.contract == c }
         assertTrue(designs.isNotEmpty())
@@ -26,7 +29,4 @@ class SessionLinkDesignsTest {
         }
         assertEquals(emptyList(), moved.map { it.id }, "designs whose speakers a long title pushes down")
     }
-
-    /** The pixels of the speakers' row: 52 dp of photos over 24 dp of padding, at two pixels a dp. */
-    private fun BufferedImage.speakers(): IntArray = getRGB(0, height - 152, width, 152, null, 0, width)
 }

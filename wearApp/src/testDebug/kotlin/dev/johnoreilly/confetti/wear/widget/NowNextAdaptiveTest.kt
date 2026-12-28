@@ -8,6 +8,11 @@ import androidx.glance.wear.core.ContainerInfo
 import androidx.glance.wear.core.WearWidgetParams
 import androidx.glance.wear.core.WidgetInstanceId
 import androidx.test.core.app.ApplicationProvider
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.wear.complication.Previews
@@ -16,17 +21,20 @@ import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextSmallWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class, qualifiers = "xhdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class NowNextAdaptiveTest {
-    @Test fun firstFrameAdaptsToRoomAndFontScale() {
+val NowNextAdaptiveTest by testSuite {
+    robolectricTestSuite<NowNextAdaptiveTestContent>(
+        "SDK 35",
+        testConfig = TestConfig.robolectric {
+            sdk = 35
+            application = Application::class
+            qualifiers = "xhdpi"
+        },
+    )
+}
+
+internal class NowNextAdaptiveTestContent : RobolectricTestSuiteContent({
+    test("firstFrameAdaptsToRoomAndFontScale") {
         val app = ApplicationProvider.getApplicationContext<Context>()
         val catalog = confettiLiveryStyling(
             app, liveryHttpClient(OkHttpClient()), refresh = false, appImages = speakerPhotoImages(app, SpeakerPhotos.None),
@@ -65,4 +73,4 @@ class NowNextAdaptiveTest {
             }
         }
     }
-}
+})

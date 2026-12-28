@@ -14,6 +14,7 @@ plugins {
     alias(libs.plugins.screenshot)
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -235,6 +236,8 @@ dependencies {
     testImplementation(libs.compose.ui.tooling.preview)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.koin.test)
     testImplementation(libs.koin.test.junit4)
@@ -248,6 +251,8 @@ dependencies {
     implementation(kotlin("test"))
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
+    // TestBalloon's compiler plugin also runs on the screenshot tests and needs its classes there.
+    screenshotTestImplementation(libs.testballoon.core)
 
     // Livery (server-driven conference designs and widgets), in every variant. Whether it draws is
     // Remote Config's call at launch (livery_enabled, off by default): otherwise the app draws its

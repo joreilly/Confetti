@@ -1,27 +1,24 @@
 package dev.johnoreilly.confetti.agent
 
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
 import org.junit.Assert.assertEquals
-import org.junit.Test
 
-class ToolResultTest {
-
-    private val session = mapOf(
+val ToolResultTest by testSuite {
+    val session = mapOf(
         "id" to "1",
         "title" to "Compose Testing",
         "speakers" to listOf(mapOf("id" to "2", "name" to "Jane Doe")),
         "tags" to listOf("Compose"),
     )
-    private val expected = Event.Session("1", "Compose Testing", listOf("Jane Doe"), listOf("Compose"))
+    val expected = Event.Session("1", "Compose Testing", listOf("Jane Doe"), listOf("Compose"))
 
-    @Test
-    fun `reads a list of sessions and a single one`() {
+    test("reads a list of sessions and a single one") {
         assertEquals(Event.ToolResult(listOf(expected), isListing = true), mapOf("result" to listOf(session)).toToolResult("searchSessions"))
         assertEquals(Event.ToolResult(listOf(expected)), mapOf("result" to session).toToolResult("getSession"))
     }
 
-    @Test
-    fun `reads speakers with and without session titles`() {
+    test("reads speakers with and without session titles") {
         val found = mapOf("id" to "2", "name" to "Jane Doe", "sessions" to listOf(mapOf("id" to "1", "title" to "Compose Testing")))
         val profile = mapOf("id" to "2", "name" to "Jane Doe", "sessionIds" to listOf("1"))
         assertEquals(
@@ -34,8 +31,7 @@ class ToolResultTest {
         )
     }
 
-    @Test
-    fun `other functions, errors and missing fields give nothing`() {
+    test("other functions, errors and missing fields give nothing") {
         assertEquals(Event.ToolResult(), mapOf("result" to true).toToolResult("addBookmark"))
         assertEquals(Event.ToolResult(isListing = true), mapOf("error" to "Not signed in").toToolResult("listBookmarks"))
         assertEquals(Event.ToolResult(isListing = true), mapOf("result" to listOf(mapOf("id" to "1"))).toToolResult("searchSessions"))

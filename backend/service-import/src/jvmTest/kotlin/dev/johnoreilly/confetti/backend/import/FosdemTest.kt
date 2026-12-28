@@ -1,22 +1,21 @@
 package dev.johnoreilly.confetti.backend.import
 
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.backend.datastore.ConferenceId
 import dev.johnoreilly.confetti.backend.datastore.DSession
 import kotlinx.datetime.LocalDateTime
-import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The fixtures are real FOSDEM schedules, trimmed to a few events. */
-class FosdemTest {
+val FosdemTest by testSuite {
     // 2027 is not published as XML yet: this expects the format of 2026
-    private val xml2026 = resource("fosdem2026.xml")
-    private val schedule = Fosdem.parse(xml2026, ConferenceId.Fosdem2027)
+    val xml2026 by lazy { resource("fosdem2026.xml") }
+    val schedule by lazy { Fosdem.parse(xml2026, ConferenceId.Fosdem2027) }
 
-    @Test
-    fun readsEverySessionRoomAndSpeakerOnce() {
+    test("readsEverySessionRoomAndSpeakerOnce") {
         assertEquals(
             listOf("7392", "7627", "7628", "7768", "9904", "10053"),
             schedule.sessions.map { it.id }.sortedBy { it.toInt() }
@@ -27,8 +26,7 @@ class FosdemTest {
         assertEquals(8, schedule.speakers.map { it.id }.toSet().size)
     }
 
-    @Test
-    fun readsAFullSession() {
+    test("readsAFullSession") {
         assertEquals(
             DSession(
                 id = "9904",
@@ -55,13 +53,11 @@ class FosdemTest {
         assertEquals("Jelle van der Waa", schedule.speakers.single { it.id == "1699" }.name)
     }
 
-    @Test
-    fun readsASessionWithoutSpeakers() {
+    test("readsASessionWithoutSpeakers") {
         assertEquals(emptyList<String>(), schedule.session("10053").speakers)
     }
 
-    @Test
-    fun everySessionPointsToKnownRoomsAndSpeakers() {
+    test("everySessionPointsToKnownRoomsAndSpeakers") {
         val rooms = schedule.rooms.map { it.id }.toSet()
         val speakers = schedule.speakers.map { it.id }.toSet()
         schedule.sessions.forEach {
@@ -70,8 +66,7 @@ class FosdemTest {
         }
     }
 
-    @Test
-    fun tracksAreTheDevroomsInUseInTheOrderOfTheSchedule() {
+    test("tracksAreTheDevroomsInUseInTheOrderOfTheSchedule") {
         // The schedule also declares "AI Plumbers", which has no event in the fixture
         assertEquals(
             listOf("Main Track", "BOF/Unconference", "DNS", "Legal & Policy"),
@@ -79,23 +74,20 @@ class FosdemTest {
         )
     }
 
-    @Test
-    fun everySessionIsTaggedWithATrack() {
+    test("everySessionIsTaggedWithATrack") {
         val tracks = schedule.config.tracks.map { it.name }
         schedule.sessions.forEach {
             assertEquals(1, it.tags.count { tag -> tag in tracks }, "tracks of ${it.id}")
         }
     }
 
-    @Test
-    fun configComesFromTheSchedule() {
+    test("configComesFromTheSchedule") {
         assertEquals("fosdem2027", schedule.config.id)
         assertEquals("FOSDEM 2026", schedule.config.name)
         assertEquals("Europe/Brussels", schedule.config.timeZone)
     }
 
-    @Test
-    fun convertsStartToTheConferenceTimeZone() {
+    test("convertsStartToTheConferenceTimeZone") {
         val utc = xml2026.replaceOnce("2026-01-31T14:00:00+01:00", "2026-01-31T13:00:00+00:00")
 
         val session = Fosdem.parse(utc, ConferenceId.Fosdem2027).session("9904")
@@ -103,8 +95,7 @@ class FosdemTest {
         assertEquals(LocalDateTime(2026, 1, 31, 14, 55), session.end)
     }
 
-    @Test
-    fun usesTheTimeZoneOfTheSchedule() {
+    test("usesTheTimeZoneOfTheSchedule") {
         val london = xml2026.replaceOnce("<time_zone_name>Europe/Brussels<", "<time_zone_name>Europe/London<")
 
         val schedule = Fosdem.parse(london, ConferenceId.Fosdem2027)
@@ -112,8 +103,7 @@ class FosdemTest {
         assertEquals(LocalDateTime(2026, 1, 31, 13, 0), schedule.session("9904").start)
     }
 
-    @Test
-    fun anEventAfterMidnightIsOnTheNextDate() {
+    test("anEventAfterMidnightIsOnTheNextDate") {
         // Such an event is still listed under the day before, as the days change at 9:00
         val late = xml2026
             .replaceOnce("2026-01-31T14:00:00+01:00", "2026-02-01T00:30:00+01:00")
@@ -123,8 +113,7 @@ class FosdemTest {
         assertEquals(LocalDateTime(2026, 2, 1, 0, 30), session.start)
     }
 
-    @Test
-    fun keepsTheTextOfEveryLink() {
+    test("keepsTheTextOfEveryLink") {
         val description = schedule.session("7768").description!!
 
         assertContains(
@@ -134,15 +123,13 @@ class FosdemTest {
         assertFalse("<" in description, description)
     }
 
-    @Test
-    fun drawsListsAsText() {
+    test("drawsListsAsText") {
         val description = schedule.session("7392").description!!
 
         assertTrue(description.endsWith("current shape of the network.\n\n- Repo\n- Project"), description)
     }
 
-    @Test
-    fun drawsListsOfParagraphsLikeOtherLists() {
+    test("drawsListsOfParagraphsLikeOtherLists") {
         val loose = xml2026
             .replace("&lt;li&gt;", "&lt;li&gt;\n&lt;p&gt;")
             .replace("&lt;/li&gt;", "&lt;/p&gt;\n&lt;/li&gt;")
@@ -153,15 +140,13 @@ class FosdemTest {
         )
     }
 
-    @Test
-    fun keepsLineBreaksInsideAParagraph() {
+    test("keepsLineBreaksInsideAParagraph") {
         val description = schedule.session("7768").description!!
 
         assertContains(description, "such as:\n* How has Mercurial weathered the Git storm?\n* Which")
     }
 
-    @Test
-    fun readsTheOlder2023Format() {
+    test("readsTheOlder2023Format") {
         val schedule = Fosdem.parse(resource("fosdem2023.xml"), ConferenceId.Fosdem2023)
 
         assertEquals("fosdem2023", schedule.config.id)
@@ -179,14 +164,14 @@ class FosdemTest {
         assertEquals(LocalDateTime(2023, 2, 5, 9, 5), session.end)
         assertEquals(listOf("H.1301 (Cornil)"), session.rooms)
     }
-
-    private fun FosdemSchedule.session(id: String) = sessions.single { it.id == id }
-
-    private fun String.replaceOnce(old: String, new: String): String {
-        assertEquals(2, split(old).size, "$old should be there once")
-        return replace(old, new)
-    }
-
-    private fun resource(name: String): String =
-        javaClass.classLoader.getResourceAsStream(name)!!.use { it.readBytes().decodeToString() }
 }
+
+private fun FosdemSchedule.session(id: String) = sessions.single { it.id == id }
+
+private fun String.replaceOnce(old: String, new: String): String {
+    assertEquals(2, split(old).size, "$old should be there once")
+    return replace(old, new)
+}
+
+private fun resource(name: String): String =
+    DSession::class.java.classLoader.getResourceAsStream(name)!!.use { it.readBytes().decodeToString() }

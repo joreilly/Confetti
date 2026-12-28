@@ -1,13 +1,13 @@
 package dev.johnoreilly.confetti.livery
 
-import kotlin.test.Test
+import de.infix.testBalloon.framework.core.testSuite
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The data classes fill their contract: a new input there fails here until the class maps it. */
-class ContractDataTest {
-    private val full: List<ContractData> = listOf(
+val ContractDataTest by testSuite {
+    val full: List<ContractData> = listOf(
         ConferenceCard("droidcon London", "29–30 OCT 2026", "London", "In person.", live = true, ticketsUrl = "https://london.droidcon.com"),
         SessionCard("Keynote", "Jane Doe", "Hall 1", "09:00 – 09:45", "android", live = true, bookmarked = true,
             speakerList = List(4) { SessionSpeaker("s$it", "Speaker $it", "https://example.com/$it.png") }, bookmarkable = false),
@@ -26,7 +26,7 @@ class ContractDataTest {
         ScheduleCard("Keynote", List(3) { ScheduleSpeaker("s$it", "Speaker $it", "https://example.com/$it.png") }, bookmarked = true, trackArgb = 0xFF1A73E8.toInt()),
     )
 
-    @Test fun everyInputIsMapped() {
+    test("everyInputIsMapped") {
         full.forEach { d ->
             val expected = (d.contract.inputs.keys + d.contract.lists.keys).toSet()
             assertEquals(expected, d.values().keys.map { it.name }.toSet(), d.contract.ref)
@@ -35,12 +35,12 @@ class ContractDataTest {
         assertEquals(AllContracts.filter { it.dataSource == DataSource.App }.toSet(), full.map { it.contract }.toSet())
     }
 
-    @Test fun valuesAreFittedNotRefused() {
+    test("valuesAreFittedNotRefused") {
         val long = SessionCard(title = "x".repeat(500)).toJson()
         assertEquals(SessionContract.title.maxLength, long["title"].toString().trim('"').length)
     }
 
-    @Test fun speakersBindAsAListOfAtMostMax() {
+    test("speakersBindAsAListOfAtMostMax") {
         val many = (1..6).map { SessionSpeaker("id$it", "Speaker $it") }
         val json = SessionCard("Talk", speakerList = many + SessionSpeaker("x".repeat(65), "Too long an id")).toJson()
         val items = json["speakerList"] as kotlinx.serialization.json.JsonArray
@@ -50,7 +50,7 @@ class ContractDataTest {
         assertFalse("speakerList" in SessionCard("Talk").toJson())
     }
 
-    @Test fun blankAndUnsafeValuesAreLeftOut() {
+    test("blankAndUnsafeValuesAreLeftOut") {
         val speaker = SpeakerCard("Jane", tagline = " ", photoUrl = "http://insecure.example/p.png").toJson()
         assertFalse("tagline" in speaker)
         assertFalse("photo" in speaker)
@@ -58,7 +58,7 @@ class ContractDataTest {
         assertFalse("ticketsUrl" in ConferenceCard("x", "y", ticketsUrl = "https://" + "a".repeat(300)).toJson())
     }
 
-    @Test fun speakerLinksKeepWholeUrlsAndAtMostMax() {
+    test("speakerLinksKeepWholeUrlsAndAtMostMax") {
         val links = (1..8).map { SpeakerLink("Link $it", "https://example.com/$it") } +
             SpeakerLink("Too long", "https://" + "a".repeat(300))
         val items = SpeakerHeaderCard("Jane", socials = links).toJson()["socials"] as kotlinx.serialization.json.JsonArray
@@ -67,12 +67,12 @@ class ContractDataTest {
         assertFalse("socials" in SpeakerHeaderCard("Jane").toJson())
     }
 
-    @Test fun aSessionWithNoRoomHasNoRoomLink() {
+    test("aSessionWithNoRoomHasNoRoomLink") {
         val json = SessionHeaderCard("Talk", "Apr 13 09:00 - 09:45", room = null, roomLink = true).toJson()
         assertEquals("false", json["roomLink"].toString())
     }
 
-    @Test fun nowNextBindsWhatFitsAndCountsTheRest() {
+    test("nowNextBindsWhatFitsAndCountsTheRest") {
         val rows = (1..5).map { NowNextSession("Talk $it", photo = when (it) {
             2 -> "http://insecure.example/p.png"
             3 -> "app:speaker/3"
@@ -90,7 +90,7 @@ class ContractDataTest {
         assertFalse("more" in NowNextCard("Now", "10:30", sessions = rows.take(2)).toJson())
     }
 
-    @Test fun aSessionLinkBindsAsManyPhotosAsItCounts() {
+    test("aSessionLinkBindsAsManyPhotosAsItCounts") {
         val json = SessionLinkCard("KotlinConf 2026", "Keynote", "Thu 21 May, 09:00–09:45",
             photoUrls = listOf("http://insecure.example/p.png", "https://example.com/1.png")).toJson()
         assertEquals("1", json["photoCount"].toString())
@@ -98,7 +98,7 @@ class ContractDataTest {
         assertFalse("photo1" in json)
     }
 
-    @Test fun aSessionsPhotosFollowTheSpeakersItShows() {
+    test("aSessionsPhotosFollowTheSpeakersItShows") {
         val json = SessionCard("Talk", speakerList = listOf(
             SessionSpeaker("x".repeat(65), "Left out: the id is too long", "https://example.com/0.png"),
             SessionSpeaker("a", "Jane", "https://example.com/a.png"),
@@ -108,7 +108,7 @@ class ContractDataTest {
         assertFalse("photo1" in json)
     }
 
-    @Test fun aScheduleCardCountsTheSpeakersItDoesNotShow() {
+    test("aScheduleCardCountsTheSpeakersItDoesNotShow") {
         val people = (1..6).map { ScheduleSpeaker("id$it", "Speaker $it", if (it == 1) "http://insecure.example/p.png" else "https://example.com/$it.png") }
         val json = ScheduleCard("Panel", people, trackArgb = 0x0A1B2C3D).toJson()
         assertEquals(ScheduleCardContract.MAX_SPEAKERS, (json["speakers"] as kotlinx.serialization.json.JsonArray).size)
@@ -121,13 +121,13 @@ class ContractDataTest {
         assertFalse("speakers" in plain || "more" in plain || "trackColor" in plain)
     }
 
-    @Test fun nowNextCountsDownOnlyToAMinuteOfTheDay() {
+    test("nowNextCountsDownOnlyToAMinuteOfTheDay") {
         assertEquals("675", NowNextCard("Next", "11:15", startMinute = 675).toJson()["startMinute"].toString())
         assertEquals("-1", NowNextCard("Now", "10:30").toJson()["startMinute"].toString())
         assertEquals("-1", NowNextCard("Next", "11:15", startMinute = 24 * 60).toJson()["startMinute"].toString())
     }
 
-    @Test fun theExperimentHasBothArms() {
+    test("theExperimentHasBothArms") {
         assertEquals(listOf(SduiExperiment.NATIVE, SduiExperiment.LIVERY), SduiExperiment.ARMS)
         assertTrue(Regex("[a-z][a-z0-9_]{0,19}").matches(SduiExperiment.ID))
     }

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalHorologistApi::class)
+
 package dev.johnoreilly.confetti.wear
 
 import android.app.Application
@@ -7,6 +9,8 @@ import androidx.wear.phone.interactions.notifications.BridgingConfig
 import androidx.wear.phone.interactions.notifications.BridgingManager
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import com.google.android.horologist.annotations.ExperimentalHorologistApi
+import com.google.android.horologist.networks.okhttp.urlconnection.FirebaseUrlFactory
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.crashlytics
@@ -18,6 +22,7 @@ import dev.johnoreilly.confetti.wear.sdui.wearSduiModule
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
 import dev.johnoreilly.confetti.wear.di.appModule
 import dev.johnoreilly.confetti.work.setupDailyRefresh
+import okhttp3.OkHttpClient
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -25,6 +30,7 @@ import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.GlobalContext
 import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
+import java.net.URL
 
 class ConfettiApplication : Application(), ImageLoaderFactory {
 
@@ -57,6 +63,14 @@ class ConfettiApplication : Application(), ImageLoaderFactory {
             initWearApp(androidContext, extraModules = listOf(wearSduiModule)) {
                 workManagerFactory()
             }
+        }
+
+        // Firebase opens its own URL connections: this sends them through the app's client and its rules.
+        try {
+            URL.setURLStreamHandlerFactory(FirebaseUrlFactory(get<OkHttpClient>()))
+        } catch (_: Error) {
+            // The factory can be set once per JVM. A real process creates the Application once,
+            // but Robolectric (tests, a preview render per activity) creates it again in one JVM.
         }
 
         setupDailyRefresh(get())

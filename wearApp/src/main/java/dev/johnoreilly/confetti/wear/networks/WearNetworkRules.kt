@@ -8,17 +8,25 @@ import okhttp3.Response
 import java.io.IOException
 
 /**
- * Fails requests while the watch is on its own LTE, unless the wearer turned on "Allow LTE". Wear OS
- * only moves to LTE when the phone and Wi-Fi are out of reach, so nothing else needs choosing.
+ * What the watch may send, and when. Wear OS picks the network, and only moves to the watch's own
+ * LTE when the phone and Wi-Fi are out of reach.
+ *
+ * - On LTE, requests fail unless the wearer turned on "Allow LTE".
+ * - Firebase's logs wait until the watch is charging. Firebase keeps them and tries again later.
  */
-class LteInterceptor(
+class WearNetworkRules(
     private val isOnLte: () -> Boolean,
     private val allowLte: suspend () -> Boolean,
+    private val isCharging: () -> Boolean,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        // Requests run on OkHttp's threads, so reading the setting may block.
+        val request = chain.request()
+        if ("firelog" in request.url.pathSegments && !isCharging()) {
+            throw IOException("Log requests only while charging")
+        }
+        // Requests run on background threads, so reading the setting may block.
         if (isOnLte() && !runBlocking { allowLte() }) throw IOException("LTE not allowed")
-        return chain.proceed(chain.request())
+        return chain.proceed(request)
     }
 }
 

@@ -193,6 +193,7 @@ dependencies {
 
     implementation(libs.horologist.datalayer)
     implementation(libs.horologist.datalayer.watch)
+    implementation(libs.horologist.networkawareness.okhttp)
     api(libs.horologist.images.coil)
 
     implementation(libs.material3.core)

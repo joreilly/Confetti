@@ -4,6 +4,7 @@ package dev.johnoreilly.confetti.wear.di
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.BatteryManager
 import androidx.credentials.CredentialManager
 import coil.ImageLoader
 import coil.decode.SvgDecoder
@@ -19,7 +20,7 @@ import dev.johnoreilly.confetti.auth.DefaultAuthentication
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
 import dev.johnoreilly.confetti.wear.auth.WearAuthentication
 import dev.johnoreilly.confetti.wear.components.wearPhotoUrl
-import dev.johnoreilly.confetti.wear.networks.LteInterceptor
+import dev.johnoreilly.confetti.wear.networks.WearNetworkRules
 import dev.johnoreilly.confetti.wear.networks.isOnLte
 import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
@@ -92,12 +93,19 @@ val appModule = module {
 
     single<WearPreferencesStore> { WearPreferencesStore(androidContext(), get()) }
 
-    // In place of the shared one: Wear OS picks the network, and LTE needs the setting.
+    // In place of the shared one: the watch has rules for LTE and for Firebase's logs.
     single<OkHttpClient> {
         val connectivityManager = androidContext().getSystemService(ConnectivityManager::class.java)
+        val batteryManager = androidContext().getSystemService(BatteryManager::class.java)
         val preferences = get<WearPreferencesStore>()
         OkHttpClient.Builder()
-            .addInterceptor(LteInterceptor(connectivityManager::isOnLte, preferences::allowLte))
+            .addInterceptor(
+                WearNetworkRules(
+                    isOnLte = connectivityManager::isOnLte,
+                    allowLte = preferences::allowLte,
+                    isCharging = batteryManager::isCharging,
+                )
+            )
             .build()
     }
 

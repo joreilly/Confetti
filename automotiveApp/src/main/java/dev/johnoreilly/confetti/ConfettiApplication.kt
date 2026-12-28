@@ -6,9 +6,10 @@ import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import com.google.firebase.Firebase
 import dev.johnoreilly.confetti.di.appModule
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.startKoin
 
 class ConfettiApplication : Application() {
 
@@ -34,10 +35,10 @@ class ConfettiApplication : Application() {
             }
         }
 
-        initKoin {
+        startKoin {
             androidLogger()
             androidContext(this@ConfettiApplication)
-            modules(appModule)
+            modules(commonModule(), appModule)
         }
     }
 }

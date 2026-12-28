@@ -7,6 +7,7 @@ plugins {
     id("com.apollographql.apollo")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.koin.compiler)
     id("com.google.devtools.ksp")
     id("maven-publish")
     id("kotlinx-serialization")

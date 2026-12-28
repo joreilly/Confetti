@@ -15,10 +15,6 @@ import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
-import com.google.android.horologist.networks.data.DataRequestRepository
-import com.google.android.horologist.networks.data.DataUsageReport
-import com.google.android.horologist.networks.data.Networks
-import com.google.android.horologist.networks.status.NetworkRepository
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.GetConferencesQuery
@@ -26,10 +22,8 @@ import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.wear.AppUiState
 import dev.johnoreilly.confetti.wear.components.WearComponents
-import dev.johnoreilly.confetti.wear.navigation.WearAppComponent.NetworkStatusAppState
 import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
-import dev.johnoreilly.confetti.wear.settings.WearPreferencesStore
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.Job
@@ -57,7 +51,6 @@ interface WearAppComponent {
     val user: User?
 
     val appState: StateFlow<AppUiState?>
-    val networkState: StateFlow<NetworkStatusAppState>
 
     val isWaitingOnThemeOrData: Boolean
 
@@ -76,11 +69,6 @@ interface WearAppComponent {
 
     fun navigateTo(config: Config)
     suspend fun waitForConference(): String
-
-    data class NetworkStatusAppState(
-        val networks: Networks,
-        val dataUsage: DataUsageReport? = null,
-    )
 }
 
 class WearAppViewModel(
@@ -90,9 +78,6 @@ class WearAppViewModel(
     private val authentication: Authentication by inject()
     private val repository: ConfettiRepository by inject()
     val phoneSettingsSync: PhoneSettingsSync by inject()
-    val wearPreferencesStore: WearPreferencesStore by inject()
-    private val networkRepository: NetworkRepository by inject()
-    private val dataRequestRepository: DataRequestRepository by inject()
     private val wearAppHelper: WearDataLayerAppHelper by inject()
     private val phoneRequests: PhoneRequests by inject()
     private val components: WearComponents by inject()
@@ -100,30 +85,14 @@ class WearAppViewModel(
     override val appState: StateFlow<AppUiState?> = combine(
         phoneSettingsSync.conferenceFlow,
         authentication.currentUser,
-        wearPreferencesStore.preferences,
-    ) { conferenceData, user, wearPreferences ->
+    ) { conferenceData, user ->
         AppUiState(
             defaultConference = conferenceData.conference,
             user = user,
-            wearPreferences = wearPreferences,
             seedColor = conferenceData.colorScheme
         )
     }.stateIn(
             viewModelScope, SharingStarted.Eagerly, null
-        )
-
-    override val networkState = combine(
-        networkRepository.networkStatus,
-        dataRequestRepository.currentPeriodUsage(),
-    ) { networkStatus, currentPeriodUsage ->
-        NetworkStatusAppState(networks = networkStatus, dataUsage = currentPeriodUsage)
-    }.stateIn(
-            viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = NetworkStatusAppState(
-                networks = networkRepository.networkStatus.value,
-                dataUsage = null,
-            ),
         )
 
     override suspend fun waitForConference(): String {

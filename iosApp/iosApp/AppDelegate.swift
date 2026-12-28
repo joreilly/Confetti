@@ -14,7 +14,7 @@ class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
     let appViewModel: AppViewModel
     
     override init() {
-        KoinKt.doInitKoin()
+        KoiniOSKt.doInitKoin()
 
         appViewModel = MainViewControllerKt.createAppViewModel()
     }

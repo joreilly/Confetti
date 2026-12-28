@@ -9,8 +9,9 @@ import androidx.compose.ui.window.ComposeViewport
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.apollographql.apollo.ApolloClient
 import dev.johnoreilly.confetti.decompose.AppViewModel
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.ui.App
+import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
 
@@ -32,8 +33,8 @@ private fun mainModule() = module {
     single<ConferenceComponents> { WebComponents() }
 }
 
-val koin = initKoin {
-    modules(mainModule())
+val koin = startKoin {
+    modules(commonModule(), mainModule())
 }.koin
 
 @OptIn(ExperimentalComposeUiApi::class)

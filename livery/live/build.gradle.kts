@@ -21,12 +21,22 @@ java {
 dependencies {
     implementation(projects.shared)
     implementation("ee.schimke.composeai:livery-live")
+    // For a server's part of the poll, PollDocument.kt.
+    implementation("ee.schimke.composeai:rc-creation-bridge")
+    implementation("ee.schimke.composeai:rc-reactive-data")
     implementation(platform(libs.kotlinx.serialization.bom))
     implementation(libs.kotlinx.serialization)
     implementation(compose.desktop.currentOs)
 
     testImplementation(kotlin("test"))
+    // The poll's tests run Confetti's own server.
+    testImplementation(projects.backend.serviceGraphql)
+    testImplementation(platform(libs.spring.boot.bom))
+    testImplementation(libs.spring.boot.starter.webflux)
+    testImplementation(libs.kotlinx.coroutines.reactor)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.okhttp.bom))
+    testImplementation(libs.okhttp)
     testImplementation(compose.desktop.uiTestJUnit4)
 }
 
@@ -35,5 +45,7 @@ tasks.test {
     val pictures = layout.buildDirectory.dir("pictures")
     outputs.dir(pictures)
     systemProperty("live.pictures", pictures.get().asFile.absolutePath)
+    // Records PollRecording and prints what PollMeasure finds; an ordinary run skips both.
+    systemProperty("live.record", providers.gradleProperty("live.record").getOrElse("false"))
     testLogging { showStandardStreams = true }
 }

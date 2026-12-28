@@ -1,6 +1,7 @@
 schema {
   query: Query
   mutation: Mutation
+  subscription: Subscription
 }
 
 """
@@ -42,6 +43,14 @@ enum SessionField {
   STARTS_AT
 }
 
+enum VoteRefusal {
+  SIGN_IN_NEEDED
+
+  POLL_CLOSED
+
+  NOT_FOUND
+}
+
 type BookmarkConnection {
   nodes: [Session!]!
 }
@@ -78,6 +87,11 @@ type Mutation {
   removeBookmark(sessionId: String!): Bookmarks!
 
   """
+   Picks an option of a poll, in place of the one picked before. Sending the same vote again is harmless.
+  """
+  votePoll(pollId: String!, optionId: String!): VoteResult!
+
+  """
    Deletes the current user account, requires authentication
   """
   deleteAccount: Boolean!
@@ -102,6 +116,41 @@ type PartnerGroup {
   title: String!
 
   partners: [Partner!]!
+}
+
+"""
+ A question with a few answers, of which each person picks one.
+"""
+type Poll {
+  id: String!
+
+  question: String!
+
+  options: [PollOption!]!
+
+  """
+   Goes up by one with each change, so that a client can tell which of two copies is the newer:
+   a mutation's answer and a subscription's event can arrive in either order.
+  """
+  revision: Int!
+
+  """
+   No more votes are taken, and the counts are final.
+  """
+  closed: Boolean!
+
+  """
+   The id of the option this person picked. Always counted in this same copy's votes.
+  """
+  myVote: String
+}
+
+type PollOption {
+  id: String!
+
+  text: String!
+
+  votes: Int!
 }
 
 type Query {
@@ -132,6 +181,8 @@ type Query {
   bookmarks: Bookmarks @deprecated(reason: "Use bookmarkConnection instead")
 
   bookmarkConnection: BookmarkConnection
+
+  poll(id: String!): Poll
 
   conferences(orderBy: ConferenceOrderByInput = null): [Conference!]!
 }
@@ -240,6 +291,13 @@ type SpeakerConnection {
   pageInfo: PageInfo!
 }
 
+type Subscription {
+  """
+   The poll as it is now, and after each change. A slow client gets the newest, not every one.
+  """
+  poll(id: String!): Poll!
+}
+
 type Track {
   name: String!
 
@@ -269,6 +327,18 @@ type Venue {
   descriptionFr: String! @deprecated(reason: "use description(language: \"fr\") instead")
 
   description(language: String = "en"): String!
+}
+
+"""
+ What became of a vote.
+"""
+type VoteResult {
+  """
+   The poll after the vote, or as it is if the vote was refused.
+  """
+  poll: Poll
+
+  refusal: VoteRefusal
 }
 
 input ConferenceOrderByInput {

@@ -22,35 +22,10 @@ import com.apollographql.apollo.ApolloClient
 import com.apollographql.cache.normalized.FetchPolicy
 import dev.johnoreilly.confetti.ApolloClientCache
 import dev.johnoreilly.confetti.ConfettiRepository
-import dev.johnoreilly.confetti.di.initKoin
+import dev.johnoreilly.confetti.di.commonModule
 import ee.schimke.composeai.rcdata.ExperimentalRcStructuredData
-import ee.schimke.livery.capture.CatalogSource
-import ee.schimke.livery.client.ActionRouter
-import ee.schimke.livery.client.Clock
-import ee.schimke.livery.client.FetchResult
-import ee.schimke.livery.client.Fetcher
-import ee.schimke.livery.client.JavaCrypto
-import ee.schimke.livery.client.MemoryBlobStore
-import ee.schimke.livery.client.MemoryKeyValueStore
-import ee.schimke.livery.client.SlotPlanner
-import ee.schimke.livery.client.StaticSource
-import ee.schimke.livery.client.TemplateQuery
-import ee.schimke.livery.client.TemplateRepository
-import ee.schimke.livery.client.TrustPolicy
-import ee.schimke.livery.compose.LiveryHost
-import ee.schimke.livery.live.LiveContract
 import ee.schimke.livery.live.LiveData
-import ee.schimke.livery.live.LivePlayer
-import ee.schimke.livery.live.LiveSlot
-import ee.schimke.livery.live.LiveTemplates
 import ee.schimke.livery.live.LiveUpdate
-import ee.schimke.livery.protocol.Design
-import ee.schimke.livery.protocol.InstallPolicy
-import ee.schimke.livery.protocol.PlayerCapabilities
-import ee.schimke.livery.protocol.Surfaces
-import ee.schimke.livery.protocol.Target
-import ee.schimke.livery.publisher.CatalogBuilder
-import ee.schimke.livery.publisher.Layout
 import java.io.File
 import java.util.Collections
 import java.util.UUID
@@ -68,8 +43,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import okio.FileSystem
-import okio.Path.Companion.toOkioPath
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.junit.After
@@ -78,6 +51,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.koin.core.Koin
+import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
@@ -96,7 +70,7 @@ class LiveSessionsTest {
     @Before
     fun setUp() {
         System.setProperty("user.home", home.root.path)
-        koin = initKoin { modules(module { factory { ApolloClient.Builder().networkTransport(server) } }) }.koin
+        koin = startKoin { modules(commonModule(), module { factory { ApolloClient.Builder().networkTransport(server) } }) }.koin
         sessions = LiveSessions(koin.get(), conference, "someone", null)
     }
 
@@ -167,7 +141,7 @@ class LiveSessionsTest {
         val changes = Collections.synchronizedList(ArrayList<Int>())
         val data = LiveData(LiveSessionsContract.live)
         val opened = Collections.synchronizedList(ArrayList<String>())
-        val app = App(onBookmark = { sessions.toggleBookmark(it) }, onOpen = { opened += it })
+        val app = LiveApp(LiveSessionsContract, "app:toggle-bookmark" to { id -> sessions.toggleBookmark(id) }, "app:open-session" to { id -> opened += id }) { LiveSessionsDesign(it) }
         runSkikoComposeUiTest(Size(900f, 1200f), Density(2f)) {
             setContent {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -201,70 +175,26 @@ class LiveSessionsTest {
         assertTrue(opened.isEmpty(), "the star is not the row")
     }
 
-    private fun ComposeUiTest.texts(): List<String> =
-        onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes()
-            .sortedBy { it.positionInRoot.y }.map { it.config[SemanticsProperties.Text].joinToString("") }
+    /** Read on the UI thread, as the list can change at any time. */
+    private fun ComposeUiTest.texts(): List<String> {
+        val nodes = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes()
+        return runOnUiThread { nodes.sortedBy { it.positionInRoot.y }.map { it.config[SemanticsProperties.Text].joinToString("") } }
+    }
 
     private fun ComposeUiTest.stars(): String = texts().filter { it == "★" || it == "☆" }.joinToString("")
 
     /** The [row]th of the things to tap that are as narrow as a star. */
     private fun ComposeUiTest.tapStar(row: Int) {
-        val star = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick), useUnmergedTree = true).fetchSemanticsNodes()
-            .filter { it.size.width < 200 }.sortedBy { it.positionInRoot.y }[row]
-        runOnUiThread { star.config[SemanticsActions.OnClick].action!!.invoke() }
+        val nodes = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick), useUnmergedTree = true).fetchSemanticsNodes()
+        runOnUiThread {
+            val star = nodes.filter { it.size.width < 200 }.sortedBy { it.positionInRoot.y }[row]
+            star.config[SemanticsActions.OnClick].action!!.invoke()
+        }
     }
 
     private fun ComposeUiTest.picture(name: String) {
         val file = File(System.getProperty("live.pictures"), "$name.png").also { it.parentFile.mkdirs() }
         val image = Image.makeFromBitmap(onRoot().captureToImage().asSkiaBitmap())
         file.writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
-    }
-}
-
-/** What an app sets up once: a catalog with the live design, and a Livery host that can play it. */
-private class App(onBookmark: suspend (String) -> Unit, onOpen: (String) -> Unit) {
-    private val clock = Clock { System.currentTimeMillis() }
-    private val caps = PlayerCapabilities(Surfaces.IN_APP, maxRcApiLevel = 7, profiles = setOf("androidx", LiveContract.PROFILE))
-    private val built = catalog()
-    private val repository = TemplateRepository(
-        StaticSource("https://catalog.invalid/"),
-        Fetcher { _, _ -> FetchResult.Failed(503, "offline") },
-        JavaCrypto,
-        TrustPolicy.AllowUnsigned,
-        MemoryBlobStore(),
-        MemoryKeyValueStore(),
-        clock,
-        listOf(caps),
-        TemplateRepository.Bundled(built.manifest) { sha -> built.files.entries.firstOrNull { it.key.contains(sha) }?.value },
-    )
-    private val planner = SlotPlanner(repository, { }, clock)
-    private val host = LiveryHost(
-        repository,
-        ActionRouter(
-            mapOf(
-                "app:toggle-bookmark" to { _, _, args -> onBookmark(args.getValue("id")) },
-                "app:open-session" to { _, _, args -> onOpen(args.getValue("id")) },
-            ),
-            { false }, { }, clock,
-        ),
-        { }, clock, player = LivePlayer(),
-    )
-
-    @androidx.compose.runtime.Composable
-    fun Slot(data: LiveData) = LiveSlot(data, TemplateQuery(LiveSessionsContract.ref, caps), planner, host)
-
-    private fun catalog(): CatalogBuilder.Output {
-        val dir = java.nio.file.Files.createTempDirectory("live-sessions").toFile()
-        val target = Target(Surfaces.IN_APP, 7, listOf("androidx", LiveContract.PROFILE))
-        val template = runBlocking { LiveTemplates.capture(LiveSessionsContract, target, 412, 900) { LiveSessionsDesign(it) } }
-        CatalogSource(dir).apply {
-            writeCatalog("confetti-live")
-            writeContract(LiveSessionsContract)
-            writeDesign(
-                Design("live-sessions", LiveSessionsContract.ref, "Sessions, live", install = InstallPolicy.Always, tags = mapOf(LiveContract.TAG)),
-                mapOf("in-app" to template),
-            )
-        }
-        return LiveTemplates.catalogBuilder().build(FileSystem.SYSTEM, dir.toOkioPath(), Layout.Static, serial = 1).also { dir.deleteRecursively() }
     }
 }

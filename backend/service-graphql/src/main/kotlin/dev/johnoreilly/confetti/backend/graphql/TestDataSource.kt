@@ -149,4 +149,13 @@ class TestDataSource : DataSource {
 
     override fun deleteUserData() {
     }
+
+    override val polls: Polls get() = testPolls
+
+    companion object {
+        /** Shared by every request, unlike this class. */
+        val testPolls = InMemoryPolls().apply {
+            open("next-talk", "What should the next talk be?", "kmp" to "Kotlin Multiplatform", "compose" to "Compose", "graphql" to "GraphQL")
+        }
+    }
 }

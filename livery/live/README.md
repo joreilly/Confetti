@@ -1,6 +1,7 @@
-# Live sessions list (prototype)
+# Live cards (prototype)
 
-A Livery sessions list that follows Apollo's cache. No app uses this module, and it is only in the
+Two Livery cards with live data: a sessions list that follows Apollo's cache, and [a poll](#a-poll) on
+Confetti's own GraphQL server. No app uses this module, and it is only in the
 build when Confetti is built beside Livery and rc-players sources, whose modules for it aren't published.
 
 ![The list, after a tap on a star, and after new data and a refused bookmark](live-sessions.png)
@@ -38,3 +39,55 @@ list with the Compose player and write the pictures above to `build/pictures`.
 - **The Android app doesn't build in this workspace.** With Livery from source, Gradle can't resolve
   `livery-share` for Android, and the rc-players modules have no Android target. Only this JVM module does.
 - The list has no images: a row can't carry one yet.
+
+## A poll
+
+![The same poll with its data in the app and on the server, after it closed](poll.png)
+
+`LivePollTest` runs Confetti's own server, with its GraphQL schema, over HTTP and WebSockets, and several
+phones at once. The poll is one composable, `PollDesign`, played in two ways:
+
+- **The app has the data** (`LivePoll`). It asks GraphQL for the poll, follows a subscription or asks
+  again every few seconds, and gives the poll to a Livery card.
+- **The server has the data** (`PollDocument`). It writes the poll into the document and streams that and
+  its changes. The app needs a player and an address, with no GraphQL and no code for polls.
+
+What we measured on one machine, with 75 ms added each way and nothing compressed. Bytes are for three
+options, then ten. Each is a run or a few, so take the times as rough.
+
+| | The app has the data | The server has the data |
+| --- | --- | --- |
+| Poll on screen | 222 to 244 ms, 0.8 and 1.3 kB (the template was already there) | 351 to 554 ms, 2.7 and 6.8 kB |
+| Somebody else votes | 437 and 935 B | 63 and 64 B |
+| You vote | shows after 10 to 13 ms | shows after 198 to 230 ms |
+
+```sh
+# The numbers above, and a film of both in build/pictures/poll.mp4 (needs ffmpeg)
+./gradlew -Pconfetti.livery=../livery -Plivery.rcPlayers=../rc-players :livery:live:test -Plive.record=true
+```
+
+### Why a poll has a revision
+
+Other people's votes and the answer to yours arrive in any order. `LivePoll` puts your vote on top of the
+newest counts until it sees a poll at least as new as the answer, so the count never steps back or counts
+you twice. Apollo's own `optimisticUpdates` is a fixed value, which hides everyone else's votes until
+the answer arrives.
+
+### What a real poll needs
+
+- **Storage.** Only the test conference has polls, in memory. A real one needs Datastore, with one entity for
+  each person's vote so that a vote sent twice counts once, and account deletion has to remove them.
+- **Someone to run it:** a way to write, open and close a poll.
+- **Who votes.** A vote needs a user id, so sign-in or an anonymous one.
+- **Changes across instances.** Each server only hears its own votes. Asking again every few seconds needs
+  neither that nor WebSockets, so start there. Cloud Run says not to use end-to-end HTTP/2 with WebSockets,
+  and our Terraform turns it on (`h2c`), so subscriptions need that settled first.
+- **Published modules with an Android target,** and a slot in the app. That is an app change: older
+  clients would show no poll.
+
+### Gotchas
+
+- Galak 0.0.0's newer WebSocket handler sends `data` where the protocol says `next`, and `complete`
+  after the first event, so the server uses the older protocol.
+- The JDK's WebSocket client sometimes never reports that a connection ended (3 of 51 tries), so the
+  test's phones use OkHttp (0 of 7,020).

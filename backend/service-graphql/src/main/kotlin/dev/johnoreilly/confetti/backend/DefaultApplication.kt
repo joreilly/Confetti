@@ -10,8 +10,6 @@ import com.example.ServiceExecutableSchemaBuilder
 import com.google.firebase.auth.FirebaseAuthException
 import dev.johnoreilly.confetti.backend.datastore.ConferenceId
 import dev.johnoreilly.confetti.backend.graphql.DataSource
-import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
-import dev.johnoreilly.confetti.backend.graphql.TestDataSource
 import dev.johnoreilly.confetti.backend.resize.AvatarFetcher
 import dev.johnoreilly.confetti.backend.resize.AvatarSize
 import dev.johnoreilly.confetti.backend.share.pageFont
@@ -27,6 +25,7 @@ import galak.spring.galakRoutes
 import okio.Buffer
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.autoconfigure.web.ErrorProperties
 import org.springframework.boot.autoconfigure.web.WebProperties
 import org.springframework.boot.context.event.ApplicationReadyEvent
@@ -58,7 +57,10 @@ import org.springframework.web.reactive.function.server.bodyValueAndAwait
 import org.springframework.web.reactive.function.server.buildAndAwait
 import org.springframework.web.reactive.function.server.coRouter
 import org.springframework.web.reactive.function.server.queryParamOrNull
+import org.springframework.web.reactive.HandlerMapping
+import org.springframework.web.reactive.handler.SimpleUrlHandlerMapping
 import org.springframework.web.reactive.result.view.ViewResolver
+import org.springframework.web.reactive.socket.server.support.WebSocketUpgradeHandlerPredicate
 import org.springframework.web.server.WebFilter
 import reactor.core.publisher.Mono
 import java.io.File
@@ -241,14 +243,8 @@ class DefaultApplication {
                 if (conference == null) {
                     conference = serverRequest.headers().firstHeader("conference")
                 }
-                if (conference == null) {
-                    conference = ConferenceId.KotlinConf2023.id
-                }
-
-                val uid = try {
-                    serverRequest.headers().firstHeader("authorization")
-                        ?.substring("Bearer ".length)
-                        ?.firebaseUid()
+                val request = try {
+                    RequestIdentity.of(conference, serverRequest.headers().firstHeader("authorization"))
                 } catch (e: FirebaseAuthException) {
                     return@galakRoutes OnRequestResult.Error(
                         status = 401,
@@ -256,25 +252,12 @@ class DefaultApplication {
                     )
                 }
 
-                if (ConferenceId.entries.find { it.id == conference } == null && conference != "all") {
-                    throw BadConferenceException(conference)
+                if (ConferenceId.entries.find { it.id == request.conference } == null && request.conference != "all") {
+                    throw BadConferenceException(request.conference)
                 }
-                val source = when (conference) {
-                    ConferenceId.TestConference.id -> TestDataSource()
-                    else -> DataStoreDataSource(conference, uid)
-                }
-
-                val maxAge = when (conference) {
-                    "test" -> 0L
-                    else -> 1800L
-                }
-                val maxAgeContext = MaxAgeContext(maxAge)
 
                 OnRequestResult.Proceed(
-                    UidContext(uid) +
-                        SourceContext(source) +
-                        ConferenceContext(conference) +
-                        maxAgeContext +
+                    request.executionContext() +
                         ApolloReportingOperationContext(
                             serverRequest.headers().header("apollographql-client-name").firstOrNull(),
                             serverRequest.headers().header("apollographql-client-version").firstOrNull(),
@@ -293,6 +276,18 @@ class DefaultApplication {
             })
 
         apolloSandboxRoutes("Confetti playground")
+    }
+
+    /** Subscriptions, over a WebSocket at the same address as everything else. */
+    @Bean
+    fun subscriptionMapping(): HandlerMapping {
+        // Without Apollo's reporting, which fails every field of a subscription: it gets no tracing context.
+        val executableSchema = ServiceExecutableSchemaBuilder()
+            .persistedDocumentCache(InMemoryPersistedDocumentCache())
+            .exposeServiceCapabilities(false)
+            .build()
+        return SimpleUrlHandlerMapping(mapOf("/graphql" to SubscriptionHandler(executableSchema)), Ordered.HIGHEST_PRECEDENCE)
+            .apply { setHandlerPredicate(WebSocketUpgradeHandlerPredicate()) }
     }
 
     private fun GraphQLResponse.toByteArray(): ByteArray {
@@ -370,7 +365,9 @@ fun runServer(): ConfigurableApplicationContext {
     return runApplication<DefaultApplication>()
 }
 
+/** Not with `confetti.local=true`, a server on a developer's machine: it has only the test conference, and needs no keys. */
 @Component
+@ConditionalOnProperty("confetti.local", havingValue = "false", matchIfMissing = true)
 class StartupApplicationListener : ApplicationListener<ApplicationReadyEvent> {
     override fun onApplicationEvent(event: ApplicationReadyEvent) {
         initializeFirebase()

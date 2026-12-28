@@ -100,6 +100,13 @@ class RootMutation {
     }
 
     /**
+     * Picks an option of a poll, in place of the one picked before. Sending the same vote again is harmless.
+     */
+    fun votePoll(dfe: ExecutionContext, pollId: String, optionId: String): VoteResult {
+        return dfe.source().polls.vote(pollId, optionId, dfe.uid())
+    }
+
+    /**
      * Deletes the current user account, requires authentication
      */
     fun deleteAccount(dfe: ExecutionContext): Boolean {
@@ -194,6 +201,11 @@ class RootQuery {
         )
     }
 
+    fun poll(dfe: ExecutionContext, id: String): Poll? {
+        dfe.disableCaching()
+        return dfe.source().polls.poll(id, dfe.uid())
+    }
+
     fun conferences(@GraphQLDefault("null") orderBy: ConferenceOrderBy?): List<Conference> {
         val orderBy1 =
             orderBy ?: ConferenceOrderBy(ConferenceField.DAYS, OrderByDirection.DESCENDING)
@@ -265,7 +277,7 @@ fun ExecutionContext.uid(): String? {
     return get(UidContext)?.uid
 }
 
-private fun ExecutionContext.source(): DataSource {
+internal fun ExecutionContext.source(): DataSource {
     return get(SourceContext)?.source ?: error("No SourceContext")
 }
 

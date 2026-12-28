@@ -71,6 +71,9 @@ private const val MEDIUM_DP = 74
 /** The shortest card with room for a line of its title and the padding round it. */
 private const val SHORT_DP = 28
 
+/** The largest a speaker's photo is drawn, in dp: the one size every photo of a card is kept at. */
+private const val PHOTO = 24
+
 private enum class Height { Tall, Medium, Short, Line }
 
 /** [id]: null for a series' own design, else the look's name, also its variant and its conferences' id prefix. */
@@ -152,7 +155,7 @@ private fun StackedSpeakers(look: ScheduleLook, c: BrandColors) {
             verticalAlignment = RemoteAlignment.CenterVertically,
             horizontalArrangement = RemoteArrangement.spacedBy(6.rdp),
         ) {
-            Speaker(look, c, i, photoDp = 24)
+            Speaker(look, c, i, photoDp = PHOTO)
             if (i == C.MAX_SPEAKERS - 1) More(c)
         }
     }
@@ -182,7 +185,7 @@ private fun Speaker(look: ScheduleLook, c: BrandColors, index: Int, photoDp: Int
     SpeakerButton(
         look.speaker, c,
         name = listText(C.speakers, index, C.speakerName),
-        photo = inputImage(C.photos[index]),
+        photo = inputImage(C.photos[index], PHOTO),
         open = action({ openSpeaker }, listText(C.speakers, index, C.speakerId)),
         photoDp = photoDp,
     )

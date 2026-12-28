@@ -227,7 +227,7 @@ fun ConfettiHalloweenSpeaker() {
         horizontalArrangement = RemoteArrangement.spacedBy(14.rdp),
     ) {
         RemoteImage(
-            bitmap = image { photo },
+            bitmap = image(64) { photo },
             contentDescription = null,
             modifier = RemoteModifier
                 .size(64.rdp, 64.rdp)

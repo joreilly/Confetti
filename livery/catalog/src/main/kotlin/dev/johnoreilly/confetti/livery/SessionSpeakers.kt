@@ -47,6 +47,9 @@ private const val PHOTOS_EXTRA_DP = 160
 /** One or two speakers are named on a button each. */
 private const val NAMED = 2
 
+/** The largest a speaker's photo is drawn, in dp: the one size every photo of a card is kept at. */
+private const val PHOTO = 36
+
 /**
  * A session's speakers, each opening their page. One or two are a [SpeakerButton] each, side by side
  * where they fit and on lines of their own where they don't, whatever the names, the card's width
@@ -76,7 +79,7 @@ internal fun SessionSpeakers(
         ) {
             for (i in 0 until NAMED) {
                 RemoteBox(RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf()).padding(vertical = 4.rdp)) {
-                    SpeakerButton(look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i]), open(i), photoDp = 36)
+                    SpeakerButton(look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i], PHOTO), open(i), photoDp = PHOTO)
                 }
             }
         }
@@ -84,7 +87,7 @@ internal fun SessionSpeakers(
             RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(8.rdp)) {
                 for (i in 0 until C.speakerList.max) {
                     SpeakerPhotoButton(
-                        look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i]), open(i),
+                        look, c, listText(C.speakerList, i, C.speakerName), inputImage(C.photos[i], PHOTO), open(i),
                         modifier = RemoteModifier.visibility(count.isGreaterThan(i.ri).visibleIf()),
                     )
                 }

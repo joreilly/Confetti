@@ -184,7 +184,7 @@ fun DevFestSpeaker() {
         horizontalArrangement = RemoteArrangement.spacedBy(14.rdp),
     ) {
         RemoteImage(
-            bitmap = image { photo },
+            bitmap = image(64) { photo },
             contentDescription = null,
             modifier = RemoteModifier.size(64.rdp, 64.rdp).clip(RemoteCircleShape).background(tint(DevFestLook.primary, 0.12f)),
             contentScale = RemoteContentScale.Crop,
@@ -292,7 +292,7 @@ fun DevFestSpeakerHeader() {
         verticalArrangement = RemoteArrangement.spacedBy(6.rdp),
     ) {
         RemoteImage(
-            bitmap = image { photo },
+            bitmap = image(140) { photo },
             contentDescription = null,
             modifier = RemoteModifier
                 .size(140.rdp, 140.rdp)

@@ -247,7 +247,7 @@ fun CreatorSpeaker() {
             contentAlignment = RemoteAlignment.Center,
         ) {
             RemoteImage(
-                bitmap = image { photo },
+                bitmap = image(64) { photo },
                 contentDescription = null,
                 modifier = RemoteModifier.size(64.rdp, 64.rdp).clip(RemoteCircleShape).background(tint(paper, 1f)),
                 contentScale = RemoteContentScale.Crop,

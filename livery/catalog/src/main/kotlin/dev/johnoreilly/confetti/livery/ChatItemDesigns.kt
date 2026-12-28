@@ -195,7 +195,7 @@ private fun Photo(look: ChatItemLook, c: BrandColors) {
     val inner = if (framed == null) PHOTO_SIZE else PHOTO_SIZE - 4
     RemoteBox(modifier = if (framed == null) frame else frame.framed(c), contentAlignment = RemoteAlignment.Center) {
         RemoteImage(
-            bitmap = image { photo },
+            bitmap = image(inner) { photo },
             contentDescription = null,
             modifier = RemoteModifier.size(inner.rdp, inner.rdp).clip(look.photo).background(c.surface).silhouette(c.muted),
             contentScale = RemoteContentScale.Crop,

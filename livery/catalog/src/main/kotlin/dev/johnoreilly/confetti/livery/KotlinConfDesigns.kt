@@ -305,7 +305,7 @@ fun KotlinConfSpeaker() {
             modifier = RemoteModifier.size(96.rdp, 96.rdp).clip(RemoteCircleShape).background(kotlinGradient(c)).padding(4.rdp),
         ) {
             RemoteImage(
-                bitmap = inputImage(C.photo),
+                bitmap = inputImage(C.photo, 88),
                 contentDescription = null,
                 modifier = RemoteModifier.fillMaxSize().clip(RemoteCircleShape).background(c.surface),
                 contentScale = RemoteContentScale.Crop,
@@ -437,7 +437,7 @@ fun KotlinConfSpeakerHeader() {
                 .clickable(action { openPhoto }),
         ) {
             RemoteImage(
-                bitmap = image { photo },
+                bitmap = image(126) { photo },
                 contentDescription = null,
                 modifier = RemoteModifier.fillMaxSize().clip(RemoteCircleShape).background(c.surface),
                 contentScale = RemoteContentScale.Crop,

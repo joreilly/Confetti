@@ -197,7 +197,7 @@ fun AndroidMakersSpeaker() {
             contentAlignment = RemoteAlignment.Center,
         ) {
             RemoteImage(
-                bitmap = image { photo },
+                bitmap = image(62) { photo },
                 contentDescription = null,
                 modifier = RemoteModifier.size(62.rdp, 62.rdp).clip(RemoteCircleShape).background(c.surface),
                 contentScale = RemoteContentScale.Crop,
@@ -306,7 +306,7 @@ fun AndroidMakersSpeakerHeader() {
             contentAlignment = RemoteAlignment.Center,
         ) {
             RemoteImage(
-                bitmap = image { photo },
+                bitmap = image(140) { photo },
                 contentDescription = null,
                 modifier = RemoteModifier.size(140.rdp, 140.rdp).clip(RemoteCircleShape).background(c.surface).clickable(action { openPhoto }),
                 contentScale = RemoteContentScale.Crop,

@@ -175,7 +175,7 @@ fun DroidconSpeaker() {
             modifier = RemoteModifier.size(64.rdp, 64.rdp).clip(RemoteRoundedCornerShape(6.rdp)).background(c.primary).padding(2.rdp),
         ) {
             RemoteImage(
-                bitmap = image { photo },
+                bitmap = image(60) { photo },
                 contentDescription = null,
                 modifier = RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(4.rdp)),
                 contentScale = RemoteContentScale.Crop,
@@ -308,7 +308,7 @@ fun DroidconSpeakerHeader() {
                     .clickable(action { openPhoto }),
             ) {
                 RemoteImage(
-                    bitmap = image { photo },
+                    bitmap = image(106) { photo },
                     contentDescription = null,
                     modifier = RemoteModifier.fillMaxSize().clip(RemoteRoundedCornerShape(4.rdp)).background(c.surface),
                     contentScale = RemoteContentScale.Crop,

@@ -188,6 +188,7 @@ kotlin {
 
         jvmTest {
             dependencies {
+                implementation(projects.testing.koin)
                 // Skia's native runtime, for the tests that decode and render preview images.
                 implementation(compose.desktop.currentOs)
             }

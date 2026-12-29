@@ -21,11 +21,11 @@ import java.util.UUID
 import dev.johnoreilly.confetti.di.commonModule
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 import org.koin.dsl.module
 
 val PagingTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
-    testFixture { PagingTestFixture() } closeWith { close() } asContextForEach {
+    koinFixture { PagingTestFixture() } asContextForEach {
         test("aConferenceHasEverySessionAndSpeaker") {
             server.has(sessions = 2500, speakers = 1216)
 
@@ -162,7 +162,7 @@ val PagingTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)
 
 private val offline = ApolloNetworkException("Offline")
 
-private class PagingTestFixture {
+private class PagingTestFixture : AutoCloseable {
     val server = FakeServer()
     private val koin: Koin
     val clients get() = koin.get<ApolloClientCache>()
@@ -182,9 +182,8 @@ private class PagingTestFixture {
         openCaches()
     }
 
-    fun close() {
+    override fun close() {
         clients.close()
-        stopKoin()
         System.setProperty("user.home", userHome)
         home.deleteRecursively()
     }

@@ -10,9 +10,9 @@ import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 import org.koin.androidx.workmanager.factory.KoinWorkerFactory
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 
 /** Runs the daily refresh as WorkManager does, on the real ConfettiApplication's Koin modules. */
 val DailyRefreshTest by testSuite {
@@ -20,7 +20,7 @@ val DailyRefreshTest by testSuite {
 }
 
 internal class DailyRefreshTestContent : RobolectricTestSuiteContent({
-    testFixture { Unit } closeWith { stopKoin() } asContextForEach {
+    koinFixture() asContextForEach {
         // It names no conference, so it looks up the selected one: none here, so nothing to fetch.
         test("succeedsWithNoConferenceSelected") {
             val context = ApplicationProvider.getApplicationContext<Context>()

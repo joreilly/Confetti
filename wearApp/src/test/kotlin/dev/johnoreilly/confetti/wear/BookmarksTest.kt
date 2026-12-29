@@ -6,6 +6,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.utils.QueryResult
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksScreen
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksUiState
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
@@ -30,9 +31,9 @@ val BookmarksTest by testSuite {
 }
 
 internal class BookmarksTestContent(device: WearDevice) : RobolectricTestSuiteContent({
-    testFixture { ScreenshotFixture("BookmarksTest", device, tolerance = 0.02f) } asContextForEach {
+    koinFixture { ScreenshotFixture("BookmarksTest", device, tolerance = 0.02f) } asContextForEach {
         screenshotTest("bookmarks") {
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     BookmarksScreen(
                         uiState = QueryResult.Success(

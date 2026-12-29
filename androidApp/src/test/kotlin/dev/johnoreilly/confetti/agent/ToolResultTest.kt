@@ -2,7 +2,7 @@ package dev.johnoreilly.confetti.agent
 
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 
 val ToolResultTest by testSuite {
     val session = mapOf(

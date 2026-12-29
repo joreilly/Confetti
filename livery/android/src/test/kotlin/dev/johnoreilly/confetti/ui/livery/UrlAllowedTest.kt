@@ -1,8 +1,8 @@
 package dev.johnoreilly.confetti.ui.livery
 
 import de.infix.testBalloon.framework.core.testSuite
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 val UrlAllowedTest by testSuite {
     val hosts = setOf("droidcon.com", "kotlinconf.com")

@@ -1,17 +1,22 @@
 package dev.johnoreilly.confetti.wear.app
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.test.core.app.ApplicationProvider
 import com.apollographql.cache.normalized.sql.ApolloInitializer
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import de.infix.testBalloon.framework.core.Test
 import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.TestFixture
+import de.infix.testBalloon.framework.core.testScope
+import de.infix.testBalloon.framework.shared.TestElementName
+import de.infix.testBalloon.framework.shared.TestRegistering
 import de.infix.testBalloon.integration.robolectric.robolectric
 import dev.johnoreilly.confetti.AppSettings
+import dev.johnoreilly.confetti.testing.AppKoin
 import dev.johnoreilly.confetti.wear.MainActivity
+import dev.johnoreilly.confetti.wear.navigation.WearAppComponent
 import kotlinx.coroutines.runBlocking
-import org.junit.rules.ExternalResource
-import org.koin.core.context.GlobalContext
-import org.koin.core.context.stopKoin
 
 /** How Robolectric runs the tests that launch the watch app. */
 fun wearApp() = TestConfig.robolectric {
@@ -19,20 +24,23 @@ fun wearApp() = TestConfig.robolectric {
     sdk = 30
 }
 
-/** The watch app, launched with [conference] chosen, or none. */
-class AppFixture(private val conference: String? = null) : JUnit4RulesContext() {
-    private val setUp = rule(object : ExternalResource() {
-        override fun before() {
-            ApolloInitializer().create(ApplicationProvider.getApplicationContext())
-            if (conference != null) runBlocking { appSettings.setConference(conference) }
-        }
+/** The watch app with [conference] chosen, or none, in a `koinFixture`: [KoinTestApp] starts Koin for each test. */
+class AppFixture(conference: String? = null) {
+    init {
+        ApolloInitializer().create(ApplicationProvider.getApplicationContext())
+        if (conference != null) runBlocking { AppKoin.get<AppSettings>().setConference(conference) }
+    }
+}
 
-        override fun after() = stopKoin()
-    })
-
-    // The v2 rule never gets past launching the activity here: Robolectric's frames keep it busy.
+/** A test that launches the app, whose navigation is the action's parameter. */
+@OptIn(ExperimentalTestApi::class)
+@TestRegistering
+fun TestFixture.Scope<suspend AppFixture.(Test.ExecutionScope) -> Unit>.appTest(
+    @TestElementName name: String,
+    testConfig: TestConfig = TestConfig,
+    action: suspend ComposeUiTest.(appComponent: WearAppComponent) -> Unit,
+) = test(name, TestConfig.testScope(isEnabled = false).chainedWith(testConfig)) {
+    // The v2 environment never gets past launching the activity here: Robolectric's frames keep it busy.
     @Suppress("DEPRECATION")
-    val rule = rule(createAndroidComposeRule(MainActivity::class.java))
-
-    val appSettings: AppSettings by lazy { GlobalContext.get().get() }
+    runAndroidComposeUiTest<MainActivity> { action(activity!!.appComponent) }
 }

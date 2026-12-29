@@ -9,7 +9,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
-import org.junit.Assert.assertTrue
+import kotlin.test.assertTrue
 
 val NextSessionFirstFrameTest by testSuite {
     robolectricTestSuite<NextSessionFirstFrameTestContent>(
@@ -39,7 +39,7 @@ internal class NextSessionFirstFrameTestContent : RobolectricTestSuiteContent({
             val compact = params.isSmall &&
                 params.heightDp - 2 * params.verticalPaddingDp < 34
             val minRows = if (compact) 10 else 26
-            assertTrue("Only $textRows text rows at ${params.widthDp} × ${params.heightDp} dp", textRows >= minRows)
+            assertTrue(textRows >= minRows, "Only $textRows text rows at ${params.widthDp} × ${params.heightDp} dp")
         }
     }
 })

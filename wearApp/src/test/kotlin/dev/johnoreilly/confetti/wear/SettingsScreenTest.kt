@@ -10,6 +10,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.auth.DefaultUser
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.JohnUrl
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
 import dev.johnoreilly.confetti.wear.screenshots.WearDevice
@@ -29,11 +30,11 @@ val SettingsScreenTest by testSuite {
 }
 
 internal class SettingsScreenTestContent : RobolectricTestSuiteContent({
-    testFixture { ScreenshotFixture("SettingsScreenTest", WearDevice.GenericLargeRound, tolerance = 0.05f) } asContextForEach {
+    koinFixture { ScreenshotFixture("SettingsScreenTest", WearDevice.GenericLargeRound, tolerance = 0.05f) } asContextForEach {
         screenshotTest("loggedOutSettings") {
             val columnState = TransformingLazyColumnState()
 
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     SettingsListView(
                         columnState = columnState,
@@ -56,7 +57,7 @@ internal class SettingsScreenTestContent : RobolectricTestSuiteContent({
         screenshotTest("loggedInSettings") {
             val columnState = TransformingLazyColumnState()
 
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     SettingsListView(
                         columnState = columnState,
@@ -89,7 +90,7 @@ internal class SettingsScreenTestContent : RobolectricTestSuiteContent({
             // current observable behaviour
             tolerance = 0.10f
 
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     SettingsListView(
                         uiState = SettingsUiState.Success(
@@ -114,7 +115,7 @@ internal class SettingsScreenTestContent : RobolectricTestSuiteContent({
 
             scrollToBottom()
             takeScreenshot("_end")
-            composeRule.onNodeWithContentDescription("Logged in as John O'Reilly")
+            compose.onNodeWithContentDescription("Logged in as John O'Reilly")
                 .assertHasClickAction()
                 .assertIsDisplayed()
         }

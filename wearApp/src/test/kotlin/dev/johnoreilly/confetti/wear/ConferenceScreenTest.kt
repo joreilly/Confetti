@@ -12,6 +12,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.conferences.ConferencesView
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.conferences
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
@@ -28,11 +29,11 @@ val ConferenceScreenTest by testSuite {
 }
 
 internal class ConferenceScreenTestContent(device: WearDevice) : RobolectricTestSuiteContent({
-    testFixture { ScreenshotFixture("ConferenceScreenTest", device, tolerance = 0.03f) } asContextForEach {
+    koinFixture { ScreenshotFixture("ConferenceScreenTest", device, tolerance = 0.03f) } asContextForEach {
         screenshotTest("conferencesScreen") {
             val columnState = TransformingLazyColumnState()
 
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     ConferencesView(
                         columnState = columnState,
@@ -43,7 +44,7 @@ internal class ConferenceScreenTestContent(device: WearDevice) : RobolectricTest
                     )
                 }
             }
-            composeRule.onNodeWithText("KotlinConf 2023").assertIsDisplayed()
+            compose.onNodeWithText("KotlinConf 2023").assertIsDisplayed()
             takeScreenshot()
 
             columnState.requestScrollToItem(20, 0)
@@ -51,7 +52,7 @@ internal class ConferenceScreenTestContent(device: WearDevice) : RobolectricTest
         }
 
         screenshotTest("conferencesScreenA11y", testConfig = a11yTest) {
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     ConferencesView(
                         uiState = ConferencesComponent.Success(
@@ -62,7 +63,7 @@ internal class ConferenceScreenTestContent(device: WearDevice) : RobolectricTest
                 }
             }
 
-            composeRule.onNodeWithText("KotlinConf 2023")
+            compose.onNodeWithText("KotlinConf 2023")
                 .assertIsDisplayed()
                 // TODO https://github.com/google/horologist/issues/2039
     //                    .assertHasClickAction()
@@ -73,7 +74,7 @@ internal class ConferenceScreenTestContent(device: WearDevice) : RobolectricTest
             scrollToBottom()
             takeScreenshot("_end")
 
-            composeRule.onNodeWithText("Conferences")
+            compose.onNodeWithText("Conferences")
                 .assertIsDisplayed()
                 .assertHasNoClickAction()
         }

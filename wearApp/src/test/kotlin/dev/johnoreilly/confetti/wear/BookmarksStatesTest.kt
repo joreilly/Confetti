@@ -6,6 +6,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.utils.QueryResult
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksScreen
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksUiState
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
@@ -26,9 +27,9 @@ val BookmarksStatesTest by testSuite {
 }
 
 internal class BookmarksStatesTestContent : RobolectricTestSuiteContent({
-    testFixture { ScreenshotFixture("BookmarksStatesTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
+    koinFixture { ScreenshotFixture("BookmarksStatesTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
         screenshotTest("bookmarksLoading") {
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     BookmarksScreen(
                         uiState = QueryResult.Loading,
@@ -41,7 +42,7 @@ internal class BookmarksStatesTestContent : RobolectricTestSuiteContent({
         }
 
         screenshotTest("bookmarksError") {
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     BookmarksScreen(
                         uiState = QueryResult.Error(Exception("Some Error")),
@@ -54,7 +55,7 @@ internal class BookmarksStatesTestContent : RobolectricTestSuiteContent({
         }
 
         screenshotTest("bookmarksEmpty") {
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     BookmarksScreen(
                         uiState = QueryResult.Success(

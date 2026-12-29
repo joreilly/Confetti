@@ -17,8 +17,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The UI a cloud model writes, through ADK's own agent with a scripted model. */
 val ShowUiToolTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
@@ -69,7 +69,7 @@ private suspend fun ask(model: Scripted, questions: Int = 1): List<Event> {
         runner.runAsync(userId = "user", sessionId = "chat", newMessage = Content.fromText(Role.USER, "Plan my day")).toList()
             .flatMap { event -> reply.accept(event) + tool.take() }
     }
-    assertTrue("the instructions reach the model as they are", braces in model.requests.first().config.systemInstruction.toString())
+    assertTrue(braces in model.requests.first().config.systemInstruction.toString(), "the instructions reach the model as they are")
     return events
 }
 

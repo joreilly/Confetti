@@ -20,7 +20,7 @@ import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextLargeWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextSmallWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertTrue
+import kotlin.test.assertTrue
 
 val NowNextAdaptiveTest by testSuite {
     robolectricTestSuite<NowNextAdaptiveTestContent>(
@@ -65,11 +65,11 @@ internal class NowNextAdaptiveTestContent : RobolectricTestSuiteContent({
                     }
                     val case = "${params.widthDp} x ${params.heightDp} dp at $scale"
                     val inset = (params.verticalPaddingDp * context.resources.displayMetrics.density).toInt()
-                    assertTrue("$case missing text", rows.size >= if (params.isSmall) 8 else 40)
-                    assertTrue("$case clips text", rows.first() >= inset && rows.last() < frame.height - inset)
+                    assertTrue(rows.size >= if (params.isSmall) 8 else 40, "$case missing text")
+                    assertTrue(rows.first() >= inset && rows.last() < frame.height - inset, "$case clips text")
                     if (params === regular) {
                         // At 130% the time and title share a single line, freeing room for larger type.
-                        assertTrue("$case unexpected line count", (rows.last() - rows.first() > frame.height / 3) == (scale == 1f))
+                        assertTrue((rows.last() - rows.first() > frame.height / 3) == (scale == 1f), "$case unexpected line count")
                     }
                 }
             }

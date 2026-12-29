@@ -12,8 +12,9 @@ import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.work.RefreshWorker
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 
 val WorkManagerTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
@@ -21,8 +22,8 @@ val WorkManagerTest by testSuite(testConfig = TestConfig.testScope(isEnabled = f
 }
 
 internal class WorkManagerTestContent : RobolectricTestSuiteContent({
-    testFixture { AppFixture() } asContextForEach {
-        test("refreshJob") {
+    koinFixture { AppFixture() } asContextForEach {
+        appTest("refreshJob") {
             val context = ApplicationProvider.getApplicationContext<Context>()
 
             // Workmanager uses singleton config

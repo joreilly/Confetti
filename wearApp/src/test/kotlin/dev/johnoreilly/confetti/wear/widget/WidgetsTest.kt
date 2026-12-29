@@ -35,15 +35,15 @@ import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextLargeWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryCountdownWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueSmallWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueLargeWidget
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import android.content.Context
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 import org.koin.dsl.module
 
 /**
@@ -70,7 +70,7 @@ val WidgetsTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false
 }
 
 internal class WidgetsTestContent : RobolectricTestSuiteContent({
-    testFixture { WidgetsTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { WidgetsTestFixture() } asContextForEach {
         testSuite("everyWidgetDrawsInItsContainer") {
             test("now and next, small") { assertTrue(LiveryNowNextSmallWidget().capture(small = true).rcDocument.isNotEmpty()) }
             test("now and next, large") { assertTrue(LiveryNowNextLargeWidget().capture(small = false).rcDocument.isNotEmpty()) }
@@ -193,7 +193,7 @@ internal class WidgetsTestContent : RobolectricTestSuiteContent({
 })
 
 internal class WidgetsLocaleTestContent : RobolectricTestSuiteContent({
-    testFixture { WidgetsTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { WidgetsTestFixture() } asContextForEach {
         test("nowNextUsesTheWatchLocale") {
             assertEquals(listOf("Avant", "En cours", "À venir", "Après"), SlotLabel.entries.map { context.getString(it.textRes) })
             val widget = LiveryNowNextSmallWidget()

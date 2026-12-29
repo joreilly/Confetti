@@ -9,6 +9,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.app.KoinTestApp
 import dev.johnoreilly.confetti.wear.complication.ComplicationRendererPreview
 import dev.johnoreilly.confetti.wear.complication.NextSessionComplicationData
@@ -29,9 +30,9 @@ val ComplicationScreenshotTest by testSuite {
 }
 
 internal class ComplicationScreenshotTestContent : RobolectricTestSuiteContent({
-    testFixture { ScreenshotFixture("ComplicationScreenshotTest") } asContextForEach {
+    koinFixture { ScreenshotFixture("ComplicationScreenshotTest") } asContextForEach {
         screenshotTest("session") {
-            composeRule.setContent {
+            compose.setContent {
                 val data = remember {
                     NextSessionComplicationData(
                         sessionDetails = TestFixtures.sessionDetails,

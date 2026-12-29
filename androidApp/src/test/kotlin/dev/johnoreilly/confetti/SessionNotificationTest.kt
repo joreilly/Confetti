@@ -11,15 +11,16 @@ import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.work.SessionAlarmReceiver
 import dev.johnoreilly.confetti.work.SessionAlarmManager
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.robolectric.Shadows.shadowOf
 import kotlinx.coroutines.CoroutineScope
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.AppKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 
 val SessionNotificationTest by testSuite {
     robolectricTestSuite<SessionNotificationTestContent>(
@@ -31,7 +32,7 @@ val SessionNotificationTest by testSuite {
 }
 
 internal class SessionNotificationTestContent : RobolectricTestSuiteContent({
-    testFixture { SessionNotificationTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { SessionNotificationTestFixture() } asContextForEach {
         test("testScheduleAndCancelAlarm") {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -160,7 +161,7 @@ private class SessionNotificationTestFixture {
     // races with the alarms these tests schedule. Let startup run, then stop and drain that scope.
     init {
         shadowOf(Looper.getMainLooper()).idle()
-        val appScope = appKoin().get<CoroutineScope>()
+        val appScope = AppKoin.get<CoroutineScope>()
         runBlocking { appScope.coroutineContext[Job]?.cancelAndJoin() }
     }
 }

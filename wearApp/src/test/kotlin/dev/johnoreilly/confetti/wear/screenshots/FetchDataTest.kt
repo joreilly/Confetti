@@ -20,10 +20,10 @@ import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetSessionsQuery
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SessionSpeakerDetails
+import dev.johnoreilly.confetti.testing.AppKoin
 import dev.johnoreilly.confetti.wear.app.KoinTestApp
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import org.koin.core.context.GlobalContext
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 
 /** For manual runs. */
 val FetchDataTest by testSuite(testConfig = TestConfig.disable()) {
@@ -37,7 +37,7 @@ val FetchDataTest by testSuite(testConfig = TestConfig.disable()) {
 }
 
 internal class FetchDataTestContent : RobolectricTestSuiteContent({
-    testFixture { FetchDataTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { FetchDataTestFixture() } asContextForEach {
         test("fetchConferences") {
             val conferences =
                 apolloClientCache.getClient("all")
@@ -67,7 +67,7 @@ internal class FetchDataTestContent : RobolectricTestSuiteContent({
 
 private class FetchDataTestFixture {
     val context: Context = ApplicationProvider.getApplicationContext()
-    val apolloClientCache: ApolloClientCache by lazy { GlobalContext.get().get() }
+    val apolloClientCache: ApolloClientCache by lazy { AppKoin.get() }
 
     fun GetConferencesQuery.Conference.inspect() = "Conference(\"${id}\", listOf(${
         days.joinToString(",") {

@@ -16,12 +16,12 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
@@ -45,8 +45,8 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** A UI the assistant's model writes in A2UI: what the model is told, what it is held to, and what is drawn. */
 val AssistantUiTest by testSuite {
@@ -68,15 +68,15 @@ internal class AssistantUiTestContent : RobolectricTestSuiteContent({
                 "Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card", "Tabs", "Modal", "Divider",
                 "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput",
             )
-            for (name in basic + "formatString" + "openUrl") assertTrue(name, "\"$name\"" in told)
+            for (name in basic + "formatString" + "openUrl") assertTrue("\"$name\"" in told, name)
             val livery = listOf(
                 "ConfettiChatItem", "ConfettiSession", "ConfettiSessionHeader", "ConfettiSpeaker", "ConfettiSpeakerHeader",
                 "ConfettiConference", "ConfettiSection", "ConfettiTitle", "ConfettiBreak", "ConfettiPromo",
             )
             assertEquals(livery.size, AssistantContracts.size)
             for (name in livery) {
-                assertTrue(name, "\"$name\"" in told)
-                assertTrue("a template for $name", Regex("""- $name, design .*"sha256": "[0-9a-f]{64}", "url": "https://\S+\.rc"""").containsMatchIn(told))
+                assertTrue("\"$name\"" in told, name)
+                assertTrue(Regex("""- $name, design .*"sha256": "[0-9a-f]{64}", "url": "https://\S+\.rc"""").containsMatchIn(told), "a template for $name")
             }
         }
 
@@ -116,7 +116,7 @@ internal class AssistantUiTestContent : RobolectricTestSuiteContent({
             val bound = mapOf("Conference" to "/conference/name", "Speaker" to "$speaker/name", "SpeakerHeader" to "$speaker/name")
             val templates = Regex("""- Confetti(\w+), design "([\w-]+)" .*(\{"sha256": .*\})""").findAll(told)
                 .filter { ", only for" !in it.value }.toList()
-            assertTrue("${templates.size}", templates.size >= 10)
+            assertTrue(templates.size >= 10, "${templates.size}")
             for (match in templates) {
                 val (name, design, template) = match.destructured
                 val input = if (name in bound) "name" else if (name == "Promo") "headline" else "title"
@@ -126,11 +126,11 @@ internal class AssistantUiTestContent : RobolectricTestSuiteContent({
                     else -> """{"path":"${bound[name] ?: "$session/title"}"}"""
                 }
                 val component = """"component":"Confetti$name","$input":$value"""
-                assertEquals(design, "accepted", problems("""[${root("a", "b")},{"id":"a",$component,"template":$template},{"id":"b",$component,"design":"$design"}]"""))
+                assertEquals("accepted", problems("""[${root("a", "b")},{"id":"a",$component,"template":$template},{"id":"b",$component,"design":"$design"}]"""), design)
             }
         }
 
-        test("aPlanDrawsTheConferencesCardsAndItsTapsReachTheApp") {
+        composeTest("aPlanDrawsTheConferencesCardsAndItsTapsReachTheApp") {
             val assistant = chat(
                 """[${root("h1", "s1", "h2", "s2", "more")},
                   {"id":"h1","component":"Text","variant":"h5","text":"Start here"},
@@ -142,27 +142,27 @@ internal class AssistantUiTestContent : RobolectricTestSuiteContent({
                 "Here is a short plan for the afternoon.",
             )
             val title = hasText(lightningSession.title) and hasAnyAncestor(liverySlot)
-            compose.waitUntil(20_000) {
+            compose.waitUntil(timeoutMillis = 20_000) {
                 compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 && compose.onAllNodes(title).fetchSemanticsNodes().size == 1
             }
             keepPicture("plan")
             // The arrow opens the summary in place: the app's own, wired without the model saying so.
             compose.onNode(hasContentDescription("Show more about ${lightningSession.title}")).performClick()
-            compose.waitUntil(5_000) {
+            compose.waitUntil(timeoutMillis = 5_000) {
                 compose.onAllNodes(hasText(lightningSession.sessionDescription!!) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size == 1
             }
             keepPicture("plan-open")
             compose.onNode(title).performClick()
             compose.onNode(hasText(martinBonninSpeaker.name) and hasAnyAncestor(liverySlot)).performScrollTo().performClick()
             compose.onNode(hasText("What else is on?")).performScrollTo().performClick()
-            compose.waitUntil(5_000) { assistant.did.size == 3 }
+            compose.waitUntil(timeoutMillis = 5_000) { assistant.did.size == 3 }
             assertEquals(
                 listOf("session ${lightningSession.id}", "speaker ${martinBonninSpeaker.id}", "asks What else is on that afternoon?"),
                 assistant.did,
             )
         }
 
-        test("aFormAsksWithWhatWasPicked") {
+        composeTest("aFormAsksWithWhatWasPicked") {
             val assistant = chat(
                 """[${root("card")},
                   {"id":"card","component":"Card","child":"col"},
@@ -173,17 +173,17 @@ internal class AssistantUiTestContent : RobolectricTestSuiteContent({
                   {"id":"goText","component":"Text","text":"Plan my day"}]""",
                 "Tell me a little about what you want.",
             )
-            compose.waitUntil(20_000) { compose.onAllNodes(hasText("Compose")).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 20_000) { compose.onAllNodes(hasText("Compose")).fetchSemanticsNodes().isNotEmpty() }
             compose.onNode(hasText("Compose")).performClick()
             compose.waitForIdle()
             keepPicture("form")
             compose.onNode(hasText("Plan my day")).performClick()
-            compose.waitUntil(5_000) { assistant.did.isNotEmpty() }
-            assertTrue("${assistant.did}", assistant.did.single().let { it.startsWith("asks Plan my day around") && "Compose" in it })
+            compose.waitUntil(timeoutMillis = 5_000) { assistant.did.isNotEmpty() }
+            assertTrue(assistant.did.single().let { it.startsWith("asks Plan my day around") && "Compose" in it }, "${assistant.did}")
         }
 
         /** State built on another thread while the screen is drawn crashes Compose, now and then. */
-        test("aUisStateIsOnlyTouchedOnTheUiThread") {
+        composeTest("aUisStateIsOnlyTouchedOnTheUiThread") {
             val ui = (check("""[${root("s")},{"id":"s","component":"ConfettiChatItem","title":{"path":"$session/title"}}]""") as AssistantUi.Checked.Ok).ui
             val elsewhere = Collections.synchronizedSet(mutableSetOf<String>())
             val main = Looper.getMainLooper().thread
@@ -194,16 +194,16 @@ internal class AssistantUiTestContent : RobolectricTestSuiteContent({
                     remember { this.ui.surface(ui, scope) }.Content(onAsk = {}, onOpenSession = {}, onOpenSpeaker = {}, modifier = Modifier)
                 }
                 val more = hasContentDescription("Show more about ${lightningSession.title}")
-                compose.waitUntil(20_000) { compose.onAllNodes(more).fetchSemanticsNodes().isNotEmpty() }
+                compose.waitUntil(timeoutMillis = 20_000) { compose.onAllNodes(more).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNode(more).performClick()
-                compose.waitUntil(5_000) { compose.onAllNodes(hasText(lightningSession.sessionDescription!!)).fetchSemanticsNodes().isNotEmpty() }
+                compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText(lightningSession.sessionDescription!!)).fetchSemanticsNodes().isNotEmpty() }
             } finally {
                 observer.dispose()
             }
             assertEquals(emptySet<String>(), elsewhere)
         }
 
-        test("aNamedTemplateIsTheOneDrawn") {
+        composeTest("aNamedTemplateIsTheOneDrawn") {
             val told = runBlocking { ui.instructions() }
             val template = Regex("""- ConfettiSession, design "kotlinconf-session" .*(\{"sha256": .*\})""").find(told)!!.groupValues[1]
             chat(
@@ -214,18 +214,16 @@ internal class AssistantUiTestContent : RobolectricTestSuiteContent({
                   {"id":"a","component":"Text","text":{"path":"$session/summary"}}]""",
                 "The talk, and who gives it.",
             )
-            compose.waitUntil(20_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+            compose.waitUntil(timeoutMillis = 20_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             compose.waitForIdle()
             keepPicture("detail")
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
-            assertTrue("$tags", tags.any { it.endsWith(":kotlinconf-session") })
+            assertTrue(tags.any { it.endsWith(":kotlinconf-session") }, "$tags")
         }
     }
 })
 
-private class AssistantUiTestFixture : JUnit4RulesContext() {
-    val compose = rule(createComposeRule())
-
+private class AssistantUiTestFixture : ComposeFixture() {
     val conference = "kotlinconf2026"
     val components = LiveryComponents(
         confettiLiveryStyling(
@@ -249,7 +247,7 @@ private class AssistantUiTestFixture : JUnit4RulesContext() {
         (check(components) as? AssistantUi.Checked.Refused)?.problems?.joinToString("\n") ?: "accepted"
 
     fun assertRefused(why: String, components: String) =
-        problems(components).let { assertTrue(it, why in it) }
+        problems(components).let { assertTrue(why in it, it) }
 
     fun root(vararg children: String, name: String = "Column") =
         """{"id":"root","component":"$name","children":[${children.joinToString { "\"$it\"" }}]}"""

@@ -5,6 +5,7 @@ import androidx.core.net.toUri
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.navigation.Child
 import dev.johnoreilly.confetti.wear.navigation.Config
 import kotlinx.datetime.LocalDate
@@ -16,13 +17,9 @@ val NavigationTest by testSuite {
 }
 
 internal class NavigationTestContent : RobolectricTestSuiteContent({
-    testFixture { AppFixture() } asContextForEach {
-        test("deeplinks") {
-            val activity = rule.activity
-
-            val appComponent = activity.appComponent
-
-            rule.waitUntil {
+    koinFixture { AppFixture() } asContextForEach {
+        appTest("deeplinks") { appComponent ->
+            waitUntil {
                 appComponent.config !is Config.Loading
             }
 
@@ -48,13 +45,12 @@ internal class NavigationTestContent : RobolectricTestSuiteContent({
             assertEquals(Config.Bookmarks(null, "test"), appComponent.config)
         }
 
-        test("aSessionOnASpeakersPageOpensTheSession") {
-            val appComponent = rule.activity.appComponent
-            rule.waitUntil { appComponent.config !is Config.Loading }
+        appTest("aSessionOnASpeakersPageOpensTheSession") { appComponent ->
+            waitUntil { appComponent.config !is Config.Loading }
 
             appComponent.handleDeeplink("confetti://confetti/speaker/test/speaker1".toDeepLink())
             val speaker = appComponent.stack.value.active.instance as Child.SpeakerDetails
-            rule.runOnUiThread { speaker.component.onSessionClicked("session1") }
+            runOnUiThread { speaker.component.onSessionClicked("session1") }
 
             assertEquals(Config.SessionDetails(null, "test", "session1"), appComponent.config)
         }

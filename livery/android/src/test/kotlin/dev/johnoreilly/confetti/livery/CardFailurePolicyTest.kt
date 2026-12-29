@@ -10,8 +10,8 @@ import dev.johnoreilly.confetti.analytics.AnalyticsEvent
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import ee.schimke.livery.compose.CardFailurePolicy
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** What a Livery card does in each build when its player can't draw it. */
 val CardFailurePolicyTest by testSuite {

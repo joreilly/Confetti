@@ -6,12 +6,12 @@ import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.tv.ui.NativeTvComponents
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import org.robolectric.Robolectric
 import dev.johnoreilly.confetti.tv.ui.TvComponents
 import org.koin.android.ext.android.get
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 
 /** Opens the app with its real [TvApplication], so a dependency missing from Koin fails here. */
 val LaunchTest by testSuite {
@@ -25,7 +25,7 @@ val LaunchTest by testSuite {
 }
 
 internal class LaunchTestContent : RobolectricTestSuiteContent({
-    testFixture { Unit } closeWith { stopKoin() } asContextForEach {
+    koinFixture() asContextForEach {
         test("opensWithTheTvsOwnCards") {
             Robolectric.buildActivity(MainActivity::class.java).use { controller ->
                 val activity = controller.setup().get()

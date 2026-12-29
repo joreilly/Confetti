@@ -5,17 +5,15 @@ import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.disable
 import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
-import kotlinx.coroutines.runBlocking
 import dev.johnoreilly.confetti.di.commonModule
+import dev.johnoreilly.confetti.testing.koinFixture
 import org.koin.core.context.startKoin
 
 val MainTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
-    test("conferenceDataCanBeCatched", testConfig = TestConfig.disable()) {
-        val conference = "fosdem2023"
+    koinFixture { startKoin { modules(commonModule()) }.koin } asContextForEach {
+        test("conferenceDataCanBeCatched", testConfig = TestConfig.disable()) {
+            val apolloClient = get<ApolloClientCache>().getClient("fosdem2023")
 
-        val apolloClient = startKoin { modules(commonModule()) }.koin.get<ApolloClientCache>().getClient(conference)
-
-        runBlocking {
             // put in cache
             apolloClient.query(GetConferenceDataQuery()).execute()
 

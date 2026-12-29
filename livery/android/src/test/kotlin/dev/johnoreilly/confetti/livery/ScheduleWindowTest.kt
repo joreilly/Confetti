@@ -8,13 +8,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
@@ -28,8 +28,8 @@ import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.sessions.SessionListGridView
 import kotlinx.datetime.LocalDateTime
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** A large conference's schedule grid holds the cards on screen and a few around them, not the whole day's. */
 val ScheduleWindowTest by testSuite {
@@ -44,13 +44,13 @@ val ScheduleWindowTest by testSuite {
 
 internal class ScheduleWindowTestContent : RobolectricTestSuiteContent({
     testFixture { ScheduleWindowTestFixture() } asContextForEach {
-        test("onlyCardsInOrNearViewAreComposed") {
+        composeTest("onlyCardsInOrNearViewAreComposed") {
             showGrid()
             assertScreenIsCovered(atMost = 40)
             assertTrue("0-0" in composed)
         }
 
-        test("scrollingEitherWayComposesWhatComesIntoViewAndDropsTheRest") {
+        composeTest("scrollingEitherWayComposesWhatComesIntoViewAndDropsTheRest") {
             showGrid()
             repeat(4) {
                 swipe(Offset(-600f, 0f))
@@ -68,7 +68,7 @@ internal class ScheduleWindowTestContent : RobolectricTestSuiteContent({
             assertTrue("${ROOMS - 1}-${SLOTS - 1}" in composed)
         }
 
-        test("pinchingKeepsTheScreenCovered") {
+        composeTest("pinchingKeepsTheScreenCovered") {
             showGrid()
             repeat(3) { swipe(Offset(-600f, 0f)) }
             repeat(3) { swipe(Offset(0f, -300f)) }
@@ -81,9 +81,7 @@ internal class ScheduleWindowTestContent : RobolectricTestSuiteContent({
 private const val ROOMS = 30
 private const val SLOTS = 24
 
-private class ScheduleWindowTestFixture : JUnit4RulesContext() {
-    val compose = rule(createComposeRule())
-
+private class ScheduleWindowTestFixture : ComposeFixture() {
     private val rooms = (0 until ROOMS).map { mainRoom.copy(id = "room$it", name = "Room $it") }
 
     /** Every room has a session in every half hour from 8:00. */
@@ -131,7 +129,7 @@ private class ScheduleWindowTestFixture : JUnit4RulesContext() {
     /** The composed cards must include each one that belongs on screen, worked out from any one card's place. */
     fun assertScreenIsCovered(atMost: Int) {
         compose.waitForIdle()
-        assertTrue("composed ${composed.size} of ${day.size}", composed.size in 1..atMost)
+        assertTrue(composed.size in 1..atMost, "composed ${composed.size} of ${day.size}")
         val (room, slot) = composed.first().split("-").map { it.toInt() }
         val card = compose.onNodeWithTag("$room-$slot").getUnclippedBoundsInRoot()
         val width = card.width + 4.dp

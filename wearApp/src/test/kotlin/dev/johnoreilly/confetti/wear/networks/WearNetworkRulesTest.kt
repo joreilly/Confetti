@@ -6,13 +6,13 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import java.io.IOException
 
 val WearNetworkRulesTest by testSuite {
     test("lteNeedsTheSetting") {
-        assertThrows(IOException::class.java) { request(onLte = true) }
+        assertFailsWith<IOException> { request(onLte = true) }
     }
 
     test("lteIsUsedOnceAllowed") {
@@ -24,12 +24,12 @@ val WearNetworkRulesTest by testSuite {
     }
 
     test("firebaseLogsWaitForCharging") {
-        assertThrows(IOException::class.java) { request(FIREBASE_LOGS) }
+        assertFailsWith<IOException> { request(FIREBASE_LOGS) }
         assertEquals(200, request(FIREBASE_LOGS, charging = true))
     }
 
     test("firebaseLogsNeedTheSettingOnLte") {
-        assertThrows(IOException::class.java) { request(FIREBASE_LOGS, onLte = true, charging = true) }
+        assertFailsWith<IOException> { request(FIREBASE_LOGS, onLte = true, charging = true) }
     }
 }
 

@@ -3,7 +3,7 @@ package dev.johnoreilly.confetti.livery
 import de.infix.testBalloon.framework.core.testSuite
 import ee.schimke.livery.client.TrustPolicy
 import okio.ByteString.Companion.decodeBase64
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 
 /** What each build accepts from the templates channel. */
 val TemplatesTrustTest by testSuite {

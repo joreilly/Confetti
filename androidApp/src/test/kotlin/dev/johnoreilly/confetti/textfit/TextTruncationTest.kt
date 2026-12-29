@@ -14,10 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
@@ -28,8 +28,8 @@ import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.sessions.SessionItemView
 import dev.johnoreilly.confetti.ui.speakers.SpeakerGridView
-import org.junit.Assert.assertEquals
-import org.junit.Assert.fail
+import kotlin.test.assertEquals
+import kotlin.test.fail
 
 /**
  * Confetti's own screens with long but real-world data, at the narrowest phone width up to a
@@ -49,7 +49,7 @@ val TextTruncationTest by testSuite {
 internal class TextTruncationTestContent : RobolectricTestSuiteContent({
     testFixture { TextTruncationTestFixture() } asContextForEach {
         /** The check itself: a cut text is reported, a whole one isn't, and a cut its fit allows isn't. */
-        test("findsCutText") {
+        composeTest("findsCutText") {
             compose.setContent {
                 MaterialTheme {
                     Column {
@@ -64,7 +64,7 @@ internal class TextTruncationTestContent : RobolectricTestSuiteContent({
         }
 
         /** A speaker's name shows in full; the tagline under it gets one line, then "…". */
-        test("speakerGridShowsWholeNames") {
+        composeTest("speakerGridShowsWholeNames") {
             checkAcrossSizes(
             fitOf = { text -> if (speakers.any { it.tagline == text }) Fit.AfterLines(1) else Fit.Whole },
         ) {
@@ -75,7 +75,7 @@ internal class TextTruncationTestContent : RobolectricTestSuiteContent({
         }
 
         /** A session row shows its title, speakers, room and tags in full: none of it is cut. */
-        test("sessionRowShowsEverything") {
+        composeTest("sessionRowShowsEverything") {
             checkAcrossSizes(fitOf = { Fit.Whole }) {
             SessionItemView(
                 session = sessionDetails.copy(
@@ -93,9 +93,7 @@ internal class TextTruncationTestContent : RobolectricTestSuiteContent({
     }
 })
 
-private class TextTruncationTestFixture : JUnit4RulesContext() {
-    val compose = rule(createComposeRule())
-
+private class TextTruncationTestFixture : ComposeFixture() {
     /** Phone (narrow and common), large phone, tablet portrait and landscape. */
     val widths = listOf(320, 360, 411, 600, 840)
     val fontScales = listOf(1f, 1.3f)

@@ -1,7 +1,8 @@
 package dev.johnoreilly.confetti.wear.sdui
 
 import android.app.Application
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
@@ -20,7 +21,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.foundation.text.BasicText
 import androidx.test.core.app.ApplicationProvider
@@ -38,9 +38,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 
 /**
  * The Wear sdui build's components over the bundled catalogs: each conference's Wear variants
@@ -61,7 +61,7 @@ val WearLiveryComponentsTest by testSuite {
 internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
     testFixture { WearLiveryComponentsTestFixture() } asContextForEach {
         /** Each series' Wear session card, and the base catalog's for a conference with no series. */
-        test("sessionCardsDrawEachSeriesWearVariant") {
+        composeTest("sessionCardsDrawEachSeriesWearVariant") {
             val components = livery()
             compose.setContent {
                 Column {
@@ -70,12 +70,12 @@ internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { designs().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { designs().size == 3 }
             assertEquals(listOf("droidcon-session-wear", "kotlinconf-session-wear", "confetti-session-wear"), designs())
         }
 
         /** The star in a Wear card is the bookmark: the card's own tap still opens the session. */
-        test("theStarTogglesTheBookmark") {
+        composeTest("theStarTogglesTheBookmark") {
             val components = livery()
             var toggles = 0
             var opens = 0
@@ -83,14 +83,14 @@ internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
                 components.SessionCard("droidconlondon2025", sessionDetails, now, false, { opens++ }, { toggles++ }, Modifier.fillMaxWidth()) { BasicText("native") }
             }
             val star = hasText("☆") and hasAnyAncestor(liverySlot)
-            compose.waitUntil(10_000) { compose.onAllNodes(star).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(star).fetchSemanticsNodes().isNotEmpty() }
             compose.onNode(star).performClick()
-            compose.waitUntil(10_000) { toggles == 1 }
+            compose.waitUntil(timeoutMillis = 10_000) { toggles == 1 }
             assertEquals(0, opens)
         }
 
         /** Every Wear slot draws its series' Wear design. */
-        test("everySlotDrawsItsWearDesign") {
+        composeTest("everySlotDrawsItsWearDesign") {
             val components = livery()
             compose.setContent {
                 Column {
@@ -99,7 +99,7 @@ internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
                     components.SpeakerHeader("kotlinconf2026", johnOreillySpeaker, Modifier.fillMaxWidth()) { BasicText("native") }
                 }
             }
-            compose.waitUntil(10_000) { designs().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { designs().size == 3 }
             assertEquals(listOf("kotlinconf-section-wear", "kotlinconf-session-header-wear", "kotlinconf-speaker-header-wear"), designs())
         }
 
@@ -123,7 +123,7 @@ internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
          * A conference in the native arm draws Confetti's own, never builds Livery, and reports its
          * cards as the experiment's events under the native arm, as the phone's do.
          */
-        test("theNativeArmNeverBuildsLivery") {
+        composeTest("theNativeArmNeverBuildsLivery") {
             val logged = mutableListOf<AnalyticsEvent>()
             val analytics = object : AnalyticsLogger {
                 override fun logEvent(event: AnalyticsEvent) { synchronized(logged) { logged += event } }
@@ -159,7 +159,7 @@ internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
          * card until the next start, one already drawn in its design included, while other conferences
          * keep theirs. Its card reports under the livery arm, flagged `fell_back`.
          */
-        test("aConferenceNotPreparedInTimeDrawsNativeFlaggedFellBack") {
+        composeTest("aConferenceNotPreparedInTimeDrawsNativeFlaggedFellBack") {
             val logged = mutableListOf<AnalyticsEvent>()
             val analytics = object : AnalyticsLogger {
                 override fun logEvent(event: AnalyticsEvent) { synchronized(logged) { logged += event } }
@@ -178,7 +178,7 @@ internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { designs().size == 2 }
+            compose.waitUntil(timeoutMillis = 10_000) { designs().size == 2 }
             components.notPreparedInTime("droidconlondon2025")
             compose.waitForIdle()
             assertEquals(listOf("kotlinconf-session-wear"), designs())
@@ -198,9 +198,7 @@ internal class WearLiveryComponentsTestContent : RobolectricTestSuiteContent({
     }
 })
 
-private class WearLiveryComponentsTestFixture : JUnit4RulesContext() {
-    val compose = rule(createComposeRule())
-
+private class WearLiveryComponentsTestFixture : ComposeFixture() {
     val now = LocalDateTime.parse("2023-04-13T14:10")
 
     fun styling() =

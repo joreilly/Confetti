@@ -43,13 +43,13 @@ import ee.schimke.livery.widgets.wear.WearWidgetSlot
 import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlin.math.abs
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.robolectric.Shadows.shadowOf
 import android.app.Application
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 import org.koin.dsl.module
 
 /**
@@ -68,14 +68,14 @@ val ConferenceLiveryWidgetsTest by testSuite(testConfig = TestConfig.testScope(i
 }
 
 internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent({
-    testFixture { ConferenceLiveryWidgetsTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { ConferenceLiveryWidgetsTestFixture() } asContextForEach {
         testSuite("eachSeriesDrawsItsOwnDesignOfEachWidget") {
             for ((conference, series) in listOf("droidconlondon2025" to "droidcon", "kotlinconf2026" to "kotlinconf", "fosdem2025" to "confetti")) {
                 test(series) {
                     conference(conference)
                     for ((probe, kind) in probes) {
                         val plan = (probe.widget as Opened).planFor(context, probe.slot(context))
-                        assertTrue("$conference $kind: $plan", plan is PlanResult.Ready)
+                        assertTrue(plan is PlanResult.Ready, "$conference $kind: $plan")
                         val template = (plan as PlanResult.Ready).plan.template
                         assertEquals("$series-$kind", template.design?.id)
                         assertEquals(if (probe.small) "wear:small" else "wear:large", template.entry.target.container)
@@ -93,18 +93,18 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
                     .filter { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
                 if (kind == "now-next") {
                     // Agenda, session rows and navigation have distinct targets.
-                    assertTrue("$kind: $buttons", buttons.size >= 4)
+                    assertTrue(buttons.size >= 4, "$kind: $buttons")
                 } else {
-                    assertEquals("$kind: one action", 1, buttons.size)
+                    assertEquals(1, buttons.size, "$kind: one action")
                 }
                 buttons.forEach { button ->
-                    assertTrue("$kind: $button", button.contentDescriptionId > 0)
-                    assertEquals(kind, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
+                    assertTrue(button.contentDescriptionId > 0, "$kind: $button")
+                    assertEquals(RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode, kind)
                 }
-                assertEquals("$kind: no fallback", emptyList<String>(), (probe.widget as Opened).fallbacks)
+                assertEquals(emptyList<String>(), (probe.widget as Opened).fallbacks, "$kind: no fallback")
             }
             // Now & Next's speaker photos come from the watch's own loader, not the network.
-            assertTrue(asked.toString(), asked.isNotEmpty() && asked.all { it.startsWith("https://sessionize.com/") })
+            assertTrue(asked.isNotEmpty() && asked.all { it.startsWith("https://sessionize.com/") }, asked.toString())
         }
 
         /**
@@ -125,8 +125,8 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
                             val case = "$series $kind small=${probe.small} ${params.widthDp} x ${params.heightDp}"
                             val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
                             val texts = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
-                            assertTrue(case, texts.isNotEmpty() && prompt !in texts)
-                            assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
+                            assertTrue(texts.isNotEmpty() && prompt !in texts, case)
+                            assertEquals(emptyList<String>(), (probe.widget as Opened).fallbacks, case)
                         }
                     }
                 }
@@ -148,7 +148,7 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
                         val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
                         val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
                             .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
-                        assertTrue("$series $kind small=${probe.small}", constants.none { abs(it - params.widthDp * density) < 0.01f })
+                        assertTrue(constants.none { abs(it - params.widthDp * density) < 0.01f }, "$series $kind small=${probe.small}")
                     }
                 }
             }

@@ -9,6 +9,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.conference
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.sessionDetails
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
@@ -33,11 +34,11 @@ private val uiState = SessionDetailsUiState.Success(
 )
 
 internal class SessionsDetailsTestContent : RobolectricTestSuiteContent({
-    testFixture { ScreenshotFixture("SessionsDetailsTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
+    koinFixture { ScreenshotFixture("SessionsDetailsTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
         screenshotTest("sessionDetailsScreen") {
             val columnState = TransformingLazyColumnState()
 
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     SessionDetailView(
                         columnState = columnState,
@@ -46,7 +47,7 @@ internal class SessionsDetailsTestContent : RobolectricTestSuiteContent({
                     )
                 }
             }
-            composeRule.onNodeWithText("Thursday 14:00").assertIsDisplayed()
+            compose.onNodeWithText("Thursday 14:00").assertIsDisplayed()
             takeScreenshot()
 
             columnState.requestScrollToItem(20, 0)
@@ -54,7 +55,7 @@ internal class SessionsDetailsTestContent : RobolectricTestSuiteContent({
         }
 
         screenshotTest("sessionDetailsScreenA11y", testConfig = a11yTest) {
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     SessionDetailView(
                         uiState = uiState,
@@ -62,7 +63,7 @@ internal class SessionsDetailsTestContent : RobolectricTestSuiteContent({
                     )
                 }
             }
-            composeRule.onNodeWithText("Thursday 14:00").assertIsDisplayed()
+            compose.onNodeWithText("Thursday 14:00").assertIsDisplayed()
             takeScreenshot()
 
             scrollToBottom()

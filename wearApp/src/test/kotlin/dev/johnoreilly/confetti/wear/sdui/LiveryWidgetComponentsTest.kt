@@ -13,8 +13,8 @@ import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryWidgetComponents
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 val LiveryWidgetComponentsTest by testSuite {
     robolectricTestSuite<LiveryWidgetComponentsTestContent>(

@@ -1,10 +1,10 @@
 package dev.johnoreilly.confetti.livery
 
 import de.infix.testBalloon.framework.core.testSuite
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 
 val DevOptionArmsTest by testSuite {
-    testFixture { DevOptionArmsTestFixture() } closeWith { reset() } asContextForEach {
+    testFixture { DevOptionArmsTestFixture() } asContextForEach {
         test("withNoOverrideRemoteConfigDecides") {
             assertEquals(SduiExperiment.NATIVE, remoteConfigNative.arm("droidcon"))
         }
@@ -32,10 +32,10 @@ val DevOptionArmsTest by testSuite {
     }
 }
 
-private class DevOptionArmsTestFixture {
+private class DevOptionArmsTestFixture : AutoCloseable {
     val remoteConfigNative = DevOptionArms { SduiExperiment.NATIVE }
 
-    fun reset() {
+    override fun close() {
         ConfettiLiveryDevOptions.armOverride = null
         ConfettiLiveryDevOptions.previewPullRequest = null
     }

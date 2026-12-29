@@ -7,8 +7,8 @@ import com.google.adk.kt.types.Part
 import com.google.adk.kt.types.Role
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import com.google.adk.kt.events.Event as AdkEvent
 
 /** ADK's events as the chat shows them. */
@@ -49,7 +49,7 @@ val AdkReplyTest by testSuite {
     }
 
     test("a failed model call fails the question") {
-        val e = assertThrows(IllegalStateException::class.java) {
+        val e = assertFailsWith<IllegalStateException> {
             reply.accept(AdkEvent(author = "confetti", errorCode = "PERMISSION_DENIED", errorMessage = "AI Logic is off"))
         }
         assertEquals("AI Logic is off", e.message)

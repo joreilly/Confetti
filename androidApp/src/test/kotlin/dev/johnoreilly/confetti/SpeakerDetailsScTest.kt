@@ -6,6 +6,7 @@ import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
+import dev.johnoreilly.confetti.testing.composeTest
 import dev.johnoreilly.confetti.ui.speakers.SpeakerDetailsView
 
 val SpeakerDetailsScTest by testSuite {
@@ -14,7 +15,7 @@ val SpeakerDetailsScTest by testSuite {
 
 internal class SpeakerDetailsScTestContent : RobolectricTestSuiteContent({
     testFixture { ScreenshotFixture("SpeakerDetailsScTest") } asContextForEach {
-        test("screenshotDetails") {
+        composeTest("screenshotDetails") {
             val mockSpeaker = SpeakerDetails(
                 id = "",
                 name = "Ben Zweber",
@@ -35,7 +36,7 @@ internal class SpeakerDetailsScTestContent : RobolectricTestSuiteContent({
                 darkTheme = true,
                 disableDynamicTheming = true,
                 checks = {
-                    it.onNodeWithText("Ben Zweber").assertExists()
+                    onNodeWithText("Ben Zweber").assertExists()
                 }
             ) {
                 ComponentsPreview {

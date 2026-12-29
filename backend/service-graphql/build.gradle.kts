@@ -41,7 +41,6 @@ dependencies {
   implementation(libs.scrimage.core)
   implementation(libs.scrimage.filters)
 
-  testImplementation(libs.junit)
   testImplementation(libs.kotlin.test)
   testImplementation(libs.testballoon.core)
 }

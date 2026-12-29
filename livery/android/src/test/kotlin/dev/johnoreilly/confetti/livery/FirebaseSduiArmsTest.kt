@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti.livery
 
 import de.infix.testBalloon.framework.core.testSuite
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 
 val FirebaseSduiArmsTest by testSuite {
     /** The apps' default: native everywhere until Remote Config turns Livery on. */

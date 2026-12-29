@@ -6,10 +6,10 @@ import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.livery.ConferenceLook
 import dev.johnoreilly.confetti.livery.SessionLinkCard
 import kotlinx.datetime.LocalDateTime
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 val SessionSharePageTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
   val noImages = SessionSharePage.ImageVersion { _, _, _ -> null }
@@ -100,7 +100,7 @@ val SessionSharePageTest by testSuite(testConfig = TestConfig.testScope(isEnable
         val style = PageStyle.of("test", color, look = null)
         for (c in listOf(style.light, style.dark)) {
           for ((text, on) in listOf(c.primary to c.surface, c.onPrimary to c.primary, c.onSurface to c.surface, c.muted to c.surface)) {
-            assertTrue("$color: $c", PageStyle.contrast(text, on) >= 4.5)
+            assertTrue(PageStyle.contrast(text, on) >= 4.5, "$color: $c")
           }
         }
       }

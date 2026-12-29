@@ -10,15 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.integration.robolectric.robolectric
+import dev.johnoreilly.confetti.testing.ComposeFixture
 import dev.johnoreilly.confetti.ui.ConfettiTheme
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
@@ -30,18 +29,16 @@ fun screenshots() = TestConfig.robolectric {
 }
 
 /** What each screenshot test draws with. Its pictures are kept in `snapshot/[suiteName]`. */
-class ScreenshotFixture(private val suiteName: String, private val tolerance: Float = 0.05f) : JUnit4RulesContext() {
-    val composeRule: ComposeContentTestRule = rule(createComposeRule())
-
+class ScreenshotFixture(private val suiteName: String, private val tolerance: Float = 0.05f) : ComposeFixture() {
     @OptIn(ExperimentalResourceApi::class)
     suspend fun takeScreenshot(
         testName: String,
         darkTheme: Boolean,
         disableDynamicTheming: Boolean,
-        checks: suspend (rule: ComposeContentTestRule) -> Unit,
+        checks: suspend ComposeUiTest.() -> Unit,
         content: @Composable () -> Unit
     ) {
-        composeRule.setContent {
+        compose.setContent {
             TestScaffold {
                 CompositionLocalProvider(LocalInspectionMode provides true) {
                     // https://github.com/robolectric/robolectric/issues/9603
@@ -51,14 +48,14 @@ class ScreenshotFixture(private val suiteName: String, private val tolerance: Fl
             }
         }
 
-        composeRule.onRoot()
+        compose.onRoot()
             .captureRoboImage(
                 filePath = "snapshot/$suiteName/$testName.png", roborazziOptions = RoborazziOptions(
                     compareOptions = RoborazziOptions.CompareOptions(changeThreshold = tolerance)
                 )
             )
 
-        checks(composeRule)
+        compose.checks()
     }
 
     @Composable

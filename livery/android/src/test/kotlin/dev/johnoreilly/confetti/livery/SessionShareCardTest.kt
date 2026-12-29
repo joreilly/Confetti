@@ -4,13 +4,13 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
@@ -32,8 +32,8 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** A shared session's picture is drawn by the conference's own Livery designs. */
 val SessionShareCardTest by testSuite {
@@ -48,29 +48,27 @@ val SessionShareCardTest by testSuite {
 
 internal class SessionShareCardTestContent : RobolectricTestSuiteContent({
     testFixture { SessionShareCardTestFixture() } asContextForEach {
-        test("aSessionIsSharedAsAPictureWithItsSpeakersPhotos") {
+        composeTest("aSessionIsSharedAsAPictureWithItsSpeakersPhotos") {
             val picture = share("kotlinconf2026", "KotlinConf 2026", "Share image")
             assertEquals(1200, picture.width)
-            assertTrue("an opaque picture", !picture.hasClearPixels())
+            assertTrue(!picture.hasClearPixels(), "an opaque picture")
             val (card, shareAs) = shared.single()
             assertEquals(ShareAs.Image, shareAs)
             assertEquals("https://confetti-app.dev/conference/kotlinconf2026/session/${sessionDetails.id}", card.url)
         }
 
-        test("aLinkCarriesTheCardToo") {
+        composeTest("aLinkCarriesTheCardToo") {
             share("droidconlondon2025", "droidcon London 2025", "Share link")
             assertEquals(ShareAs.Link, shared.single().second)
         }
 
-        test("androidMakers") { share("androidmakers2025", "Android Makers 2025", "Share image") }
+        composeTest("androidMakers") { share("androidmakers2025", "Android Makers 2025", "Share image") }
 
-        test("devFest") { share("devfestlyon2026", "DevFest Lyon 2026", "Share image") }
+        composeTest("devFest") { share("devfestlyon2026", "DevFest Lyon 2026", "Share image") }
     }
 })
 
-private class SessionShareCardTestFixture : JUnit4RulesContext() {
-    val compose = rule(createComposeRule())
-
+private class SessionShareCardTestFixture : ComposeFixture() {
     val analytics = object : AnalyticsLogger {
         override fun logEvent(event: AnalyticsEvent) = Unit
     }
@@ -109,12 +107,12 @@ private class SessionShareCardTestFixture : JUnit4RulesContext() {
         // Until the photos are in it: they load as the card shows.
         compose.waitForIdle()
         lateinit var picture: Bitmap
-        compose.waitUntil(20_000) {
+        compose.waitUntil(timeoutMillis = 20_000) {
             shared.clear()
             // Robolectric only draws when asked, and what is sent is what was drawn.
             compose.onRoot().captureToImage()
             compose.onNodeWithText(button).performClick()
-            compose.waitUntil(5_000) { shared.isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 5_000) { shared.isNotEmpty() }
             val png = shared.single().first.png!!
             picture = BitmapFactory.decodeByteArray(png, 0, png.size)
             picture.count(android.graphics.Color.RED) > 2_000

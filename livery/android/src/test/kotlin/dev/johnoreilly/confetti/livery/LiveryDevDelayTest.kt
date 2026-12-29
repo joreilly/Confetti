@@ -12,12 +12,12 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import okio.ByteString.Companion.encodeUtf8
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The developer option that slows Livery's I/O: off by default, and when on, only reads wait. */
 val LiveryDevDelayTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
-    testFixture { LiveryDevDelayTestFixture() } closeWith { off() } asContextForEach {
+    testFixture { LiveryDevDelayTestFixture() } asContextForEach {
         test("offByDefaultNothingWaits") {
             assertEquals(Duration.ZERO, ConfettiLiveryDevOptions.backgroundDelay)
             val store = DevDelayedBlobStore(MemoryBlobStore())
@@ -26,7 +26,7 @@ val LiveryDevDelayTest by testSuite(testConfig = TestConfig.testScope(isEnabled 
                 store.get("a")
                 DevDelayedFetcher(fetcher).get("https://example.invalid/m", null)
             }
-            assertTrue("took $elapsed", elapsed < wait)
+            assertTrue(elapsed < wait, "took $elapsed")
         }
 
         test("readsAndFetchesWaitWhenOn") {
@@ -42,7 +42,7 @@ val LiveryDevDelayTest by testSuite(testConfig = TestConfig.testScope(isEnabled 
             ConfettiLiveryDevOptions.backgroundDelay = wait
             val store = DevDelayedBlobStore(MemoryBlobStore())
             val elapsed = took { store.put("a", bytes); store.keys(); store.delete("a") }
-            assertTrue("took $elapsed", elapsed < wait)
+            assertTrue(elapsed < wait, "took $elapsed")
         }
 
         test("aBundledCatalogsTemplatesWaitButItsManifestDoesNot") {
@@ -57,7 +57,7 @@ val LiveryDevDelayTest by testSuite(testConfig = TestConfig.testScope(isEnabled 
     }
 }
 
-private class LiveryDevDelayTestFixture {
+private class LiveryDevDelayTestFixture : AutoCloseable {
     val wait = 200.milliseconds
     val bytes = "rc:template".encodeUtf8()
     val fetcher = object : RedirectingFetcher {
@@ -71,7 +71,7 @@ private class LiveryDevDelayTestFixture {
         return start.elapsedNow()
     }
 
-    fun off() {
+    override fun close() {
         ConfettiLiveryDevOptions.backgroundDelay = Duration.ZERO
     }
 }

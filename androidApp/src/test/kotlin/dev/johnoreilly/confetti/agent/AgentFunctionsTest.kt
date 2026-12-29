@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti.agent
 
 import de.infix.testBalloon.framework.core.testSuite
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 
 /**
  * The assistant names the AppFunctions it may call by ID; a renamed or removed function would

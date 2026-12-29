@@ -25,12 +25,12 @@ import ee.schimke.livery.instantiate.TemplateInstantiator
 import ee.schimke.livery.widgets.launcher.WidgetSlot
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.robolectric.Shadows.shadowOf
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 import org.koin.dsl.module
 
 val NextSessionProviderTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
@@ -51,7 +51,7 @@ val NextSessionProviderTest by testSuite(testConfig = TestConfig.testScope(isEna
 }
 
 internal class NextSessionProviderTestContent : RobolectricTestSuiteContent({
-    testFixture { NextSessionProviderTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { NextSessionProviderTestFixture() } asContextForEach {
         testSuite("eachSeriesOpensItsDisplayedSession") {
             for ((conference, series) in listOf(
                 "fosdem2025" to "confetti", "droidconlondon2025" to "droidcon", "kotlinconf2026" to "kotlinconf",
@@ -60,7 +60,7 @@ internal class NextSessionProviderTestContent : RobolectricTestSuiteContent({
                     val provider = Provider()
                     next = NextSession.Session(conference, sessionDetails, LocalDateTime.parse("2023-04-13T14:10"))
                     val result = provider.render(context)
-                    assertTrue("$conference: $result", result is PlanResult.Ready)
+                    assertTrue(result is PlanResult.Ready, "$conference: $result")
                     assertEquals("$series-session", (result as PlanResult.Ready).plan.template.design?.id)
                     assertEquals((next as NextSession.Session).launcherDescription(), provider.description(context, result))
                     val intent = shadowOf(provider.tap(context)).savedIntent
@@ -88,7 +88,7 @@ internal class NextSessionProviderTestContent : RobolectricTestSuiteContent({
                         val operations = RcDocumentCodec.decode(widget.bytes.toByteArray()).operations
                         val texts = operations.filterIsInstance<RcTextData>().associate { it.id to it.text }
                         val labels = operations.filterIsInstance<RcTextLayout>().map { texts[it.textId] }
-                        assertEquals("$conference at $time", listOf(status), labels.filter { it == "Now" || it == "Next" })
+                        assertEquals(listOf(status), labels.filter { it == "Now" || it == "Next" }, "$conference at $time")
                     }
                 }
             }
@@ -107,7 +107,7 @@ internal class NextSessionProviderTestContent : RobolectricTestSuiteContent({
 })
 
 internal class NextSessionProviderSnapshotTestContent : RobolectricTestSuiteContent({
-    testFixture { NextSessionProviderTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { NextSessionProviderTestFixture() } asContextForEach {
         test("snapshotDescribesAndOpensTheDisplayedSession") {
             next = NextSession.Session("fosdem2025", sessionDetails, LocalDateTime.parse("2023-04-13T14:10"))
             val provider = Provider()

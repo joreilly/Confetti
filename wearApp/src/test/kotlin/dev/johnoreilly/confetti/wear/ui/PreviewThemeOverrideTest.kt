@@ -3,17 +3,17 @@ package dev.johnoreilly.confetti.wear.ui
 import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.wear.compose.material3.MaterialTheme
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.ui.PreviewThemeOverrideInstalled
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 /**
  * Guards the preview theme override switch — see `PreviewThemeOverride` in `:shared`.
@@ -39,7 +39,7 @@ val PreviewThemeOverrideTest by testSuite {
 
 internal class PreviewThemeOverrideTestContent : RobolectricTestSuiteContent({
     testFixture { PreviewThemeOverrideTestFixture() } asContextForEach {
-        test("body theme stands down under an override") {
+        composeTest("body theme stands down under an override") {
             val (overrideOnly, overrideThenBody) = primariesOf(
                 // The override alone — the look the viewer asked for.
                 { probe -> Override("kotlinconf2025") { probe() } },
@@ -51,7 +51,7 @@ internal class PreviewThemeOverrideTestContent : RobolectricTestSuiteContent({
             assertEquals(overrideOnly, overrideThenBody)
         }
 
-        test("body theme still applies with no override") {
+        composeTest("body theme still applies with no override") {
             val (overrideOnly, bodyOnly) = primariesOf(
                 { probe -> Override("kotlinconf2025") { probe() } },
                 { probe -> BodyTheme(probe) },
@@ -62,7 +62,7 @@ internal class PreviewThemeOverrideTestContent : RobolectricTestSuiteContent({
             assertNotEquals(overrideOnly, bodyOnly)
         }
 
-        test("deliberate nested theming survives an override") {
+        composeTest("deliberate nested theming survives an override") {
             val (nested, droidconAlone) = primariesOf(
                 // Standing down consumes the flag, so only the OUTERMOST app theme yields. A theme
                 // nested deeper on purpose — ConferencesView tinting each row by that conference's seed
@@ -82,9 +82,7 @@ internal class PreviewThemeOverrideTestContent : RobolectricTestSuiteContent({
     }
 })
 
-private class PreviewThemeOverrideTestFixture : JUnit4RulesContext() {
-    val composeRule = rule(createComposeRule())
-
+private class PreviewThemeOverrideTestFixture : ComposeFixture() {
     /**
      * Composes each of [cases] once and returns the `MaterialTheme.colorScheme.primary` each one
      * resolves to. They all go through a single `setContent` — the rule allows only one per test —
@@ -94,12 +92,12 @@ private class PreviewThemeOverrideTestFixture : JUnit4RulesContext() {
         vararg cases: @Composable (@Composable () -> Unit) -> Unit,
     ): List<Color> {
         val captured = arrayOfNulls<Color>(cases.size)
-        composeRule.setContent {
+        compose.setContent {
             cases.forEachIndexed { i, case ->
                 case { captured[i] = MaterialTheme.colorScheme.primary }
             }
         }
-        composeRule.waitForIdle()
+        compose.waitForIdle()
         return captured.map { requireNotNull(it) { "a case never composed" } }
     }
 

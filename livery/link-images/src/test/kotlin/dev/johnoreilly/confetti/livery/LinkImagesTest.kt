@@ -24,7 +24,7 @@ import kotlinx.coroutines.awaitCancellation
 
 // In real time: on the test scheduler, the wait for the catalog would be skipped.
 val LinkImagesTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
-    testFixture { LinkImagesTestFixture() } closeWith { cleanUp() } asContextForEach {
+    testFixture { LinkImagesTestFixture() } asContextForEach {
         test("drawsASessionWithItsPhotoAtTheSizeItsPageSays") {
             val picture = images().picture()
             assertTrue(picture.complete)
@@ -111,7 +111,7 @@ val LinkImagesTest by testSuite(testConfig = TestConfig.testScope(isEnabled = fa
     }
 }
 
-private class LinkImagesTestFixture {
+private class LinkImagesTestFixture : AutoCloseable {
     val channels = File(requireNotNull(System.getProperty("livery.channels")) { "run through Gradle" })
     val store = createTempDirectory("link-images").toFile()
 
@@ -142,7 +142,9 @@ private class LinkImagesTestFixture {
         ImageIO.write(image, "png", bytes)
     }.toByteArray()
 
-    fun cleanUp() { store.deleteRecursively() }
+    override fun close() {
+        store.deleteRecursively()
+    }
 }
 
 private const val RED = 0xFFFF0000.toInt()

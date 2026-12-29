@@ -17,16 +17,15 @@ import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
 import java.util.concurrent.atomic.AtomicInteger
-import dev.johnoreilly.confetti.appKoin
 import dev.johnoreilly.confetti.di.KoinTestApp
 import dev.johnoreilly.confetti.work.PhotoCache
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 
 /**
  * Speaker photos in the shared Compose screens are coil3 `AsyncImage`s on Coil's default
@@ -47,7 +46,7 @@ val SpeakerPhotoLoadingTest by testSuite {
 }
 
 internal class SpeakerPhotoLoadingTestContent : RobolectricTestSuiteContent({
-    testFixture { Unit } closeWith { stopKoin() } asContextForEach {
+    koinFixture() asContextForEach {
         test("defaultKtorEngineIsOkHttp") {
             HttpClient().use { assertEquals("OkHttpEngine", it.engine::class.simpleName) }
         }
@@ -56,7 +55,7 @@ internal class SpeakerPhotoLoadingTestContent : RobolectricTestSuiteContent({
             withPhotoServer { url, hits, _ ->
                 val result = load(url)
                 assertEquals(1, hits.get())
-                assertTrue("$result ${(result as? ErrorResult)?.throwable}", result is SuccessResult)
+                assertTrue(result is SuccessResult, "$result ${(result as? ErrorResult)?.throwable}")
                 assertEquals(4, (result as SuccessResult).image.width)
             }
         }
@@ -64,14 +63,14 @@ internal class SpeakerPhotoLoadingTestContent : RobolectricTestSuiteContent({
         // The refresh saves photos where the screens look for them, so they show with no network.
         test("photosTheRefreshSavedShowOffline") {
             withPhotoServer { url, hits, stopServer ->
-                val cache = appKoin().get<PhotoCache>()
+                val cache = get<PhotoCache>()
                 assertFalse(cache.contains(url))
                 assertTrue(runBlocking { cache.fetch(url) })
                 assertTrue(cache.contains(url))
 
                 stopServer()
                 val result = load(url)
-                assertTrue("$result ${(result as? ErrorResult)?.throwable}", result is SuccessResult)
+                assertTrue(result is SuccessResult, "$result ${(result as? ErrorResult)?.throwable}")
                 assertEquals(DataSource.DISK, (result as SuccessResult).dataSource)
                 assertEquals(1, hits.get())
             }

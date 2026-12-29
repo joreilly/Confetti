@@ -7,14 +7,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
@@ -26,7 +26,7 @@ import dev.johnoreilly.confetti.preview.sessionsSuccessState
 import dev.johnoreilly.confetti.ui.components.NativeComponents
 import dev.johnoreilly.confetti.ui.components.ScheduleCardModel
 import dev.johnoreilly.confetti.ui.sessions.SessionListGridView
-import org.junit.Assert.assertEquals
+import kotlin.test.assertEquals
 
 /** Pinching the schedule grid: which way the fingers lie says what zooms. */
 val ScheduleZoomTest by testSuite {
@@ -41,7 +41,7 @@ val ScheduleZoomTest by testSuite {
 
 internal class ScheduleZoomTestContent : RobolectricTestSuiteContent({
     testFixture { ScheduleZoomTestFixture() } asContextForEach {
-        test("fingersSideBySideZoomTheRoomColumns") {
+        composeTest("fingersSideBySideZoomTheRoomColumns") {
             showGrid()
             val before = card()
             pinch(Offset(500f, 300f), from = Offset(50f, 0f), to = Offset(75f, 0f))
@@ -50,7 +50,7 @@ internal class ScheduleZoomTestContent : RobolectricTestSuiteContent({
             assertEquals(before.height.value, after.height.value, 1f)
         }
 
-        test("fingersOneAboveTheOtherZoomTheTimeRows") {
+        composeTest("fingersOneAboveTheOtherZoomTheTimeRows") {
             showGrid()
             val before = card()
             pinch(Offset(500f, 300f), from = Offset(0f, 50f), to = Offset(0f, 100f))
@@ -59,7 +59,7 @@ internal class ScheduleZoomTestContent : RobolectricTestSuiteContent({
             assertEquals(before.width.value, after.width.value, 1f)
         }
 
-        test("fingersAtASlantZoomBothAndTheCardUnderThemStays") {
+        composeTest("fingersAtASlantZoomBothAndTheCardUnderThemStays") {
             showGrid()
             // A point on the card, some way in, that has room to scroll to.
             val center = Offset(250f, 210f)
@@ -73,7 +73,7 @@ internal class ScheduleZoomTestContent : RobolectricTestSuiteContent({
             assertEquals(place.y, after.at(center).y, 0.005f)
         }
 
-        test("pinchingInStopsAtTheSmallestCards") {
+        composeTest("pinchingInStopsAtTheSmallestCards") {
             showGrid()
             val before = card()
             pinch(Offset(500f, 300f), from = Offset(150f, 150f), to = Offset(20f, 20f))
@@ -84,9 +84,7 @@ internal class ScheduleZoomTestContent : RobolectricTestSuiteContent({
     }
 })
 
-private class ScheduleZoomTestFixture : JUnit4RulesContext() {
-    val compose = rule(createComposeRule())
-
+private class ScheduleZoomTestFixture : ComposeFixture() {
     /** Cards that are only a box, so what is measured is the grid. */
     private val components = object : NativeComponents() {
         @Composable

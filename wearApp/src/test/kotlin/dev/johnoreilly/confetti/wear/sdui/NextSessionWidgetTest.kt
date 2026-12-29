@@ -40,13 +40,13 @@ import ee.schimke.livery.widgets.wear.WearWidgetSlot
 import ee.schimke.livery.widgets.wear.R as LiveryR
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.robolectric.Shadows.shadowOf
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import dev.johnoreilly.confetti.testing.koinFixture
 import org.koin.dsl.module
 
 /**
@@ -66,7 +66,7 @@ val NextSessionWidgetTest by testSuite(testConfig = TestConfig.testScope(isEnabl
 }
 
 internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
-    testFixture { NextSessionWidgetTestFixture() } closeWith { stopKoin() } asContextForEach {
+    koinFixture { NextSessionWidgetTestFixture() } asContextForEach {
         /** Each series' session design draws the widget, in the container the watch reports. */
         testSuite("eachSeriesDrawsItsSessionDesignInEachContainer") {
             for ((conference, design) in listOf(
@@ -79,7 +79,7 @@ internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
                     next = NextSession.Session(conference, sessionDetails, now)
                     for (small in listOf(true, false)) {
                         val plan = widget.planFor(context, widget.slot(context, small))
-                        assertTrue("$conference: $plan", plan is PlanResult.Ready)
+                        assertTrue(plan is PlanResult.Ready, "$conference: $plan")
                         val template = (plan as PlanResult.Ready).plan.template
                         assertEquals(design, template.design?.id)
                         assertEquals(if (small) "wear:small" else "wear:large", template.entry.target.container)
@@ -100,17 +100,17 @@ internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
                         val case = "$conference ${params.widthDp} x ${params.heightDp}"
                         val data = widget.provideWidgetData(context, params)
                         val content = data.captureRawContent(context, params, false)
-                        assertTrue(case, content.rcDocument.isNotEmpty())
+                        assertTrue(content.rcDocument.isNotEmpty(), case)
                         // Non-empty bytes can still contain operations the host rejects at decode time.
                         val profile = GlanceWearProfiles.createWearWidgetsProfile(params).toCoreProfile()
                         val buffer = RemoteComposeBuffer.fromInputStream(content.rcDocument.inputStream())
                         buffer.setVersion(profile.apiLevel, profile.operationsProfiles, profile.supportedOperations)
                         val document = CoreDocument().apply { initFromBuffer(buffer) }
-                        assertTrue(case, document.rootLayoutComponent != null)
+                        assertTrue(document.rootLayoutComponent != null, case)
                         // The native Wear OS 7 player can leave the entire card blank for these layouts.
-                        assertFalse(case, document.displayHierarchy().contains("STATE_LAYOUT"))
-                        assertEquals(case, emptyList<String>(), widget.fallbacks)
-                        assertFalse(case, content.asksForARendererUpdate())
+                        assertFalse(document.displayHierarchy().contains("STATE_LAYOUT"), case)
+                        assertEquals(emptyList<String>(), widget.fallbacks, case)
+                        assertFalse(content.asksForARendererUpdate(), case)
                     }
                 }
             }
@@ -131,9 +131,9 @@ internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
                     val content = widget.provideWidgetData(context, params).captureRawContent(context, params, false)
                     val header = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).header
                     val padding = if (type == ContainerInfo.CONTAINER_TYPE_TILE_COMPAT) 16f else 0f
-                    assertEquals("$type", (165.6f + padding) * density, header.width.toFloat(), 1f)
-                    assertEquals("$type", (114.2272f + padding) * density, header.height.toFloat(), 1f)
-                    assertEquals("$type", emptyList<String>(), widget.fallbacks)
+                    assertEquals((165.6f + padding) * density, header.width.toFloat(), 1f, "$type")
+                    assertEquals((114.2272f + padding) * density, header.height.toFloat(), 1f, "$type")
+                    assertEquals(emptyList<String>(), widget.fallbacks, "$type")
                 }
             }
         }
@@ -149,16 +149,16 @@ internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
                         val semantics = ops.filterIsInstance<RcAccessibilitySemantics>()
                         val case = "$conference small=$small"
                         val button = semantics.single { it.role == RcAccessibilitySemantics.ROLE_BUTTON }
-                        assertEquals(case, RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode)
-                        assertTrue(case, button.contentDescriptionId > 0)
-                        assertFalse(case, raw.extras.isEmpty)
+                        assertEquals(RcAccessibilitySemantics.MODE_CLEAR_AND_SET, button.mode, case)
+                        assertTrue(button.contentDescriptionId > 0, case)
+                        assertFalse(raw.extras.isEmpty, case)
                         val images = ops.filterIsInstance<RcImageLayout>()
-                        assertEquals(case, small || conference != "fosdem2025", images.isNotEmpty())
+                        assertEquals(small || conference != "fosdem2025", images.isNotEmpty(), case)
                         val labels = semantics.filter { it.textId > 0 }
-                        assertEquals(case, images.size, labels.size)
+                        assertEquals(images.size, labels.size, case)
                         val strings = ops.filterIsInstance<RcTextData>().associate { it.id to it.text }
-                        labels.forEach { assertTrue("$case $it", strings[it.textId] != null) }
-                        assertTrue(case, strings[button.contentDescriptionId]?.startsWith("Now, ${sessionDetails.title}, ") == true)
+                        labels.forEach { assertTrue(strings[it.textId] != null, "$case $it") }
+                        assertTrue(strings[button.contentDescriptionId]?.startsWith("Now, ${sessionDetails.title}, ") == true, case)
                     }
                 }
             }
@@ -173,7 +173,7 @@ internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
                     val params = params(small = true)
                     val content = widget.provideWidgetData(context, params).captureRawContent(context, params, false)
                     assertEquals(listOf(reason), widget.fallbacks)
-                    assertFalse(reason, content.asksForARendererUpdate())
+                    assertFalse(content.asksForARendererUpdate(), reason)
                 }
             }
         }

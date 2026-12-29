@@ -116,11 +116,14 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.manifest)
 
+    // Runs the suites: an Android unit test task looks for JUnit 4 classes, and TestBalloon makes one.
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.testballoon.core)
     testImplementation(libs.testballoon.robolectric)
-    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(kotlin("test"))
+    testImplementation(projects.testing.compose)
+    testImplementation(libs.test.core)
     // SessionShareCardTest: what the share sheet is given.
     testImplementation(libs.livery.share)
 

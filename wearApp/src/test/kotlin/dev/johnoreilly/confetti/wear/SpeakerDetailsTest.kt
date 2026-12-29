@@ -9,6 +9,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
+import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
 import dev.johnoreilly.confetti.wear.screenshots.WearDevice
@@ -26,11 +27,11 @@ val SpeakerDetailsTest by testSuite {
 }
 
 internal class SpeakerDetailsTestContent : RobolectricTestSuiteContent({
-    testFixture { ScreenshotFixture("SpeakerDetailsTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
+    koinFixture { ScreenshotFixture("SpeakerDetailsTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
         screenshotTest("speakerDetailsScreen") {
             val columnState = TransformingLazyColumnState()
 
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     SpeakerDetailsView(
                         columnState = columnState,
@@ -38,7 +39,7 @@ internal class SpeakerDetailsTestContent : RobolectricTestSuiteContent({
                     )
                 }
             }
-            composeRule.onNodeWithText("John O'Reilly").assertIsDisplayed()
+            compose.onNodeWithText("John O'Reilly").assertIsDisplayed()
             takeScreenshot()
 
             columnState.requestScrollToItem(20, 0)
@@ -46,14 +47,14 @@ internal class SpeakerDetailsTestContent : RobolectricTestSuiteContent({
         }
 
         screenshotTest("speakerDetailsScreenA11y", testConfig = a11yTest) {
-            composeRule.setContent {
+            compose.setContent {
                 TestScaffold {
                     SpeakerDetailsView(
                         uiState = SpeakerDetailsUiState.Success("myconf", TestFixtures.JohnOreillySpeakerDetails),
                     )
                 }
             }
-            composeRule.onNodeWithText("John O'Reilly").assertIsDisplayed()
+            compose.onNodeWithText("John O'Reilly").assertIsDisplayed()
             takeScreenshot()
 
             scrollToBottom()

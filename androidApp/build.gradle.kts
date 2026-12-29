@@ -241,6 +241,7 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.androidx.credentials.play.services.auth)
 
+    // Runs the suites: an Android unit test task looks for JUnit 4 classes, and TestBalloon makes one.
     testImplementation(libs.junit)
     // NextSessionProviderTest calls confettiLiveryStyling, whose signature includes CardFailurePolicy.
     testCompileOnly(libs.livery.compose)
@@ -248,11 +249,11 @@ dependencies {
     testImplementation(libs.testballoon.core)
     testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.androidx.work.testing)
-    testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.koin.test)
+    testImplementation(kotlin("test"))
+    testImplementation(projects.testing.compose)
+    testImplementation(projects.testing.koin)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
-    testImplementation(libs.roborazzi.rule)
     // SpeakerPhotoLoadingTest: Coil's ktor3 fetcher uses HttpClient(), whose engine must be OkHttp
     // in every variant (:livery pulls rc-player-compose, which must not add CIO).
     testImplementation(platform(libs.ktor.bom))

@@ -1,7 +1,8 @@
 package dev.johnoreilly.confetti.livery
 
 import android.content.Context
-import de.infix.testBalloon.framework.core.JUnit4RulesContext
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
@@ -38,7 +39,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -73,9 +73,9 @@ import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.ui.livery.toSessionHeaderCard
 import kotlinx.datetime.LocalDateTime
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import dev.johnoreilly.confetti.sdui.sduiModule
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import org.koin.android.ext.koin.androidContext
@@ -129,7 +129,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
         }
 
         /** Remote Config's kill switch: the app's real components, with Livery never built. */
-        test("theKillSwitchNeverBuildsLivery") {
+        composeTest("theKillSwitchNeverBuildsLivery") {
             val off = FirebaseSduiArms(config = { mapOf(FirebaseSduiArms.KILL_SWITCH to "false")[it] })
             val components = confettiComponents(
                 ApplicationProvider.getApplicationContext(), OkHttpClient(), analytics, arms = off,
@@ -155,7 +155,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * new screen included, and draws the new value from its next launch. Both ways: turned on,
          * and the kill switch turned off.
          */
-        test("aConfigChangeAfterLaunchAppliesFromTheNextLaunch") {
+        composeTest("aConfigChangeAfterLaunchAppliesFromTheNextLaunch") {
             val values = mutableMapOf(FirebaseSduiArms.KILL_SWITCH to "false")
             // One launch: the app's components, built once per process with Firebase's arms.
             fun launch() = confettiComponents(
@@ -182,13 +182,13 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
 
             // The next launch draws Livery.
             components = launch()
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             assertEquals(0, nativeRows())
 
             // The kill switch after launch: this session keeps Livery…
             values[FirebaseSduiArms.KILL_SWITCH] = "false"
             conferences = listOf("droidconlondon2025", "fosdem2025")
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
             assertEquals(0, nativeRows())
 
             // …and the next launch is native, with Livery never built.
@@ -199,7 +199,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
             assertFalse(components.liveryStarted)
         }
 
-        test("nativeArmNeverBuildsLivery") {
+        composeTest("nativeArmNeverBuildsLivery") {
             val components = SduiComponents(
                 arms = { SduiExperiment.NATIVE },
                 native = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.NATIVE),
@@ -232,7 +232,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * Other conferences keep their designs. Its rows report under the livery arm, flagged
          * `fell_back`, so the experiment still counts the user in the arm they were assigned.
          */
-        test("aConferenceNotPreparedInTimeDrawsNativeForTheLaunch") {
+        composeTest("aConferenceNotPreparedInTimeDrawsNativeForTheLaunch") {
             val components = SduiComponents(
                 arms = { SduiExperiment.LIVERY },
                 native = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.NATIVE),
@@ -247,7 +247,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
             components.notPreparedInTime("droidconlondon2025")
             compose.waitForIdle()
             assertEquals(1, nativeRows())
@@ -273,7 +273,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
 
         /** With no catalog yet, the livery arm builds Livery and draws Confetti's own rows. */
         /** Each conference draws its series' catalog, and one without a series (here Fosdem) the base. */
-        test("liveryArmDrawsEachConferencesCatalog") {
+        composeTest("liveryArmDrawsEachConferencesCatalog") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             compose.setContent {
                 MaterialTheme(colorScheme = lightColorScheme()) {
@@ -284,13 +284,13 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             assertTrue(components.liveryStarted)
             assertEquals(0, nativeRows())
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
             assertEquals(listOf("kotlinconf-session", "droidcon-session", "confetti-session"), tags.map { it.substringAfterLast(':') })
             // The templates' impressions, tagged with the arm, as the native arm's rows are.
-            compose.waitUntil(10_000) {
+            compose.waitUntil(timeoutMillis = 10_000) {
                 synchronized(logged) { logged.filter { it.id == "livery_impression" }.map { it.properties["design_id"] }.toSet() } ==
                     setOf("kotlinconf-session", "droidcon-session", "confetti-session")
             }
@@ -305,10 +305,10 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                 Triple("confetti-session", "fosdem2025", "confetti"),
             )) {
                 val e = byDesign.getValue(design)
-                assertEquals(design, conference, e.properties[LiveryEvents.CONFERENCE])
-                assertEquals(design, catalog, e.properties[LiveryEvents.CATALOG])
-                assertTrue(design, e.properties[LiveryEvents.SERIAL] is Long)
-                assertEquals(design, 12, (e.properties["template"] as String).length)
+                assertEquals(conference, e.properties[LiveryEvents.CONFERENCE], design)
+                assertEquals(catalog, e.properties[LiveryEvents.CATALOG], design)
+                assertTrue(e.properties[LiveryEvents.SERIAL] is Long, design)
+                assertEquals(12, (e.properties["template"] as String).length, design)
             }
         }
 
@@ -316,7 +316,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * A conference with designs made for it in the base catalog (their audience, `conference=devfest*`)
          * draws them, by the conference fact every slot sends: no series, catalog or code of its own.
          */
-        test("aConferenceWithDesignsMadeForItDrawsThem") {
+        composeTest("aConferenceWithDesignsMadeForItDrawsThem") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             compose.setContent {
                 MaterialTheme(colorScheme = lightColorScheme()) {
@@ -327,7 +327,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
             assertEquals(listOf("devfest-session", "androidmakers-session", "confetti-session"), tags.map { it.substringAfterLast(':') })
         }
@@ -336,7 +336,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * The schedule grid's sessions draw the conference's design, in the template for the card's
          * height, and a tap on a card or one of its speakers opens that page.
          */
-        test("theScheduleGridDrawsTheConferencesCards") {
+        composeTest("theScheduleGridDrawsTheConferencesCards") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             val opened = mutableListOf<String>()
             compose.setContent {
@@ -349,7 +349,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 4 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 4 }
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
             assertEquals(listOf("droidcon", "kotlinconf", "devfest", "confetti").map { "$it-schedule-card" }, tags)
             assertEquals(0, nativeRows())
@@ -359,17 +359,17 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
 
             // The card's top edge: its speakers are at the bottom.
             compose.onAllNodes(liverySlot)[0].performTouchInput { click(topCenter + Offset(0f, 8f)) }
-            compose.waitUntil(10_000) { opened.isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { opened.isNotEmpty() }
             assertEquals(listOf("session ${sessionDetails.id}"), opened)
             compose.onAllNodes(hasContentDescription(speaker.name))[0].performClick()
-            compose.waitUntil(10_000) { opened.last() == "speaker ${speaker.id}" }
+            compose.waitUntil(timeoutMillis = 10_000) { opened.last() == "speaker ${speaker.id}" }
         }
 
         /**
          * The developer setting's override switches what an open screen draws, both ways, without a
          * restart: Remote Config says native, the override draws Livery, clearing it draws native again.
          */
-        test("theDeveloperOverrideSwitchesAnOpenScreen") {
+        composeTest("theDeveloperOverrideSwitchesAnOpenScreen") {
             val components = SduiComponents(arms = DevOptionArms { SduiExperiment.NATIVE }, native = NativeComponents(), livery = ::livery)
             try {
                 compose.setContent {
@@ -380,11 +380,11 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                 assertFalse(components.liveryStarted)
 
                 Snapshot.withMutableSnapshot { ConfettiLiveryDevOptions.armOverride = true }
-                compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+                compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
                 assertEquals(0, nativeRows())
 
                 Snapshot.withMutableSnapshot { ConfettiLiveryDevOptions.armOverride = null }
-                compose.waitUntil(10_000) { nativeRows() == 1 }
+                compose.waitUntil(timeoutMillis = 10_000) { nativeRows() == 1 }
             } finally {
                 ConfettiLiveryDevOptions.armOverride = null
             }
@@ -394,7 +394,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * A pull request's preview draws only the series its review published a catalog for: with
          * none served (here, nothing to fetch), every conference keeps the published components.
          */
-        test("aPreviewWithoutTheSeriesCatalogDrawsThePublishedOne") {
+        composeTest("aPreviewWithoutTheSeriesCatalogDrawsThePublishedOne") {
             val components = PreviewSwitchingComponents(published = NativeComponents(), forPullRequest = { livery() })
             try {
                 ConfettiLiveryDevOptions.previewPullRequest = 2141
@@ -421,7 +421,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * A design's speakers are each their own tap target: tapping the second of two speakers
          * opens that speaker (`openSpeaker` with its `id`), not the session and not the first speaker.
          */
-        test("tappingASpeakerInADesignOpensThatSpeaker") {
+        composeTest("tappingASpeakerInADesignOpensThatSpeaker") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             val speakers = mutableListOf<String>()
             val sessions = mutableListOf<String>()
@@ -433,19 +433,19 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                 )
             }
             compose.setContent { MaterialTheme(colorScheme = lightColorScheme()) { components.SessionCard(card) } }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
             val second = sessionDetails.speakers[1].sessionSpeakerDetails
             // A button is read as the speaker's name, its photo and text together.
             val name = hasContentDescription(second.name) and hasAnyAncestor(liverySlot)
-            compose.waitUntil(10_000) { compose.onAllNodes(name).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(name).fetchSemanticsNodes().isNotEmpty() }
             compose.onNode(name).performClick()
-            compose.waitUntil(10_000) { speakers.isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { speakers.isNotEmpty() }
             assertEquals(listOf(second.id), speakers)
             assertEquals(emptyList<String>(), sessions)
         }
 
         /** A break draws its conference's break design, and the base catalog's where the conference has none. */
-        test("breaksDrawTheirConferencesBreakDesign") {
+        composeTest("breaksDrawTheirConferencesBreakDesign") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             val coffee = sessionDetails.copy(id = "break-1", type = "break", title = "Coffee break", speakers = emptyList())
             compose.setContent {
@@ -456,25 +456,25 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 }
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
             assertEquals(listOf("kotlinconf-break", "confetti-break"), tags)
         }
 
         /** The top bar's title draws its conference's title design, with the text it was given. */
-        test("theTopBarTitleDrawsTheConferencesTitleDesign") {
+        composeTest("theTopBarTitleDrawsTheConferencesTitleDesign") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             compose.setContent { MaterialTheme(colorScheme = lightColorScheme()) { components.TopBarTitle("droidconlondon2025", "droidcon London 2025") } }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
             assertEquals("droidcon-title", compose.onAllNodes(liverySlot).fetchSemanticsNodes().single().config[SemanticsProperties.TestTag].substringAfterLast(':'))
-            compose.waitUntil(10_000) { compose.onAllNodes(hasText("droidcon London 2025") and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(hasText("droidcon London 2025") and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().isNotEmpty() }
         }
 
         /**
          * A slot Confetti draws nothing for (the header) never counts a native impression: native
          * impressions match the native rows on screen, whether or not the catalog has templates.
          */
-        test("anEmptyFallbackCountsNoImpression") {
+        composeTest("anEmptyFallbackCountsNoImpression") {
             val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
             compose.setContent {
                 Column {
@@ -485,7 +485,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                 }
             }
             // Either the session's template or its native row, once the slot has planned.
-            compose.waitUntil(10_000) { synchronized(logged) { logged.any { it.id == "livery_impression" } } }
+            compose.waitUntil(timeoutMillis = 10_000) { synchronized(logged) { logged.any { it.id == "livery_impression" } } }
             Thread.sleep(200)
             compose.waitForIdle()
             val nativeRows = compose.onAllNodesWithText("native row").fetchSemanticsNodes().size
@@ -496,19 +496,19 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
         }
 
         /** A row a lazy list reuses for another session reports that session's impression too. */
-        test("anImpressionPerSessionShown") {
+        composeTest("anImpressionPerSessionShown") {
             val native = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.NATIVE)
             var session by mutableStateOf(sessionDetails)
             compose.setContent { native.SessionCard(card("kotlinconf2026", session)) }
             fun impressions() = synchronized(logged) { logged.count { it.id == "livery_impression" } }
-            compose.waitUntil(10_000) { impressions() == 1 }
+            compose.waitUntil(timeoutMillis = 10_000) { impressions() == 1 }
             session = sessionDetails.copy(id = "another-session", title = "Another session")
             compose.waitForIdle()
-            compose.waitUntil(10_000) { impressions() == 2 }
+            compose.waitUntil(timeoutMillis = 10_000) { impressions() == 2 }
         }
 
         /** A signed-out bookmark tap counts, as a design's `bookmark` action does. */
-        test("signedOutBookmarkTapsCount") {
+        composeTest("signedOutBookmarkTapsCount") {
             val native = TrackedNativeComponents(SduiTracking(analytics), SduiExperiment.NATIVE)
             val signedOut = card("kotlinconf2026").let {
                 SessionCardModel(it.conference, it.session, it.now, false, false, null, emptyList(), {}, {}, {}, {})
@@ -530,7 +530,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * for the longest name, tagline and six links): a speaker with little to show leaves no empty
          * band between the header and their bio.
          */
-        test("aSpeakerHeaderIsAsTallAsItsContent") {
+        composeTest("aSpeakerHeaderIsAsTallAsItsContent") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             val short = johnOreillySpeaker.copy(tagline = null, socials = emptyList())
             val long = johnOreillySpeaker.copy(
@@ -548,16 +548,16 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 * conferences.size }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 2 * conferences.size }
             compose.waitForIdle()
             val heights = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') to it.size.height }
             heights.chunked(2).forEach { (shortOne, longOne) ->
                 assertEquals(shortOne.first, longOne.first)
-                assertTrue("${shortOne.first}: ${shortOne.second}px short, ${longOne.second}px long", shortOne.second < longOne.second * 3 / 4)
+                assertTrue(shortOne.second < longOne.second * 3 / 4, "${shortOne.first}: ${shortOne.second}px short, ${longOne.second}px long")
             }
         }
 
-        test("speakerHeadersDrawEachConferencesDesign") {
+        composeTest("speakerHeadersDrawEachConferencesDesign") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             val opened = mutableListOf<String>()
             fun header(conference: String) = SpeakerHeaderModel(conference, johnOreillySpeaker, onPhotoClick = {}, onSocialLinkClicked = { opened += it })
@@ -570,18 +570,18 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
             assertEquals(listOf("confetti-speaker-header", "droidcon-speaker-header", "kotlinconf-speaker-header"), tags)
             val github = hasText("GitHub") and hasAnyAncestor(liverySlot)
-            compose.waitUntil(10_000) { compose.onAllNodes(github).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(github).fetchSemanticsNodes().isNotEmpty() }
             compose.onAllNodes(github)[0].performClick()
-            compose.waitUntil(10_000) { opened.isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { opened.isNotEmpty() }
             assertEquals(listOf("https://github.com/joreilly"), opened)
         }
 
         /** A session page's header draws its conference's design, its room opening the venue. */
-        test("sessionHeadersDrawEachConferencesDesign") {
+        composeTest("sessionHeadersDrawEachConferencesDesign") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             var venue = 0
             compose.setContent {
@@ -593,21 +593,21 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
             assertEquals(listOf("confetti-session-header", "droidcon-session-header", "kotlinconf-session-header"), tags)
             // The base design's room: the first, it draws its room alone.
             val room = hasText(sessionDetails.room!!.name) and hasAnyAncestor(liverySlot)
-            compose.waitUntil(10_000) { compose.onAllNodes(room).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(room).fetchSemanticsNodes().isNotEmpty() }
             compose.onAllNodes(room)[0].performClick()
-            compose.waitUntil(10_000) { venue == 1 }
+            compose.waitUntil(timeoutMillis = 10_000) { venue == 1 }
         }
 
         /**
          * A conference with a catalog of its own colours Confetti's own UI from its theme pack; any
          * other keeps the colour the server gives it.
          */
-        test("theConferenceThemeComesFromItsThemePack") {
+        composeTest("theConferenceThemeComesFromItsThemePack") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             var kotlinconf: Color? = null
             var fosdem: Color? = null
@@ -618,10 +618,10 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     components.ConferenceTheme("fosdem2025", "0xFF008000") { fosdem = MaterialTheme.colorScheme.primary }
                 }
             }
-            compose.waitUntil(10_000) { kotlinconf == Color(0xFF6B3CF0) }
+            compose.waitUntil(timeoutMillis = 10_000) { kotlinconf == Color(0xFF6B3CF0) }
             // Seeded from green, not Confetti's purple or KotlinConf's.
             val seeded = requireNotNull(fosdem)
-            assertTrue("$seeded", seeded.green > seeded.red && seeded.green > seeded.blue)
+            assertTrue(seeded.green > seeded.red && seeded.green > seeded.blue, "$seeded")
         }
 
         test("aThemePackLaysOnlyPairedRolesOverTheScheme") {
@@ -643,7 +643,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
         }
 
         /** A section header draws its conference's design, the base catalog's where it has no catalog. */
-        test("sectionHeadersDrawEachConferencesDesign") {
+        composeTest("sectionHeadersDrawEachConferencesDesign") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             compose.setContent {
                 MaterialTheme(colorScheme = lightColorScheme()) {
@@ -654,15 +654,15 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 3 }
             val tags = compose.onAllNodes(liverySlot).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].substringAfterLast(':') }
             assertEquals(listOf("confetti-section", "droidcon-section", "kotlinconf-section"), tags)
-            compose.waitUntil(10_000) { compose.onAllNodes(hasText("10:30") and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().isNotEmpty() }
-            compose.waitUntil(10_000) { compose.onAllNodes(hasText("( 11:00 )") and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(hasText("10:30") and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(hasText("( 11:00 )") and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().isNotEmpty() }
         }
 
         /** A conference whose catalog ships a face sets its headings in it; the base catalog ships none. */
-        test("headingsTakeTheSeriesFace") {
+        composeTest("headingsTakeTheSeriesFace") {
             val components = SduiComponents(arms = { SduiExperiment.LIVERY }, native = NativeComponents(), livery = ::livery)
             var kotlinconf: Typography? = null
             var fosdem: Typography? = null
@@ -672,7 +672,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     components.ConferenceTheme("fosdem2025", null) { fosdem = MaterialTheme.typography }
                 }
             }
-            compose.waitUntil(10_000) { kotlinconf?.headlineMedium?.fontFamily != null }
+            compose.waitUntil(timeoutMillis = 10_000) { kotlinconf?.headlineMedium?.fontFamily != null }
             val type = requireNotNull(kotlinconf)
             // Headings only: body text stays the platform's.
             assertEquals(type.headlineMedium.fontFamily, type.titleSmall.fontFamily)
@@ -690,7 +690,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
             assertEquals(base.labelSmall, type.labelSmall)
         }
 
-        test("halloweenSeasonAppliesColoursShapesAndTypographyOnBaseConference") {
+        composeTest("halloweenSeasonAppliesColoursShapesAndTypographyOnBaseConference") {
             // Inside halloween_2027 (2027-10-25..2027-11-02).
             val halloweenStyling = confettiLiveryStyling(
                 context = ApplicationProvider.getApplicationContext(),
@@ -716,14 +716,14 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { type?.headlineMedium?.fontFamily == FontFamily.Serif }
+            compose.waitUntil(timeoutMillis = 10_000) { type?.headlineMedium?.fontFamily == FontFamily.Serif }
             assertEquals(androidx.compose.ui.graphics.Color(0xFFDB4000), requireNotNull(scheme).primary)
             assertEquals(androidx.compose.foundation.shape.RoundedCornerShape(androidx.compose.ui.unit.Dp(4f)), requireNotNull(shapes).medium)
             assertEquals(FontFamily.Serif, requireNotNull(type).displayLarge.fontFamily)
             assertEquals(FontFamily.SansSerif, requireNotNull(type).bodyLarge.fontFamily)
         }
 
-        test("forcedSeasonActivatesHalloweenThemeAndSpookyCardsOutsideSeason") {
+        composeTest("forcedSeasonActivatesHalloweenThemeAndSpookyCardsOutsideSeason") {
             // 2026-12-21T00:00:00Z — outside Halloween, forced on via Developer Settings.
             val devStyling = confettiLiveryStyling(
                 context = ApplicationProvider.getApplicationContext(),
@@ -748,7 +748,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                         }
                     }
                 }
-                compose.waitUntil(10_000) {
+                compose.waitUntil(timeoutMillis = 10_000) {
                     type?.headlineMedium?.fontFamily == FontFamily.Serif &&
                         compose.onAllNodesWithTag("livery:confetti/session@1:confetti-halloween-session").fetchSemanticsNodes().isNotEmpty()
                 }
@@ -759,7 +759,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
         }
 
         /** Opening a conference draws from what [LiveryComponents.prepare] readied: its theme never discards it. */
-        test("openingAConferenceKeepsItsPreparedDesigns") {
+        composeTest("openingAConferenceKeepsItsPreparedDesigns") {
             val conference = "droidconlondon2025"
             val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
             val components = componentsOf(styling)
@@ -774,7 +774,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
         }
 
         /** A conference opened again starts in its brand's colours, not Confetti's for a frame. */
-        test("aConferenceOpenedAgainStartsInItsColours") {
+        composeTest("aConferenceOpenedAgainStartsInItsColours") {
             val components = livery()
             var open by mutableStateOf(true)
             val drawn = mutableListOf<androidx.compose.ui.graphics.Color>()
@@ -783,7 +783,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     if (open) components.ConferenceTheme("droidconlondon2025", null) { drawn += MaterialTheme.colorScheme.primary }
                 }
             }
-            compose.waitUntil(10_000) { drawn.distinct().size == 2 }
+            compose.waitUntil(timeoutMillis = 10_000) { drawn.distinct().size == 2 }
             val brand = drawn.last()
             open = false
             compose.waitForIdle()
@@ -794,7 +794,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
         }
 
         /** The season's theme loads after the screen's first frame: it recolours the screen, keeping what it remembers. */
-        test("aSeasonalThemeRecoloursAScreenWithoutRebuildingIt") {
+        composeTest("aSeasonalThemeRecoloursAScreenWithoutRebuildingIt") {
             val components = componentsOf(stylingAt(HALLOWEEN_2027))
             var built = 0
             var primary: androidx.compose.ui.graphics.Color? = null
@@ -806,7 +806,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { primary == androidx.compose.ui.graphics.Color(0xFFDB4000) }
+            compose.waitUntil(timeoutMillis = 10_000) { primary == androidx.compose.ui.graphics.Color(0xFFDB4000) }
             assertEquals(1, built)
         }
 
@@ -814,7 +814,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * DevFest and Android Makers keep their own look in the season: packs for their audience, with no
          * values (`halloween-own-look-*`), stand in for Halloween's, so their screens match their cards.
          */
-        test("conferencesWithTheirOwnLookSitOutHalloween") {
+        composeTest("conferencesWithTheirOwnLookSitOutHalloween") {
             class Theme(val primary: androidx.compose.ui.graphics.Color, val shapes: androidx.compose.material3.Shapes, val heading: FontFamily?)
             val seed = "0xFF1A73E8"
             val conferences = listOf("devfestparis2027", "androidmakers2027", "fosdem2027")
@@ -830,12 +830,12 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                 }
             }
             // The last to open has its season's theme, so the ones before it have had time to take theirs.
-            compose.waitUntil(10_000) { drawn["fosdem2027"]?.heading == FontFamily.Serif }
+            compose.waitUntil(timeoutMillis = 10_000) { drawn["fosdem2027"]?.heading == FontFamily.Serif }
             compose.waitForIdle()
             for (id in conferences.take(2)) {
-                assertEquals(id, usual!!.primary, drawn.getValue(id).primary)
-                assertEquals(id, usual!!.shapes, drawn.getValue(id).shapes)
-                assertEquals(id, usual!!.heading, drawn.getValue(id).heading)
+                assertEquals(usual!!.primary, drawn.getValue(id).primary, id)
+                assertEquals(usual!!.shapes, drawn.getValue(id).shapes, id)
+                assertEquals(usual!!.heading, drawn.getValue(id).heading, id)
             }
         }
 
@@ -849,7 +849,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * its design on its first frame, from the choice the first one made, never Confetti's row
          * for a frame while it plans.
          */
-        test("aCardScrolledInDrawsItsDesignOnItsFirstFrame") {
+        composeTest("aCardScrolledInDrawsItsDesignOnItsFirstFrame") {
             val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
             val components = SduiComponents(
                 arms = { SduiExperiment.LIVERY }, native = NativeComponents(),
@@ -867,16 +867,16 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
             val json = next.toSessionCard(live, false).toJson()
-            compose.waitUntil(10_000) {
+            compose.waitUntil(timeoutMillis = 10_000) {
                 styling.catalog("droidconlondon2025")!!.let { it.planNow(it.queries(SessionContract, next.designTags()), json, dark = false, app = null) } != null
             }
             compose.waitForIdle()
             compose.mainClock.autoAdvance = false
             Snapshot.withMutableSnapshot { scrolled = true }
             compose.mainClock.advanceTimeByFrame()
-            assertEquals("Confetti's row drew first", 0, compose.onAllNodes(hasText(next.title) and !hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
+            assertEquals(0, compose.onAllNodes(hasText(next.title) and !hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size, "Confetti's row drew first")
             assertEquals(1, compose.onAllNodes(hasText(next.title) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
         }
 
@@ -886,7 +886,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
          * it (Livery 0.38's warm guard: its crash-guard marker written ahead, so the header needs no
          * frame to write one). The test readies it too, to know when it's done.
          */
-        test("aSessionPageOpenedForTheFirstTimeDrawsItsHeaderOnItsFirstFrame") {
+        composeTest("aSessionPageOpenedForTheFirstTimeDrawsItsHeaderOnItsFirstFrame") {
             val styling = confettiLiveryStyling(ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics, refresh = false)
             val components = SduiComponents(
                 arms = { SduiExperiment.LIVERY }, native = NativeComponents(),
@@ -905,10 +905,10 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                     }
                 }
             }
-            compose.waitUntil(10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(liverySlot).fetchSemanticsNodes().size == 1 }
             // The agenda's catalog has warmed: it knows the header's design before any page shows one.
             val header = sessionDetails.toSessionHeaderCard(roomLink = true).toJson()
-            compose.waitUntil(10_000) {
+            compose.waitUntil(timeoutMillis = 10_000) {
                 styling.catalog(conference)!!.let { it.planNow(it.queries(SessionHeaderContract, sessionDetails.designTags(), conference = conference), header, dark = false, app = null) } != null
             }
             // What the card did as it showed, awaited here: the header readied, its marker written ahead.
@@ -917,7 +917,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                 styling.catalog(conference)!!.warmSessionHeader(conference, sessionDetails, dark = false, app = null)
                 warmed = true
             }
-            compose.waitUntil(10_000) { warmed }
+            compose.waitUntil(timeoutMillis = 10_000) { warmed }
             compose.waitForIdle()
             compose.mainClock.autoAdvance = false
             Snapshot.withMutableSnapshot { opened = true }
@@ -1013,9 +1013,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
     }
 })
 
-private class LiveryComponentsTestFixture : JUnit4RulesContext() {
-    val compose = rule(createComposeRule())
-
+private class LiveryComponentsTestFixture : ComposeFixture() {
     val live = LocalDateTime.parse("2023-04-13T14:10")
     val logged = mutableListOf<AnalyticsEvent>()
     val analytics = object : AnalyticsLogger {

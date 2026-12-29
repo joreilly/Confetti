@@ -5,10 +5,10 @@ import dev.johnoreilly.confetti.wear.complication.Previews
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The agenda's slots as the Now/Next widget steps through them, and the countdown's phases. */
 val TimeSlotsTest by testSuite {

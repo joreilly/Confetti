@@ -214,7 +214,7 @@ class LiveryComponentsTest {
             MaterialTheme(colorScheme = lightColorScheme()) {
                 Column {
                     for (conference in listOf("kotlinconf2026", "droidconlondon2025")) components.SessionCard(card(conference))
-                    components.Promo("home.feed", "droidconlondon2026", Modifier.fillMaxWidth())
+                    assertTrue(components.rememberPromo("home.feed", "droidconlondon2026", emptyMap()).isEmpty)
                 }
             }
         }
@@ -890,7 +890,11 @@ class LiveryComponentsTest {
         Snapshot.withMutableSnapshot { scrolled = true }
         compose.mainClock.advanceTimeByFrame()
         assertEquals("Confetti's row drew first", 0, compose.onAllNodes(hasText(next.title) and !hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
-        assertEquals(1, compose.onAllNodes(hasText(next.title) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
+        fun drawn() = compose.onAllNodes(hasText(next.title) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size
+        // rc-players 4.21 composes the card more than once for its first frame, in one place.
+        assertTrue("Its design didn't draw", drawn() > 0)
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(1, drawn())
     }
 
     /**

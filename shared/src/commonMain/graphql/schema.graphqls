@@ -104,6 +104,32 @@ type PartnerGroup {
   partners: [Partner!]!
 }
 
+"""
+ A card for one of the app's optional places. The app knows no kinds: the design catalog it downloaded says how to
+ draw each one.
+"""
+type PlacementCard {
+  """
+  Names this card for good: the app counts how often it showed it. 
+  """
+  id: String!
+
+  """
+  What [value] is, such as `confetti.notice`. 
+  """
+  kind: String!
+
+  """
+  The card's data, a JSON object. 
+  """
+  value: String!
+
+  """
+  Grows with each change of [value]. 
+  """
+  revision: Int!
+}
+
 type Query {
   rooms: [Room!]!
 
@@ -126,6 +152,12 @@ type Query {
   partnerGroups: [PartnerGroup!]!
 
   session(id: String!): Session!
+
+  """
+   What the app shows in one of its optional places now, such as `home.feed` or `session.footer`. Null: nothing.
+   The app asks only where the rules it downloaded say there may be something.
+  """
+  placementCard(placement: String!, sessionId: String = null): PlacementCard
 
   config: Conference!
 

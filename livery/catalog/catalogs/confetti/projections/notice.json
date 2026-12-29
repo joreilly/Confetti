@@ -1,0 +1,28 @@
+{
+  "id": "notice",
+  "kind": "confetti.notice",
+  "contract": "confetti/promo@1",
+  "inputs": {
+    "eyebrow": "value.?label.orValue('').truncate(20)",
+    "headline": "value.title.truncate(48)",
+    "body": "value.?text.orValue('').truncate(120)",
+    "cta": "value.link.label.truncate(20)",
+    "url": "value.link.url"
+  },
+  "examples": {
+    "full": {
+      "value": {
+        "label": "ROOM CHANGE",
+        "title": "Lunch is in the atrium today",
+        "text": "The canteen is closed. Coffee stays on every floor.",
+        "link": { "label": "Read more", "url": "https://confetti-app.dev" }
+      }
+    },
+    "short": {
+      "value": {
+        "title": "The slides are up",
+        "link": { "label": "Open", "url": "https://confetti-app.dev" }
+      }
+    }
+  }
+}

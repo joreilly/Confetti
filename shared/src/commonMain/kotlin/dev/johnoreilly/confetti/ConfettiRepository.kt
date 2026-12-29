@@ -5,8 +5,10 @@ import com.apollographql.apollo.api.ApolloResponse
 import com.apollographql.apollo.api.Mutation
 import com.apollographql.apollo.api.Operation
 import com.apollographql.apollo.exception.DefaultApolloException
+import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.apolloStore
+import com.apollographql.cache.normalized.doNotStore
 import com.apollographql.cache.normalized.optimisticUpdates
 import com.apollographql.cache.normalized.watch
 import com.benasher44.uuid.uuid4
@@ -266,6 +268,19 @@ class ConfettiRepository : KoinComponent {
             e.printStackTrace()
         }
     }
+
+    /**
+     * The server's card for one of the app's optional places now, or null when it has none. Throws when the server
+     * can't be asked. Not kept in the cache: Livery keeps answers, for as long as the catalog's rules say.
+     */
+    suspend fun placementCard(conference: String, placement: String, sessionId: String?): GetPlacementCardQuery.PlacementCard? =
+        apolloClientCache.getClient(conference)
+            .query(GetPlacementCardQuery(placement, Optional.presentIfNotNull(sessionId)))
+            .fetchPolicy(FetchPolicy.NetworkOnly)
+            .doNotStore(true)
+            .execute()
+            .dataOrThrow()
+            .placementCard
 
     fun sessionDetailsQuery(
         conference: String,

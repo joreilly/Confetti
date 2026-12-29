@@ -33,6 +33,7 @@ import okio.ByteString.Companion.decodeBase64
 import ee.schimke.livery.client.JavaCrypto
 import ee.schimke.livery.client.KtorFetcher
 import ee.schimke.livery.client.StaticSource
+import ee.schimke.livery.client.PlacementServer
 import ee.schimke.livery.client.TemplateRepository
 import ee.schimke.livery.client.TrustPolicy
 import ee.schimke.livery.client.TrustedKey
@@ -63,6 +64,8 @@ fun confettiComponents(
      */
     pullRequestTemplatesUrl: String = "",
     publishedStyling: (() -> LiveryStyling)? = null,
+    /** How a conference's server is asked for an optional place's card: see [LiveryStyling]. */
+    placementServer: (conference: String) -> PlacementServer = { PlacementServer { null } },
 ): SduiComponents {
     val tracking = SduiTracking(analytics)
     return SduiComponents(
@@ -71,7 +74,7 @@ fun confettiComponents(
         livery = {
             val httpClient by lazy { liveryHttpClient(okHttp) }
             val published = LiveryComponents(
-                styling = publishedStyling?.invoke() ?: confettiLiveryStyling(context, httpClient, analytics, templatesUrl),
+                styling = publishedStyling?.invoke() ?: confettiLiveryStyling(context, httpClient, analytics, templatesUrl, placementServer = placementServer),
                 native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
             )
             if (pullRequestTemplatesUrl.isEmpty()) published
@@ -85,6 +88,7 @@ fun confettiComponents(
                         trust = TrustPolicy.AllowUnsigned,
                         // Throwaway: in the cache, apart from the published catalogs' stores.
                         storeDir = { series -> File(context.applicationContext.cacheDir, "livery-pr/$pr/$series") },
+                        placementServer = placementServer,
                     ),
                     native = TrackedNativeComponents(tracking, SduiExperiment.LIVERY),
                 )
@@ -220,6 +224,8 @@ fun confettiLiveryStyling(
     storeDir: ((series: String) -> File)? = null,
     /** What a card does when its player can't draw it: see [cardFailurePolicy]. */
     failurePolicy: CardFailurePolicy = cardFailurePolicy(),
+    /** How a conference's server is asked for an optional place's card: see [LiveryStyling]. */
+    placementServer: (conference: String) -> PlacementServer = { PlacementServer { null } },
 ): LiveryStyling {
     val capabilities = LiveryStyling.inApp(shaders)
     val app = context.applicationContext
@@ -271,6 +277,8 @@ fun confettiLiveryStyling(
         refresh = refresh,
         capabilities = capabilities,
         failurePolicy = failurePolicy,
+        placementServer = placementServer,
+        stores = { series -> FileKeyValueStore(File(storeDir?.invoke(series) ?: File(app.filesDir, "livery/$series"), "slots")) },
     ).also { releaseWarmGuardsInBackground(it) }
 }
 

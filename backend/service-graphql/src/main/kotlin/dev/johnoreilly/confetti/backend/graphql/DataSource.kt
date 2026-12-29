@@ -23,6 +23,9 @@ interface DataSource {
   fun removeBookmark(sessionId: String): Set<String>
   fun speaker(id: String): Speaker
   fun deleteUserData()
+
+  /** The card for [placement] now, about [sessionId] where it names one. No conference has any yet, but the test one. */
+  fun placementCard(placement: String, sessionId: String?): PlacementCard? = null
 }
 
 /** Where a page of speakers ended. Unlike an id, it still works when that speaker is removed. */

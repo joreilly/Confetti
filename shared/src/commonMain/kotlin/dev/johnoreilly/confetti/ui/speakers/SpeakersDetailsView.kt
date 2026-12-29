@@ -154,8 +154,9 @@ fun SpeakerDetailsView(
             )
 
             // A promotion on speaker pages: a sponsor, a meetup, a survey.
-            if (components.hasPromo(SPEAKER_FOOTER, conference)) {
-                components.Promo(SPEAKER_FOOTER, conference, Modifier.fillMaxWidth().padding(16.dp))
+            val promo = components.rememberPromo(SPEAKER_FOOTER, conference, remember(speaker.id) { mapOf("speaker" to speaker.id) })
+            if (!promo.isEmpty) {
+                promo.Content(Modifier.fillMaxWidth().padding(16.dp))
             }
         }
     }

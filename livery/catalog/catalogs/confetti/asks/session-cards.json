@@ -1,0 +1,7 @@
+{
+  "id": "session-cards",
+  "placement": "session.footer",
+  "conditions": { "segments": ["conference:test"] },
+  "ttlSeconds": 300,
+  "answerFrequency": { "maxImpressions": 3, "perSeconds": 2592000 }
+}

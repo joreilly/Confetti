@@ -144,7 +144,7 @@ fun designs(
     DesignDef("$id-session", SessionContract, brand, "$title session", example,
         sessionInApp(sessionHeightDp, session) + listOfNotNull(sessionWidget?.let(::launcher)) + sessionWear?.let(::wear).orEmpty()),
     DesignDef("$id-speaker", SpeakerContract, brand, "$title speaker", example, listOf(inApp(speakerHeightDp, speaker))),
-    DesignDef("$id-promo", PromoContract, brand, "$title promotion", example, listOf(inApp(promoHeightDp, promo)), install = "OnDemand"),
+    DesignDef("$id-promo", PromoContract, brand, "$title promotion", example, listOf(inApp(promoHeightDp, promo))),
     breakRow?.let { DesignDef("$id-break", BreakContract, brand, "$title break", example, listOf(inApp(breakHeightDp, it))) },
     topBarTitle?.let { DesignDef("$id-title", TitleContract, brand, "$title title", example, listOf(TemplateDef("in-app", IN_APP_BAR, 280, 48, content = it))) },
     speakerHeader?.let { DesignDef("$id-speaker-header", SpeakerHeaderContract, brand, "$title speaker page", example, listOf(inApp(speakerHeaderHeightDp, it))) },

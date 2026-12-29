@@ -119,8 +119,9 @@ fun SessionDetailViewShared(
                     Spacer(modifier = Modifier.size(16.dp))
 
                     // A promotion under the talk: feedback, the next workshop...
-                    if (components.hasPromo(SESSION_FOOTER, conference)) {
-                        components.Promo(SESSION_FOOTER, conference, Modifier.fillMaxWidth().padding(bottom = 16.dp))
+                    val promo = components.rememberPromo(SESSION_FOOTER, conference, remember(session.id) { mapOf("session" to session.id) })
+                    if (!promo.isEmpty) {
+                        promo.Content(Modifier.fillMaxWidth().padding(bottom = 16.dp))
                     }
                 }
 

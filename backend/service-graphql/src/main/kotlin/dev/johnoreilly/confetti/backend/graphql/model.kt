@@ -169,6 +169,19 @@ class RootQuery {
         return dfe.source().sessions(listOf(id)).single()
     }
 
+    /**
+     * What the app shows in one of its optional places now, such as `home.feed` or `session.footer`. Null: nothing.
+     * The app asks only where the rules it downloaded say there may be something.
+     */
+    fun placementCard(
+        dfe: ExecutionContext,
+        placement: String,
+        @GraphQLDefault("null") sessionId: String?,
+    ): PlacementCard? {
+        dfe.disableCaching()
+        return dfe.source().placementCard(placement, sessionId)
+    }
+
     fun config(dfe: ExecutionContext): Conference {
         return dfe.source().conference()
     }
@@ -208,6 +221,21 @@ class RootQuery {
 private fun ExecutionContext.disableCaching() {
     get(MaxAgeContext)!!.maxAge = 0
 }
+
+/**
+ * A card for one of the app's optional places. The app knows no kinds: the design catalog it downloaded says how to
+ * draw each one.
+ */
+class PlacementCard(
+    /** Names this card for good: the app counts how often it showed it. */
+    val id: String,
+    /** What [value] is, such as `confetti.notice`. */
+    val kind: String,
+    /** The card's data, a JSON object. */
+    val value: String,
+    /** Grows with each change of [value]. */
+    val revision: Int,
+)
 
 class BookmarkConnection(
     val nodes: List<Session>

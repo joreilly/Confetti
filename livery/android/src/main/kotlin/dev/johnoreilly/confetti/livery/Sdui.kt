@@ -177,14 +177,12 @@ class SduiComponents(
     override fun SectionHeader(conference: String, text: String, icon: ImageVector) =
         pick(conference).SectionHeader(conference, text, icon)
 
-    override fun hasPromo(placement: String, conference: String) = pick(conference).hasPromo(placement, conference)
-
     @Composable
     override fun TopBarTitle(conference: String, title: String) = pick(conference).TopBarTitle(conference, title)
 
     @Composable
-    override fun Promo(placement: String, conference: String, modifier: Modifier) =
-        pick(conference).Promo(placement, conference, modifier)
+    override fun rememberPromo(placement: String, conference: String, params: Map<String, String>) =
+        pick(conference).rememberPromo(placement, conference, params)
 
     @Composable
     override fun SpeakerHeader(header: SpeakerHeaderModel) = pick(header.conference).SpeakerHeader(header)

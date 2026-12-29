@@ -83,6 +83,8 @@ dependencies {
     implementation(platform(libs.livery.bom))
     implementation(platform(libs.rc.players.bom))
     implementation(libs.livery.client)
+    // Turns a server's card into a contract's data, as the catalog says (optional places).
+    implementation(libs.livery.projection)
     implementation(libs.livery.compose) {
         // rc-player-compose declares Ktor's CIO engine but never uses it; beside OkHttp it would
         // make HttpClient()'s default engine arbitrary for the app's own clients too.

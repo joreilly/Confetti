@@ -6,6 +6,7 @@ import dev.johnoreilly.confetti.fragment.SessionDetails
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.daysUntil
+import java.util.TreeMap
 
 /**
  * A conference's agenda as the widgets step through it: the sessions grouped by start time, one
@@ -48,9 +49,13 @@ class TimeSlots(val slots: List<TimeSlot>) {
          * join the slot they start in and don't extend its end.
          */
         fun of(sessions: List<SessionDetails>, maxSlotHours: Int = 3): TimeSlots {
-            val slots = sessions.groupBy { it.startsAt }.toSortedMap().map { (start, inSlot) ->
+            val byStart = sessions.groupByTo(TreeMap()) { it.startsAt }
+            val slots = byStart.map { (start, inSlot) ->
                 val short = inSlot.filter { it.durationMinutes() <= maxSlotHours * 60 }
-                val end = (short.ifEmpty { inSlot }).maxOf { it.endsAt }
+                val end = short.maxOfOrNull { it.endsAt } ?: run {
+                    val lastEnd = inSlot.maxOf { it.endsAt }
+                    minOf(lastEnd, byStart.higherKey(start) ?: lastEnd)
+                }
                 TimeSlot(start, end, inSlot.sortedBy { it.room?.name.orEmpty() })
             }
             return TimeSlots(slots)

@@ -23,7 +23,7 @@ val WorkManagerTest by testSuite(testConfig = TestConfig.testScope(isEnabled = f
 
 internal class WorkManagerTestContent : RobolectricTestSuiteContent({
     koinFixture { AppFixture() } asContextForEach {
-        appTest("refreshJob") {
+        test("refreshJob") {
             val context = ApplicationProvider.getApplicationContext<Context>()
 
             // Workmanager uses singleton config
@@ -43,6 +43,7 @@ internal class WorkManagerTestContent : RobolectricTestSuiteContent({
                 .build() as RefreshWorker
 
             assertEquals(success(), worker.doWork())
+            assertEquals(listOf("GetConferenceData"), server.requests.map { it.name() })
         }
     }
 })

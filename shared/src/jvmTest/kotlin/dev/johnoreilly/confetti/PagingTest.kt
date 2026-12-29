@@ -1,6 +1,5 @@
 package dev.johnoreilly.confetti
 
-import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.exception.ApolloHttpException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import com.apollographql.cache.normalized.FetchPolicy
@@ -21,8 +20,8 @@ import java.util.UUID
 import dev.johnoreilly.confetti.di.commonModule
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+import dev.johnoreilly.confetti.testing.FakeServer
 import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.dsl.module
 
 val PagingTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
     koinFixture { PagingTestFixture() } asContextForEach {
@@ -177,13 +176,14 @@ private class PagingTestFixture : AutoCloseable {
     init {
         System.setProperty("user.home", home.path)
         koin = startKoin {
-            modules(commonModule(), module { factory { ApolloClient.Builder().networkTransport(server) } })
+            modules(commonModule(), server.module())
         }.koin
         openCaches()
     }
 
     override fun close() {
         clients.close()
+        server.close()
         System.setProperty("user.home", userHome)
         home.deleteRecursively()
     }

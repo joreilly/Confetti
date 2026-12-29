@@ -49,7 +49,7 @@ jobs:
         cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
     - name: Wear Unit Tests
-      run: ./gradlew :androidApp:testDebugUnitTest :wearApp:testDebugUnitTest :tvApp:testDebugUnitTest :livery:android:testDebugUnitTest :testing:compose:testDebugUnitTest :testing:koin:test
+      run: ./gradlew :androidApp:testDebugUnitTest :wearApp:testDebugUnitTest :tvApp:testDebugUnitTest :livery:android:testDebugUnitTest :testing:compose:testDebugUnitTest :testing:koin:test :testing:server:test
 
     # Diagnostics for the intermittent "Gradle Test Executor 1 finished with non-zero exit value 1"
     # crash, which happens before any test reports a result and so leaves nothing in the log.

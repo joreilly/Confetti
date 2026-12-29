@@ -12,7 +12,6 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
-import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.conferences.ConferencesView
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.conferences
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
@@ -29,7 +28,7 @@ val ConferenceScreenTest by testSuite {
 }
 
 internal class ConferenceScreenTestContent(device: WearDevice) : RobolectricTestSuiteContent({
-    koinFixture { ScreenshotFixture("ConferenceScreenTest", device, tolerance = 0.03f) } asContextForEach {
+    testFixture { ScreenshotFixture("ConferenceScreenTest", device, tolerance = 0.03f) } asContextForEach {
         screenshotTest("conferencesScreen") {
             val columnState = TransformingLazyColumnState()
 

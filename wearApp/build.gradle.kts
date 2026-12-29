@@ -240,7 +240,7 @@ dependencies {
     testImplementation(libs.testballoon.core)
     testImplementation(libs.testballoon.robolectric)
     testImplementation(projects.testing.compose)
-    testImplementation(projects.testing.koin)
+    testImplementation(projects.testing.server)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.complications.rendering)
     testImplementation(libs.roborazzi)

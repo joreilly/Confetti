@@ -42,7 +42,6 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dev.johnoreilly.confetti.preview.JohnUrl
 import dev.johnoreilly.confetti.testing.ComposeFixture
 import dev.johnoreilly.confetti.testing.composeTest
-import dev.johnoreilly.confetti.wear.app.KoinTestApp
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.MartinUrl
 import dev.johnoreilly.confetti.wear.ui.ConfettiTheme
 import dev.johnoreilly.confetti.wear.ui.toColor
@@ -65,7 +64,7 @@ val wearDevices = listOf(
 
 /** How Robolectric runs the screenshot tests. [WearDevice] is what their suites are given. */
 fun wearScreenshots() = TestConfig.robolectric {
-    application = KoinTestApp::class
+    application = Application::class
     sdk = 34
     qualifiers = RobolectricDeviceQualifiers.WearOSLargeRound
     portableClasses += WearDevice::class
@@ -86,10 +85,7 @@ fun TestFixture.Scope<suspend ScreenshotFixture.(Test.ExecutionScope) -> Unit>.s
     action()
 }
 
-/**
- * What each screenshot test draws with, in a `koinFixture`: [KoinTestApp] starts Koin for each test.
- * Its pictures are kept in `snapshot/[suiteName]`.
- */
+/** What each screenshot test draws with. Its pictures are kept in `snapshot/[suiteName]`. */
 class ScreenshotFixture(
     private val suiteName: String,
     private val device: WearDevice? = null,

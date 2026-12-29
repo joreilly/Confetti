@@ -2,6 +2,7 @@
 
 package dev.johnoreilly.confetti.wear.screenshots
 
+import android.app.Application
 import android.content.Context
 import android.util.Log
 import androidx.test.core.app.ApplicationProvider
@@ -18,20 +19,23 @@ import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.ApolloClientCache
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetSessionsQuery
+import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SessionSpeakerDetails
 import dev.johnoreilly.confetti.testing.AppKoin
-import dev.johnoreilly.confetti.wear.app.KoinTestApp
+import dev.johnoreilly.confetti.wear.di.appModule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import dev.johnoreilly.confetti.testing.koinFixture
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
-/** For manual runs. */
+/** For manual runs: it asks the real server, for the data in TestFixtures. */
 val FetchDataTest by testSuite(testConfig = TestConfig.disable()) {
     robolectricTestSuite<FetchDataTestContent>(
         "SDK 30",
         testConfig = TestConfig.robolectric {
             sdk = 30
-            application = KoinTestApp::class
+            application = Application::class
         },
     )
 }
@@ -123,6 +127,10 @@ private class FetchDataTestFixture {
     }
 
     init {
+        startKoin {
+            androidContext(this@FetchDataTestFixture.context)
+            modules(commonModule(), appModule)
+        }
         val config = Configuration.Builder()
             .setMinimumLoggingLevel(Log.DEBUG)
             .setExecutor(SynchronousExecutor())

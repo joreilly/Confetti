@@ -11,7 +11,9 @@ import kotlin.test.assertSame
 import org.robolectric.Robolectric
 import dev.johnoreilly.confetti.tv.ui.TvComponents
 import org.koin.android.ext.android.get
+import dev.johnoreilly.confetti.testing.FakeServer
 import dev.johnoreilly.confetti.testing.koinFixture
+import org.koin.core.context.loadKoinModules
 
 /** Opens the app with its real [TvApplication], so a dependency missing from Koin fails here. */
 val LaunchTest by testSuite {
@@ -25,7 +27,8 @@ val LaunchTest by testSuite {
 }
 
 internal class LaunchTestContent : RobolectricTestSuiteContent({
-    koinFixture() asContextForEach {
+    // TvApplication starts Koin itself: the server is replaced before the activity opens.
+    koinFixture { FakeServer().also { loadKoinModules(it.module()) } } asContextForEach {
         test("opensWithTheTvsOwnCards") {
             Robolectric.buildActivity(MainActivity::class.java).use { controller ->
                 val activity = controller.setup().get()

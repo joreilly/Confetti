@@ -9,7 +9,6 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.decompose.SpeakerDetailsUiState
-import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
 import dev.johnoreilly.confetti.wear.screenshots.WearDevice
@@ -27,7 +26,7 @@ val SpeakerDetailsTest by testSuite {
 }
 
 internal class SpeakerDetailsTestContent : RobolectricTestSuiteContent({
-    koinFixture { ScreenshotFixture("SpeakerDetailsTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
+    testFixture { ScreenshotFixture("SpeakerDetailsTest", WearDevice.GenericLargeRound, tolerance = 0.02f) } asContextForEach {
         screenshotTest("speakerDetailsScreen") {
             val columnState = TransformingLazyColumnState()
 

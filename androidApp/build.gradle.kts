@@ -251,7 +251,7 @@ dependencies {
     testImplementation(libs.androidx.work.testing)
     testImplementation(kotlin("test"))
     testImplementation(projects.testing.compose)
-    testImplementation(projects.testing.koin)
+    testImplementation(projects.testing.server)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     // SpeakerPhotoLoadingTest: Coil's ktor3 fetcher uses HttpClient(), whose engine must be OkHttp

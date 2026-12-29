@@ -18,8 +18,8 @@ val NavigationTest by testSuite {
 
 internal class NavigationTestContent : RobolectricTestSuiteContent({
     koinFixture { AppFixture() } asContextForEach {
-        appTest("deeplinks") { appComponent ->
-            waitUntil {
+        appTest("deeplinks") {
+            compose.waitUntil {
                 appComponent.config !is Config.Loading
             }
 
@@ -45,12 +45,12 @@ internal class NavigationTestContent : RobolectricTestSuiteContent({
             assertEquals(Config.Bookmarks(null, "test"), appComponent.config)
         }
 
-        appTest("aSessionOnASpeakersPageOpensTheSession") { appComponent ->
-            waitUntil { appComponent.config !is Config.Loading }
+        appTest("aSessionOnASpeakersPageOpensTheSession") {
+            compose.waitUntil { appComponent.config !is Config.Loading }
 
             appComponent.handleDeeplink("confetti://confetti/speaker/test/speaker1".toDeepLink())
             val speaker = appComponent.stack.value.active.instance as Child.SpeakerDetails
-            runOnUiThread { speaker.component.onSessionClicked("session1") }
+            compose.runOnUiThread { speaker.component.onSessionClicked("session1") }
 
             assertEquals(Config.SessionDetails(null, "test", "session1"), appComponent.config)
         }

@@ -2,6 +2,7 @@
 
 package dev.johnoreilly.confetti.wear.surfaces
 
+import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import de.infix.testBalloon.framework.core.TestConfig
@@ -9,8 +10,6 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
-import dev.johnoreilly.confetti.testing.koinFixture
-import dev.johnoreilly.confetti.wear.app.KoinTestApp
 import dev.johnoreilly.confetti.wear.complication.ComplicationRendererPreview
 import dev.johnoreilly.confetti.wear.complication.NextSessionComplicationData
 import dev.johnoreilly.confetti.wear.complication.NextSessionTemplate
@@ -22,7 +21,7 @@ val ComplicationScreenshotTest by testSuite {
     robolectricTestSuite<ComplicationScreenshotTestContent>(
         "SDK 30",
         testConfig = TestConfig.robolectric {
-            application = KoinTestApp::class
+            application = Application::class
             sdk = 30
             qualifiers = "w221dp-h221dp-small-notlong-notround-watch-xhdpi-keyshidden-nonav"
         },
@@ -30,7 +29,7 @@ val ComplicationScreenshotTest by testSuite {
 }
 
 internal class ComplicationScreenshotTestContent : RobolectricTestSuiteContent({
-    koinFixture { ScreenshotFixture("ComplicationScreenshotTest") } asContextForEach {
+    testFixture { ScreenshotFixture("ComplicationScreenshotTest") } asContextForEach {
         screenshotTest("session") {
             compose.setContent {
                 val data = remember {

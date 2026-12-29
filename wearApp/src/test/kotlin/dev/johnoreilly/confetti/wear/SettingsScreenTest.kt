@@ -10,7 +10,6 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.auth.DefaultUser
-import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.preview.TestFixtures.JohnUrl
 import dev.johnoreilly.confetti.wear.screenshots.ScreenshotFixture
 import dev.johnoreilly.confetti.wear.screenshots.WearDevice
@@ -30,7 +29,7 @@ val SettingsScreenTest by testSuite {
 }
 
 internal class SettingsScreenTestContent : RobolectricTestSuiteContent({
-    koinFixture { ScreenshotFixture("SettingsScreenTest", WearDevice.GenericLargeRound, tolerance = 0.05f) } asContextForEach {
+    testFixture { ScreenshotFixture("SettingsScreenTest", WearDevice.GenericLargeRound, tolerance = 0.05f) } asContextForEach {
         screenshotTest("loggedOutSettings") {
             val columnState = TransformingLazyColumnState()
 

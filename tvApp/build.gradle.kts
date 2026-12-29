@@ -92,7 +92,7 @@ dependencies {
 
     // Runs the suites: an Android unit test task looks for JUnit 4 classes, and TestBalloon makes one.
     testImplementation(libs.junit)
-    testImplementation(projects.testing.koin)
+    testImplementation(projects.testing.server)
     testImplementation(libs.testballoon.core)
     testImplementation(libs.testballoon.robolectric)
     testImplementation(kotlin("test"))

@@ -20,7 +20,9 @@ import kotlinx.coroutines.runBlocking
 import org.robolectric.Shadows.shadowOf
 import kotlinx.coroutines.CoroutineScope
 import dev.johnoreilly.confetti.testing.AppKoin
+import dev.johnoreilly.confetti.testing.FakeServer
 import dev.johnoreilly.confetti.testing.koinFixture
+import org.koin.core.context.loadKoinModules
 
 val SessionNotificationTest by testSuite {
     robolectricTestSuite<SessionNotificationTestContent>(
@@ -155,13 +157,18 @@ internal class SessionNotificationTestContent : RobolectricTestSuiteContent({
     }
 })
 
-private class SessionNotificationTestFixture {
+private class SessionNotificationTestFixture : AutoCloseable {
+    private val server = FakeServer()
+
     // The real ConfettiApplication starts SessionNotificationSender, which on the app-wide
     // Dispatchers.Default scope cancels every alarm while nobody is signed in. Left running, that
     // races with the alarms these tests schedule. Let startup run, then stop and drain that scope.
     init {
+        loadKoinModules(server.module())
         shadowOf(Looper.getMainLooper()).idle()
         val appScope = AppKoin.get<CoroutineScope>()
         runBlocking { appScope.coroutineContext[Job]?.cancelAndJoin() }
     }
+
+    override fun close() = server.close()
 }

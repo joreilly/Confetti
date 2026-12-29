@@ -14,7 +14,7 @@ val OfflineTest by testSuite {
 
 internal class OfflineTestContent : RobolectricTestSuiteContent({
     koinFixture { AppFixture() } asContextForEach {
-        appTest("offlineTest") { appComponent ->
+        appTest("offlineTest") {
             ShadowSettings.setAirplaneMode(true)
 
             appComponent.navigateTo(Config.Home(null, "test"))

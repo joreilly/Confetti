@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.images
 
+import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
@@ -23,9 +24,12 @@ import kotlin.test.assertTrue
 import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
 import java.util.concurrent.atomic.AtomicInteger
-import dev.johnoreilly.confetti.di.KoinTestApp
+import dev.johnoreilly.confetti.di.appModule
+import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.work.PhotoCache
 import dev.johnoreilly.confetti.testing.koinFixture
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
 /**
  * Speaker photos in the shared Compose screens are coil3 `AsyncImage`s on Coil's default
@@ -40,13 +44,18 @@ val SpeakerPhotoLoadingTest by testSuite {
             // SDK 27: below 28 Coil decodes with BitmapFactory, which Robolectric runs; its ImageDecoder path
             // (28+) throws "Only supported on Android" here, so a newer SDK could check the fetch but not the image.
             sdk = 27
-            application = KoinTestApp::class
+            application = Application::class
         },
     )
 }
 
 internal class SpeakerPhotoLoadingTestContent : RobolectricTestSuiteContent({
-    koinFixture() asContextForEach {
+    koinFixture {
+        startKoin {
+            androidContext(ApplicationProvider.getApplicationContext())
+            modules(commonModule(), appModule)
+        }.koin
+    } asContextForEach {
         test("defaultKtorEngineIsOkHttp") {
             HttpClient().use { assertEquals("OkHttpEngine", it.engine::class.simpleName) }
         }

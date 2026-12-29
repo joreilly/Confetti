@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 161 preview(s) across 5 module(s) · 1 error(s) · 5 warning(s) · 0 info._
+_Auto-generated from `compose-preview/a11y/pr`. 161 preview(s) across 5 module(s) · 1 error(s) · 0 warning(s) · 0 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -14,71 +14,61 @@ _No findings._
 
 ### `LiveryGridConfettiPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridConfettiPreview_Confetti-d8d724e2.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridConfettiPreview_Confetti-d8d724e2.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
+_No findings._
 
 ### `LiveryGridDevFestPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridDevFestPreview_DevFest-c0497a8f.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridDevFestPreview_DevFest-c0497a8f.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
+_No findings._
 
 ### `LiveryGridDroidconPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridDroidconPreview_droidcon-31ddb22b.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridDroidconPreview_droidcon-31ddb22b.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
+_No findings._
 
 ### `LiveryGridKotlinConfPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridKotlinConfPreview_KotlinConf-cf7b7579.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridKotlinConfPreview_KotlinConf-cf7b7579.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
+_No findings._
 
 ### `LiveryGridPhoneLandscapePreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridPhoneLandscapePreview_Phone_landscape-f25ddb29.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryGridPhoneLandscapePreview_Phone_landscape-f25ddb29.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | WARNING | TouchTargetSizeCheck | android.widget.Button  desc="John O'Reilly" | This item's height is 32dp. Consider making the height of this touch target 48dp or larger. A parent container may be handling touch events for this item. If selecting the larger container performs the same action as selecting this item, consider defining this item as not clickable. If a different action is performed, consider increasing the size of this item. |
+_No findings._
 
 ### `LiveryHomeBottomBarDroidconPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.png" width="400" />
 
 _No findings._
 
 ### `LiveryHomeBottomBarKotlinConfPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.png" width="400" />
 
 _No findings._
 
 ### `LiveryHomeRailConfettiPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.png" width="400" />
 
 _No findings._
 
 ### `LiveryHomeRailDroidconPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.png" width="400" />
 
 _No findings._
 
 ### `LiveryHomeRailKotlinConfPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.png" width="400" />
 
 _No findings._
 
@@ -194,7 +184,7 @@ _No findings._
 
 ### `ConferenceSelectionPreview`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/ConferenceSelectionPreview_Dark-902fcef6.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/ConferenceSelectionPreview_Dark-902fcef6.png" width="400" />
 
 _No findings._
 
@@ -676,7 +666,7 @@ _No findings._
 
 ### `Color_0x000080`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x000080-db54a72c.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x000080-db54a72c.png" width="400" />
 
 _No findings._
 
@@ -688,7 +678,7 @@ _No findings._
 
 ### `Color_0x008000`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x008000-c396c847.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x008000-c396c847.png" width="400" />
 
 _No findings._
 
@@ -700,7 +690,7 @@ _No findings._
 
 ### `Color_0x800000`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x800000-5f8e75cc.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Color_0x800000-5f8e75cc.png" width="400" />
 
 _No findings._
 
@@ -772,7 +762,7 @@ _No findings._
 
 ### `Defaults`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Defaults-dbbe8909.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/Defaults-dbbe8909.png" width="400" />
 
 _No findings._
 
@@ -826,7 +816,7 @@ _No findings._
 
 ### `NotSet`
 
-<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/NotSet-5c6e4f51.a11y.png" width="400" />
+<img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/wearApp/NotSet-5c6e4f51.png" width="400" />
 
 _No findings._
 

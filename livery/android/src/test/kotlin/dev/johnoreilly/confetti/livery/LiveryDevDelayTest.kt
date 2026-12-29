@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.livery
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import ee.schimke.livery.client.FetchResult
 import ee.schimke.livery.client.MemoryBlobStore
@@ -9,13 +11,12 @@ import ee.schimke.livery.protocol.Manifest
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
-import kotlinx.coroutines.runBlocking
 import okio.ByteString.Companion.encodeUtf8
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 
 /** The developer option that slows Livery's I/O: off by default, and when on, only reads wait. */
-val LiveryDevDelayTest by testSuite {
+val LiveryDevDelayTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
     testFixture { LiveryDevDelayTestFixture() } closeWith { off() } asContextForEach {
         test("offByDefaultNothingWaits") {
             assertEquals(Duration.ZERO, ConfettiLiveryDevOptions.backgroundDelay)
@@ -31,7 +32,7 @@ val LiveryDevDelayTest by testSuite {
         test("readsAndFetchesWaitWhenOn") {
             ConfettiLiveryDevOptions.backgroundDelay = wait
             val store = DevDelayedBlobStore(MemoryBlobStore())
-            runBlocking { store.put("a", bytes) }
+            store.put("a", bytes)
             assertTrue(took { assertEquals(bytes, store.get("a")) } >= wait)
             assertTrue(took { DevDelayedFetcher(fetcher).get("https://example.invalid/m", null) } >= wait)
             assertTrue(took { DevDelayedFetcher(fetcher).get("https://example.invalid/m", null, 10) { true } } >= wait)
@@ -64,9 +65,9 @@ private class LiveryDevDelayTestFixture {
         override suspend fun get(url: String, etag: String?, maxBytes: Long, allowRedirect: (to: String) -> Boolean) = FetchResult.Ok(bytes, null)
     }
 
-    fun took(block: suspend () -> Unit): Duration {
+    suspend fun took(block: suspend () -> Unit): Duration {
         val start = TimeSource.Monotonic.markNow()
-        runBlocking { block() }
+        block()
         return start.elapsedNow()
     }
 

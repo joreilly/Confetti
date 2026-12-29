@@ -69,15 +69,17 @@ val ConferenceLiveryWidgetsTest by testSuite(testConfig = TestConfig.testScope(i
 
 internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent({
     testFixture { ConferenceLiveryWidgetsTestFixture() } closeWith { stopKoin() } asContextForEach {
-        test("eachSeriesDrawsItsOwnDesignOfEachWidget") {
+        testSuite("eachSeriesDrawsItsOwnDesignOfEachWidget") {
             for ((conference, series) in listOf("droidconlondon2025" to "droidcon", "kotlinconf2026" to "kotlinconf", "fosdem2025" to "confetti")) {
-                conference(conference)
-                for ((probe, kind) in probes) {
-                    val plan = (probe.widget as Opened).planFor(context, probe.slot(context))
-                    assertTrue("$conference $kind: $plan", plan is PlanResult.Ready)
-                    val template = (plan as PlanResult.Ready).plan.template
-                    assertEquals("$series-$kind", template.design?.id)
-                    assertEquals(if (probe.small) "wear:small" else "wear:large", template.entry.target.container)
+                test(series) {
+                    conference(conference)
+                    for ((probe, kind) in probes) {
+                        val plan = (probe.widget as Opened).planFor(context, probe.slot(context))
+                        assertTrue("$conference $kind: $plan", plan is PlanResult.Ready)
+                        val template = (plan as PlanResult.Ready).plan.template
+                        assertEquals("$series-$kind", template.design?.id)
+                        assertEquals(if (probe.small) "wear:small" else "wear:large", template.entry.target.container)
+                    }
                 }
             }
         }
@@ -110,20 +112,22 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
          * watch says otherwise. Every series' widgets keep to them, in every container a watch may give:
          * Livery would draw its "update your watch" prompt instead of the design, not a fallback of the app's.
          */
-        test("noDesignAsksForANewerRenderer") {
-            val prompt = context.getString(LiveryR.string.livery_wear_update_text)
-            val hosts = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values + RectangularAllWidgetPreviewParams().values
-            val tile = WearWidgetParams(WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, 165.6f, 114.2272f, 8f, 8f, 26f)
+        testSuite("noDesignAsksForANewerRenderer") {
             for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
-                conference(series)
-                for ((probe, kind) in probes) {
-                    val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
-                    for (params in hosts.filter { it.containerType == type } + tile) {
-                        val case = "$series $kind small=${probe.small} ${params.widthDp} x ${params.heightDp}"
-                        val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-                        val texts = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
-                        assertTrue(case, texts.isNotEmpty() && prompt !in texts)
-                        assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
+                test(series) {
+                    val prompt = context.getString(LiveryR.string.livery_wear_update_text)
+                    val hosts = RoundAllWidgetPreviewParams().values + SquircleAllWidgetPreviewParams().values + RectangularAllWidgetPreviewParams().values
+                    val tile = WearWidgetParams(WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_TILE_COMPAT, 165.6f, 114.2272f, 8f, 8f, 26f)
+                    conference(series)
+                    for ((probe, kind) in probes) {
+                        val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                        for (params in hosts.filter { it.containerType == type } + tile) {
+                            val case = "$series $kind small=${probe.small} ${params.widthDp} x ${params.heightDp}"
+                            val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                            val texts = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
+                            assertTrue(case, texts.isNotEmpty() && prompt !in texts)
+                            assertEquals(case, emptyList<String>(), (probe.widget as Opened).fallbacks)
+                        }
                     }
                 }
             }
@@ -133,17 +137,19 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
          * Wear OS 7 draws a widget on a page of its own over the size it reports and the padding again.
          * A background drawn to the reported size would stop short of its edges, so none is written in.
          */
-        test("noBackgroundIsFixedAtTheReportedSize") {
-            val density = context.resources.displayMetrics.density
+        testSuite("noBackgroundIsFixedAtTheReportedSize") {
             for (series in listOf("fosdem2025", "droidconlondon2025", "kotlinconf2026")) {
-                conference(series)
-                for ((probe, kind) in probes) {
-                    val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
-                    val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 187.392f, if (probe.small) 72f else 112f, 8f, 8f, 26f)
-                    val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-                    val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
-                        .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
-                    assertTrue("$series $kind small=${probe.small}", constants.none { abs(it - params.widthDp * density) < 0.01f })
+                test(series) {
+                    val density = context.resources.displayMetrics.density
+                    conference(series)
+                    for ((probe, kind) in probes) {
+                        val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
+                        val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 187.392f, if (probe.small) 72f else 112f, 8f, 8f, 26f)
+                        val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
+                        val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+                            .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
+                        assertTrue("$series $kind small=${probe.small}", constants.none { abs(it - params.widthDp * density) < 0.01f })
+                    }
                 }
             }
         }

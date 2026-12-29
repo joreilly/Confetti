@@ -30,12 +30,14 @@ val AppRouteTest by testSuite {
         assertEquals("/conference/c/speaker/a%20b%2F%C3%BC%25", route.toPath())
     }
 
-    test("otherPathsAreNoRoute") {
+    testSuite("otherPathsAreNoRoute") {
         for (path in listOf(
             "", "/", "/conference", "/conference/", "/conference/c/session", "/conference/c/other",
             "/conference/c/venue/1", "/conference/c/session/1/2", "/conference/c%2", "/conference/c%zz", "/livery/pr/2141",
         )) {
-            assertNull(AppRoute.fromPath(path), path)
+            test("\"$path\"") {
+                assertNull(AppRoute.fromPath(path), path)
+            }
         }
     }
 }

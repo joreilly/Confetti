@@ -1,83 +1,63 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package dev.johnoreilly.confetti.wear.auth
 
-import de.infix.testBalloon.framework.core.TestConfig
-import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.SignInResult
 import dev.johnoreilly.confetti.auth.SignInSuccess
 import dev.johnoreilly.confetti.auth.User
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 
-val WearAuthenticationTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+val WearAuthenticationTest by testSuite {
     test("signsInOnColdStartWhenPhoneTokenPresent") {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        try {
-            val defaultAuth = FakeAuthentication()
-            val tokens = MutableStateFlow<String?>("token-1")
-            val wearAuth = WearAuthentication(tokens, defaultAuth, scope)
+        val defaultAuth = FakeAuthentication()
+        val tokens = MutableStateFlow<String?>("token-1")
+        val wearAuth = WearAuthentication(tokens, defaultAuth, testScope.backgroundScope)
 
-            val collectJob = scope.launch { wearAuth.currentUser.collect {} }
-            val user = wearAuth.currentUser.first { it != null }
+        val user = wearAuth.currentUser.first { it != null }
 
-            assertEquals("token-1", user?.uid)
-            assertEquals(listOf("token-1"), defaultAuth.signInTokens)
-            collectJob.cancel()
-        } finally {
-            scope.cancel()
-        }
+        assertEquals("token-1", user?.uid)
+        assertEquals(listOf("token-1"), defaultAuth.signInTokens)
     }
 
     test("signsInAndSignsOutLiveWhenPhoneTokenChanges") {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        try {
-            val defaultAuth = FakeAuthentication()
-            val tokens = MutableStateFlow<String?>(null)
-            val wearAuth = WearAuthentication(tokens, defaultAuth, scope)
+        val defaultAuth = FakeAuthentication()
+        val tokens = MutableStateFlow<String?>(null)
+        val wearAuth = WearAuthentication(tokens, defaultAuth, testScope.backgroundScope)
 
-            val collectJob = scope.launch { wearAuth.currentUser.collect {} }
-            assertNull(wearAuth.currentUser.value)
+        testScope.backgroundScope.launch { wearAuth.currentUser.collect {} }
+        testScope.runCurrent()
+        assertNull(wearAuth.currentUser.value)
 
-            // Phone signs in while watch is already running
-            tokens.value = "token-live"
-            assertEquals("token-live", wearAuth.currentUser.first { it != null }?.uid)
+        // Phone signs in while watch is already running
+        tokens.value = "token-live"
+        assertEquals("token-live", wearAuth.currentUser.first { it != null }?.uid)
 
-            // Phone signs out while watch is running
-            tokens.value = null
-            assertNull(wearAuth.currentUser.first { it == null })
-            assertEquals(1, defaultAuth.signOutCount)
-
-            collectJob.cancel()
-        } finally {
-            scope.cancel()
-        }
+        // Phone signs out while watch is running
+        tokens.value = null
+        assertNull(wearAuth.currentUser.first { it == null })
+        assertEquals(1, defaultAuth.signOutCount)
     }
 
     test("keepsDirectWatchSignInWhenPhoneRemainsSignedOut") {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        try {
-            val defaultAuth = FakeAuthentication()
-            val tokens = MutableStateFlow<String?>(null)
-            val wearAuth = WearAuthentication(tokens, defaultAuth, scope)
+        val defaultAuth = FakeAuthentication()
+        val tokens = MutableStateFlow<String?>(null)
+        val wearAuth = WearAuthentication(tokens, defaultAuth, testScope.backgroundScope)
 
-            val collectJob = scope.launch { wearAuth.currentUser.collect {} }
-            wearAuth.signIn("direct-watch-token")
+        testScope.backgroundScope.launch { wearAuth.currentUser.collect {} }
+        wearAuth.signIn("direct-watch-token")
+        testScope.runCurrent()
 
-            assertEquals("direct-watch-token", wearAuth.currentUser.value?.uid)
-            assertEquals(0, defaultAuth.signOutCount)
-            collectJob.cancel()
-        } finally {
-            scope.cancel()
-        }
+        assertEquals("direct-watch-token", wearAuth.currentUser.value?.uid)
+        assertEquals(0, defaultAuth.signOutCount)
     }
 }
 

@@ -36,70 +36,66 @@ import kotlin.test.assertEquals
 
 /** The schedule's day, across the list of a narrow window and the grid of a wide one. */
 val ScheduleDayTest by testSuite {
-    testFixture { ScheduleDayTestFixture() } asContextForEach {
-        test("theChosenDayStaysWhenAndroidRestartsTheScreenToTurnIt") {
-            schedule(now = "2023-04-01T09:00") {
-                tapDay(1)
-                assertEquals(setOf("list day 2"), shown())
-                restart(Landscape)
-                assertEquals(emptySet(), shown())
-                load()
-                assertEquals(setOf("grid day 2"), shown())
-                restart(Portrait)
-                load()
-                assertEquals(setOf("list day 2"), shown())
-            }
+    test("theChosenDayStaysWhenAndroidRestartsTheScreenToTurnIt") {
+        schedule(now = "2023-04-01T09:00") {
+            tapDay(1)
+            assertEquals(setOf("list day 2"), shown())
+            restart(Landscape)
+            assertEquals(emptySet(), shown())
+            load()
+            assertEquals(setOf("grid day 2"), shown())
+            restart(Portrait)
+            load()
+            assertEquals(setOf("list day 2"), shown())
         }
+    }
 
-        test("theChosenDayStaysWhenTheWindowChangesSize") {
-            schedule(now = "2023-04-01T09:00") {
-                assertEquals(setOf("list day 1"), shown())
-                tapDay(1)
-                assertEquals(setOf("list day 2"), shown())
-                window = Landscape
-                assertEquals(setOf("grid day 2"), shown())
-                tapDay(0)
-                assertEquals(setOf("grid day 1"), shown())
-                window = Portrait
-                assertEquals(setOf("list day 1"), shown())
-            }
+    test("theChosenDayStaysWhenTheWindowChangesSize") {
+        schedule(now = "2023-04-01T09:00") {
+            assertEquals(setOf("list day 1"), shown())
+            tapDay(1)
+            assertEquals(setOf("list day 2"), shown())
+            window = Landscape
+            assertEquals(setOf("grid day 2"), shown())
+            tapDay(0)
+            assertEquals(setOf("grid day 1"), shown())
+            window = Portrait
+            assertEquals(setOf("list day 1"), shown())
         }
+    }
 
-        test("theListStartsOnToday") {
-            schedule(now = "2023-04-14T09:00") {
-                assertEquals(setOf("list day 2"), shown())
-            }
+    test("theListStartsOnToday") {
+        schedule(now = "2023-04-14T09:00") {
+            assertEquals(setOf("list day 2"), shown())
         }
+    }
 
-        test("theGridStartsOnToday") {
-            schedule(now = "2023-04-14T09:00", window = Landscape) {
-                assertEquals(setOf("grid day 2"), shown())
-            }
+    test("theGridStartsOnToday") {
+        schedule(now = "2023-04-14T09:00", window = Landscape) {
+            assertEquals(setOf("grid day 2"), shown())
         }
+    }
 
-        test("theScheduleStartsOnTodayOnceLoaded") {
-            schedule(now = "2023-04-14T09:00", loaded = false) {
-                assertEquals(emptySet(), shown())
-                load()
-                assertEquals(setOf("list day 2"), shown())
-            }
+    test("theScheduleStartsOnTodayOnceLoaded") {
+        schedule(now = "2023-04-14T09:00", loaded = false) {
+            assertEquals(emptySet(), shown())
+            load()
+            assertEquals(setOf("list day 2"), shown())
         }
     }
 }
 
-private class ScheduleDayTestFixture {
-    fun schedule(
-        now: String,
-        window: WindowSizeClass = Portrait,
-        loaded: Boolean = true,
-        test: ScheduleScreen.() -> Unit,
-    ) {
-        val screen = ScheduleScreen(twoDays(LocalDateTime.parse(now)), window, loaded)
-        try {
-            screen.test()
-        } finally {
-            screen.close()
-        }
+private fun schedule(
+    now: String,
+    window: WindowSizeClass = Portrait,
+    loaded: Boolean = true,
+    test: ScheduleScreen.() -> Unit,
+) {
+    val screen = ScheduleScreen(twoDays(LocalDateTime.parse(now)), window, loaded)
+    try {
+        screen.test()
+    } finally {
+        screen.close()
     }
 }
 

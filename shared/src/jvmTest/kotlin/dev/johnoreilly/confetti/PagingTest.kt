@@ -5,6 +5,8 @@ import com.apollographql.apollo.exception.ApolloHttpException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.apolloStore
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.work.updateCache
 import kotlinx.coroutines.flow.last
@@ -22,166 +24,138 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
-val PagingTest by testSuite {
+val PagingTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
     testFixture { PagingTestFixture() } closeWith { close() } asContextForEach {
         test("aConferenceHasEverySessionAndSpeaker") {
-            runBlocking {
-                server.has(sessions = 2500, speakers = 1216)
+            server.has(sessions = 2500, speakers = 1216)
 
-                assertComplete(load(FetchPolicy.NetworkOnly).data)
-            }
+            assertComplete(load(FetchPolicy.NetworkOnly).data)
         }
 
         test("theSessionsQueryHasEverySession") {
-            runBlocking {
-                server.has(sessions = 1079, speakers = 0)
+            server.has(sessions = 1079, speakers = 0)
 
-                val sessions = repository.sessions(conference, null, null, FetchPolicy.NetworkOnly).data?.sessions
-                assertEquals(server.sessions, sessions?.nodes?.map { it.sessionDetails.id })
-                val flow = repository.sessionsQuery(conference, FetchPolicy.NetworkOnly).toFlow().last().data?.sessions
-                assertEquals(server.sessions, flow?.nodes?.map { it.sessionDetails.id })
-            }
+            val sessions = repository.sessions(conference, null, null, FetchPolicy.NetworkOnly).data?.sessions
+            assertEquals(server.sessions, sessions?.nodes?.map { it.sessionDetails.id })
+            val flow = repository.sessionsQuery(conference, FetchPolicy.NetworkOnly).toFlow().last().data?.sessions
+            assertEquals(server.sessions, flow?.nodes?.map { it.sessionDetails.id })
         }
 
         test("theSpeakersQueryHasEverySpeaker") {
-            runBlocking {
-                server.has(sessions = 0, speakers = 1216)
+            server.has(sessions = 0, speakers = 1216)
 
-                val speakers = clients.getClient(conference).query(GetSpeakersQuery()).execute().data?.speakers
-                assertEquals(server.speakers, speakers?.nodes?.map { it.speakerDetails.id })
-            }
+            val speakers = clients.getClient(conference).query(GetSpeakersQuery()).execute().data?.speakers
+            assertEquals(server.speakers, speakers?.nodes?.map { it.speakerDetails.id })
         }
 
         test("aConferenceOfOnePageTakesOneRequest") {
-            runBlocking {
-                server.has(sessions = 1000, speakers = 1000)
+            server.has(sessions = 1000, speakers = 1000)
 
-                assertComplete(load(FetchPolicy.NetworkOnly).data)
-                assertEquals(1, server.requests.size)
-            }
+            assertComplete(load(FetchPolicy.NetworkOnly).data)
+            assertEquals(1, server.requests.size)
         }
 
         test("anEmptyPageAfterAFullOneIsTheEnd") {
-            runBlocking {
-                server.has(sessions = 1000, speakers = 0)
-                server.cursorAfterFullPage = true
+            server.has(sessions = 1000, speakers = 0)
+            server.cursorAfterFullPage = true
 
-                assertComplete(load(FetchPolicy.NetworkOnly).data)
-                assertEquals(2, server.requests.size)
-            }
+            assertComplete(load(FetchPolicy.NetworkOnly).data)
+            assertEquals(2, server.requests.size)
         }
 
         test("aSessionThatMovedToTheNextPageMeanwhileIsListedOnce") {
-            runBlocking {
-                server.has(sessions = 1500, speakers = 0)
-                server.overlap = 1
+            server.has(sessions = 1500, speakers = 0)
+            server.overlap = 1
 
-                assertComplete(load(FetchPolicy.NetworkOnly).data)
-            }
+            assertComplete(load(FetchPolicy.NetworkOnly).data)
         }
 
         test("aSavedConferenceIsCompleteOffline") {
-            runBlocking {
-                server.has(sessions = 1079, speakers = 1216)
-                refreshInBackground()
-                restartApp()
-                server.failure = { offline }
+            server.has(sessions = 1079, speakers = 1216)
+            refreshInBackground()
+            restartApp()
+            server.failure = { offline }
 
-                assertComplete(load(FetchPolicy.CacheOnly).data)
-                assertComplete(load(FetchPolicy.CacheFirst).data)
-                assertComplete(load(FetchPolicy.NetworkFirst).data)
-            }
+            assertComplete(load(FetchPolicy.CacheOnly).data)
+            assertComplete(load(FetchPolicy.CacheFirst).data)
+            assertComplete(load(FetchPolicy.NetworkFirst).data)
         }
 
         test("aFailureOnALaterPageFailsTheLoad") {
-            runBlocking {
-                server.has(sessions = 1079, speakers = 1216)
-                server.failure = { request -> offline.takeIf { request.operation is GetSpeakersQuery } }
+            server.has(sessions = 1079, speakers = 1216)
+            server.failure = { request -> offline.takeIf { request.operation is GetSpeakersQuery } }
 
-                val response = load(FetchPolicy.NetworkOnly)
-                assertNull(response.data)
-                assertNotNull(response.exception)
-                assertNull(load(FetchPolicy.CacheOnly).data)
-            }
+            val response = load(FetchPolicy.NetworkOnly)
+            assertNull(response.data)
+            assertNotNull(response.exception)
+            assertNull(load(FetchPolicy.CacheOnly).data)
         }
 
         test("anErrorOnALaterPageFailsTheLoad") {
-            runBlocking {
-                server.has(sessions = 1079, speakers = 0)
-                server.hasErrors = { request -> request.operation is GetSessionsQuery }
+            server.has(sessions = 1079, speakers = 0)
+            server.hasErrors = { request -> request.operation is GetSessionsQuery }
 
-                val response = load(FetchPolicy.NetworkOnly)
-                assertNull(response.data)
-                assertNotNull(response.exception)
-            }
+            val response = load(FetchPolicy.NetworkOnly)
+            assertNull(response.data)
+            assertNotNull(response.exception)
         }
 
         test("aRefreshThatFailsOnALaterPageKeepsTheSavedConference") {
-            runBlocking {
-                server.has(sessions = 1079, speakers = 1216)
-                refreshInBackground()
-                val savedSessions = server.sessions
-                val savedSpeakers = server.speakers
+            server.has(sessions = 1079, speakers = 1216)
+            refreshInBackground()
+            val savedSessions = server.sessions
+            val savedSpeakers = server.speakers
 
-                server.has(sessions = 1300, speakers = 1400, version = 2)
-                server.failure = { request -> offline.takeIf { request.operation is GetSessionsQuery } }
-                refreshInBackground()
-                val shown = load(FetchPolicy.NetworkFirst).data
-                restartApp()
+            server.has(sessions = 1300, speakers = 1400, version = 2)
+            server.failure = { request -> offline.takeIf { request.operation is GetSessionsQuery } }
+            refreshInBackground()
+            val shown = load(FetchPolicy.NetworkFirst).data
+            restartApp()
 
-                listOf(shown, load(FetchPolicy.CacheOnly).data).forEach { data ->
-                    assertEquals(savedSessions, data?.sessions?.nodes?.map { it.sessionDetails.id })
-                    assertEquals(savedSpeakers, data?.speakers?.nodes?.map { it.speakerDetails.id })
-                }
+            listOf(shown, load(FetchPolicy.CacheOnly).data).forEach { data ->
+                assertEquals(savedSessions, data?.sessions?.nodes?.map { it.sessionDetails.id })
+                assertEquals(savedSpeakers, data?.speakers?.nodes?.map { it.speakerDetails.id })
             }
         }
 
         test("aRefreshReplacesEveryPage") {
-            runBlocking {
-                server.has(sessions = 1300, speakers = 1400)
-                refreshInBackground()
-                server.has(sessions = 1079, speakers = 900, version = 2)
-                refreshInBackground()
-                restartApp()
+            server.has(sessions = 1300, speakers = 1400)
+            refreshInBackground()
+            server.has(sessions = 1079, speakers = 900, version = 2)
+            refreshInBackground()
+            restartApp()
 
-                assertComplete(load(FetchPolicy.CacheOnly).data)
-            }
+            assertComplete(load(FetchPolicy.CacheOnly).data)
         }
 
         test("aRepeatedCursorFailsInsteadOfLoopingForever") {
-            runBlocking {
-                server.has(sessions = 1079, speakers = 0)
-                server.repeatCursor = true
+            server.has(sessions = 1079, speakers = 0)
+            server.repeatCursor = true
 
-                assertNull(load(FetchPolicy.NetworkOnly).data)
-                assertTrue(server.requests.size <= 3, "${server.requests.size} requests")
-            }
+            assertNull(load(FetchPolicy.NetworkOnly).data)
+            assertTrue(server.requests.size <= 3, "${server.requests.size} requests")
         }
 
         test("cursorsThatNeverEndFailInsteadOfLoopingForever") {
-            runBlocking {
-                server.has(sessions = 1_000_000, speakers = 0)
+            server.has(sessions = 1_000_000, speakers = 0)
 
-                assertNull(load(FetchPolicy.NetworkOnly).data)
-                assertTrue(server.requests.size <= 10, "${server.requests.size} requests")
-            }
+            assertNull(load(FetchPolicy.NetworkOnly).data)
+            assertTrue(server.requests.size <= 10, "${server.requests.size} requests")
         }
 
         test("anExpiredTokenOnALaterPageIsRefreshed") {
-            runBlocking {
-                server.has(sessions = 1079, speakers = 0)
-                val expired = ApolloHttpException(401, emptyList(), null, "Unauthorized")
-                server.failure = { request ->
-                    val isLaterPage = (request.operation as GetSessionsQuery).after.getOrNull() != null
-                    expired.takeIf { isLaterPage && request.httpHeaders.orEmpty().none { it.value == "Bearer fresh" } }
-                }
-                val tokens = object : TokenProvider {
-                    override suspend fun token(forceRefresh: Boolean) = if (forceRefresh) "fresh" else "old"
-                }
-
-                val data = repository.sessions(conference, null, tokens, FetchPolicy.NetworkOnly).data
-                assertEquals(server.sessions, data?.sessions?.nodes?.map { it.sessionDetails.id })
+            server.has(sessions = 1079, speakers = 0)
+            val expired = ApolloHttpException(401, emptyList(), null, "Unauthorized")
+            server.failure = { request ->
+                val isLaterPage = (request.operation as GetSessionsQuery).after.getOrNull() != null
+                expired.takeIf { isLaterPage && request.httpHeaders.orEmpty().none { it.value == "Bearer fresh" } }
             }
+            val tokens = object : TokenProvider {
+                override suspend fun token(forceRefresh: Boolean) = if (forceRefresh) "fresh" else "old"
+            }
+
+            val data = repository.sessions(conference, null, tokens, FetchPolicy.NetworkOnly).data
+            assertEquals(server.sessions, data?.sessions?.nodes?.map { it.sessionDetails.id })
         }
     }
 }

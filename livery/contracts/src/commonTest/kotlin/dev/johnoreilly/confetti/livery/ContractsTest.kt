@@ -7,10 +7,14 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 val ContractsTest by testSuite {
-    test("noContractDeclaresThemeRoles") {
-        // Theme roles (`theme.<role>`) are Livery's: the host fills them from its colour scheme and a
-        // theme pack replaces them, without any contract listing them.
-        AllContracts.forEach { c -> assertTrue(c.inputs.keys.none { it.startsWith("theme.") }, c.ref) }
+    testSuite("noContractDeclaresThemeRoles") {
+        AllContracts.forEach { c ->
+            test(c.ref) {
+                // Theme roles (`theme.<role>`) are Livery's: the host fills them from its colour scheme and a
+                // theme pack replaces them, without any contract listing them.
+                assertTrue(c.inputs.keys.none { it.startsWith("theme.") })
+            }
+        }
     }
 
     test("dataOnlyTakesTheContractsOwnInputs") {

@@ -34,41 +34,43 @@ val NowNextAdaptiveTest by testSuite {
 }
 
 internal class NowNextAdaptiveTestContent : RobolectricTestSuiteContent({
-    test("firstFrameAdaptsToRoomAndFontScale") {
-        val app = ApplicationProvider.getApplicationContext<Context>()
-        val catalog = confettiLiveryStyling(
-            app, liveryHttpClient(OkHttpClient()), refresh = false, appImages = speakerPhotoImages(app, SpeakerPhotos.None),
-        )
-        val fixture = ConferenceSnapshotSource { ConferenceSnapshotSource.Result.Ready(Previews.snapshot) }
-        val small = object : LiveryNowNextSmallWidget() {
-            override val styling = catalog
-            override val source = fixture
-        }
-        val large = object : LiveryNowNextLargeWidget() {
-            override val styling = catalog
-            override val source = fixture
-        }
-        val regular = WearWidgetParams(
-            WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_SMALL, 200f, 60f, 15f, 8f, 999f,
-        )
+    testSuite("firstFrameAdaptsToRoomAndFontScale") {
         for (scale in listOf(1f, 1.3f)) {
-            val context = app.createConfigurationContext(Configuration(app.resources.configuration).apply { fontScale = scale })
-            for (params in sequenceOf(regular) + SessionSmallParams().values + SessionLargeParams().values) {
-                val frame = renderWidgetPreview(context, params, if (params.isSmall) small else large)
-                // The central half contains labels, away from the chevrons and the frame.
-                val rows = (0 until frame.height).filter { y ->
-                    (frame.width / 4 until frame.width * 3 / 4).any { x ->
-                        val pixel = frame.getPixel(x, y)
-                        minOf(Color.red(pixel), Color.green(pixel), Color.blue(pixel)) > 185
-                    }
+            test("font scale $scale") {
+                val app = ApplicationProvider.getApplicationContext<Context>()
+                val catalog = confettiLiveryStyling(
+                    app, liveryHttpClient(OkHttpClient()), refresh = false, appImages = speakerPhotoImages(app, SpeakerPhotos.None),
+                )
+                val fixture = ConferenceSnapshotSource { ConferenceSnapshotSource.Result.Ready(Previews.snapshot) }
+                val small = object : LiveryNowNextSmallWidget() {
+                    override val styling = catalog
+                    override val source = fixture
                 }
-                val case = "${params.widthDp} x ${params.heightDp} dp at $scale"
-                val inset = (params.verticalPaddingDp * context.resources.displayMetrics.density).toInt()
-                assertTrue("$case missing text", rows.size >= if (params.isSmall) 8 else 40)
-                assertTrue("$case clips text", rows.first() >= inset && rows.last() < frame.height - inset)
-                if (params === regular) {
-                    // At 130% the time and title share a single line, freeing room for larger type.
-                    assertTrue("$case unexpected line count", (rows.last() - rows.first() > frame.height / 3) == (scale == 1f))
+                val large = object : LiveryNowNextLargeWidget() {
+                    override val styling = catalog
+                    override val source = fixture
+                }
+                val regular = WearWidgetParams(
+                    WidgetInstanceId("test", 1), ContainerInfo.CONTAINER_TYPE_SMALL, 200f, 60f, 15f, 8f, 999f,
+                )
+                val context = app.createConfigurationContext(Configuration(app.resources.configuration).apply { fontScale = scale })
+                for (params in sequenceOf(regular) + SessionSmallParams().values + SessionLargeParams().values) {
+                    val frame = renderWidgetPreview(context, params, if (params.isSmall) small else large)
+                    // The central half contains labels, away from the chevrons and the frame.
+                    val rows = (0 until frame.height).filter { y ->
+                        (frame.width / 4 until frame.width * 3 / 4).any { x ->
+                            val pixel = frame.getPixel(x, y)
+                            minOf(Color.red(pixel), Color.green(pixel), Color.blue(pixel)) > 185
+                        }
+                    }
+                    val case = "${params.widthDp} x ${params.heightDp} dp at $scale"
+                    val inset = (params.verticalPaddingDp * context.resources.displayMetrics.density).toInt()
+                    assertTrue("$case missing text", rows.size >= if (params.isSmall) 8 else 40)
+                    assertTrue("$case clips text", rows.first() >= inset && rows.last() < frame.height - inset)
+                    if (params === regular) {
+                        // At 130% the time and title share a single line, freeing room for larger type.
+                        assertTrue("$case unexpected line count", (rows.last() - rows.first() > frame.height / 3) == (scale == 1f))
+                    }
                 }
             }
         }

@@ -1,64 +1,65 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package dev.johnoreilly.confetti.agent
 
-import de.infix.testBalloon.framework.core.TestConfig
-import de.infix.testBalloon.framework.core.testScope
+import de.infix.testBalloon.framework.core.Test
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Availability
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 
-val SelectableConferenceAssistantTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
-    testFixture { SelectableConferenceAssistantTestFixture() } closeWith { tearDown() } asContextForEach {
-        test("the chosen engine answers, and an unavailable one is not replaced") {
-            val engine = MutableStateFlow(AssistantEngine.ON_DEVICE)
-            val assistant = SelectableConferenceAssistant(engine, onDevice, cloud, scope)
-            assertSame(onDevice, assistant.current)
-            assertEquals(onDevice.available, assistant.availability())
+val SelectableConferenceAssistantTest by testSuite {
+    test("the chosen engine answers, and an unavailable one is not replaced") {
+        val engine = MutableStateFlow(AssistantEngine.ON_DEVICE)
+        val assistant = assistant(engine)
+        testScope.runCurrent()
+        assertSame(onDevice, assistant.current)
+        assertEquals(onDevice.available, assistant.availability())
 
-            val held = assistant.current
-            engine.value = AssistantEngine.CLOUD
-            assertSame(cloud, assistant.current)
-            assertEquals(Availability.Available, assistant.availability())
-            // A conversation that is already open keeps its engine.
-            assertEquals("on device", held.description)
-        }
+        val held = assistant.current
+        engine.value = AssistantEngine.CLOUD
+        testScope.runCurrent()
+        assertSame(cloud, assistant.current)
+        assertEquals(Availability.Available, assistant.availability())
+        // A conversation that is already open keeps its engine.
+        assertEquals("on device", held.description)
+    }
 
-        test("it is on the device until the choice is read") {
-            assertSame(onDevice, SelectableConferenceAssistant(MutableSharedFlow(), onDevice, cloud, scope).current)
-        }
+    test("it is on the device until the choice is read") {
+        val assistant = assistant(MutableSharedFlow())
+        testScope.runCurrent()
+        assertSame(onDevice, assistant.current)
+    }
 
-        test("chosen waits for the choice") {
-            coroutineScope {
-                val engine = MutableSharedFlow<AssistantEngine>()
-                val chosen = async(Dispatchers.Unconfined) {
-                    SelectableConferenceAssistant(engine, onDevice, cloud, scope).chosen()
-                }
-                engine.emit(AssistantEngine.CLOUD)
-                assertSame(cloud, chosen.await())
-            }
-        }
+    test("chosen waits for the choice") {
+        val engine = MutableSharedFlow<AssistantEngine>()
+        val chosen = async { assistant(engine).chosen() }
+        testScope.runCurrent()
+        assertFalse(chosen.isCompleted)
 
-        test("an unknown stored engine is the default") {
-            assertEquals(AssistantEngine.ON_DEVICE, AssistantEngine.fromString("SOMETHING_ELSE"))
-            assertEquals(AssistantEngine.ON_DEVICE, AssistantEngine.fromString(null))
-        }
+        engine.emit(AssistantEngine.CLOUD)
+        assertSame(cloud, chosen.await())
+    }
+
+    test("an unknown stored engine is the default") {
+        assertEquals(AssistantEngine.ON_DEVICE, AssistantEngine.fromString("SOMETHING_ELSE"))
+        assertEquals(AssistantEngine.ON_DEVICE, AssistantEngine.fromString(null))
     }
 }
 
-private class SelectableConferenceAssistantTestFixture {
-    val scope = CoroutineScope(Dispatchers.Unconfined)
-    val onDevice = Fake("on device", Availability.Unavailable("no Gemini Nano"))
-    val cloud = Fake("cloud", Availability.Available)
+/** Reads [engine] on the test's own scope, which ends with the test. */
+private fun Test.ExecutionScope.assistant(engine: Flow<AssistantEngine>) =
+    SelectableConferenceAssistant(engine, onDevice, cloud, testScope.backgroundScope)
 
-    fun tearDown() = scope.cancel()
-}
+private val onDevice = Fake("on device", Availability.Unavailable("no Gemini Nano"))
+private val cloud = Fake("cloud", Availability.Available)
 
 private class Fake(override val description: String, val available: Availability) : ConferenceAssistant {
     override suspend fun availability() = available

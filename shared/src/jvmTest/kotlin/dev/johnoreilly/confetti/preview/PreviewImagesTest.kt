@@ -24,11 +24,13 @@ import kotlin.test.assertTrue
  * frame already shows them: no resources, LFS checkout or network can make a render differ.
  */
 val PreviewImagesTest by testSuite {
-    test("bothPreviewSpeakersHaveTheirPhoto") {
+    testSuite("bothPreviewSpeakersHaveTheirPhoto") {
         for (url in listOf(JohnUrl, MartinUrl)) {
-            val image = assertIs<BitmapImage>(previewImage(url), url)
-            assertEquals(192, image.width)
-            assertEquals(192, image.height)
+            test(url) {
+                val image = assertIs<BitmapImage>(previewImage(url), url)
+                assertEquals(192, image.width)
+                assertEquals(192, image.height)
+            }
         }
     }
 

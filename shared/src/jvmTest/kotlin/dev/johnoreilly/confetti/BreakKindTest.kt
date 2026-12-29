@@ -9,10 +9,12 @@ import kotlin.test.assertTrue
 val BreakKindTest by testSuite {
     fun session(title: String, type: String) = sessionDetails.copy(title = title, type = type)
 
-    test("serviceSessionsTitledAsBreaksAreCoffeeBreaks") {
-        // All of KotlinConf 2026's breaks are service sessions.
+    testSuite("serviceSessionsTitledAsBreaksAreCoffeeBreaks") {
         for (title in listOf("Coffee Break", "Break", "Lunch", "Breakfast")) {
-            assertTrue(session(title, "service").isCoffeeBreak(), title)
+            test(title) {
+                // All of KotlinConf 2026's breaks are service sessions.
+                assertTrue(session(title, "service").isCoffeeBreak(), title)
+            }
         }
     }
 

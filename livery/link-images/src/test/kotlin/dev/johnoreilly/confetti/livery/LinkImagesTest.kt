@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.livery
 
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import ee.schimke.livery.client.FetchResult
 import ee.schimke.livery.client.Fetcher
@@ -19,9 +21,9 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.runBlocking
 
-val LinkImagesTest by testSuite {
+// In real time: on the test scheduler, the wait for the catalog would be skipped.
+val LinkImagesTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
     testFixture { LinkImagesTestFixture() } closeWith { cleanUp() } asContextForEach {
         test("drawsASessionWithItsPhotoAtTheSizeItsPageSays") {
             val picture = images().picture()
@@ -72,26 +74,23 @@ val LinkImagesTest by testSuite {
         }
 
         test("aPageGetsItsSeriesColoursAndTypeface") {
-            // In real time: on the test scheduler, the wait for the catalog would be skipped.
-            runBlocking {
-                val images = images()
-                val look = assertNotNull(images.look(conference))
-                assertNotEquals(look.light, look.dark)
-                assertEquals(listOf(400, 700), look.fonts.map { it.weight }.sorted())
-                assertTrue(assertNotNull(images.font(conference, look.fonts.first().sha256)).size > 10_000)
-                // Only that conference's fonts, and nothing else in the store.
-                assertNull(images.font("kotlinconf2026", look.fonts.first().sha256))
-                assertNull(images.font(conference, "../manifest"))
-                assertNull(images.look("fosdem2026"))
-            }
+            val images = images()
+            val look = assertNotNull(images.look(conference))
+            assertNotEquals(look.light, look.dark)
+            assertEquals(listOf(400, 700), look.fonts.map { it.weight }.sorted())
+            assertTrue(assertNotNull(images.font(conference, look.fonts.first().sha256)).size > 10_000)
+            // Only that conference's fonts, and nothing else in the store.
+            assertNull(images.font("kotlinconf2026", look.fonts.first().sha256))
+            assertNull(images.font(conference, "../manifest"))
+            assertNull(images.look("fosdem2026"))
         }
 
         test("onlyAPublishedCatalogIsDrawnWith") {
             // This checkout's channels aren't signed, or not by the workflow.
             val images = LinkImages(channels.toURI().toString(), store, fetcher = LocalFetcher(), refreshTimeout = 30.seconds) { null }
             assertNull(images.version())
-            assertNull(runBlocking { images.look(conference) })
-            assertNull(runBlocking { images.draw(conference, "1", card) })
+            assertNull(images.look(conference))
+            assertNull(images.draw(conference, "1", card))
         }
 
         test("aServerThatDoesNotAnswerHoldsNobodyUp") {
@@ -130,10 +129,10 @@ private class LinkImagesTestFixture {
     val card = SessionLinkCard("droidcon London 2026", "Building adaptive apps", "Thu 10 Dec, 10:30–11:10", "Hall 1", listOf("Jane Doe"), listOf(photo))
     val conference = "droidconlondon2026"
 
-    fun LinkImages.picture(card: SessionLinkCard = this@LinkImagesTestFixture.card, conference: String = this@LinkImagesTestFixture.conference) =
-        runBlocking { assertNotNull(draw(conference, "1", card)) }
-    fun LinkImages.version(card: SessionLinkCard = this@LinkImagesTestFixture.card, conference: String = this@LinkImagesTestFixture.conference) =
-        runBlocking { version(conference, "1", card) }
+    suspend fun LinkImages.picture(card: SessionLinkCard = this@LinkImagesTestFixture.card, conference: String = this@LinkImagesTestFixture.conference) =
+        assertNotNull(draw(conference, "1", card))
+    suspend fun LinkImages.version(card: SessionLinkCard = this@LinkImagesTestFixture.card, conference: String = this@LinkImagesTestFixture.conference) =
+        version(conference, "1", card)
     fun LinkImages.Picture.image() = ImageIO.read(png.inputStream())
     fun BufferedImage.reds() = (0 until width).sumOf { x -> (0 until height).count { y -> getRGB(x, y) == RED } }
 

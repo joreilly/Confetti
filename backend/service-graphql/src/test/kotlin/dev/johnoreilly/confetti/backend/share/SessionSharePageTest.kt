@@ -5,7 +5,6 @@ import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.livery.ConferenceLook
 import dev.johnoreilly.confetti.livery.SessionLinkCard
-import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -53,7 +52,7 @@ val SessionSharePageTest by testSuite(testConfig = TestConfig.testScope(isEnable
   }
 
   test("aWideImageIsDrawnAcrossThePreview") {
-    val model = runBlocking { SessionSharePage.load("test", "session0", noImages) }!!
+    val model = SessionSharePage.load("test", "session0", noImages)!!
     val html = SessionSharePage.render(
       model.copy(image = SessionSharePage.PreviewImage("https://confetti-app.dev/card.png", "The session's card", 1200, 630))
     )
@@ -88,16 +87,21 @@ val SessionSharePageTest by testSuite(testConfig = TestConfig.testScope(isEnable
     assertEquals(SessionSharePage.load("test", "session0", noImages)!!.image, model.image)
   }
 
-  test("aConferencesColourIsReadableInLightAndDark") {
+  test("aConferencesColourIsParsed") {
     assertEquals(0x3DDC84, PageStyle.parseColor("0xFF3DDC84"))
     assertEquals(0x3DDC84, PageStyle.parseColor("#3DDC84"))
     assertNull(PageStyle.parseColor("red;}"))
     assertNull(PageStyle.parseColor(""))
+  }
+
+  testSuite("aConferencesColourIsReadableInLightAndDark") {
     for (color in listOf("0xFF3DDC84", "0xFFFFBE29", "0xFF0000FF", "0xFFFFFFFF", "0xFF000000", null)) {
-      val style = PageStyle.of("test", color, look = null)
-      for (c in listOf(style.light, style.dark)) {
-        for ((text, on) in listOf(c.primary to c.surface, c.onPrimary to c.primary, c.onSurface to c.surface, c.muted to c.surface)) {
-          assertTrue("$color: $c", PageStyle.contrast(text, on) >= 4.5)
+      test(color ?: "none") {
+        val style = PageStyle.of("test", color, look = null)
+        for (c in listOf(style.light, style.dark)) {
+          for ((text, on) in listOf(c.primary to c.surface, c.onPrimary to c.primary, c.onSurface to c.surface, c.muted to c.surface)) {
+            assertTrue("$color: $c", PageStyle.contrast(text, on) >= 4.5)
+          }
         }
       }
     }

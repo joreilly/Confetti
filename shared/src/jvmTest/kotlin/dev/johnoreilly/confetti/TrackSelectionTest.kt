@@ -3,15 +3,13 @@ package dev.johnoreilly.confetti
 import com.russhwolf.settings.PropertiesSettings
 import com.russhwolf.settings.observable.makeObservable
 import com.russhwolf.settings.coroutines.toFlowSettings
-import de.infix.testBalloon.framework.core.TestConfig
-import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.ui.sessions.toggleTrack
 import kotlinx.coroutines.flow.first
 import java.util.Properties
 import kotlin.test.assertEquals
 
-val TrackSelectionTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+val TrackSelectionTest by testSuite {
     val tracks = listOf("droidCon", "swiftCon", "agentic codingCon")
 
     test("tracksAreCumulative") {

@@ -35,7 +35,6 @@ import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextLargeWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryCountdownWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueSmallWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueLargeWidget
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -72,19 +71,12 @@ val WidgetsTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false
 
 internal class WidgetsTestContent : RobolectricTestSuiteContent({
     testFixture { WidgetsTestFixture() } closeWith { stopKoin() } asContextForEach {
-        test("everyWidgetDrawsInEachOfItsContainers") {
-            for ((widget, smalls) in listOf(
-                LiveryNowNextSmallWidget() to listOf(true),
-                LiveryNowNextLargeWidget() to listOf(false),
-                LiveryCountdownWidget() to listOf(true),
-                LiveryVenueSmallWidget() to listOf(true),
-                LiveryVenueLargeWidget() to listOf(false),
-            )) {
-                for (small in smalls) {
-                    val content = widget.capture(small)
-                    assertTrue("${widget::class.simpleName}: a document", content.rcDocument.isNotEmpty())
-                }
-            }
+        testSuite("everyWidgetDrawsInItsContainer") {
+            test("now and next, small") { assertTrue(LiveryNowNextSmallWidget().capture(small = true).rcDocument.isNotEmpty()) }
+            test("now and next, large") { assertTrue(LiveryNowNextLargeWidget().capture(small = false).rcDocument.isNotEmpty()) }
+            test("countdown") { assertTrue(LiveryCountdownWidget().capture(small = true).rcDocument.isNotEmpty()) }
+            test("venue, small") { assertTrue(LiveryVenueSmallWidget().capture(small = true).rcDocument.isNotEmpty()) }
+            test("venue, large") { assertTrue(LiveryVenueLargeWidget().capture(small = false).rcDocument.isNotEmpty()) }
         }
 
         test("nowNextEmbedsThePhotosOfTheSpeakersItShows") {
@@ -108,11 +100,13 @@ internal class WidgetsTestContent : RobolectricTestSuiteContent({
             assertTrue(LiveryNowNextLargeWidget().capture(small = false).rcDocument.isNotEmpty())
         }
 
-        test("withNothingCachedEveryWidgetStillDraws") {
+        testSuite("withNothingCachedEveryWidgetStillDraws") {
             for (reason in NoSnapshot.entries) {
-                result = ConferenceSnapshotSource.Result.Missing(reason)
-                for (widget in listOf(LiveryNowNextSmallWidget(), LiveryCountdownWidget(), LiveryVenueLargeWidget())) {
-                    assertTrue(widget.capture(small = true).rcDocument.isNotEmpty())
+                test(reason.name) {
+                    result = ConferenceSnapshotSource.Result.Missing(reason)
+                    for (widget in listOf(LiveryNowNextSmallWidget(), LiveryCountdownWidget(), LiveryVenueLargeWidget())) {
+                        assertTrue(widget.capture(small = true).rcDocument.isNotEmpty())
+                    }
                 }
             }
         }
@@ -134,11 +128,11 @@ internal class WidgetsTestContent : RobolectricTestSuiteContent({
 
             // Drawing clamps an offset past the end of the agenda back onto its last slot.
             offsets.set(7, 10)
-            runBlocking { LiveryNowNextLargeWidget().capture(small = false, instance = 7) }
+            LiveryNowNextLargeWidget().capture(small = false, instance = 7)
             assertEquals(1, offsets.get(7))  // 10:20 is slot 1 of 0..2
         }
 
-        test("complications") {
+        test("theCountdownComplicationCountsDaysThenNamesTheDay") {
             val countdown = Robolectric.setupService(CountdownComplicationService::class.java)
             val short = countdown.render(Previews.snapshot, ComplicationType.SHORT_TEXT) as ShortTextComplicationData
             assertEquals("Day 1", short.text.getTextAt(context.resources, java.time.Instant.now()).toString())
@@ -148,13 +142,16 @@ internal class WidgetsTestContent : RobolectricTestSuiteContent({
 
             val before = countdown.render(Previews.snapshot("2026-05-09T10:00"), ComplicationType.SHORT_TEXT) as ShortTextComplicationData
             assertEquals("12d", before.text.getTextAt(context.resources, java.time.Instant.now()).toString())
+        }
 
+        test("nowNextComplicationNamesTheSession") {
             val nowNext = Robolectric.setupService(NowNextComplicationService::class.java)
             val long = nowNext.render(Previews.snapshot, ComplicationType.LONG_TEXT) as LongTextComplicationData
             assertEquals("Compose on Every Surface", long.text.getTextAt(context.resources, java.time.Instant.now()).toString())
-
             assertEquals(null, long.smallImage)
+        }
 
+        test("venueComplicationNamesThePlaceAndOpensIt") {
             val venue = Robolectric.setupService(VenueComplicationService::class.java)
             val venueText = venue.render(Previews.snapshot, ComplicationType.LONG_TEXT) as LongTextComplicationData
             assertEquals("Messe München", venueText.text.getTextAt(context.resources, java.time.Instant.now()).toString())

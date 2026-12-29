@@ -24,30 +24,26 @@ val CardFailurePolicyTest by testSuite {
 }
 
 internal class CardFailurePolicyTestContent : RobolectricTestSuiteContent({
-    testFixture { CardFailurePolicyTestFixture() } asContextForEach {
-        /** Release: the slot draws Confetti's own composable, never a crash. */
-        test("releaseFallsBackToTheAppsOwnCard") {
-            assertEquals(CardFailurePolicy.Fallback, cardFailurePolicy(debug = false))
-        }
+    /** Release: the slot draws Confetti's own composable, never a crash. */
+    test("releaseFallsBackToTheAppsOwnCard") {
+        assertEquals(CardFailurePolicy.Fallback, cardFailurePolicy(debug = false))
+    }
 
-        /** Debug: the broken design shows a warning in its place, for whoever is testing it. */
-        test("debugShowsAWarning") {
-            assertTrue(cardFailurePolicy(debug = true) is CardFailurePolicy.Warning)
-        }
+    /** Debug: the broken design shows a warning in its place, for whoever is testing it. */
+    test("debugShowsAWarning") {
+        assertTrue(cardFailurePolicy(debug = true) is CardFailurePolicy.Warning)
+    }
 
-        /** The app's styling carries the policy to every slot's host. */
-        test("theAppsStylingCarriesThePolicy") {
-            val styling = confettiLiveryStyling(
-                ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), analytics,
-                refresh = false, failurePolicy = CardFailurePolicy.Fallback,
-            )
-            assertEquals(CardFailurePolicy.Fallback, styling.failurePolicy)
-        }
+    /** The app's styling carries the policy to every slot's host. */
+    test("theAppsStylingCarriesThePolicy") {
+        val styling = confettiLiveryStyling(
+            ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), NoAnalytics,
+            refresh = false, failurePolicy = CardFailurePolicy.Fallback,
+        )
+        assertEquals(CardFailurePolicy.Fallback, styling.failurePolicy)
     }
 })
 
-private class CardFailurePolicyTestFixture {
-    val analytics = object : AnalyticsLogger {
-        override fun logEvent(event: AnalyticsEvent) = Unit
-    }
+private object NoAnalytics : AnalyticsLogger {
+    override fun logEvent(event: AnalyticsEvent) = Unit
 }

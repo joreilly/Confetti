@@ -1,7 +1,5 @@
 package dev.johnoreilly.confetti.livery
 
-import de.infix.testBalloon.framework.core.TestConfig
-import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
 import ee.schimke.composeai.rcplayer.protocol.RcShaderData
@@ -21,7 +19,7 @@ import kotlinx.serialization.json.Json
  * The shader experiment as Livery serves it: the KotlinConf channel the publisher builds
  * (`buildLiveryChannelKotlinconf`), read by Livery's own selector and experiment assignment.
  */
-val ShaderExperimentTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
+val ShaderExperimentTest by testSuite {
     val manifest: Manifest by lazy {
         val dir = File(requireNotNull(System.getProperty("livery.channels")) { "run through Gradle" }, "kotlinconf")
         Json { ignoreUnknownKeys = true }.decodeFromString(Manifest.serializer(), dir.resolve("manifest.json").readText())
@@ -57,11 +55,13 @@ val ShaderExperimentTest by testSuite(testConfig = TestConfig.testScope(isEnable
         assertEquals("kotlinconf-header", select(shaders).designId)
     }
 
-    test("theExperimentsArmsPickTheDesigns") {
-        val context = DecisionContext(0L, "android", "en", 1L, "test", emptySet())
+    testSuite("theExperimentsArmsPickTheDesigns") {
         for ((arm, design) in listOf("mesh" to "kotlinconf-header", "shader" to "kotlinconf-header-shader")) {
-            val assigned = assertNotNull(designArm(manifest.experiments, ConferenceContract.ref, context) { arm })
-            assertEquals(design, assigned.designId)
+            test(arm) {
+                val context = DecisionContext(0L, "android", "en", 1L, "test", emptySet())
+                val assigned = assertNotNull(designArm(manifest.experiments, ConferenceContract.ref, context) { arm })
+                assertEquals(design, assigned.designId)
+            }
         }
     }
 

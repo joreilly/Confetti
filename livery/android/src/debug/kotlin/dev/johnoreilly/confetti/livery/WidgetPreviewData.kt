@@ -2,12 +2,12 @@ package dev.johnoreilly.confetti.livery
 
 import android.content.Context
 import dev.johnoreilly.confetti.preview.sessionDetails
+import dev.johnoreilly.confetti.ui.livery.previewLiveryHttpClient
 import kotlinx.datetime.LocalDateTime
-import okhttp3.OkHttpClient
 
 /** Bundled templates and a fixed clock for the launcher and Glance Wear preview renderers. */
 fun widgetPreviewStyling(context: Context) =
-    confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false)
+    confettiLiveryStyling(context, previewLiveryHttpClient(), refresh = false)
 
 fun widgetPreviewSession(conference: String = "preview") = NextSession.Session(
     conference,

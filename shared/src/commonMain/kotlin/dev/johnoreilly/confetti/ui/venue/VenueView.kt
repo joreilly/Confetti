@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.johnoreilly.confetti.decompose.Venue
 import dev.johnoreilly.confetti.preview.MobilePreviews
+import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.preview.sampleVenue
 
 
@@ -196,15 +197,17 @@ fun VenueFloorPlanButton(
 @MobilePreviews
 @Composable
 internal fun VenueViewLoadedPreview() {
-    VenueView(venue = sampleVenue)
+    PreviewImages { VenueView(venue = sampleVenue) }
 }
 
 @Preview(name = "With floor plan", widthDp = 411, heightDp = 1200, showBackground = true)
 @Composable
 internal fun VenueViewWithFloorPlanPreview() {
-    VenueView(
-        venue = sampleVenue.copy(
-            floorPlanUrl = "https://confetti-app.dev/floorplan.png",
-        ),
-    )
+    PreviewImages {
+        VenueView(
+            venue = sampleVenue.copy(
+                floorPlanUrl = "https://confetti-app.dev/floorplan.png",
+            ),
+        )
+    }
 }

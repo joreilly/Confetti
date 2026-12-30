@@ -11,6 +11,7 @@ import ee.schimke.composeai.rcplayer.compose.RcDisplay
 import ee.schimke.composeai.rcplayer.protocol.RcBitmapData
 import ee.schimke.livery.client.Bindings
 import ee.schimke.livery.compose.rememberLiveryDisplay
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -35,8 +36,8 @@ fun rememberPreviewLiveryStyling(conference: String): LiveryStyling {
 }
 
 private fun previewLiveryStyling(context: Context, conference: String, display: RcDisplay): LiveryStyling {
-    val photos = previewPhotoJpegs()
-    val styling = confettiLiveryStyling(context, liveryHttpClient(previewPhotoClient(photos)), refresh = false)
+    val photoUrls = previewPhotoJpegs().keys
+    val styling = confettiLiveryStyling(context, previewLiveryHttpClient(), refresh = false)
     val catalog = styling.catalog(conference) ?: return styling
     val resources = catalog.resources
     resources.display = display
@@ -50,18 +51,23 @@ private fun previewLiveryStyling(context: Context, conference: String, display: 
             resources.document(template).operations.filterIsInstance<RcBitmapData>()
                 .filter { it.encoding == RcBitmapData.ENCODING_URL }
                 .forEach { bitmap ->
-                    for (url in photos.keys) images.load(bitmap.copy(data = url.encodeToByteArray()))
+                    for (url in photoUrls) images.load(bitmap.copy(data = url.encodeToByteArray()))
                 }
         }
     }
     return styling
 }
 
-/** Answers the preview speakers' photos, and 404 for everything else, without a connection. */
-private fun previewPhotoClient(photos: Map<String, ByteArray>): OkHttpClient =
-    OkHttpClient.Builder().addInterceptor { chain ->
+/**
+ * What a Livery preview fetches with: the preview speakers' photos ([previewPhotoJpegs]), and 404
+ * for everything else, without a connection.
+ */
+fun previewLiveryHttpClient(): HttpClient {
+    val photos = previewPhotoJpegs()
+    return liveryHttpClient(OkHttpClient.Builder().addInterceptor { chain ->
         val photo = photos[chain.request().url.toString()]
         Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
             .code(if (photo != null) 200 else 404).message(if (photo != null) "OK" else "Not Found")
             .body((photo ?: ByteArray(0)).toResponseBody("image/jpeg".toMediaType())).build()
-    }.build()
+    }.build())
+}

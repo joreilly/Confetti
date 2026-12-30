@@ -17,6 +17,7 @@ plugins {
     // catalog.mobile.spec.json + the design-artifacts workflow). Mirrors :wearApp.
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -84,11 +85,6 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // One JVM per test class: SessionNotificationTest (SDK 30) and the native-graphics
-            // screenshot tests (SDK 35) both make Robolectric load its native runtime, and in a shared
-            // JVM the second load fails with FileSystemAlreadyExistsException (maybeCopyFonts) — the
-            // "flaky" SpeakerDetailsScTest, which failed whenever Gradle ran it after the other.
-            all { it.forkEvery = 1 }
         }
     }
 
@@ -245,16 +241,19 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.androidx.credentials.play.services.auth)
 
+    // Runs the suites: an Android unit test task looks for JUnit 4 classes, and TestBalloon makes one.
     testImplementation(libs.junit)
     // NextSessionProviderTest calls confettiLiveryStyling, whose signature includes CardFailurePolicy.
     testCompileOnly(libs.livery.compose)
     testImplementation(libs.robolectric)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(libs.androidx.work.testing)
-    testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.koin.test)
+    testImplementation(kotlin("test"))
+    testImplementation(projects.testing.compose)
+    testImplementation(projects.testing.server)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
-    testImplementation(libs.roborazzi.rule)
     // SpeakerPhotoLoadingTest: Coil's ktor3 fetcher uses HttpClient(), whose engine must be OkHttp
     // in every variant (:livery pulls rc-player-compose, which must not add CIO).
     testImplementation(platform(libs.ktor.bom))
@@ -262,6 +261,8 @@ dependencies {
     debugImplementation(libs.compose.ui.manifest)
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
+    // TestBalloon's compiler plugin also runs on the screenshot tests and needs its classes there.
+    screenshotTestImplementation(libs.testballoon.core)
 }
 
 baselineProfile {

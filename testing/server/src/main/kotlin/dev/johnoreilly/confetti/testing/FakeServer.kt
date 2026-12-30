@@ -1,20 +1,52 @@
-package dev.johnoreilly.confetti
+package dev.johnoreilly.confetti.testing
 
+import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.ApolloRequest
 import com.apollographql.apollo.api.ApolloResponse
 import com.apollographql.apollo.api.Error
 import com.apollographql.apollo.api.Operation
 import com.apollographql.apollo.exception.ApolloException
+import com.apollographql.apollo.exception.DefaultApolloException
 import com.apollographql.apollo.network.NetworkTransport
+import dev.johnoreilly.confetti.GetBookmarkedSessionsQuery
+import dev.johnoreilly.confetti.GetBookmarksQuery
+import dev.johnoreilly.confetti.GetConferenceDataQuery
+import dev.johnoreilly.confetti.GetConferencesQuery
+import dev.johnoreilly.confetti.GetSessionQuery
+import dev.johnoreilly.confetti.GetSessionsQuery
+import dev.johnoreilly.confetti.GetSpeakerQuery
+import dev.johnoreilly.confetti.GetSpeakersQuery
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import org.koin.dsl.module
 import java.util.concurrent.CopyOnWriteArrayList
 
-class FakeServer : NetworkTransport {
+/**
+ * Stands in for Confetti's server, in memory: no request leaves the test. It belongs in the fixture
+ * that starts Koin, so each test has its own and says what it serves:
+ *
+ * ```
+ * class AppFixture : AutoCloseable {
+ *     val server = FakeServer()
+ *
+ *     init {
+ *         startKoin { modules(commonModule(), appModule, server.module()) }
+ *     }
+ *
+ *     override fun close() = server.close()
+ * }
+ * ```
+ *
+ * [close] fails the test if the app asked for something this doesn't know how to answer.
+ */
+class FakeServer : NetworkTransport, AutoCloseable {
+    /** What the app's list shows. A conference that isn't in it is served too, as [defaultConference]. */
+    var conferences: List<GetConferencesQuery.Conference> = listOf(defaultConference)
+
     var sessions: List<String> = emptyList()
         private set
     var speakers: List<String> = emptyList()
@@ -22,6 +54,11 @@ class FakeServer : NetworkTransport {
     private var version = 1
 
     val requests = CopyOnWriteArrayList<Operation<*>>()
+
+    private val unanswered = CopyOnWriteArrayList<String>()
+
+    /** Points the app's Apollo clients here. Give it to Koin after the app's own modules, which it overrides. */
+    fun module() = module { factory<ApolloClient.Builder> { ApolloClient.Builder().networkTransport(this@FakeServer) } }
 
     var failure: (ApolloRequest<*>) -> ApolloException? = { null }
 
@@ -60,11 +97,29 @@ class FakeServer : NetworkTransport {
             return@flow
         }
         if (hasErrors(request)) response.errors(listOf(Error.Builder("Something went wrong").build()))
+        val conferenceId = request.httpHeaders.orEmpty().find { it.name == "conference" }?.value
+        val conference = conferences.find { it.id == conferenceId } ?: defaultConference
         val data = when (val operation: Operation<*> = request.operation) {
-            is GetConferenceDataQuery -> conferenceData(operation.first.getOrNull() ?: 1000)
-            is GetSessionsQuery -> sessionsData(operation.first.getOrNull() ?: 1000, operation.after.getOrNull())
+            is GetConferencesQuery -> GetConferencesQuery.Data(conferences)
+            is GetConferenceDataQuery -> conferenceData(conference, operation.first.getOrNull() ?: 1000)
+            is GetSessionsQuery -> sessionsData(conference, operation.first.getOrNull() ?: 1000, operation.after.getOrNull())
             is GetSpeakersQuery -> speakersData(operation.first.getOrNull() ?: 1000, operation.after.getOrNull())
-            else -> error("Unexpected ${operation.name()}")
+            is GetSessionQuery -> GetSessionQuery.Data(
+                session = GetSessionQuery.Session("Session", operation.id, session(operation.id)),
+                config = GetSessionQuery.Config("Conference", conference.timezone, conference.id),
+            )
+            is GetSpeakerQuery -> GetSpeakerQuery.Data(GetSpeakerQuery.Speaker("Speaker", operation.id, speaker(operation.id)))
+            // Nobody is signed in, so there are no bookmarks.
+            is GetBookmarkedSessionsQuery -> GetBookmarkedSessionsQuery.Data(
+                config = GetBookmarkedSessionsQuery.Config("Conference", conference.id, conference.timezone, conference.days, conference.name),
+                bookmarkConnection = null,
+            )
+            is GetBookmarksQuery -> GetBookmarksQuery.Data(null)
+            else -> {
+                unanswered += operation.name()
+                emit(response.exception(DefaultApolloException("FakeServer doesn't answer ${operation.name()}")).build())
+                return@flow
+            }
         }
         @Suppress("UNCHECKED_CAST")
         emit(response.data(data as D).build())
@@ -72,7 +127,11 @@ class FakeServer : NetworkTransport {
 
     override fun dispose() {}
 
-    private fun conferenceData(first: Int): GetConferenceDataQuery.Data {
+    override fun close() {
+        check(unanswered.isEmpty()) { "The app asked for what FakeServer doesn't answer: ${unanswered.distinct()}" }
+    }
+
+    private fun conferenceData(conference: GetConferencesQuery.Conference, first: Int): GetConferenceDataQuery.Data {
         val sessions = sessions.page(first, null)
         val speakers = speakers.page(first, null)
         return GetConferenceDataQuery.Data(
@@ -89,18 +148,18 @@ class FakeServer : NetworkTransport {
             rooms = emptyList(),
             config = GetConferenceDataQuery.Config(
                 __typename = "Conference",
-                id = "paging-test",
-                name = "Paging Test",
-                timezone = "Europe/Brussels",
-                days = listOf(LocalDate(2032, 1, 31)),
-                themeColor = null,
+                id = conference.id,
+                name = conference.name,
+                timezone = conference.timezone,
+                days = conference.days,
+                themeColor = conference.themeColor,
                 tracks = emptyList(),
             ),
             venues = emptyList(),
         )
     }
 
-    private fun sessionsData(first: Int, after: String?): GetSessionsQuery.Data {
+    private fun sessionsData(conference: GetConferencesQuery.Conference, first: Int, after: String?): GetSessionsQuery.Data {
         val page = sessions.page(first, after)
         return GetSessionsQuery.Data(
             sessions = GetSessionsQuery.Sessions(
@@ -108,7 +167,7 @@ class FakeServer : NetworkTransport {
                 nodes = page.ids.map { GetSessionsQuery.Node("Session", it, session(it)) },
                 pageInfo = GetSessionsQuery.PageInfo("PageInfo", page.endCursor),
             ),
-            config = GetSessionsQuery.Config(__typename = "Conference", id = "paging-test", timezone = "Europe/Brussels"),
+            config = GetSessionsQuery.Config(__typename = "Conference", id = conference.id, timezone = conference.timezone),
         )
     }
 
@@ -152,4 +211,15 @@ class FakeServer : NetworkTransport {
         sessions = emptyList(),
         socials = emptyList(),
     )
+
+    companion object {
+        val defaultConference = GetConferencesQuery.Conference(
+            __typename = "Conference",
+            id = "test",
+            timezone = "Europe/Brussels",
+            days = listOf(LocalDate(2032, 1, 31)),
+            name = "Test Conference",
+            themeColor = null,
+        )
+    }
 }

@@ -41,7 +41,7 @@ internal fun LiveryHomeBottomBarDroidconPreview() = LiveryHomePreview("droidconl
 internal fun LiveryHomeBottomBarKotlinConfPreview() = LiveryHomePreview("kotlinconf2026")
 
 @Composable
-private fun LiveryHomePreview(conference: String) = LiveryPreviewColumn { components ->
+private fun LiveryHomePreview(conference: String) = LiveryPreviewColumn(conference) { components ->
     components.ConferenceTheme(conference, themeColor = null) {
         with(components) { HomeView(remember(conference) { PreviewHome(conference) }) }
     }
@@ -68,10 +68,9 @@ private class PreviewHome(override val conference: String) : HomeComponent {
     override fun onBackClicked() = Unit
 }
 
-/** Without photos: a photo in a Livery card may or may not be in a render, so its picture would change by itself. */
 private class PreviewSpeakers(conference: String) : SpeakersComponent {
     override val uiState: Value<SpeakersUiState> =
-        MutableValue(SpeakersUiState.Success(conference, sampleSpeakers.map { it.copy(photoUrl = null) }))
+        MutableValue(SpeakersUiState.Success(conference, sampleSpeakers))
 
     override fun onSpeakerClicked(id: String) = Unit
 }

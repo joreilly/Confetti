@@ -146,7 +146,15 @@
     {
       "annotatedBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.a11y.png",
       "cleanBasename": "HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.png",
-      "findings": [],
+      "findings": [
+        {
+          "boundsInScreen": "42,497,1036,514",
+          "level": "ERROR",
+          "message": "This item may not have a label readable by screen readers.",
+          "type": "SpeakableTextPresentCheck",
+          "viewDescription": "android.view.View"
+        }
+      ],
       "functionName": "HazeBottomNavigationDetailPreview",
       "module": "androidApp",
       "previewId": "dev.johnoreilly.confetti.ui.RecentMobileUiPreviewsKt.HazeBottomNavigationDetailPreview_Dark - high contrast blur target",
@@ -483,15 +491,7 @@
     {
       "annotatedBasename": "LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.a11y.png",
       "cleanBasename": "LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.png",
-      "findings": [
-        {
-          "boundsInScreen": "64,0,909,168",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Speakers\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "LiveryHomeBottomBarDroidconPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryHomePreviewsKt.LiveryHomeBottomBarDroidconPreview_Bottom bar, droidcon",
@@ -502,15 +502,7 @@
     {
       "annotatedBasename": "LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.a11y.png",
       "cleanBasename": "LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.png",
-      "findings": [
-        {
-          "boundsInScreen": "64,0,909,168",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Speakers\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.widget.TextView"
-        }
-      ],
+      "findings": [],
       "functionName": "LiveryHomeBottomBarKotlinConfPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryHomePreviewsKt.LiveryHomeBottomBarKotlinConfPreview_Bottom bar, KotlinConf",
@@ -521,15 +513,7 @@
     {
       "annotatedBasename": "LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.a11y.png",
       "cleanBasename": "LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,169,210,316",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Speakers\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiveryHomeRailConfettiPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryHomePreviewsKt.LiveryHomeRailConfettiPreview_Rail, Confetti",
@@ -540,15 +524,7 @@
     {
       "annotatedBasename": "LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.a11y.png",
       "cleanBasename": "LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,173,210,324",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Speakers\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiveryHomeRailDroidconPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryHomePreviewsKt.LiveryHomeRailDroidconPreview_Rail, droidcon",
@@ -559,15 +535,7 @@
     {
       "annotatedBasename": "LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.a11y.png",
       "cleanBasename": "LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.png",
-      "findings": [
-        {
-          "boundsInScreen": "0,171,210,320",
-          "level": "INFO",
-          "message": "This non-clickable item's speakable text: \"Speakers\" is identical to that of 1 other item(s).",
-          "type": "DuplicateSpeakableTextCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiveryHomeRailKotlinConfPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiveryHomePreviewsKt.LiveryHomeRailKotlinConfPreview_Rail, KotlinConf",

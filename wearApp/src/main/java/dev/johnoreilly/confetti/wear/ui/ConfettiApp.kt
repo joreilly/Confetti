@@ -13,13 +13,7 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import dev.johnoreilly.confetti.AppSettings
-import dev.johnoreilly.confetti.decompose.ConferencesViewModel
-import dev.johnoreilly.confetti.decompose.SessionDetailsViewModel
-import dev.johnoreilly.confetti.decompose.SpeakerDetailsViewModel
-import dev.johnoreilly.confetti.wear.bookmarks.BookmarksViewModel
-import dev.johnoreilly.confetti.wear.home.HomeViewModel
-import dev.johnoreilly.confetti.wear.sessions.ConferenceSessionsViewModel
-import dev.johnoreilly.confetti.wear.settings.SettingsViewModel
+import dev.johnoreilly.confetti.wear.di.WearViewModels
 import dev.johnoreilly.confetti.wear.bookmarks.BookmarksRoute
 import dev.johnoreilly.confetti.wear.conferences.ConferencesRoute
 import dev.johnoreilly.confetti.wear.home.HomeRoute
@@ -35,6 +29,8 @@ import dev.johnoreilly.confetti.wear.speakerdetails.SpeakerDetailsRoute
 @Composable
 fun ConfettiApp(
     component: WearAppComponent,
+    viewModels: WearViewModels,
+    components: WearComponents,
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {},
 ) {
@@ -50,7 +46,7 @@ fun ConfettiApp(
         typography = conferenceTheme?.typography ?: ExpressiveTypography,
     ) {
         // The conference's restyled cards and headers, where Livery is on.
-        WithWearComponents {
+        WithWearComponents(components) {
             AppScaffold(timeText = { TimeText() }) {
                 // Behind the splash screen, and outside NavDisplay so that the first screen is simply
                 // there when it lifts, rather than sliding in.
@@ -66,7 +62,7 @@ fun ConfettiApp(
                             rememberViewModelStoreNavEntryDecorator(),
                         ),
                         entryProvider = { key ->
-                            NavEntry(key) { ConfettiScreen(it, component, onSignIn, onSignOut) }
+                            NavEntry(key) { ConfettiScreen(it, component, viewModels, onSignIn, onSignOut) }
                         },
                     )
                 }
@@ -81,6 +77,7 @@ context(components: WearComponents)
 private fun ConfettiScreen(
     config: Config,
     app: WearAppComponent,
+    viewModels: WearViewModels,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
 ) {
@@ -90,12 +87,12 @@ private fun ConfettiScreen(
         is Config.Loading -> Unit
 
         is Config.Conferences -> ConferencesRoute(
-            viewModel { ConferencesViewModel(onConferenceSelected = app::onConferenceSelected) }
+            viewModel { viewModels.conferences.create(onConferenceSelected = app::onConferenceSelected) }
         )
 
         is Config.ConferenceSessions -> SessionsRoute(
             viewModel {
-                ConferenceSessionsViewModel(
+                viewModels.conferenceSessions.create(
                     conference = config.conference,
                     date = config.date,
                     user = app.user,
@@ -106,7 +103,7 @@ private fun ConfettiScreen(
 
         is Config.SessionDetails -> SessionDetailsRoute(
             viewModel {
-                SessionDetailsViewModel(
+                viewModels.sessionDetails.create(
                     conference = config.conference,
                     sessionId = config.session,
                     onSpeakerSelected = { app.navigateTo(Config.SpeakerDetails(uid, config.conference, it)) },
@@ -117,7 +114,7 @@ private fun ConfettiScreen(
 
         is Config.SpeakerDetails -> SpeakerDetailsRoute(
             viewModel {
-                SpeakerDetailsViewModel(
+                viewModels.speakerDetails.create(
                     conference = config.conference,
                     speakerId = config.speaker,
                     onSessionSelected = { app.navigateTo(Config.SessionDetails(uid, config.conference, it)) },
@@ -127,7 +124,7 @@ private fun ConfettiScreen(
 
         is Config.Settings -> SettingsRoute(
             viewModel {
-                SettingsViewModel(
+                viewModels.settings.create(
                     // Opened over Settings: Back from the picker returns there
                     // instead of leaving the app with no way to cancel the switch.
                     onNavigateToConferences = { app.navigateTo(Config.Conferences) },
@@ -139,7 +136,7 @@ private fun ConfettiScreen(
 
         is Config.Home -> HomeRoute(
             viewModel {
-                HomeViewModel(
+                viewModels.home.create(
                     conference = config.conference,
                     user = app.user,
                     onSessionSelected = { app.navigateTo(Config.SessionDetails(uid, config.conference, it)) },
@@ -152,7 +149,7 @@ private fun ConfettiScreen(
 
         is Config.Bookmarks -> BookmarksRoute(
             viewModel {
-                BookmarksViewModel(
+                viewModels.bookmarks.create(
                     conference = config.conference,
                     user = app.user,
                     onSessionSelected = { app.navigateTo(Config.SessionDetails(uid, config.conference, it)) },

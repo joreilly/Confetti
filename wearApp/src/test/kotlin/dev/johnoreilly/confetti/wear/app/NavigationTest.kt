@@ -5,7 +5,6 @@ import androidx.core.net.toUri
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
-import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.navigation.Config
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDate
@@ -16,7 +15,7 @@ val NavigationTest by testSuite {
 }
 
 internal class NavigationTestContent : RobolectricTestSuiteContent({
-    koinFixture { AppFixture() } asContextForEach {
+    testFixture { AppFixture() } asContextForEach {
         appTest("deeplinks") {
             compose.waitUntil {
                 appComponent.config !is Config.Loading

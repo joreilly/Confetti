@@ -27,6 +27,7 @@ import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
+import dev.johnoreilly.confetti.sdui.NextSessionWidgetGraph
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
 import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
@@ -44,15 +45,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.robolectric.Shadows.shadowOf
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import org.koin.core.context.startKoin
-import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.dsl.module
 
 /**
  * The next-session widget over the bundled catalogs: each series' session design in the watch's
  * container (small and large), written into a Glance Wear document; a line of text when there is
- * nothing to show; and a tap that opens the session it drew. Koin holds only what the widget
+ * nothing to show; and a tap that opens the session it drew. Its graph holds only what the widget
  * asks for.
  */
 val NextSessionWidgetTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
@@ -60,13 +57,13 @@ val NextSessionWidgetTest by testSuite(testConfig = TestConfig.testScope(isEnabl
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = Application::class
+            application = NextSessionWidgetTestApp::class
         },
     )
 }
 
 internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
-    koinFixture { NextSessionWidgetTestFixture() } asContextForEach {
+    testFixture { NextSessionWidgetTestFixture() } asContextForEach {
         /** Each series' session design draws the widget, in the container the watch reports. */
         testSuite("eachSeriesDrawsItsSessionDesignInEachContainer") {
             for ((conference, design) in listOf(
@@ -189,8 +186,13 @@ internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class NextSessionWidgetTestApp : Application(), NextSessionWidgetGraph.Owner {
+    override lateinit var graph: NextSessionWidgetGraph
+}
+
 private class NextSessionWidgetTestFixture {
-    val context: Context = ApplicationProvider.getApplicationContext()
+    val context: NextSessionWidgetTestApp = ApplicationProvider.getApplicationContext()
     val now = LocalDateTime.parse("2023-04-13T14:10")
     var next: NextSession = NextSession.Session("droidconlondon2025", sessionDetails, now)
 
@@ -209,11 +211,9 @@ private class NextSessionWidgetTestFixture {
             RcDocumentCodec.decode(rcDocument, RcWireLimits()).operations.filterIsInstance<RcTextData>().map { it.text }
 
     init {
-        startKoin {
-            modules(module {
-                single<LiveryStyling> { confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false) }
-                single<NextSessionSource> { NextSessionSource { next } }
-            })
+        context.graph = object : NextSessionWidgetGraph {
+            override val liveryStyling = confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false)
+            override val nextSession = NextSessionSource { next }
         }
     }
 }

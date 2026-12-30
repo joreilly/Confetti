@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
@@ -9,8 +12,6 @@ import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.work.NotificationSender
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface OnboardingComponent {
     val supportsNotifications: Boolean
@@ -22,17 +23,16 @@ interface OnboardingComponent {
     fun completeOnboarding()
 }
 
+@AssistedInject
 class OnboardingViewModel(
-    private val onSignInRequested: () -> Unit,
-    private val onFinished: () -> Unit,
-) : ViewModel(), OnboardingComponent, KoinComponent {
+    @Assisted private val onSignInRequested: () -> Unit,
+    @Assisted private val onFinished: () -> Unit,
+    private val appSettings: AppSettings,
+    private val notificationSender: NotificationSender,
+    private val authentication: Authentication,
+) : ViewModel(), OnboardingComponent {
 
-    private val appSettings: AppSettings by inject()
-    private val notificationSender: NotificationSender? by inject()
-    private val authentication: Authentication by inject()
-
-    override val supportsNotifications: Boolean
-        get() = notificationSender != null
+    override val supportsNotifications: Boolean = true
 
     override val notificationsEnabled: Flow<Boolean>
         get() = appSettings.notificationsEnabledFlow
@@ -43,7 +43,7 @@ class OnboardingViewModel(
     override fun updateNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             appSettings.setNotificationsEnabled(enabled)
-            notificationSender?.updateSchedule(enabled)
+            notificationSender.updateSchedule(enabled)
         }
     }
 
@@ -56,5 +56,13 @@ class OnboardingViewModel(
             appSettings.setOnboardingCompleted(true)
             onFinished()
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            onSignInRequested: () -> Unit,
+            onFinished: () -> Unit,
+        ): OnboardingViewModel
     }
 }

@@ -3,7 +3,6 @@ package dev.johnoreilly.confetti.wear.app
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
-import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.navigation.Config
 import kotlin.test.assertEquals
 import org.robolectric.shadows.ShadowSettings
@@ -13,7 +12,7 @@ val OfflineTest by testSuite {
 }
 
 internal class OfflineTestContent : RobolectricTestSuiteContent({
-    koinFixture { AppFixture() } asContextForEach {
+    testFixture { AppFixture() } asContextForEach {
         appTest("offlineTest") {
             ShadowSettings.setAirplaneMode(true)
 

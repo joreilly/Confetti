@@ -4,7 +4,9 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import dev.johnoreilly.confetti.decompose.ConferenceRefresh
+import dev.zacsweers.metro.Inject
 
+@Inject
 class WorkManagerConferenceRefresh(
     private val workManager: WorkManager
 ) : ConferenceRefresh {

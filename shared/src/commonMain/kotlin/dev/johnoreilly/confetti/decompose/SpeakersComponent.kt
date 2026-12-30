@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
@@ -12,8 +15,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Dispatchers
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 interface SpeakersComponent {
     val uiState: StateFlow<SpeakersUiState>
@@ -21,14 +22,17 @@ interface SpeakersComponent {
     fun onSpeakerClicked(id: String)
 }
 
+@AssistedInject
 class SpeakersViewModel(
-    conference: String,
-    private val onSpeakerSelected: (id: String) -> Unit,
-) : ViewModel(), SpeakersComponent, KoinComponent {
+    @Assisted conference: String,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    repository: ConfettiRepository,
+) : ViewModel(), SpeakersComponent {
+
     private val simpleComponent =
         SpeakersSimpleComponent(
             coroutineScope = viewModelScope,
-            repository = get(),
+            repository = repository,
             conference = conference,
         )
 
@@ -38,6 +42,14 @@ class SpeakersViewModel(
     override fun onSpeakerClicked(id: String) {
         onSpeakerSelected(id)
     }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            onSpeakerSelected: (id: String) -> Unit,
+        ): SpeakersViewModel
+    }
 }
 
 class SpeakersSimpleComponent(
@@ -45,7 +57,6 @@ class SpeakersSimpleComponent(
     repository: ConfettiRepository,
     conference: String,
 ) {
-
 
     val speakers: StateFlow<SpeakersUiState> = flow {
         repository.conferenceData(conference, FetchPolicy.CacheFirst)

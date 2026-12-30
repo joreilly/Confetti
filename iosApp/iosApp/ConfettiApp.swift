@@ -11,6 +11,7 @@ struct ComposeView: UIViewControllerRepresentable {
     
     func makeUIViewController(context: Context) -> UIViewController {
         MainViewControllerKt.MainViewController(
+            graph: appDelegate.graph,
             viewModel: appDelegate.appViewModel,
             onSignIn: { appDelegate.signIn() },
             onSignOut: { appDelegate.signOut() }

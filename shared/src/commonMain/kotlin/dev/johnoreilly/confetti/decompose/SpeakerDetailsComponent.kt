@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,8 +21,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface SpeakerDetailsComponent {
 
@@ -43,15 +44,16 @@ sealed class SpeakerDetailsUiState {
     ) : SpeakerDetailsUiState()
 }
 
+@AssistedInject
 class SpeakerDetailsViewModel(
-    private val conference: String,
-    private val speakerId: String,
-    private val user: User? = null,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSignIn: () -> Unit = {},
-    private val onFinished: () -> Unit = {},
-) : ViewModel(), SpeakerDetailsComponent, KoinComponent {
-    private val repository: ConfettiRepository by inject()
+    @Assisted private val conference: String,
+    @Assisted private val speakerId: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val onFinished: () -> Unit,
+    private val repository: ConfettiRepository,
+) : ViewModel(), SpeakerDetailsComponent {
 
     override val isLoggedIn: Boolean = user != null
 
@@ -97,6 +99,18 @@ class SpeakerDetailsViewModel(
 
     override fun onSignInClicked() {
         onSignIn()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            speakerId: String,
+            user: User? = null,
+            onSessionSelected: (id: String) -> Unit,
+            onSignIn: () -> Unit = {},
+            onFinished: () -> Unit = {},
+        ): SpeakerDetailsViewModel
     }
 }
 

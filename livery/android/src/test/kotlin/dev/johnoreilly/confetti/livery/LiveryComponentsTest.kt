@@ -1,6 +1,7 @@
 package dev.johnoreilly.confetti.livery
 
 import android.content.Context
+import dev.johnoreilly.confetti.sdui.SduiBindings
 import dev.johnoreilly.confetti.testing.ComposeFixture
 import dev.johnoreilly.confetti.testing.composeTest
 import de.infix.testBalloon.framework.core.TestConfig
@@ -9,6 +10,7 @@ import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.zacsweers.metro.Provider
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
@@ -76,11 +78,6 @@ import okhttp3.OkHttpClient
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import dev.johnoreilly.confetti.sdui.sduiModule
-import dev.johnoreilly.confetti.ui.components.ConferenceComponents
-import org.koin.android.ext.koin.androidContext
-import org.koin.dsl.koinApplication
-import org.koin.dsl.module
 
 /**
  * The preview's session, as an ordinary talk: its own id is the KotlinConf 2023 talk about Confetti,
@@ -107,20 +104,14 @@ val LiveryComponentsTest by testSuite {
 
 internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
     testFixture { LiveryComponentsTestFixture() } asContextForEach {
-        /** Added after shared's binding, [sduiModule] overrides it with the sdui experiment's components. */
-        test("liveryModuleOverridesTheNativeBinding") {
-            val koin = koinApplication {
-                androidContext(ApplicationProvider.getApplicationContext())
-                modules(
-                    module {
-                        single<ConferenceComponents> { NativeComponents() }
-                        single { OkHttpClient() }
-                        single<AnalyticsLogger> { analytics }
-                    },
-                    sduiModule,
-                )
-            }.koin
-            val components = koin.get<ConferenceComponents>()
+        /** The phone app's graph takes its components from [SduiBindings]: the sdui experiment's. */
+        test("sduiBindingsProvideTheExperimentsComponents") {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val client = OkHttpClient()
+            val components = SduiBindings.conferenceComponents(
+                context, client, analytics, SduiBindings.sduiArms(),
+                liveryStyling = Provider { SduiBindings.liveryStyling(context, client, analytics) },
+            )
             assertTrue(components is SduiComponents)
             // No Remote Config value (no Firebase here): Livery draws, built only once a slot draws it.
             components as SduiComponents
@@ -612,7 +603,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
             var kotlinconf: Color? = null
             var fosdem: Color? = null
             compose.setContent {
-                // Inspection mode: the theme's defaults (light), without the Koin settings.
+                // Inspection mode: the theme's defaults (light).
                 CompositionLocalProvider(LocalInspectionMode provides true) {
                     components.ConferenceTheme("kotlinconf2026", "0xFF008000") { kotlinconf = MaterialTheme.colorScheme.primary }
                     components.ConferenceTheme("fosdem2025", "0xFF008000") { fosdem = MaterialTheme.colorScheme.primary }

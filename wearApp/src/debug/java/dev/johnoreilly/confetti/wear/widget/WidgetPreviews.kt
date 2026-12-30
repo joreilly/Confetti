@@ -46,8 +46,7 @@ import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueSmallWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryVenueLargeWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
-import dev.johnoreilly.confetti.livery.liveryHttpClient
-import okhttp3.OkHttpClient
+import dev.johnoreilly.confetti.ui.livery.previewLiveryHttpClient
 import kotlinx.coroutines.runBlocking
 
 /** The widgets on the preview conference morning ([Previews]): 10:20 on day one, one bookmark. */
@@ -109,31 +108,31 @@ private fun ConferencePreview(params: WearWidgetParams, card: PreviewCard, missi
     val context = LocalContext.current
     val widget = remember(context, missing, card) {
         val catalog = confettiLiveryStyling(
-            context, liveryHttpClient(OkHttpClient()), refresh = false, appImages = speakerPhotoImages(context, bundledPhotos),
+            context, previewLiveryHttpClient(), refresh = false, appImages = speakerPhotoImages(context, bundledPhotos),
         )
         val snapshot = if (missing) ConferenceSnapshotSource {
             ConferenceSnapshotSource.Result.Missing(NoSnapshot.NoConference)
         } else fixture
         when (card) {
             PreviewCard.NowNextSmall -> object : LiveryNowNextSmallWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.NowNextLarge -> object : LiveryNowNextLargeWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.Countdown -> object : LiveryCountdownWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.VenueSmall -> object : LiveryVenueSmallWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
             PreviewCard.VenueLarge -> object : LiveryVenueLargeWidget() {
-                override val styling = catalog
-                override val source = snapshot
+                override fun styling(context: Context) = catalog
+                override fun source(context: Context) = snapshot
             }
         }
     }
@@ -178,8 +177,8 @@ private fun WidgetImage(params: WearWidgetParams, render: () -> Bitmap) {
 @Suppress("RestrictedApi", "RestrictedApiAndroidX")
 internal fun renderSessionPreview(context: Context, params: WearWidgetParams): Bitmap {
     val widget = object : NextSessionWidget() {
-        override val styling = widgetPreviewStyling(context)
-        override val sessions = NextSessionSource { widgetPreviewSession() }
+        override fun styling(context: Context) = widgetPreviewStyling(context)
+        override fun sessions(context: Context) = NextSessionSource { widgetPreviewSession() }
     }
     return renderWidgetPreview(context, params, widget)
 }

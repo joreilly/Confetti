@@ -24,6 +24,9 @@ import dev.johnoreilly.confetti.wear.AppUiState
 import dev.johnoreilly.confetti.wear.components.WearComponents
 import dev.johnoreilly.confetti.wear.settings.PhoneRequests
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.Job
@@ -38,8 +41,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.builtins.ListSerializer
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 
 interface WearAppComponent {
@@ -71,16 +72,17 @@ interface WearAppComponent {
     suspend fun waitForConference(): String
 }
 
+@AssistedInject
 class WearAppViewModel(
-    savedStateHandle: SavedStateHandle,
-    intent: Intent,
-) : ViewModel(), WearAppComponent, KoinComponent {
-    private val authentication: Authentication by inject()
-    private val repository: ConfettiRepository by inject()
-    val phoneSettingsSync: PhoneSettingsSync by inject()
-    private val wearAppHelper: WearDataLayerAppHelper by inject()
-    private val phoneRequests: PhoneRequests by inject()
-    private val components: WearComponents by inject()
+    @Assisted savedStateHandle: SavedStateHandle,
+    @Assisted intent: Intent,
+    private val authentication: Authentication,
+    private val repository: ConfettiRepository,
+    val phoneSettingsSync: PhoneSettingsSync,
+    private val wearAppHelper: WearDataLayerAppHelper,
+    private val phoneRequests: PhoneRequests,
+    private val components: WearComponents,
+) : ViewModel(), WearAppComponent {
 
     override val appState: StateFlow<AppUiState?> = combine(
         phoneSettingsSync.conferenceFlow,
@@ -266,6 +268,14 @@ class WearAppViewModel(
     private companion object {
         const val KEY_STACK = "stack"
         val stackSerializer = ListSerializer(Config.serializer())
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            savedStateHandle: SavedStateHandle,
+            intent: Intent,
+        ): WearAppViewModel
     }
 }
 

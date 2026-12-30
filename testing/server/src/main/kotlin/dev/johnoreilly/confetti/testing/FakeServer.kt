@@ -18,24 +18,22 @@ import dev.johnoreilly.confetti.GetSpeakerQuery
 import dev.johnoreilly.confetti.GetSpeakersQuery
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Provides
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import org.koin.dsl.module
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Stands in for Confetti's server, in memory: no request leaves the test. It belongs in the fixture
- * that starts Koin, so each test has its own and says what it serves:
+ * Stands in for Confetti's server, in memory: no request leaves the test. It is also the binding that points
+ * an app's graph at it, so the fixture that makes the graph owns it, and each test has its own:
  *
  * ```
  * class AppFixture : AutoCloseable {
  *     val server = FakeServer()
- *
- *     init {
- *         startKoin { modules(commonModule(), appModule, server.module()) }
- *     }
+ *     val graph = createDynamicGraphFactory<WearAppGraph.Factory>(server).create(application)
  *
  *     override fun close() = server.close()
  * }
@@ -43,6 +41,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  *
  * [close] fails the test if the app asked for something this doesn't know how to answer.
  */
+@BindingContainer
 class FakeServer : NetworkTransport, AutoCloseable {
     /** What the app's list shows. A conference that isn't in it is served too, as [defaultConference]. */
     var conferences: List<GetConferencesQuery.Conference> = listOf(defaultConference)
@@ -57,8 +56,9 @@ class FakeServer : NetworkTransport, AutoCloseable {
 
     private val unanswered = CopyOnWriteArrayList<String>()
 
-    /** Points the app's Apollo clients here. Give it to Koin after the app's own modules, which it overrides. */
-    fun module() = module { factory<ApolloClient.Builder> { ApolloClient.Builder().networkTransport(this@FakeServer) } }
+    /** Points the app's Apollo clients here, in place of its own. */
+    @Provides
+    fun apolloClientBuilder(): ApolloClient.Builder = ApolloClient.Builder().networkTransport(this)
 
     var failure: (ApolloRequest<*>) -> ApolloException? = { null }
 

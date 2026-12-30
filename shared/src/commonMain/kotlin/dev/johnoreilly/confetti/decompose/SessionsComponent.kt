@@ -2,6 +2,9 @@
 
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
@@ -42,8 +45,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import sessionTimeFormat
 
 data class ResponseData(
@@ -71,23 +72,26 @@ interface SessionsComponent {
     fun onSignInClicked()
 }
 
+@AssistedInject
 class SessionsViewModel(
-    private val conference: String,
-    private val user: User?,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSignIn: () -> Unit,
-    persistTrackSelection: Boolean = false,
-    private val onSpeakerSelected: (id: String) -> Unit = {},
-) : ViewModel(), SessionsComponent, KoinComponent {
+    @Assisted private val conference: String,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted persistTrackSelection: Boolean,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    private val repository: ConfettiRepository,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+) : ViewModel(), SessionsComponent {
+
     private val simpleComponent =
-        SessionsSimpleComponent(
+        sessionsFactory.create(
             coroutineScope = viewModelScope,
             conference = conference,
             user = user,
             persistTrackSelection = persistTrackSelection,
         )
 
-    private val repository: ConfettiRepository by inject()
     private var addErrorCount = 1
     private var removeErrorCount = 1
 
@@ -141,24 +145,38 @@ class SessionsViewModel(
     override fun onSignInClicked() {
         onSignIn()
     }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            user: User?,
+            onSessionSelected: (id: String) -> Unit,
+            onSignIn: () -> Unit,
+            persistTrackSelection: Boolean = false,
+            onSpeakerSelected: (id: String) -> Unit = {},
+        ): SessionsViewModel
+    }
 }
 
+@AssistedInject
 class SessionsSimpleComponent(
-    private val coroutineScope: CoroutineScope,
-    private val conference: String,
-    private val user: User?,
-    private val date: LocalDate? = null,
+    @Assisted private val coroutineScope: CoroutineScope,
+    @Assisted private val conference: String,
+    @Assisted private val user: User?,
+    @Assisted private val date: LocalDate?,
     // Only screens that show the track filter row should persist (and so apply) the saved
     // selection - Home/Bookmarks/Search reuse this component and must stay unfiltered.
-    private val persistTrackSelection: Boolean = false,
-) : KoinComponent {
-    private val repository: ConfettiRepository by inject()
-    private val dateService: DateService by inject()
+    @Assisted private val persistTrackSelection: Boolean,
+    private val repository: ConfettiRepository,
+    private val dateService: DateService,
+    private val appSettings: AppSettings,
+) {
+
     private val responseDatas = MutableStateFlow<ResponseData?>(null)
     private val searchQuery = MutableStateFlow("")
     private val isRefreshing = MutableStateFlow(false)
     private val selectedSessionId = MutableStateFlow<String?>(null)
-    private val appSettings: AppSettings by inject()
     private val localSelectedTracks = MutableStateFlow(emptySet<String>())
     private val selectedTracks: Flow<Set<String>> =
         if (persistTrackSelection) appSettings.selectedTracksFlow(conference) else localSelectedTracks
@@ -412,6 +430,17 @@ class SessionsSimpleComponent(
             selectedSessionId = selectedSessionId,
             notificationsActive = notificationsActive
         )
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            coroutineScope: CoroutineScope,
+            conference: String,
+            user: User?,
+            date: LocalDate? = null,
+            persistTrackSelection: Boolean = false,
+        ): SessionsSimpleComponent
     }
 }
 

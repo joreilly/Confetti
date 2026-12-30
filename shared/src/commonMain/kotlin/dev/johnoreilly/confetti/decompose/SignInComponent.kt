@@ -1,12 +1,13 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModel
 import dev.johnoreilly.confetti.auth.Authentication
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface SignInComponent {
 
@@ -14,11 +15,11 @@ interface SignInComponent {
     fun onCloseClicked()
 }
 
+@AssistedInject
 class SignInViewModel(
-    private val onClosed: () -> Unit,
-) : ViewModel(), SignInComponent, KoinComponent {
-
-    private val authentication: Authentication by inject()
+    @Assisted private val onClosed: () -> Unit,
+    private val authentication: Authentication,
+) : ViewModel(), SignInComponent {
 
     override fun signIn(idToken: String) {
         viewModelScope.launch {
@@ -28,5 +29,12 @@ class SignInViewModel(
 
     override fun onCloseClicked() {
         onClosed()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            onClosed: () -> Unit,
+        ): SignInViewModel
     }
 }

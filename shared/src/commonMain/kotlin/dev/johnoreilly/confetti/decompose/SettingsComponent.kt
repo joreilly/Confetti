@@ -10,6 +10,7 @@ import dev.johnoreilly.confetti.LiveryPreview
 import dev.johnoreilly.confetti.agent.AssistantEngine
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.time.Clock
@@ -25,8 +26,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 data class DeveloperSettings(
     val token: String?,
@@ -110,14 +109,18 @@ interface SettingsComponent {
 }
 
 @OptIn(ExperimentalSettingsApi::class)
-class SettingsViewModel : ViewModel(), SettingsComponent, KoinComponent {
-    private val appSettings: AppSettings by inject()
-    private val authentication: Authentication by inject()
-    private val notificationSender: NotificationSender? by inject()
+@Inject
+class SettingsViewModel(
+    private val appSettings: AppSettings,
+    private val authentication: Authentication,
+    private val notificationSender: NotificationSender,
+    override val applicationInfo: ApplicationInfo,
+    private val components: ConferenceComponents,
+    conferenceAssistant: ConferenceAssistant?,
+) : ViewModel(), SettingsComponent {
 
     private val settings = appSettings.settings
-    override val applicationInfo: ApplicationInfo by inject()
-    private val offersEngines = getKoin().getOrNull<ConferenceAssistant>()?.offersEngines == true
+    private val offersEngines = conferenceAssistant?.offersEngines == true
     private val _liverySeasonalVariants = MutableStateFlow<List<String>>(emptyList())
 
     override val developerSettings: StateFlow<DeveloperSettings?> = appSettings.developerModeFlow().flatMapLatest { devMode ->
@@ -192,7 +195,7 @@ class SettingsViewModel : ViewModel(), SettingsComponent, KoinComponent {
     override fun updateNotificationsEnabled(value: Boolean) {
         viewModelScope.launch {
             appSettings.setNotificationsEnabled(value)
-            notificationSender?.updateSchedule(value)
+            notificationSender.updateSchedule(value)
         }
     }
 
@@ -219,8 +222,6 @@ class SettingsViewModel : ViewModel(), SettingsComponent, KoinComponent {
             appSettings.setLiveryEnabledOverride(value)
         }
     }
-
-    private val components: ConferenceComponents by inject()
 
     private val _liveryRefreshStatus = MutableStateFlow<String?>(null)
     override val liveryRefreshStatus: StateFlow<String?> = _liveryRefreshStatus.asStateFlow()
@@ -272,12 +273,11 @@ class SettingsViewModel : ViewModel(), SettingsComponent, KoinComponent {
 
     override fun sendNotifications() {
         viewModelScope.launch {
-            notificationSender?.sendNotification(NotificationSender.AllBookmarked)
+            notificationSender.sendNotification(NotificationSender.AllBookmarked)
         }
     }
 
-    override val supportsNotifications: Boolean
-        get() = notificationSender != null
+    override val supportsNotifications: Boolean = true
 
     companion object {
         const val darkThemeConfigKey = "darkThemeConfigKey"

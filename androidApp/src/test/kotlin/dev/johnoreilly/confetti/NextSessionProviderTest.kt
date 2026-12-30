@@ -16,6 +16,7 @@ import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
+import dev.johnoreilly.confetti.sdui.LauncherWidgetGraph
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
 import ee.schimke.composeai.rcplayer.protocol.RcTextData
 import ee.schimke.composeai.rcplayer.protocol.RcTextLayout
@@ -28,30 +29,26 @@ import okhttp3.OkHttpClient
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.robolectric.Shadows.shadowOf
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import org.koin.core.context.startKoin
-import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.dsl.module
 
 val NextSessionProviderTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
     robolectricTestSuite<NextSessionProviderTestContent>(
         "SDK 36",
         testConfig = TestConfig.robolectric {
             sdk = 36
-            application = Application::class
+            application = LauncherWidgetTestApp::class
         },
     )
     robolectricTestSuite<NextSessionProviderSnapshotTestContent>(
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = Application::class
+            application = LauncherWidgetTestApp::class
         },
     )
 }
 
 internal class NextSessionProviderTestContent : RobolectricTestSuiteContent({
-    koinFixture { NextSessionProviderTestFixture() } asContextForEach {
+    testFixture { NextSessionProviderTestFixture() } asContextForEach {
         testSuite("eachSeriesOpensItsDisplayedSession") {
             for ((conference, series) in listOf(
                 "fosdem2025" to "confetti", "droidconlondon2025" to "droidcon", "kotlinconf2026" to "kotlinconf",
@@ -107,7 +104,7 @@ internal class NextSessionProviderTestContent : RobolectricTestSuiteContent({
 })
 
 internal class NextSessionProviderSnapshotTestContent : RobolectricTestSuiteContent({
-    koinFixture { NextSessionProviderTestFixture() } asContextForEach {
+    testFixture { NextSessionProviderTestFixture() } asContextForEach {
         test("snapshotDescribesAndOpensTheDisplayedSession") {
             next = NextSession.Session("fosdem2025", sessionDetails, LocalDateTime.parse("2023-04-13T14:10"))
             val provider = Provider()
@@ -120,17 +117,20 @@ internal class NextSessionProviderSnapshotTestContent : RobolectricTestSuiteCont
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class LauncherWidgetTestApp : Application(), LauncherWidgetGraph.Owner {
+    override lateinit var graph: LauncherWidgetGraph
+}
+
 private class NextSessionProviderTestFixture {
-    val context: Context = ApplicationProvider.getApplicationContext()
+    val context: LauncherWidgetTestApp = ApplicationProvider.getApplicationContext()
     var next: NextSession = NextSession.Nothing(NextSession.SIGNED_OUT)
 
     init {
-        startKoin {
-            modules(module {
-                single { FirebaseSduiArms(forced = SduiExperiment.LIVERY) }
-                single<NextSessionSource> { NextSessionSource { next } }
-                single<LiveryStyling> { confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false) }
-            })
+        context.graph = object : LauncherWidgetGraph {
+            override val sduiArms = FirebaseSduiArms(forced = SduiExperiment.LIVERY)
+            override val nextSession = NextSessionSource { next }
+            override val liveryStyling = confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false)
         }
     }
 }

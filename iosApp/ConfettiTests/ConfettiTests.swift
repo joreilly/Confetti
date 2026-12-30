@@ -4,6 +4,8 @@ import ConfettiKit
 
 final class ConfettiTests: XCTestCase {
     
+    private let graph = IosGraphKt.createIosGraph()
+
     override func setUp() {
         executionTimeAllowance = 60
         continueAfterFailure = true
@@ -16,7 +18,7 @@ final class ConfettiTests: XCTestCase {
     }
 
     func testGetConferences() async throws {
-        let viewModel = ConferencesViewModel(
+        let viewModel = graph.viewModels.conferences.create(
             onBack: nil,
             onConferenceSelected: { _ in }
         )
@@ -27,7 +29,7 @@ final class ConfettiTests: XCTestCase {
     }
     
     func testGetSessions() async throws {
-        let viewModel = SessionsViewModel(
+        let viewModel = graph.viewModels.sessions.create(
             conference: "test",
             user: nil,
             onSessionSelected: { _ in },

@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -13,8 +16,6 @@ import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface ConferenceAgentComponent {
     val conference: String
@@ -78,18 +79,19 @@ interface ConferenceAgentComponent {
     data class ModelDownload(val progress: Float? = null, val failed: Boolean = false)
 }
 
+@AssistedInject
 class ConferenceAgentViewModel(
-    override val conference: String,
-    user: User?,
-    savedStateHandle: SavedStateHandle,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSpeakerSelected: (id: String) -> Unit,
-) : ViewModel(), ConferenceAgentComponent, KoinComponent {
-
-    private val repository: ConfettiRepository by inject()
+    @Assisted override val conference: String,
+    @Assisted user: User?,
+    @Assisted savedStateHandle: SavedStateHandle,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    repository: ConfettiRepository,
+    conferenceAssistant: ConferenceAssistant?,
+) : ViewModel(), ConferenceAgentComponent {
 
     private val chat = agentChat(
-        conference, user, getKoin().getOrNull<ConferenceAssistant>(), repository,
+        conference, user, conferenceAssistant, repository,
         saved = savedStateHandle.get<SavedState>(KEY_CHAT)
             ?.let { decodeFromSavedState(SavedAgentChat.serializer(), it) },
     )
@@ -118,6 +120,17 @@ class ConferenceAgentViewModel(
 
     private companion object {
         const val KEY_CHAT = "chat"
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            user: User?,
+            savedStateHandle: SavedStateHandle,
+            onSessionSelected: (id: String) -> Unit,
+            onSpeakerSelected: (id: String) -> Unit,
+        ): ConferenceAgentViewModel
     }
 }
 

@@ -9,7 +9,7 @@ import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.SearchTemplate.SearchCallback
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.SearchViewModel
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
@@ -20,17 +20,16 @@ import dev.johnoreilly.confetti.fragment.SessionDetails
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import org.koin.core.component.KoinComponent
 
 class SearchScreen(
     carContext: CarContext,
     conference: String,
     user: User?,
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
     private val component =
         screenViewModel {
-            SearchViewModel(
+            carContext.carGraph.viewModels.search.create(
                 conference = conference,
                 user = user,
                 onSessionSelected = { id ->

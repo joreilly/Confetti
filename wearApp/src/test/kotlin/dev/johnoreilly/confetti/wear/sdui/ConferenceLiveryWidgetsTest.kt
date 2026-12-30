@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.sdui
 
+import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
 import androidx.glance.wear.WearWidgetData
@@ -19,6 +20,7 @@ import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.wear.complication.Previews
+import dev.johnoreilly.confetti.wear.di.ConferenceWidgetGraph
 import dev.johnoreilly.confetti.wear.sdui.widget.ConferenceLiveryWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryCountdownWidget
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextLargeWidget
@@ -46,11 +48,6 @@ import okhttp3.OkHttpClient
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.robolectric.Shadows.shadowOf
-import android.app.Application
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import org.koin.core.context.startKoin
-import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.dsl.module
 
 /**
  * The conference widgets drawn from the bundled catalogs: each series' Now & Next, countdown and
@@ -62,13 +59,13 @@ val ConferenceLiveryWidgetsTest by testSuite(testConfig = TestConfig.testScope(i
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = Application::class
+            application = ConferenceWidgetTestApp::class
         },
     )
 }
 
 internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent({
-    koinFixture { ConferenceLiveryWidgetsTestFixture() } asContextForEach {
+    testFixture { ConferenceLiveryWidgetsTestFixture() } asContextForEach {
         testSuite("eachSeriesDrawsItsOwnDesignOfEachWidget") {
             for ((conference, series) in listOf("droidconlondon2025" to "droidcon", "kotlinconf2026" to "kotlinconf", "fosdem2025" to "confetti")) {
                 test(series) {
@@ -179,8 +176,13 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class ConferenceWidgetTestApp : Application(), ConferenceWidgetGraph.Owner {
+    override lateinit var graph: ConferenceWidgetGraph
+}
+
 private class ConferenceLiveryWidgetsTestFixture {
-    val context: Context = ApplicationProvider.getApplicationContext()
+    val context: ConferenceWidgetTestApp = ApplicationProvider.getApplicationContext()
     var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
 
     /** Each photo asked for, drawn as a 64 px square of colour: no network. */
@@ -203,16 +205,12 @@ private class ConferenceLiveryWidgetsTestFixture {
     )
 
     init {
-        startKoin {
-            modules(module {
-                single<LiveryStyling> {
-                    confettiLiveryStyling(
-                        context, liveryHttpClient(OkHttpClient()), refresh = false,
-                        appImages = speakerPhotoImages(context, photos),
-                    )
-                }
-                single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } }
-            })
+        context.graph = object : ConferenceWidgetGraph {
+            override val liveryStyling = confettiLiveryStyling(
+                context, liveryHttpClient(OkHttpClient()), refresh = false,
+                appImages = speakerPhotoImages(context, photos),
+            )
+            override val conferenceSnapshots = ConferenceSnapshotSource { result }
         }
     }
 }

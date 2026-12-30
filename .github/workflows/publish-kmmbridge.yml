@@ -12,7 +12,7 @@ jobs:
       packages: write
     uses: touchlab/KMMBridgeGithubWorkflow/.github/workflows/faktorybuildautoversion.yml@v1.2
     with:
-      jvmVersion: 17
+      jvmVersion: 21
       versionBaseProperty: LIBRARY_VERSION
     secrets:
       gradle_params: -DMAVEN_USERNAME=${{ secrets.MAVEN_USERNAME }} -DMAVEN_PASSWORD=${{ secrets.MAVEN_PASSWORD }}

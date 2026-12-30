@@ -1,6 +1,5 @@
 package dev.johnoreilly.confetti.wear.app
 
-import android.app.Application
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runAndroidComposeUiTest
@@ -13,26 +12,26 @@ import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.shared.TestElementName
 import de.infix.testBalloon.framework.shared.TestRegistering
 import de.infix.testBalloon.integration.robolectric.robolectric
-import dev.johnoreilly.confetti.AppSettings
-import dev.johnoreilly.confetti.di.commonModule
-import dev.johnoreilly.confetti.testing.AppKoin
 import dev.johnoreilly.confetti.testing.FakeServer
 import dev.johnoreilly.confetti.wear.MainActivity
+import dev.johnoreilly.confetti.wear.components.NativeWearComponents
+import dev.johnoreilly.confetti.wear.components.WearComponents
+import dev.johnoreilly.confetti.wear.di.WearAppGraph
+import dev.johnoreilly.confetti.wear.di.WearGraph
 import dev.johnoreilly.confetti.wear.navigation.WearAppViewModel
-import dev.johnoreilly.confetti.wear.di.appModule
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createDynamicGraphFactory
 import kotlinx.coroutines.runBlocking
-import org.koin.android.ext.koin.androidContext
-import org.koin.android.ext.koin.androidLogger
-import org.koin.core.context.startKoin
 
-/** How Robolectric runs the tests that launch the watch app. Their fixture starts Koin, not the application. */
+/** How Robolectric runs the tests that launch the watch app. Their fixture makes the graph, not the application. */
 fun wearApp() = TestConfig.robolectric {
-    application = Application::class
+    application = GraphTestApp::class
     sdk = 30
 }
 
-/** The watch app with [conference] chosen, or none, and [server] in place of Confetti's, in a `koinFixture`. */
+/** The watch app with [conference] chosen, or none, and [server] in place of Confetti's. */
 class AppFixture(conference: String? = null) : AutoCloseable {
     val server = FakeServer().apply {
         // The previews' conferences have no time zone, which the app needs.
@@ -43,17 +42,24 @@ class AppFixture(conference: String? = null) : AutoCloseable {
     lateinit var compose: ComposeUiTest
     lateinit var appComponent: WearAppViewModel
 
+    val app: GraphTestApp = ApplicationProvider.getApplicationContext()
+
+    /** The watch app's own graph, with [server] and Confetti's own components. */
+    val graph: WearGraph =
+        createDynamicGraphFactory<WearAppGraph.Factory>(server, NativeWearComponentsBindings).create(app).also { app.graph = it }
+
     init {
-        startKoin {
-            androidLogger()
-            androidContext(ApplicationProvider.getApplicationContext())
-            modules(commonModule(), appModule, server.module())
-        }
-        ApolloInitializer().create(ApplicationProvider.getApplicationContext())
-        if (conference != null) runBlocking { AppKoin.get<AppSettings>().setConference(conference) }
+        ApolloInitializer().create(app)
+        if (conference != null) runBlocking { graph.appSettings.setConference(conference) }
     }
 
     override fun close() = server.close()
+}
+
+@BindingContainer
+object NativeWearComponentsBindings {
+    @Provides
+    fun wearComponents(): WearComponents = NativeWearComponents
 }
 
 /** A test that launches the app. */

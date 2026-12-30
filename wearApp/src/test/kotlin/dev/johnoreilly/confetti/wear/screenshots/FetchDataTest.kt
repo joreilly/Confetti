@@ -3,7 +3,6 @@
 package dev.johnoreilly.confetti.wear.screenshots
 
 import android.app.Application
-import android.content.Context
 import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
@@ -19,15 +18,11 @@ import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.ApolloClientCache
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetSessionsQuery
-import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SessionSpeakerDetails
-import dev.johnoreilly.confetti.testing.AppKoin
-import dev.johnoreilly.confetti.wear.di.appModule
+import dev.johnoreilly.confetti.wear.di.WearAppGraph
+import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.android.ext.koin.androidContext
-import org.koin.core.context.startKoin
 
 /** For manual runs: it asks the real server, for the data in TestFixtures. */
 val FetchDataTest by testSuite(testConfig = TestConfig.disable()) {
@@ -41,7 +36,7 @@ val FetchDataTest by testSuite(testConfig = TestConfig.disable()) {
 }
 
 internal class FetchDataTestContent : RobolectricTestSuiteContent({
-    koinFixture { FetchDataTestFixture() } asContextForEach {
+    testFixture { FetchDataTestFixture() } asContextForEach {
         test("fetchConferences") {
             val conferences =
                 apolloClientCache.getClient("all")
@@ -70,8 +65,8 @@ internal class FetchDataTestContent : RobolectricTestSuiteContent({
 })
 
 private class FetchDataTestFixture {
-    val context: Context = ApplicationProvider.getApplicationContext()
-    val apolloClientCache: ApolloClientCache by lazy { AppKoin.get() }
+    private val context: Application = ApplicationProvider.getApplicationContext()
+    val apolloClientCache: ApolloClientCache by lazy { createGraphFactory<WearAppGraph.Factory>().create(context).apolloClientCache }
 
     fun GetConferencesQuery.Conference.inspect() = "Conference(\"${id}\", listOf(${
         days.joinToString(",") {
@@ -127,10 +122,6 @@ private class FetchDataTestFixture {
     }
 
     init {
-        startKoin {
-            androidContext(this@FetchDataTestFixture.context)
-            modules(commonModule(), appModule)
-        }
         val config = Configuration.Builder()
             .setMinimumLoggingLevel(Log.DEBUG)
             .setExecutor(SynchronousExecutor())

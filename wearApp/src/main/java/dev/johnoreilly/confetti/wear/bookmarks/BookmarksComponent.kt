@@ -11,13 +11,14 @@ import dev.johnoreilly.confetti.utils.ClientQuery.toUiState
 import dev.johnoreilly.confetti.utils.QueryResult
 import dev.johnoreilly.confetti.utils.nowAtTimeZone
 import dev.johnoreilly.confetti.wear.widget.SurfaceUpdater
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDateTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 interface BookmarksComponent {
     val uiState: StateFlow<QueryResult<BookmarksUiState>>
@@ -25,14 +26,14 @@ interface BookmarksComponent {
     fun onSessionClicked(session: String)
 }
 
+@AssistedInject
 class BookmarksViewModel(
-    conference: String,
-    user: User?,
-    private val onSessionSelected: (String) -> Unit,
-) : ViewModel(), BookmarksComponent, KoinComponent {
-
-    val repository: ConfettiRepository by inject()
-    private val surfaceUpdater: SurfaceUpdater by inject()
+    @Assisted conference: String,
+    @Assisted user: User?,
+    @Assisted private val onSessionSelected: (String) -> Unit,
+    val repository: ConfettiRepository,
+    private val surfaceUpdater: SurfaceUpdater,
+) : ViewModel(), BookmarksComponent {
 
     override val uiState: StateFlow<QueryResult<BookmarksUiState>> =
         repository.bookmarkedSessionsQuery(conference, user?.uid, user, FetchPolicy.NetworkFirst)
@@ -43,7 +44,6 @@ class BookmarksViewModel(
                     surfaceUpdater.updateAll()
                 }
             }.stateIn(viewModelScope, SharingStarted.Lazily, QueryResult.Loading)
-
 
     override fun onSessionClicked(session: String) {
         onSessionSelected(session)
@@ -67,5 +67,14 @@ class BookmarksViewModel(
 
             return BookmarksUiState(this.config.id, upcoming, past, now)
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            conference: String,
+            user: User?,
+            onSessionSelected: (String) -> Unit,
+        ): BookmarksViewModel
     }
 }

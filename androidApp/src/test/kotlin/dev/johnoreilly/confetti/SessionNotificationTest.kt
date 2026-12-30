@@ -2,7 +2,6 @@ package dev.johnoreilly.confetti
 
 import android.app.AlarmManager
 import android.content.Context
-import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testSuite
@@ -14,27 +13,20 @@ import dev.johnoreilly.confetti.work.SessionAlarmManager
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.runBlocking
 import org.robolectric.Shadows.shadowOf
-import kotlinx.coroutines.CoroutineScope
-import dev.johnoreilly.confetti.testing.AppKoin
-import dev.johnoreilly.confetti.testing.FakeServer
-import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.core.context.loadKoinModules
 
 val SessionNotificationTest by testSuite {
     robolectricTestSuite<SessionNotificationTestContent>(
         "SDK 30",
         testConfig = TestConfig.robolectric {
             sdk = 30
+            application = GraphTestApp::class
         },
     )
 }
 
 internal class SessionNotificationTestContent : RobolectricTestSuiteContent({
-    koinFixture { SessionNotificationTestFixture() } asContextForEach {
+    testFixture { PhoneFixture() } asContextForEach {
         test("testScheduleAndCancelAlarm") {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -156,19 +148,3 @@ internal class SessionNotificationTestContent : RobolectricTestSuiteContent({
         }
     }
 })
-
-private class SessionNotificationTestFixture : AutoCloseable {
-    private val server = FakeServer()
-
-    // The real ConfettiApplication starts SessionNotificationSender, which on the app-wide
-    // Dispatchers.Default scope cancels every alarm while nobody is signed in. Left running, that
-    // races with the alarms these tests schedule. Let startup run, then stop and drain that scope.
-    init {
-        loadKoinModules(server.module())
-        shadowOf(Looper.getMainLooper()).idle()
-        val appScope = AppKoin.get<CoroutineScope>()
-        runBlocking { appScope.coroutineContext[Job]?.cancelAndJoin() }
-    }
-
-    override fun close() = server.close()
-}

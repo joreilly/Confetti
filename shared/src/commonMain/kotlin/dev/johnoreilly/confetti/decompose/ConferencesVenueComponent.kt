@@ -1,5 +1,8 @@
 package dev.johnoreilly.confetti.decompose
 
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,8 +18,6 @@ import dev.johnoreilly.confetti.decompose.ConferencesVenueComponent.Success
 import dev.johnoreilly.confetti.decompose.ConferencesVenueComponent.UiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 interface ConferencesVenueComponent {
 
@@ -32,10 +33,11 @@ interface ConferencesVenueComponent {
     ) : UiState
 }
 
+@AssistedInject
 class ConferencesVenueViewModel(
-    private val onConferenceSelected: (id: String) -> Unit,
-) : ViewModel(), ConferencesVenueComponent, KoinComponent {
-    val repository: ConfettiRepository = get()
+    @Assisted private val onConferenceSelected: (id: String) -> Unit,
+    val repository: ConfettiRepository,
+) : ViewModel(), ConferencesVenueComponent {
 
     private var job: Job? = null
 
@@ -95,5 +97,12 @@ class ConferencesVenueViewModel(
 
     override fun onConferenceClicked(id: String) {
         onConferenceSelected(id)
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            onConferenceSelected: (id: String) -> Unit,
+        ): ConferencesVenueViewModel
     }
 }

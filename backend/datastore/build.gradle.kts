@@ -2,6 +2,7 @@ import com.gradleup.tapmoc.configureJavaCompatibility
 
 plugins {
   kotlin("multiplatform")
+  alias(libs.plugins.testballoon)
 }
 
 configureJavaCompatibility(17)
@@ -29,6 +30,7 @@ kotlin {
     val jvmTest by getting {
       dependencies {
         implementation(libs.kotlin.test)
+        implementation(libs.testballoon.core)
       }
     }
   }

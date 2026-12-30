@@ -9,6 +9,7 @@ plugins {
   id("org.springframework.boot")
   id("com.google.devtools.ksp")
   id("net.mbonnin.galak")
+  alias(libs.plugins.testballoon)
 }
 
 configureJavaCompatibility(17)
@@ -40,7 +41,8 @@ dependencies {
   implementation(libs.scrimage.core)
   implementation(libs.scrimage.filters)
 
-  testImplementation(libs.junit)
+  testImplementation(libs.kotlin.test)
+  testImplementation(libs.testballoon.core)
 }
 
 tasks.withType<KotlinCompile>().configureEach {

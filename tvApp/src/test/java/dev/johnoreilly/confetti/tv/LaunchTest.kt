@@ -1,27 +1,54 @@
 package dev.johnoreilly.confetti.tv
 
-import dev.johnoreilly.confetti.di.graph
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
+import dev.johnoreilly.confetti.di.GraphOwner
 import dev.johnoreilly.confetti.tv.ui.NativeTvComponents
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
-import org.junit.Test
-import org.junit.runner.RunWith
+import dev.zacsweers.metro.createDynamicGraphFactory
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
+import dev.johnoreilly.confetti.testing.FakeServer
 
-/** Opens the app with its real [TvApplication], with its real dependency graph. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
-class LaunchTest {
-    @Test
-    fun opensWithTheTvsOwnCards() {
-        Robolectric.buildActivity(MainActivity::class.java).use { controller ->
-            val activity = controller.setup().get()
+/** Opens the app with its own graph, but for the server. */
+val LaunchTest by testSuite {
+    robolectricTestSuite<LaunchTestContent>(
+        "SDK 35",
+        testConfig = TestConfig.robolectric {
+            sdk = 35
+            application = TvTestApp::class
+        },
+    )
+}
 
-            assertFalse(activity.isFinishing)
-            // Livery is off until Remote Config turns it on.
-            assertSame(NativeTvComponents, activity.graph<TvGraph>().tvComponents)
+internal class LaunchTestContent : RobolectricTestSuiteContent({
+    testFixture { TvFixture() } asContextForEach {
+        test("opensWithTheTvsOwnCards") {
+            Robolectric.buildActivity(MainActivity::class.java).use { controller ->
+                val activity = controller.setup().get()
+
+                assertFalse(activity.isFinishing)
+                // Livery is off until Remote Config turns it on.
+                assertSame(NativeTvComponents, graph.tvComponents)
+            }
         }
     }
+})
+
+private class TvFixture : AutoCloseable {
+    private val server = FakeServer()
+    private val app: TvTestApp = ApplicationProvider.getApplicationContext()
+    val graph = createDynamicGraphFactory<TvGraph.Factory>(server).create(app).also { app.graph = it }
+
+    override fun close() = server.close()
+}
+
+/** An application whose graph is what a test's fixture gives it. */
+class TvTestApp : Application(), GraphOwner {
+    override lateinit var graph: Any
 }

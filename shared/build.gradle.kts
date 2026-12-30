@@ -13,6 +13,7 @@ plugins {
     id("kotlinx-serialization")
     alias(libs.plugins.kmmbridge)
     alias(libs.plugins.buildkonfig)
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -104,7 +105,7 @@ kotlin {
                 implementation(libs.livery.share)
                 implementation(libs.haze)
                 implementation(libs.haze.blur)
-                api("com.mikepenz:multiplatform-markdown-renderer-m3:0.46.0")
+                api("com.mikepenz:multiplatform-markdown-renderer-m3:0.47.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
 
 
@@ -114,6 +115,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(kotlin("test"))
+                implementation(libs.testballoon.core)
                 implementation(libs.kotlinx.coroutines.test)
             }
         }
@@ -180,6 +182,7 @@ kotlin {
 
         jvmTest {
             dependencies {
+                implementation(projects.testing.server)
                 // Skia's native runtime, for the tests that decode and render preview images.
                 implementation(compose.desktop.currentOs)
             }

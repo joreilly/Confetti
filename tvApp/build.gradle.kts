@@ -4,6 +4,7 @@ plugins {
     id("com.google.gms.google-services")
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.metro)
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -87,7 +88,12 @@ dependencies {
 
     debugImplementation(libs.compose.ui.tooling)
 
+    // Runs the suites: an Android unit test task looks for JUnit 4 classes, and TestBalloon makes one.
     testImplementation(libs.junit)
+    testImplementation(projects.testing.server)
+    testImplementation(libs.test.core)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(kotlin("test"))
     testImplementation(libs.robolectric)
 }

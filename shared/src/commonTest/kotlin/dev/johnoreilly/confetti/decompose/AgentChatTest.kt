@@ -1,67 +1,24 @@
 package dev.johnoreilly.confetti.decompose
 
+import de.infix.testBalloon.framework.core.Test
+import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.agent.AnswerLayout
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Event
 import dev.johnoreilly.confetti.agent.ConferenceAssistant.Exchange
 import dev.johnoreilly.confetti.decompose.ConferenceAgentComponent.Message
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
-import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.serialization.json.Json
 
-class AgentChatTest {
-
-    private class FakeAssistant(
-        override val description: String = "On device",
-        private val answer: suspend (String) -> String = { "Answer to $it" },
-    ) : ConferenceAssistant {
-        val histories = mutableListOf<List<Exchange>>()
-        override suspend fun availability() = ConferenceAssistant.Availability.Available
-        override fun startChat(conference: String, history: List<Exchange>) = object : ConferenceAssistant.Chat {
-            init { histories += history }
-            override fun ask(question: String): Flow<Event> = flow { emit(Event.Answer(answer(question))) }
-            override suspend fun close() = Unit
-        }
-    }
-
-    /** What offers engines: the default one until [choice] is read. */
-    private class Offered(default: ConferenceAssistant, private val choice: CompletableDeferred<ConferenceAssistant>) :
-        ConferenceAssistant by default {
-        override val current = default
-        override suspend fun chosen() = choice.await()
-    }
-
-    private val ada = SpeakerDetails(
-        __typename = "Speaker", id = "ada", name = "Ada", photoUrl = null, photoUrlThumbnail = null, tagline = null,
-        company = null, companyLogoUrl = null, city = null, bio = null, sessions = emptyList(), socials = emptyList(),
-    )
-
-    private fun TestScope.chat(
-        assistant: ConferenceAssistant,
-        saved: SavedAgentChat? = null,
-        cards: suspend () -> Message.Cards? = { null },
-    ) = AgentChat("conf", null, assistant, saved, { if (it.speakerIds.isEmpty()) null else cards() }, UnconfinedTestDispatcher(testScheduler))
-
-    private fun AgentChat.ask(question: String) {
-        updateInputText(question)
-        sendMessage()
-    }
-
-    /** As the system keeps it: written out and read back. */
-    private fun AgentChat.saved(): SavedAgentChat =
-        Json.decodeFromString(SavedAgentChat.serializer(), Json.encodeToString(SavedAgentChat.serializer(), save()))
-
-    @Test
-    fun aRestoredChatCarriesOn() = runTest {
+val AgentChatTest by testSuite {
+    test("aRestoredChatCarriesOn") {
         val first = chat(FakeAssistant())
         first.ask("AI talks?")
         first.updateInputText("And on")
@@ -79,8 +36,7 @@ class AgentChatTest {
         second.onDestroy()
     }
 
-    @Test
-    fun aQuestionBeingAnsweredGoesBackToTheDraft() = runTest {
+    test("aQuestionBeingAnsweredGoesBackToTheDraft") {
         val chat = chat(FakeAssistant { if (it == "Second?") CompletableDeferred<String>().await() else "One." })
         chat.ask("First?")
         chat.ask("Second?")
@@ -95,8 +51,7 @@ class AgentChatTest {
         restored.onDestroy()
     }
 
-    @Test
-    fun cardsAreLoadedAgain() = runTest {
+    test("cardsAreLoadedAgain") {
         val layout = AnswerLayout(listOf(AnswerLayout.Heading("Pioneers"), AnswerLayout.Card("ada", isSpeaker = true)))
         val saved = SavedAgentChat(
             assistant = "On device",
@@ -134,8 +89,7 @@ class AgentChatTest {
         chat.onDestroy()
     }
 
-    @Test
-    fun aChatIsOnlyRestoredWithTheAssistantItWasHadWith() = runTest {
+    test("aChatIsOnlyRestoredWithTheAssistantItWasHadWith") {
         val onDevice = FakeAssistant()
         val cloud = FakeAssistant("Cloud")
         val first = chat(cloud)
@@ -158,8 +112,7 @@ class AgentChatTest {
         other.onDestroy()
     }
 
-    @Test
-    fun aRestartedChatForgets() = runTest {
+    test("aRestartedChatForgets") {
         val saved = SavedAgentChat("On device", listOf(SavedMessage.User("A?"), SavedMessage.Agent("A.")))
         val assistant = FakeAssistant()
         val chat = chat(assistant, saved)
@@ -170,12 +123,51 @@ class AgentChatTest {
         chat.onDestroy()
     }
 
-    @Test
-    fun onlyWholeRecentExchangesAreSavedWhenThereIsTooMuch() {
+    test("onlyWholeRecentExchangesAreSavedWhenThereIsTooMuch") {
         val old = listOf(SavedMessage.User("old"), SavedMessage.Agent("a".repeat(50)))
         val recent = listOf(SavedMessage.User("new"), SavedMessage.ToolCall("call"), SavedMessage.Agent("b".repeat(20)))
         assertEquals(recent, (old + recent).withinSavedSize(limit = 60))
         assertEquals(old + recent, (old + recent).withinSavedSize(limit = 200))
         assertEquals(emptyList(), (old + recent).withinSavedSize(limit = 10))
     }
+}
+
+private val ada = SpeakerDetails(
+    __typename = "Speaker", id = "ada", name = "Ada", photoUrl = null, photoUrlThumbnail = null, tagline = null,
+    company = null, companyLogoUrl = null, city = null, bio = null, sessions = emptyList(), socials = emptyList(),
+)
+
+private fun Test.ExecutionScope.chat(
+    assistant: ConferenceAssistant,
+    saved: SavedAgentChat? = null,
+    cards: suspend () -> Message.Cards? = { null },
+) = AgentChat("conf", null, assistant, saved, { if (it.speakerIds.isEmpty()) null else cards() }, UnconfinedTestDispatcher(testScope.testScheduler))
+
+private fun AgentChat.ask(question: String) {
+    updateInputText(question)
+    sendMessage()
+}
+
+/** As the system keeps it: written out and read back. */
+private fun AgentChat.saved(): SavedAgentChat =
+    Json.decodeFromString(SavedAgentChat.serializer(), Json.encodeToString(SavedAgentChat.serializer(), save()))
+
+private class FakeAssistant(
+    override val description: String = "On device",
+    private val answer: suspend (String) -> String = { "Answer to $it" },
+) : ConferenceAssistant {
+    val histories = mutableListOf<List<Exchange>>()
+    override suspend fun availability() = ConferenceAssistant.Availability.Available
+    override fun startChat(conference: String, history: List<Exchange>) = object : ConferenceAssistant.Chat {
+        init { histories += history }
+        override fun ask(question: String): Flow<Event> = flow { emit(Event.Answer(answer(question))) }
+        override suspend fun close() = Unit
+    }
+}
+
+/** What offers engines: the default one until [choice] is read. */
+private class Offered(default: ConferenceAssistant, private val choice: CompletableDeferred<ConferenceAssistant>) :
+    ConferenceAssistant by default {
+    override val current = default
+    override suspend fun chosen() = choice.await()
 }

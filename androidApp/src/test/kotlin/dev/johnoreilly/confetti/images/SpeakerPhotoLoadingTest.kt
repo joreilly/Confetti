@@ -16,6 +16,7 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
+import dev.johnoreilly.confetti.work.SharedScreensPhotoCache
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.runBlocking
 import kotlin.test.assertEquals
@@ -24,12 +25,6 @@ import kotlin.test.assertTrue
 import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
 import java.util.concurrent.atomic.AtomicInteger
-import dev.johnoreilly.confetti.di.appModule
-import dev.johnoreilly.confetti.di.commonModule
-import dev.johnoreilly.confetti.work.PhotoCache
-import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.android.ext.koin.androidContext
-import org.koin.core.context.startKoin
 
 /**
  * Speaker photos in the shared Compose screens are coil3 `AsyncImage`s on Coil's default
@@ -50,39 +45,32 @@ val SpeakerPhotoLoadingTest by testSuite {
 }
 
 internal class SpeakerPhotoLoadingTestContent : RobolectricTestSuiteContent({
-    koinFixture {
-        startKoin {
-            androidContext(ApplicationProvider.getApplicationContext())
-            modules(commonModule(), appModule)
-        }.koin
-    } asContextForEach {
-        test("defaultKtorEngineIsOkHttp") {
-            HttpClient().use { assertEquals("OkHttpEngine", it.engine::class.simpleName) }
+    test("defaultKtorEngineIsOkHttp") {
+        HttpClient().use { assertEquals("OkHttpEngine", it.engine::class.simpleName) }
+    }
+
+    test("coilSingletonLoadsARemotePhoto") {
+        withPhotoServer { url, hits, _ ->
+            val result = load(url)
+            assertEquals(1, hits.get())
+            assertTrue(result is SuccessResult, "$result ${(result as? ErrorResult)?.throwable}")
+            assertEquals(4, (result as SuccessResult).image.width)
         }
+    }
 
-        test("coilSingletonLoadsARemotePhoto") {
-            withPhotoServer { url, hits, _ ->
-                val result = load(url)
-                assertEquals(1, hits.get())
-                assertTrue(result is SuccessResult, "$result ${(result as? ErrorResult)?.throwable}")
-                assertEquals(4, (result as SuccessResult).image.width)
-            }
-        }
+    // The refresh saves photos where the screens look for them, so they show with no network.
+    test("photosTheRefreshSavedShowOffline") {
+        withPhotoServer { url, hits, stopServer ->
+            val cache = SharedScreensPhotoCache(ApplicationProvider.getApplicationContext())
+            assertFalse(cache.contains(url))
+            assertTrue(runBlocking { cache.fetch(url) })
+            assertTrue(cache.contains(url))
 
-        // The refresh saves photos where the screens look for them, so they show with no network.
-        test("photosTheRefreshSavedShowOffline") {
-            withPhotoServer { url, hits, stopServer ->
-                val cache = get<PhotoCache>()
-                assertFalse(cache.contains(url))
-                assertTrue(runBlocking { cache.fetch(url) })
-                assertTrue(cache.contains(url))
-
-                stopServer()
-                val result = load(url)
-                assertTrue(result is SuccessResult, "$result ${(result as? ErrorResult)?.throwable}")
-                assertEquals(DataSource.DISK, (result as SuccessResult).dataSource)
-                assertEquals(1, hits.get())
-            }
+            stopServer()
+            val result = load(url)
+            assertTrue(result is SuccessResult, "$result ${(result as? ErrorResult)?.throwable}")
+            assertEquals(DataSource.DISK, (result as SuccessResult).dataSource)
+            assertEquals(1, hits.get())
         }
     }
 })

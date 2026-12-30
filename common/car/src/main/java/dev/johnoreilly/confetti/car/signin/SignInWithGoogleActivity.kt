@@ -6,9 +6,8 @@ import android.os.IBinder
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import dev.johnoreilly.confetti.account.SignInProcess
+import dev.johnoreilly.confetti.car.carGraph
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 const val BINDER_KEY = "binder"
 
@@ -18,8 +17,8 @@ const val BINDER_KEY = "binder"
  * Uses Credential Manager through the shared [SignInProcess], like the phone and Wear apps; the
  * legacy GoogleSignIn API this used to call was removed in play-services-auth 22.
  */
-class SignInWithGoogleActivity : ComponentActivity(), KoinComponent {
-    private val signInProcess: SignInProcess by inject()
+class SignInWithGoogleActivity : ComponentActivity() {
+    private val signInProcess: SignInProcess by lazy { carGraph.signInProcess }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

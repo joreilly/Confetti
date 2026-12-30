@@ -23,8 +23,8 @@ import androidx.car.app.model.PlaceMarker
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.content.ContextCompat
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.decompose.ConferencesVenueComponent
-import dev.johnoreilly.confetti.decompose.DefaultConferencesVenueComponent
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetVenueQuery
 import dev.johnoreilly.confetti.car.R
@@ -42,7 +42,7 @@ class NavigationScreen(
     private var defaultLocation: Location? = null
 
     private val component: ConferencesVenueComponent =
-        DefaultConferencesVenueComponent(
+        carContext.carGraph.conferencesVenueComponent.create(
             componentContext = defaultComponentContext(),
             onConferenceSelected = { id -> screenManager.push(SessionsScreen(carContext, id)) },
         )

@@ -18,23 +18,25 @@ import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.toTimeZone
+import dev.johnoreilly.confetti.wear.di.WearGraph
+import dev.johnoreilly.confetti.wear.di.wearGraph
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toLocalDateTime
-import org.koin.android.ext.android.inject
 import java.time.Instant
 import kotlin.time.ExperimentalTime
 import kotlin.time.toKotlinInstant
 
 class NextSessionComplicationService : SuspendingComplicationDataSourceService() {
-    private val repository: ConfettiRepository by inject()
+    private val graph: WearGraph by lazy { wearGraph }
+    private val repository: ConfettiRepository get() = graph.repository
 
-    private val phoneSettingsSync: PhoneSettingsSync by inject()
+    private val phoneSettingsSync: PhoneSettingsSync get() = graph.phoneSettingsSync
 
-    private val authentication: Authentication by inject()
+    private val authentication: Authentication get() = graph.authentication
 
-    private val wearAppHelper: WearDataLayerAppHelper by inject()
+    private val wearAppHelper: WearDataLayerAppHelper get() = graph.wearAppHelper
 
     override fun onComplicationActivated(complicationInstanceId: Int, type: ComplicationType) {
         runBlocking {

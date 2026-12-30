@@ -10,10 +10,12 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.PredictiveBackGestureOverlay
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import dev.johnoreilly.confetti.decompose.DefaultAppComponent
+import dev.johnoreilly.confetti.di.IosGraph
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @OptIn(ExperimentalDecomposeApi::class, ExperimentalComposeApi::class)
 fun MainViewController(
+    graph: IosGraph,
     component: DefaultAppComponent,
     backDispatcher: BackDispatcher,
 ) = ComposeUIViewController {
@@ -28,6 +30,6 @@ fun MainViewController(
         modifier = Modifier.fillMaxSize(),
         endEdgeEnabled = false,
     ) {
-        WithConferenceComponents { App(component) }
+        WithConferenceComponents(graph) { App(component) }
     }
 }

@@ -7,7 +7,13 @@ import com.apollographql.cache.normalized.apolloStore
 import de.infix.testBalloon.framework.core.TestConfig
 import de.infix.testBalloon.framework.core.testScope
 import de.infix.testBalloon.framework.core.testSuite
+import dev.johnoreilly.confetti.di.ConfettiGraph
+import dev.johnoreilly.confetti.di.JvmBindings
 import dev.johnoreilly.confetti.work.updateCache
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Includes
+import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
 import kotlin.test.assertEquals
@@ -17,14 +23,10 @@ import kotlin.test.assertTrue
 import java.io.File
 import java.nio.file.Files
 import java.util.UUID
-import dev.johnoreilly.confetti.di.commonModule
-import org.koin.core.Koin
-import org.koin.core.context.startKoin
 import dev.johnoreilly.confetti.testing.FakeServer
-import dev.johnoreilly.confetti.testing.koinFixture
 
 val PagingTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)) {
-    koinFixture { PagingTestFixture() } asContextForEach {
+    testFixture { PagingTestFixture() } asContextForEach {
         test("aConferenceHasEverySessionAndSpeaker") {
             server.has(sessions = 2500, speakers = 1216)
 
@@ -161,11 +163,20 @@ val PagingTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false)
 
 private val offline = ApolloNetworkException("Offline")
 
+/** The app's own cache and repository, answered by [FakeServer]. */
+@DependencyGraph(AppScope::class, bindingContainers = [JvmBindings::class])
+internal interface PagingTestGraph : ConfettiGraph {
+    @DependencyGraph.Factory
+    interface Factory {
+        fun create(@Includes server: FakeServer): PagingTestGraph
+    }
+}
+
 private class PagingTestFixture : AutoCloseable {
     val server = FakeServer()
-    private val koin: Koin
-    val clients get() = koin.get<ApolloClientCache>()
-    val repository get() = koin.get<ConfettiRepository>()
+    private val graph: PagingTestGraph
+    val clients get() = graph.apolloClientCache
+    val repository get() = graph.repository
 
     // A process can only open a conference's database once
     var conference = "paging-${UUID.randomUUID()}"
@@ -175,9 +186,7 @@ private class PagingTestFixture : AutoCloseable {
 
     init {
         System.setProperty("user.home", home.path)
-        koin = startKoin {
-            modules(commonModule(), server.module())
-        }.koin
+        graph = createGraphFactory<PagingTestGraph.Factory>().create(server)
         openCaches()
     }
 

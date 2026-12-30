@@ -140,7 +140,7 @@ private class AssistantCardsTestFixture : ComposeFixture() {
             },
         )
         compose.setContent {
-            // Inspection mode around the theme alone: its defaults, without the Koin settings.
+            // Inspection mode around the theme alone: its defaults.
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 components.ConferenceTheme(assistant.conference, themeColor) {
                     CompositionLocalProvider(LocalInspectionMode provides false) {

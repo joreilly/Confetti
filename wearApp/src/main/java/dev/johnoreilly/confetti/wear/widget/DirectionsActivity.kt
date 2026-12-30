@@ -10,9 +10,9 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.remote.interactions.RemoteActivityHelper
+import dev.johnoreilly.confetti.wear.di.conferenceSnapshotGraph
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.guava.await
-import org.koin.android.ext.android.inject
 
 /**
  * Directions to the conference venue, from a widget or complication tap: no UI of its own. It opens
@@ -20,7 +20,7 @@ import org.koin.android.ext.android.inject
  * says there's nowhere to show it.
  */
 class DirectionsActivity : ComponentActivity() {
-    private val source: ConferenceSnapshotSource by inject()
+    private val source: ConferenceSnapshotSource by lazy { conferenceSnapshotGraph.conferenceSnapshots }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

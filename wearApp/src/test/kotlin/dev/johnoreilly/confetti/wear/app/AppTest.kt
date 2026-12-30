@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onNodeWithText
 import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
-import dev.johnoreilly.confetti.testing.koinFixture
 import dev.johnoreilly.confetti.wear.navigation.Config
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
 import kotlin.test.assertEquals
@@ -16,7 +15,7 @@ val AppTest by testSuite {
 }
 
 internal class AppTestContent : RobolectricTestSuiteContent({
-    koinFixture { AppFixture() } asContextForEach {
+    testFixture { AppFixture() } asContextForEach {
         appTest("launchHomeWithNoConference") {
             compose.waitUntil {
                 appComponent.config !is Config.Loading
@@ -30,7 +29,7 @@ internal class AppTestContent : RobolectricTestSuiteContent({
         }
     }
 
-    koinFixture { AppFixture(TestFixtures.kotlinConf2023.id) } asContextForEach {
+    testFixture { AppFixture(TestFixtures.kotlinConf2023.id) } asContextForEach {
         appTest("launchHomeWithConference") {
             compose.waitUntil {
                 appComponent.config !is Config.Loading

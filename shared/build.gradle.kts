@@ -7,7 +7,7 @@ plugins {
     id("com.apollographql.apollo")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.metro)
     id("com.google.devtools.ksp")
     id("maven-publish")
     id("kotlinx-serialization")
@@ -66,7 +66,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(project.dependencies.platform(libs.coil3.bom))
-                api(project.dependencies.platform(libs.koin.bom))
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(project.dependencies.platform(libs.ktor.bom))
@@ -77,8 +76,6 @@ kotlin {
                 api(libs.kotlinx.datetime)
 
                 api(libs.bundles.multiplatform.settings)
-                api(libs.koin.core)
-                implementation(libs.koin.compose.multiplatform)
 
                 api(libs.apollo.runtime)
                 api(libs.bundles.apollo)
@@ -148,9 +145,6 @@ kotlin {
                 implementation(libs.okhttp)
                 implementation(libs.okhttp.coroutines)
                 implementation(libs.okhttp.logging.interceptor)
-                api(libs.koin.android)
-                api(libs.koin.compose.multiplatform)
-                api(libs.koin.workmanager)
                 api(libs.okio)
                 implementation(libs.horologist.datalayer)
 

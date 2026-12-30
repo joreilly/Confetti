@@ -28,6 +28,8 @@ import dev.johnoreilly.confetti.wear.complication.Previews
 import dev.johnoreilly.confetti.wear.complication.VenueComplicationService
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
+import dev.johnoreilly.confetti.wear.di.ComplicationGraph
+import dev.johnoreilly.confetti.wear.di.ConferenceWidgetGraph
 import dev.johnoreilly.confetti.wear.sdui.widget.speakerPhotoImages
 import okhttp3.OkHttpClient
 import dev.johnoreilly.confetti.wear.sdui.widget.LiveryNowNextSmallWidget
@@ -41,10 +43,6 @@ import kotlin.test.assertTrue
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import android.content.Context
-import dev.johnoreilly.confetti.ui.livery.LiveryStyling
-import org.koin.core.context.startKoin
-import dev.johnoreilly.confetti.testing.koinFixture
-import org.koin.dsl.module
 
 /**
  * Each widget, in each of its containers, captured into a Glance Wear document from a fixture
@@ -56,21 +54,21 @@ val WidgetsTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = Application::class
+            application = WidgetsTestApp::class
         },
     )
     robolectricTestSuite<WidgetsLocaleTestContent>(
         "SDK 35, in French",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = Application::class
+            application = WidgetsTestApp::class
             qualifiers = "fr"
         },
     )
 }
 
 internal class WidgetsTestContent : RobolectricTestSuiteContent({
-    koinFixture { WidgetsTestFixture() } asContextForEach {
+    testFixture { WidgetsTestFixture() } asContextForEach {
         testSuite("everyWidgetDrawsInItsContainer") {
             test("now and next, small") { assertTrue(LiveryNowNextSmallWidget().capture(small = true).rcDocument.isNotEmpty()) }
             test("now and next, large") { assertTrue(LiveryNowNextLargeWidget().capture(small = false).rcDocument.isNotEmpty()) }
@@ -193,7 +191,7 @@ internal class WidgetsTestContent : RobolectricTestSuiteContent({
 })
 
 internal class WidgetsLocaleTestContent : RobolectricTestSuiteContent({
-    koinFixture { WidgetsTestFixture() } asContextForEach {
+    testFixture { WidgetsTestFixture() } asContextForEach {
         test("nowNextUsesTheWatchLocale") {
             assertEquals(listOf("Avant", "En cours", "À venir", "Après"), SlotLabel.entries.map { context.getString(it.textRes) })
             val widget = LiveryNowNextSmallWidget()
@@ -207,8 +205,15 @@ internal class WidgetsLocaleTestContent : RobolectricTestSuiteContent({
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class WidgetsTestApp : Application(), ConferenceWidgetGraph.Owner, ComplicationGraph.Owner {
+    override lateinit var graph: WidgetsTestGraph
+}
+
+interface WidgetsTestGraph : ConferenceWidgetGraph, ComplicationGraph
+
 private class WidgetsTestFixture {
-    val context: Context = ApplicationProvider.getApplicationContext()
+    val context: WidgetsTestApp = ApplicationProvider.getApplicationContext()
     var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
     var photos: SpeakerPhotos = SpeakerPhotos.None
 
@@ -223,15 +228,13 @@ private class WidgetsTestFixture {
         provideWidgetData(context, params(small, instance)).captureRawContent(context, params(small, instance), false)
 
     init {
-        startKoin {
-            modules(module {
-                single<LiveryStyling> {
-                    confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false,
-                        appImages = speakerPhotoImages(context, get()))
-                }
-                single<ConferenceSnapshotSource> { ConferenceSnapshotSource { result } }
-                single<SpeakerPhotos> { SpeakerPhotos { context, urls -> photos.load(context, urls) } }
-            })
+        context.graph = object : WidgetsTestGraph {
+            override val speakerPhotos = SpeakerPhotos { context, urls -> photos.load(context, urls) }
+            override val liveryStyling = confettiLiveryStyling(
+                context, liveryHttpClient(OkHttpClient()), refresh = false,
+                appImages = speakerPhotoImages(context, speakerPhotos),
+            )
+            override val conferenceSnapshots = ConferenceSnapshotSource { result }
         }
     }
 }

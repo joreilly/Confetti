@@ -5,16 +5,17 @@ import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.GetConferenceDataQuery
 import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.GetVenueQuery
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createDynamicGraph
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlinx.datetime.LocalDate
-import org.koin.core.context.startKoin
-import org.koin.dsl.module
 
 val FakeServerTest by testSuite {
-    koinFixture { ServerFixture() } asContextForEach {
+    testFixture { ServerFixture() } asContextForEach {
         test("theAppsClientsAskIt") {
             val conferences = client().query(GetConferencesQuery()).execute().data?.conferences
             assertEquals(server.conferences, conferences)
@@ -42,12 +43,16 @@ val FakeServerTest by testSuite {
 
 private class ServerFixture {
     val server = FakeServer()
+    private val graph = createDynamicGraph<ClientGraph>(server)
 
-    init {
-        val app = module { factory<ApolloClient.Builder> { error("the real server") } }
-        startKoin { modules(app, server.module()) }
-    }
+    fun client(conference: String = "test") = graph.clientBuilder.addHttpHeader("conference", conference).build()
+}
 
-    fun client(conference: String = "test") =
-        AppKoin.get<ApolloClient.Builder>().addHttpHeader("conference", conference).build()
+/** As an app's graph is, with clients of the real server. */
+@DependencyGraph
+internal interface ClientGraph {
+    val clientBuilder: ApolloClient.Builder
+
+    @Provides
+    fun apolloClientBuilder(): ApolloClient.Builder = error("the real server")
 }

@@ -11,20 +11,19 @@ import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.car.bookmarks.BookmarksScreen
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.car.search.SearchScreen
 import dev.johnoreilly.confetti.car.sessions.SessionsScreen
 import dev.johnoreilly.confetti.car.signin.SignInScreen
 import dev.johnoreilly.confetti.car.speakers.SpeakersScreen
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 
 class MoreScreen(
     carContext: CarContext,
     private val conference: GetConferencesQuery.Conference
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
-    private val authentication: Authentication by inject()
+    private val authentication: Authentication = carContext.carGraph.authentication
 
     override fun onGetTemplate(): Template {
         val user = authentication.currentUser.value

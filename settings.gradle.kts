@@ -143,8 +143,7 @@ include(":livery:contracts")
 include(":livery:link-images")
 include(":livery:wear-designs")
 include(":livery:benchmark")
-// What the tests share: TestBalloon with Koin, and with Compose, and a stand-in for the server.
-include(":testing:koin")
+// What the tests share: TestBalloon with Compose, and a stand-in for the server.
 include(":testing:compose")
 include(":testing:server")
 

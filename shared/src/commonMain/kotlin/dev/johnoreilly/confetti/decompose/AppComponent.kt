@@ -16,13 +16,13 @@ import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.AppComponent.Child
-import dev.johnoreilly.confetti.work.NotificationSender
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface AppComponent {
     val stack: Value<ChildStack<*, Child>>
@@ -46,33 +46,30 @@ interface AppComponent {
     }
 }
 
+@AssistedInject
 class DefaultAppComponent(
-    componentContext: ComponentContext,
-    private val onSignOut: () -> Unit,
-    private val onSignIn: () -> Unit,
-    initialConferenceId: String? = null,
-    private val settingsComponent: SettingsComponent? = null,
-    initialSessionId: String? = null,
-    initialRoute: AppRoute? = null,
-) : AppComponent, KoinComponent, ComponentContext by componentContext {
-
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val onSignOut: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted initialConferenceId: String?,
+    @Assisted initialSessionId: String?,
+    @Assisted initialRoute: AppRoute?,
+    private val authentication: Authentication,
+    val appSettings: AppSettings,
+    private val repository: ConfettiRepository,
+    settingsFactory: DefaultSettingsComponent.Factory,
+    private val onboardingFactory: DefaultOnboardingComponent.Factory,
+    private val conferencesFactory: DefaultConferencesComponent.Factory,
+    private val conferenceFactory: DefaultConferenceComponent.Factory,
+) : AppComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
-    private val authentication: Authentication by inject()
-    val appSettings: AppSettings by inject()
-    private val repository: ConfettiRepository by inject()
     private val navigation = StackNavigation<Config>()
-    private val notificationSender: NotificationSender? by inject()
 
     private var showRouteJob: Job? = null
 
     private var user: User? = authentication.currentUser.value
 
-    private val defaultSettingsComponent = DefaultSettingsComponent(
-        componentContext = componentContext,
-        appSettings = appSettings,
-        authentication = authentication,
-        notificationSender = notificationSender,
-    )
+    private val defaultSettingsComponent = settingsFactory.create(componentContext)
 
 
     override val stack: Value<ChildStack<*, Child>> =
@@ -185,7 +182,7 @@ class DefaultAppComponent(
 
             is Config.Onboarding ->
                 Child.Onboarding(
-                    DefaultOnboardingComponent(
+                    onboardingFactory.create(
                         componentContext = componentContext,
                         onSignInRequested = onSignIn,
                         onFinished = {
@@ -204,7 +201,7 @@ class DefaultAppComponent(
 
             is Config.Conferences ->
                 Child.Conferences(
-                    DefaultConferencesComponent(
+                    conferencesFactory.create(
                         componentContext = componentContext,
                         onConferenceSelected = { conference ->
                             coroutineScope.launch {
@@ -222,7 +219,7 @@ class DefaultAppComponent(
 
             is Config.Conference ->
                 Child.Conference(
-                    DefaultConferenceComponent(
+                    conferenceFactory.create(
                         componentContext = componentContext,
                         user = user, 
                         conference = config.conference,
@@ -324,5 +321,17 @@ class DefaultAppComponent(
             val conferenceThemeColor: String?,
             val initialPage: ConferencePage = ConferencePage.Home(),
         ) : Config()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            onSignOut: () -> Unit,
+            onSignIn: () -> Unit,
+            initialConferenceId: String? = null,
+            initialSessionId: String? = null,
+            initialRoute: AppRoute? = null,
+        ): DefaultAppComponent
     }
 }

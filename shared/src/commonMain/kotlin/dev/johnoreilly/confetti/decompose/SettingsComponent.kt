@@ -24,8 +24,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 data class DeveloperSettings(
     val token: String?,
@@ -109,17 +110,19 @@ interface SettingsComponent {
 }
 
 @OptIn(ExperimentalSettingsApi::class)
+@AssistedInject
 class DefaultSettingsComponent(
-    componentContext: ComponentContext,
+    @Assisted componentContext: ComponentContext,
     private val appSettings: AppSettings,
     private val authentication: Authentication,
-    private val notificationSender: NotificationSender?,
-) : SettingsComponent, KoinComponent, ComponentContext by componentContext {
-
+    private val notificationSender: NotificationSender,
+    override val applicationInfo: ApplicationInfo,
+    private val components: ConferenceComponents,
+    conferenceAssistant: ConferenceAssistant?,
+) : SettingsComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
     private val settings = appSettings.settings
-    override val applicationInfo: ApplicationInfo by inject()
-    private val offersEngines = getKoin().getOrNull<ConferenceAssistant>()?.offersEngines == true
+    private val offersEngines = conferenceAssistant?.offersEngines == true
     private val _liverySeasonalVariants = MutableStateFlow<List<String>>(emptyList())
 
     override val developerSettings: StateFlow<DeveloperSettings?> = appSettings.developerModeFlow().flatMapLatest { devMode ->
@@ -194,7 +197,7 @@ class DefaultSettingsComponent(
     override fun updateNotificationsEnabled(value: Boolean) {
         coroutineScope.launch {
             appSettings.setNotificationsEnabled(value)
-            notificationSender?.updateSchedule(value)
+            notificationSender.updateSchedule(value)
         }
     }
 
@@ -222,7 +225,6 @@ class DefaultSettingsComponent(
         }
     }
 
-    private val components: ConferenceComponents by inject()
 
     private val _liveryRefreshStatus = MutableStateFlow<String?>(null)
     override val liveryRefreshStatus: StateFlow<String?> = _liveryRefreshStatus.asStateFlow()
@@ -274,15 +276,22 @@ class DefaultSettingsComponent(
 
     override fun sendNotifications() {
         coroutineScope.launch {
-            notificationSender?.sendNotification(NotificationSender.AllBookmarked)
+            notificationSender.sendNotification(NotificationSender.AllBookmarked)
         }
     }
 
     override val supportsNotifications: Boolean
-        get() = notificationSender != null
+        get() = true
 
     companion object {
         const val darkThemeConfigKey = "darkThemeConfigKey"
         const val colorStyleKey = "colorStyleKey"
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+        ): DefaultSettingsComponent
     }
 }

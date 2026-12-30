@@ -8,7 +8,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.work.Configuration
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.watch
-import dev.johnoreilly.confetti.di.GraphOwner
 import dev.johnoreilly.confetti.di.PhoneGraph
 import dev.zacsweers.metro.createGraphFactory
 import ee.schimke.livery.widgets.launcher.LiveryLauncherWidgetProvider
@@ -26,7 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class ConfettiApplication : Application(), GraphOwner, Configuration.Provider {
+class ConfettiApplication : Application(), PhoneGraph.Owner, Configuration.Provider {
 
     override val graph: PhoneGraph by lazy { createGraphFactory<PhoneGraph.Factory>().create(this) }
 

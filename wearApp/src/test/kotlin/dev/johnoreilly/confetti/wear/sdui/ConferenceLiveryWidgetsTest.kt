@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.sdui
 
+import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
 import androidx.glance.wear.WearWidgetData
@@ -18,7 +19,6 @@ import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
-import dev.johnoreilly.confetti.wear.app.GraphTestApp
 import dev.johnoreilly.confetti.wear.complication.Previews
 import dev.johnoreilly.confetti.wear.di.ConferenceWidgetGraph
 import dev.johnoreilly.confetti.wear.sdui.widget.ConferenceLiveryWidget
@@ -59,7 +59,7 @@ val ConferenceLiveryWidgetsTest by testSuite(testConfig = TestConfig.testScope(i
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = GraphTestApp::class
+            application = ConferenceWidgetTestApp::class
         },
     )
 }
@@ -176,8 +176,13 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class ConferenceWidgetTestApp : Application(), ConferenceWidgetGraph.Owner {
+    override lateinit var graph: ConferenceWidgetGraph
+}
+
 private class ConferenceLiveryWidgetsTestFixture {
-    val context: GraphTestApp = ApplicationProvider.getApplicationContext()
+    val context: ConferenceWidgetTestApp = ApplicationProvider.getApplicationContext()
     var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
 
     /** Each photo asked for, drawn as a 64 px square of colour: no network. */

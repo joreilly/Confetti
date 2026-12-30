@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti
 
+import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import de.infix.testBalloon.framework.core.TestConfig
@@ -34,14 +35,14 @@ val NextSessionProviderTest by testSuite(testConfig = TestConfig.testScope(isEna
         "SDK 36",
         testConfig = TestConfig.robolectric {
             sdk = 36
-            application = GraphTestApp::class
+            application = LauncherWidgetTestApp::class
         },
     )
     robolectricTestSuite<NextSessionProviderSnapshotTestContent>(
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = GraphTestApp::class
+            application = LauncherWidgetTestApp::class
         },
     )
 }
@@ -116,8 +117,13 @@ internal class NextSessionProviderSnapshotTestContent : RobolectricTestSuiteCont
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class LauncherWidgetTestApp : Application(), LauncherWidgetGraph.Owner {
+    override lateinit var graph: LauncherWidgetGraph
+}
+
 private class NextSessionProviderTestFixture {
-    val context: GraphTestApp = ApplicationProvider.getApplicationContext()
+    val context: LauncherWidgetTestApp = ApplicationProvider.getApplicationContext()
     var next: NextSession = NextSession.Nothing(NextSession.SIGNED_OUT)
 
     init {

@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.widget
 
+import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.glance.wear.GlanceWearWidget
@@ -21,7 +22,6 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
-import dev.johnoreilly.confetti.wear.app.GraphTestApp
 import dev.johnoreilly.confetti.wear.complication.CountdownComplicationService
 import dev.johnoreilly.confetti.wear.complication.NowNextComplicationService
 import dev.johnoreilly.confetti.wear.complication.Previews
@@ -54,14 +54,14 @@ val WidgetsTest by testSuite(testConfig = TestConfig.testScope(isEnabled = false
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = GraphTestApp::class
+            application = WidgetsTestApp::class
         },
     )
     robolectricTestSuite<WidgetsLocaleTestContent>(
         "SDK 35, in French",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = GraphTestApp::class
+            application = WidgetsTestApp::class
             qualifiers = "fr"
         },
     )
@@ -205,8 +205,15 @@ internal class WidgetsLocaleTestContent : RobolectricTestSuiteContent({
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class WidgetsTestApp : Application(), ConferenceWidgetGraph.Owner, ComplicationGraph.Owner {
+    override lateinit var graph: WidgetsTestGraph
+}
+
+interface WidgetsTestGraph : ConferenceWidgetGraph, ComplicationGraph
+
 private class WidgetsTestFixture {
-    val context: GraphTestApp = ApplicationProvider.getApplicationContext()
+    val context: WidgetsTestApp = ApplicationProvider.getApplicationContext()
     var result: ConferenceSnapshotSource.Result = ConferenceSnapshotSource.Result.Ready(Previews.snapshot)
     var photos: SpeakerPhotos = SpeakerPhotos.None
 
@@ -221,7 +228,7 @@ private class WidgetsTestFixture {
         provideWidgetData(context, params(small, instance)).captureRawContent(context, params(small, instance), false)
 
     init {
-        context.graph = object : ConferenceWidgetGraph, ComplicationGraph {
+        context.graph = object : WidgetsTestGraph {
             override val speakerPhotos = SpeakerPhotos { context, urls -> photos.load(context, urls) }
             override val liveryStyling = confettiLiveryStyling(
                 context, liveryHttpClient(OkHttpClient()), refresh = false,

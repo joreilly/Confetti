@@ -22,7 +22,7 @@ import dev.johnoreilly.confetti.GetConferencesQuery
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.di.AndroidGraph
-import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.di.androidGraph
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import kotlinx.coroutines.CancellationException
@@ -48,7 +48,7 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService() {
         const val MAX_RESULT_LIMIT = 20
     }
 
-    private val graph: AndroidGraph by lazy { graph<AndroidGraph>() }
+    private val graph: AndroidGraph by lazy { androidGraph }
     private val repository: ConfettiRepository get() = graph.repository
     private val appSettings: AppSettings get() = graph.appSettings
     private val authentication: Authentication get() = graph.authentication

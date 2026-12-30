@@ -6,8 +6,7 @@ import android.os.IBinder
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import dev.johnoreilly.confetti.account.SignInProcess
-import dev.johnoreilly.confetti.car.CarGraph
-import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.car.carGraph
 import kotlinx.coroutines.launch
 
 const val BINDER_KEY = "binder"
@@ -19,7 +18,7 @@ const val BINDER_KEY = "binder"
  * legacy GoogleSignIn API this used to call was removed in play-services-auth 22.
  */
 class SignInWithGoogleActivity : ComponentActivity() {
-    private val signInProcess: SignInProcess by lazy { graph<CarGraph>().signInProcess }
+    private val signInProcess: SignInProcess by lazy { carGraph.signInProcess }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -7,13 +7,12 @@ import androidx.core.net.toUri
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidgetService
 import androidx.glance.wear.WearWidgetData
-import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.livery.BookmarkedNextSession
 import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.NextSession
 import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.widgetPlan
-import dev.johnoreilly.confetti.sdui.NextSessionWidgetGraph
+import dev.johnoreilly.confetti.sdui.nextSessionWidgetGraph
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
@@ -38,9 +37,9 @@ import java.util.concurrent.ConcurrentHashMap
  * chosen per render from the container the watch reports.
  */
 abstract class NextSessionWidget : StyledWearWidget() {
-    override fun styling(context: Context): LiveryStyling = context.graph<NextSessionWidgetGraph>().liveryStyling
+    override fun styling(context: Context): LiveryStyling = context.nextSessionWidgetGraph.liveryStyling
     protected open fun sessions(context: Context): NextSessionSource =
-        context.graph<NextSessionWidgetGraph>().nextSession
+        context.nextSessionWidgetGraph.nextSession
 
     override suspend fun plan(context: Context, slot: WearWidgetSlot): PlanResult {
         val next = when (val n = sessions(context).next()) {

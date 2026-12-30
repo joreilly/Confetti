@@ -5,6 +5,7 @@ import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.auth.Authentication
+import dev.johnoreilly.confetti.di.graphOwner
 import dev.johnoreilly.confetti.livery.BookmarkedNextSession
 import dev.johnoreilly.confetti.livery.BuildConfig
 import dev.johnoreilly.confetti.livery.FirebaseSduiArms
@@ -76,12 +77,26 @@ object SduiBindings {
 interface NextSessionWidgetGraph {
     val liveryStyling: LiveryStyling
     val nextSession: NextSessionSource
+
+    /** The application of an app with this graph. */
+    interface Owner {
+        val graph: NextSessionWidgetGraph
+    }
 }
+
+val Context.nextSessionWidgetGraph: NextSessionWidgetGraph get() = graphOwner<NextSessionWidgetGraph.Owner>().graph
 
 /** What the phone's launcher widget needs from the app's graph. */
 interface LauncherWidgetGraph : NextSessionWidgetGraph {
     val sduiArms: FirebaseSduiArms
+
+    /** The application of an app with this graph. */
+    interface Owner : NextSessionWidgetGraph.Owner {
+        override val graph: LauncherWidgetGraph
+    }
 }
+
+val Context.launcherWidgetGraph: LauncherWidgetGraph get() = graphOwner<LauncherWidgetGraph.Owner>().graph
 
 val launcherCapabilities = PlayerCapabilities(
     Surfaces.LAUNCHER_WIDGET, 7, setOf("widgets"), livePush = false, maxBytes = 500_000,

@@ -17,18 +17,20 @@ interface AndroidGraph : ConfettiGraph {
     val sessionNotificationSender: SessionNotificationSender
     val workManager: WorkManager
     val workerFactory: ConfettiWorkerFactory
-}
 
-/** An [Application] that keeps the app's dependency graph, for what Android creates itself. */
-interface GraphOwner {
-    val graph: Any
+    /** The [Application] of an app with this graph. */
+    interface Owner {
+        val graph: AndroidGraph
+    }
 }
 
 /**
- * The app's graph, as the part of it a caller needs. For what Android creates (activities, services,
- * receivers, widgets) and so can't be given its dependencies; anything the app creates should be.
+ * The app's graph, for what Android creates (activities, services, receivers, widgets) and so can't be
+ * given its dependencies; anything the app creates should be. Each graph has an accessor like this one,
+ * and an `Owner` for the [Application]s that have it to implement.
  */
-inline fun <reified T : Any> Context.graph(): T {
-    val graph = (applicationContext as? GraphOwner)?.graph ?: error("$applicationContext has no dependency graph")
-    return graph as? T ?: error("${graph::class.qualifiedName} is not a ${T::class.qualifiedName}")
-}
+val Context.androidGraph: AndroidGraph get() = graphOwner<AndroidGraph.Owner>().graph
+
+/** The [Application] as the [Owner] of a graph. Only for the graphs' own accessors, such as [androidGraph]. */
+inline fun <reified Owner : Any> Context.graphOwner(): Owner =
+    applicationContext as? Owner ?: error("$applicationContext is not a ${Owner::class.qualifiedName}")

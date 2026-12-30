@@ -6,8 +6,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import com.apollographql.cache.normalized.FetchPolicy
-import dev.johnoreilly.confetti.di.AndroidGraph
-import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.di.androidGraph
 import dev.johnoreilly.confetti.notifications.SessionNotificationBuilder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -36,7 +35,7 @@ class SessionAlarmReceiver : BroadcastReceiver() {
             return
         }
 
-        val graph = context.graph<AndroidGraph>()
+        val graph = context.androidGraph
         val pendingResult = goAsync()
         graph.appScope.launch {
             if (!graph.appSettings.notificationsEnabledFlow.first()) {

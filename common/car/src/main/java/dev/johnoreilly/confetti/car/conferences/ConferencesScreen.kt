@@ -7,11 +7,10 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.decompose.ConferencesComponent
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
-import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.ui.MoreScreen
 import dev.johnoreilly.confetti.car.utils.defaultComponentContext
@@ -21,7 +20,7 @@ class ConferencesScreen(
 ) : Screen(carContext) {
 
     private val component: ConferencesComponent =
-        carContext.graph<CarGraph>().conferencesComponent.create(
+        carContext.carGraph.conferencesComponent.create(
             componentContext = defaultComponentContext(),
             onConferenceSelected = { conference -> screenManager.push(MoreScreen(carContext, conference)) },
         )

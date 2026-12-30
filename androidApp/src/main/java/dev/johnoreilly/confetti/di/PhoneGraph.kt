@@ -45,7 +45,14 @@ interface PhoneGraph : AppGraph, AndroidGraph, CarGraph, LauncherWidgetGraph {
     interface Factory {
         fun create(@Provides application: Application): PhoneGraph
     }
+
+    /** The application of an app with this graph, and so with each part of it. */
+    interface Owner : AndroidGraph.Owner, CarGraph.Owner, LauncherWidgetGraph.Owner {
+        override val graph: PhoneGraph
+    }
 }
+
+val Context.phoneGraph: PhoneGraph get() = graphOwner<PhoneGraph.Owner>().graph
 
 /** What only the phone app has: sign-in, the assistant, and the watch it keeps in step. */
 @BindingContainer

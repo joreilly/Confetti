@@ -5,7 +5,6 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
-import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.tv.ui.ConfettiTvApp
 import dev.johnoreilly.confetti.tv.ui.LocalTvComponents
 import kotlinx.datetime.LocalDateTime
@@ -20,7 +19,7 @@ class MainActivity : ComponentActivity() {
             ?.takeIf { BuildConfig.DEBUG }
             ?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
 
-        val graph = graph<TvGraph>()
+        val graph = tvGraph
         val repository = TvRepository(graph.repository)
         val settings = KioskSettings(this)
         val clock = TvClock(simulatedNow)

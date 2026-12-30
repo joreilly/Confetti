@@ -13,12 +13,11 @@ import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Template
 import androidx.car.app.model.signin.ProviderSignInMethod
 import androidx.car.app.model.signin.SignInTemplate
-import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.auth.Authentication
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.car.utils.colorize
-import dev.johnoreilly.confetti.di.graph
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,8 +27,8 @@ class SignInScreen(
     private val isAuthenticated: Boolean
 ) : Screen(carContext) {
 
-    private val authentication: Authentication = carContext.graph<CarGraph>().authentication
-    private val signInProcess: SignInProcess = carContext.graph<CarGraph>().signInProcess
+    private val authentication: Authentication = carContext.carGraph.authentication
+    private val signInProcess: SignInProcess = carContext.carGraph.signInProcess
 
     override fun onGetTemplate(): Template {
         val providerSignInMethod = if (isAuthenticated) {

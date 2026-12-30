@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.wear.sdui
 
+import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
 import androidx.compose.remote.core.CoreDocument
@@ -27,7 +28,6 @@ import dev.johnoreilly.confetti.livery.confettiLiveryStyling
 import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.sdui.NextSessionWidgetGraph
-import dev.johnoreilly.confetti.wear.app.GraphTestApp
 import dev.johnoreilly.confetti.wear.sdui.widget.NextSessionWidget
 import ee.schimke.composeai.rcplayer.protocol.RcAccessibilitySemantics
 import ee.schimke.composeai.rcplayer.protocol.RcDocumentCodec
@@ -57,7 +57,7 @@ val NextSessionWidgetTest by testSuite(testConfig = TestConfig.testScope(isEnabl
         "SDK 35",
         testConfig = TestConfig.robolectric {
             sdk = 35
-            application = GraphTestApp::class
+            application = NextSessionWidgetTestApp::class
         },
     )
 }
@@ -186,8 +186,13 @@ internal class NextSessionWidgetTestContent : RobolectricTestSuiteContent({
     }
 })
 
+/** An application with only what these tests need of the graph. */
+class NextSessionWidgetTestApp : Application(), NextSessionWidgetGraph.Owner {
+    override lateinit var graph: NextSessionWidgetGraph
+}
+
 private class NextSessionWidgetTestFixture {
-    val context: GraphTestApp = ApplicationProvider.getApplicationContext()
+    val context: NextSessionWidgetTestApp = ApplicationProvider.getApplicationContext()
     val now = LocalDateTime.parse("2023-04-13T14:10")
     var next: NextSession = NextSession.Session("droidconlondon2025", sessionDetails, now)
 

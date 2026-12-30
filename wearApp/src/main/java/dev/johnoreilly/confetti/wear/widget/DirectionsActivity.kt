@@ -10,8 +10,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.wear.remote.interactions.RemoteActivityHelper
-import dev.johnoreilly.confetti.di.graph
-import dev.johnoreilly.confetti.wear.di.ConferenceSnapshotGraph
+import dev.johnoreilly.confetti.wear.di.conferenceSnapshotGraph
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.guava.await
 
@@ -21,7 +20,7 @@ import kotlinx.coroutines.guava.await
  * says there's nowhere to show it.
  */
 class DirectionsActivity : ComponentActivity() {
-    private val source: ConferenceSnapshotSource by lazy { graph<ConferenceSnapshotGraph>().conferenceSnapshots }
+    private val source: ConferenceSnapshotSource by lazy { conferenceSnapshotGraph.conferenceSnapshots }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -9,7 +9,7 @@ import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import dev.johnoreilly.confetti.di.AndroidGraph
-import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.di.androidGraph
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -19,7 +19,7 @@ import kotlinx.coroutines.tasks.await
 class NotificationReceiver: BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        val graph = context.graph<AndroidGraph>()
+        val graph = context.androidGraph
         if (intent.action == ActionRemoveBookmark) {
             doAsync(graph.appScope) {
                 graph.removeBookmark(intent)

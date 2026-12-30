@@ -17,14 +17,13 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import dev.johnoreilly.confetti.BuildConfig
-import dev.johnoreilly.confetti.di.GraphOwner
 import dev.johnoreilly.confetti.wear.di.WearAppGraph
 import dev.johnoreilly.confetti.wear.di.WearGraph
 import dev.johnoreilly.confetti.work.setupDailyRefresh
 import dev.zacsweers.metro.createGraphFactory
 import java.net.URL
 
-class ConfettiApplication : Application(), GraphOwner, Configuration.Provider, SingletonImageLoader.Factory {
+class ConfettiApplication : Application(), WearGraph.Owner, Configuration.Provider, SingletonImageLoader.Factory {
 
     override val graph: WearGraph by lazy { createGraphFactory<WearAppGraph.Factory>().create(this) }
 

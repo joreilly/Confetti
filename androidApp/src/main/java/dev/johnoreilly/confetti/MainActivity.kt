@@ -1,7 +1,7 @@
 package dev.johnoreilly.confetti
 
 import dev.johnoreilly.confetti.di.PhoneGraph
-import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.di.phoneGraph
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import android.content.Intent
 import android.os.Bundle
@@ -34,7 +34,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Clock
 
 class MainActivity : ComponentActivity() {
-    private val graph: PhoneGraph by lazy { graph<PhoneGraph>() }
+    private val graph: PhoneGraph by lazy { phoneGraph }
 
     /** A pull request a link asked to preview Livery's catalogs from, until the user answers. */
     private var previewRequest by mutableStateOf<Int?>(null)

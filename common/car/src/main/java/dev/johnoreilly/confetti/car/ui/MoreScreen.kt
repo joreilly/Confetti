@@ -8,15 +8,14 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import dev.johnoreilly.confetti.GetConferencesQuery
-import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.car.bookmarks.BookmarksScreen
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.car.search.SearchScreen
 import dev.johnoreilly.confetti.car.sessions.SessionsScreen
 import dev.johnoreilly.confetti.car.signin.SignInScreen
 import dev.johnoreilly.confetti.car.speakers.SpeakersScreen
-import dev.johnoreilly.confetti.di.graph
 
 
 class MoreScreen(
@@ -24,7 +23,7 @@ class MoreScreen(
     private val conference: GetConferencesQuery.Conference
 ) : Screen(carContext) {
 
-    private val authentication: Authentication = carContext.graph<CarGraph>().authentication
+    private val authentication: Authentication = carContext.carGraph.authentication
 
     override fun onGetTemplate(): Template {
         val user = authentication.currentUser.value

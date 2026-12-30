@@ -16,10 +16,10 @@ import com.google.android.horologist.annotations.ExperimentalHorologistApi
 import com.google.android.horologist.datalayer.watch.WearDataLayerAppHelper
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.auth.Authentication
-import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.toTimeZone
 import dev.johnoreilly.confetti.wear.di.WearGraph
+import dev.johnoreilly.confetti.wear.di.wearGraph
 import dev.johnoreilly.confetti.wear.settings.PhoneSettingsSync
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -29,7 +29,7 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.toKotlinInstant
 
 class NextSessionComplicationService : SuspendingComplicationDataSourceService() {
-    private val graph: WearGraph by lazy { graph<WearGraph>() }
+    private val graph: WearGraph by lazy { wearGraph }
     private val repository: ConfettiRepository get() = graph.repository
 
     private val phoneSettingsSync: PhoneSettingsSync get() = graph.phoneSettingsSync

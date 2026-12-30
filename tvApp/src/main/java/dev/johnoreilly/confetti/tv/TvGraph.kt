@@ -1,9 +1,11 @@
 package dev.johnoreilly.confetti.tv
 
 import android.app.Application
+import android.content.Context
 import dev.johnoreilly.confetti.di.AndroidBindings
 import dev.johnoreilly.confetti.di.ConfettiGraph
 import dev.johnoreilly.confetti.di.DirectNetworkBindings
+import dev.johnoreilly.confetti.di.graphOwner
 import dev.johnoreilly.confetti.tv.livery.TvLiveryBindings
 import dev.johnoreilly.confetti.tv.ui.TvComponents
 import dev.zacsweers.metro.AppScope
@@ -25,4 +27,11 @@ interface TvGraph : ConfettiGraph {
     interface Factory {
         fun create(@Provides application: Application): TvGraph
     }
+
+    /** The application of an app with this graph. */
+    interface Owner {
+        val graph: TvGraph
+    }
 }
+
+val Context.tvGraph: TvGraph get() = graphOwner<TvGraph.Owner>().graph

@@ -8,9 +8,8 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Template
-import dev.johnoreilly.confetti.car.CarGraph
 import dev.johnoreilly.confetti.car.R
-import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.car.sessions.details.SessionDetailsScreen
@@ -23,10 +22,10 @@ class SessionsScreen(
     private val conference: String,
 ) : Screen(carContext) {
 
-    private val authentication: Authentication = carContext.graph<CarGraph>().authentication
+    private val authentication: Authentication = carContext.carGraph.authentication
 
     private val component =
-        carContext.graph<CarGraph>().sessionsComponent.create(
+        carContext.carGraph.sessionsComponent.create(
             componentContext = defaultComponentContext(),
             conference = conference,
             user = authentication.currentUser.value,

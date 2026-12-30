@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.car
 
+import android.content.Context
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.auth.Authentication
 import dev.johnoreilly.confetti.decompose.DefaultBookmarksComponent
@@ -10,6 +11,7 @@ import dev.johnoreilly.confetti.decompose.DefaultSessionDetailsComponent
 import dev.johnoreilly.confetti.decompose.DefaultSessionsComponent
 import dev.johnoreilly.confetti.decompose.DefaultSpeakerDetailsComponent
 import dev.johnoreilly.confetti.decompose.DefaultSpeakersComponent
+import dev.johnoreilly.confetti.di.graphOwner
 
 /** What the car screens need from the graph of the app that shows them. */
 interface CarGraph {
@@ -24,4 +26,11 @@ interface CarGraph {
     val sessionsComponent: DefaultSessionsComponent.Factory
     val sessionDetailsComponent: DefaultSessionDetailsComponent.Factory
     val conferencesComponent: DefaultConferencesComponent.Factory
+
+    /** The application of an app with this graph. */
+    interface Owner {
+        val graph: CarGraph
+    }
 }
+
+val Context.carGraph: CarGraph get() = graphOwner<CarGraph.Owner>().graph

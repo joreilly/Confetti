@@ -7,7 +7,6 @@ import de.infix.testBalloon.framework.core.testSuite
 import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
 import de.infix.testBalloon.integration.robolectric.robolectric
 import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
-import dev.johnoreilly.confetti.di.GraphOwner
 import dev.johnoreilly.confetti.tv.ui.NativeTvComponents
 import dev.zacsweers.metro.createDynamicGraphFactory
 import kotlin.test.assertFalse
@@ -49,6 +48,6 @@ private class TvFixture : AutoCloseable {
 }
 
 /** An application whose graph is what a test's fixture gives it. */
-class TvTestApp : Application(), GraphOwner {
-    override lateinit var graph: Any
+class TvTestApp : Application(), TvGraph.Owner {
+    override lateinit var graph: TvGraph
 }

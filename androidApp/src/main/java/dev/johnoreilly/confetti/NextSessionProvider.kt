@@ -5,14 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.RemoteViews
-import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.DevOptionArms
 import dev.johnoreilly.confetti.livery.NextSession
 import dev.johnoreilly.confetti.livery.SduiExperiment
 import dev.johnoreilly.confetti.livery.formFactor
 import dev.johnoreilly.confetti.livery.widgetPlan
-import dev.johnoreilly.confetti.sdui.LauncherWidgetGraph
+import dev.johnoreilly.confetti.sdui.launcherWidgetGraph
 import dev.johnoreilly.confetti.ui.livery.toSessionCard
 import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
@@ -38,7 +37,7 @@ open class NextSessionProvider : LiveryLauncherWidgetProvider() {
     override suspend fun plan(context: Context, slot: WidgetSlot): PlanResult {
         destination = null
         description = null
-        val graph = context.graph<LauncherWidgetGraph>()
+        val graph = context.launcherWidgetGraph
         val next = when (val result = graph.nextSession.next()) {
             is NextSession.Nothing -> return PlanResult.Fallback(result.reason)
             is NextSession.Session -> result
@@ -54,7 +53,7 @@ open class NextSessionProvider : LiveryLauncherWidgetProvider() {
     override fun snapshotDescription(context: Context, slot: WidgetSlot, plan: RenderPlan) = description
 
     override fun images(context: Context): ImageResolver =
-        context.graph<LauncherWidgetGraph>().liveryStyling.catalogs.values.firstNotNullOf { it.imageResolver }
+        context.launcherWidgetGraph.liveryStyling.catalogs.values.firstNotNullOf { it.imageResolver }
 
     private fun open(context: Context, widgetId: Int, uri: Uri?): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)

@@ -5,7 +5,7 @@ import com.google.android.gms.wearable.WearableListenerService
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.di.PhoneGraph
-import dev.johnoreilly.confetti.di.graph
+import dev.johnoreilly.confetti.di.phoneGraph
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -13,7 +13,7 @@ import kotlinx.coroutines.runBlocking
  * Each change syncs back to the watch through [WearSettingsSync], so it lands on both devices.
  */
 class WearRequestListenerService : WearableListenerService() {
-    private val graph: PhoneGraph by lazy { graph<PhoneGraph>() }
+    private val graph: PhoneGraph by lazy { phoneGraph }
     private val repository: ConfettiRepository get() = graph.repository
     private val signInProcess: SignInProcess get() = graph.signInProcess
 

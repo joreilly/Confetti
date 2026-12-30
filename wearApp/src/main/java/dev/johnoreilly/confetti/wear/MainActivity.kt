@@ -11,15 +11,15 @@ import com.arkivanov.decompose.defaultComponentContext
 import com.google.firebase.FirebaseApp
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
-import dev.johnoreilly.confetti.di.graph
 import dev.johnoreilly.confetti.wear.di.WearGraph
+import dev.johnoreilly.confetti.wear.di.wearGraph
 import dev.johnoreilly.confetti.wear.navigation.NavigationHelper.logNavigationEvent
 import dev.johnoreilly.confetti.wear.navigation.WearAppComponent
 import dev.johnoreilly.confetti.wear.ui.ConfettiApp
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private val graph: WearGraph by lazy { graph<WearGraph>() }
+    private val graph: WearGraph by lazy { wearGraph }
 
     internal lateinit var appComponent: WearAppComponent
     private val analyticsLogger: AnalyticsLogger by lazy { graph.analyticsLogger }

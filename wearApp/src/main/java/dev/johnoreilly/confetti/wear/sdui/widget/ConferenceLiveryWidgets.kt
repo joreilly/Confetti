@@ -4,8 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
-import dev.johnoreilly.confetti.di.graph
-import dev.johnoreilly.confetti.wear.di.ConferenceWidgetGraph
+import dev.johnoreilly.confetti.wear.di.conferenceWidgetGraph
 import dev.johnoreilly.confetti.wear.widget.SpeakerPhotos
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
@@ -75,9 +74,9 @@ private val CLEAR_PNG = android.util.Base64.decode(
  * Taps open the session, agenda or venue that this instance last drew.
  */
 abstract class ConferenceLiveryWidget(private val contract: ConfettiContract, private val small: Boolean) : StyledWearWidget() {
-    override fun styling(context: Context): LiveryStyling = context.graph<ConferenceWidgetGraph>().liveryStyling
+    override fun styling(context: Context): LiveryStyling = context.conferenceWidgetGraph.liveryStyling
     protected open fun source(context: Context): ConferenceSnapshotSource =
-        context.graph<ConferenceWidgetGraph>().conferenceSnapshots
+        context.conferenceWidgetGraph.conferenceSnapshots
 
     // A tile host requests TILE_COMPAT, which otherwise selects large even for a small service.
     override fun capabilities(context: Context, container: String) =

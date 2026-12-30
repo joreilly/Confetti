@@ -107,7 +107,7 @@ kotlin {
                 implementation(libs.livery.share)
                 implementation(libs.haze)
                 implementation(libs.haze.blur)
-                api("com.mikepenz:multiplatform-markdown-renderer-m3:0.46.0")
+                api("com.mikepenz:multiplatform-markdown-renderer-m3:0.47.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
 
 

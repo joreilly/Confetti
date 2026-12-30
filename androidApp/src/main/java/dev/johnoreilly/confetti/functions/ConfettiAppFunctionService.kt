@@ -48,9 +48,10 @@ abstract class BaseConfettiAppFunctionService : AppFunctionService() {
         const val MAX_RESULT_LIMIT = 20
     }
 
-    private val repository: ConfettiRepository by lazy { graph<AndroidGraph>().repository }
-    private val appSettings: AppSettings by lazy { graph<AndroidGraph>().appSettings }
-    private val authentication: Authentication by lazy { graph<AndroidGraph>().authentication }
+    private val graph: AndroidGraph by lazy { graph<AndroidGraph>() }
+    private val repository: ConfettiRepository get() = graph.repository
+    private val appSettings: AppSettings get() = graph.appSettings
+    private val authentication: Authentication get() = graph.authentication
 
     /**
      * Bookmarks a session for the user. Requires the user to be signed in to Confetti.

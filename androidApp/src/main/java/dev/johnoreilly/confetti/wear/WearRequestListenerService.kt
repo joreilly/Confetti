@@ -13,8 +13,9 @@ import kotlinx.coroutines.runBlocking
  * Each change syncs back to the watch through [WearSettingsSync], so it lands on both devices.
  */
 class WearRequestListenerService : WearableListenerService() {
-    private val repository: ConfettiRepository by lazy { graph<PhoneGraph>().repository }
-    private val signInProcess: SignInProcess by lazy { graph<PhoneGraph>().signInProcess }
+    private val graph: PhoneGraph by lazy { graph<PhoneGraph>() }
+    private val repository: ConfettiRepository get() = graph.repository
+    private val signInProcess: SignInProcess get() = graph.signInProcess
 
     // Called on a background thread; block it until the change is stored.
     override fun onMessageReceived(messageEvent: MessageEvent) {

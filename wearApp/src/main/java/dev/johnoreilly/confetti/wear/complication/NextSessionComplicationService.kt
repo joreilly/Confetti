@@ -29,13 +29,14 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.toKotlinInstant
 
 class NextSessionComplicationService : SuspendingComplicationDataSourceService() {
-    private val repository: ConfettiRepository by lazy { graph<WearGraph>().repository }
+    private val graph: WearGraph by lazy { graph<WearGraph>() }
+    private val repository: ConfettiRepository get() = graph.repository
 
-    private val phoneSettingsSync: PhoneSettingsSync by lazy { graph<WearGraph>().phoneSettingsSync }
+    private val phoneSettingsSync: PhoneSettingsSync get() = graph.phoneSettingsSync
 
-    private val authentication: Authentication by lazy { graph<WearGraph>().authentication }
+    private val authentication: Authentication get() = graph.authentication
 
-    private val wearAppHelper: WearDataLayerAppHelper by lazy { graph<WearGraph>().wearAppHelper }
+    private val wearAppHelper: WearDataLayerAppHelper get() = graph.wearAppHelper
 
     override fun onComplicationActivated(complicationInstanceId: Int, type: ComplicationType) {
         runBlocking {

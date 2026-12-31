@@ -2,6 +2,7 @@
 
 package dev.johnoreilly.confetti.ui.sessions
 
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -21,7 +22,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
-import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.decompose.SessionsUiState
 import dev.johnoreilly.confetti.preview.MobilePreviews
@@ -30,6 +30,7 @@ import dev.johnoreilly.confetti.ui.LocalOpenDetail
 import dev.johnoreilly.confetti.ui.component.ErrorView
 import dev.johnoreilly.confetti.ui.component.LoadingView
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.growsInto
 import kotlin.math.abs
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -197,6 +198,7 @@ fun SessionListView(
                                             .markOpenDetail(ConferencePage.Session(session.id))
                                             .heightIn(min = 72.dp)
                                             .padding(horizontal = 16.dp, vertical = 6.dp)
+                                            .growsInto(ConferencePage.Session(session.id))
                                     ) {
                                         components.SessionCard(card)
                                     }

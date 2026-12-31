@@ -1,6 +1,8 @@
 package dev.johnoreilly.confetti.ui
 
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import coil3.compose.AsyncImage
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import kotlin.coroutines.cancellation.CancellationException
@@ -169,6 +172,7 @@ private fun PrepareConferences(component: ConferencesComponent) {
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 context(components: ConferenceComponents)
 private fun ConferenceView(
@@ -185,89 +189,103 @@ private fun ConferenceView(
     val showsTwoPanes = hasDetail && hasRoomForTwoPanes()
     val windowSizeClass = currentWindowSizeClass().let { if (showsTwoPanes) it.listPane() else it }
 
+    val grownPages = remember { GrownPages() }
+
     components.ConferenceTheme(conference, screen.conferenceThemeColor) {
-        AppNavDisplay(
-            backStack = navigation.pages,
-            onBack = navigation::back,
-            // Between the panes too.
-            modifier = Modifier.background(MaterialTheme.colorScheme.background),
-            sceneStrategies = listOfNotNull(listDetail),
-            metadata = ConferencePage::paneMetadata,
-        ) { page ->
-            val openSession: (String) -> Unit = { navigation.open(ConferencePage.Session(it), from = page) }
-            val openSpeaker: (String) -> Unit = { navigation.open(ConferencePage.Speaker(it), from = page) }
-            val openVenue: () -> Unit = { navigation.open(ConferencePage.Venue, from = page) }
+        SharedTransitionLayout {
+            AppNavDisplay(
+                backStack = navigation.pages,
+                onBack = navigation::back,
+                // Between the panes too.
+                modifier = Modifier.background(MaterialTheme.colorScheme.background),
+                sceneStrategies = listOfNotNull(listDetail),
+                metadata = { it.paneMetadata() + it.transitionMetadata(grownPages, navigation.pages) },
+            ) { page ->
+                val openSession: (String) -> Unit = { navigation.open(ConferencePage.Session(it), from = page) }
+                val openSpeaker: (String) -> Unit = { navigation.open(ConferencePage.Speaker(it), from = page) }
+                val openVenue: () -> Unit = { navigation.open(ConferencePage.Venue, from = page) }
 
-            val openDetail = navigation.openedFrom(page).takeIf { showsTwoPanes && !page.isDetail }
-            CompositionLocalProvider(LocalOpenDetail provides openDetail) {
-                when (page) {
-                    is ConferencePage.Home -> HomeView(page, conference, navigation, app, viewModels, windowSizeClass)
+                val openDetail = navigation.openedFrom(page).takeIf { showsTwoPanes && !page.isDetail }
+                // Side by side both are there at once, and neither turns into the other.
+                val visibility = LocalNavAnimatedContentScope.current
+                val transition = remember(visibility, page) {
+                    PageTransition(this@SharedTransitionLayout, visibility, onGrown = { grownPages.onGrown(page, navigation.pages) })
+                }.takeIf { listDetail == null && !screensSlide }
+                CompositionLocalProvider(
+                    LocalOpenDetail provides openDetail,
+                    LocalPageTransition provides transition,
+                ) {
+                    when (page) {
+                        is ConferencePage.Home -> HomeView(page, conference, navigation, app, viewModels, windowSizeClass)
 
-                    is ConferencePage.Session -> SessionDetailsUI(
-                        viewModel {
-                            viewModels.sessionDetails.create(
-                                conference = conference,
-                                sessionId = page.id,
-                                user = app.user,
-                                onFinished = navigation::back,
-                                onSignIn = app::signIn,
-                                onSpeakerSelected = openSpeaker,
-                                onVenueSelected = openVenue,
-                            )
-                        }
-                    )
-
-                    is ConferencePage.Speaker -> SpeakerDetailsUI(
-                        viewModel {
-                            viewModels.speakerDetails.create(
-                                conference = conference,
-                                speakerId = page.id,
-                                user = app.user,
-                                onSessionSelected = openSession,
-                                onSignIn = app::signIn,
-                                onFinished = navigation::back,
-                            )
-                        }
-                    )
-
-                    ConferencePage.Settings -> SettingsUI(settings, navigation::back)
-
-                    ConferencePage.Assistant -> ConferenceAgentView(
-                        component = viewModel {
-                            viewModels.conferenceAgent.create(
-                                conference = conference,
-                                user = app.user,
-                                savedStateHandle = createSavedStateHandle(),
-                                onSessionSelected = openSession,
-                                onSpeakerSelected = openSpeaker,
-                            )
-                        },
-                        onCloseClick = navigation::back,
-                    )
-
-                    ConferencePage.Venue -> VenueUI(
-                        component = viewModel { viewModels.venue.create(conference) },
-                        windowSizeClass = windowSizeClass,
-                        topBarNavigationIcon = {
-                            IconButton(onClick = navigation::back) {
-                                Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
+                        is ConferencePage.Session -> SessionDetailsUI(
+                            modifier = Modifier.grownFromItem(page),
+                            component = viewModel {
+                                viewModels.sessionDetails.create(
+                                    conference = conference,
+                                    sessionId = page.id,
+                                    user = app.user,
+                                    onFinished = navigation::back,
+                                    onSignIn = app::signIn,
+                                    onSpeakerSelected = openSpeaker,
+                                    onVenueSelected = openVenue,
+                                )
                             }
-                        }
-                    )
+                        )
 
-                    ConferencePage.Search -> SearchUI(
-                        component = viewModel {
-                            viewModels.search.create(
-                                conference = conference,
-                                user = app.user,
-                                onSessionSelected = openSession,
-                                onSpeakerSelected = openSpeaker,
-                                onSignIn = app::signIn,
-                            )
-                        },
-                        windowSizeClass = windowSizeClass,
-                        onBackClick = navigation::back,
-                    )
+                        is ConferencePage.Speaker -> SpeakerDetailsUI(
+                            modifier = Modifier.grownFromItem(page),
+                            component = viewModel {
+                                viewModels.speakerDetails.create(
+                                    conference = conference,
+                                    speakerId = page.id,
+                                    user = app.user,
+                                    onSessionSelected = openSession,
+                                    onSignIn = app::signIn,
+                                    onFinished = navigation::back,
+                                )
+                            }
+                        )
+
+                        ConferencePage.Settings -> SettingsUI(settings, navigation::back)
+
+                        ConferencePage.Assistant -> ConferenceAgentView(
+                            component = viewModel {
+                                viewModels.conferenceAgent.create(
+                                    conference = conference,
+                                    user = app.user,
+                                    savedStateHandle = createSavedStateHandle(),
+                                    onSessionSelected = openSession,
+                                    onSpeakerSelected = openSpeaker,
+                                )
+                            },
+                            onCloseClick = navigation::back,
+                        )
+
+                        ConferencePage.Venue -> VenueUI(
+                            component = viewModel { viewModels.venue.create(conference) },
+                            windowSizeClass = windowSizeClass,
+                            topBarNavigationIcon = {
+                                IconButton(onClick = navigation::back) {
+                                    Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
+                                }
+                            }
+                        )
+
+                        ConferencePage.Search -> SearchUI(
+                            component = viewModel {
+                                viewModels.search.create(
+                                    conference = conference,
+                                    user = app.user,
+                                    onSessionSelected = openSession,
+                                    onSpeakerSelected = openSpeaker,
+                                    onSignIn = app::signIn,
+                                )
+                            },
+                            windowSizeClass = windowSizeClass,
+                            onBackClick = navigation::back,
+                        )
+                    }
                 }
             }
         }

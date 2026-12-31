@@ -2,6 +2,7 @@
 
 package dev.johnoreilly.confetti.ui.bookmarks
 
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.bookmarks_past
 import confetti.shared.generated.resources.bookmarks_upcoming
 import confetti.shared.generated.resources.no_bookmarks
-import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.decompose.DateSessionsMap
 import dev.johnoreilly.confetti.isBreak
@@ -44,6 +44,7 @@ import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.listTags
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.growsInto
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -197,7 +198,12 @@ private fun BookmarksHorizontalPager(
                     }
 
                     itemsIndexed(sessions) { _, session ->
-                        Box(modifier = Modifier.markOpenDetail(ConferencePage.Session(session.id)).padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .markOpenDetail(ConferencePage.Session(session.id))
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                                .growsInto(ConferencePage.Session(session.id))
+                        ) {
                             components.SessionCard(
                                 SessionCardModel(
                                     conference = conference,

@@ -22,6 +22,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
+import dev.johnoreilly.confetti.decompose.ConferencePage
 
 /**
  * Shows the last of [backStack], each entry with its own saved state and ViewModels, let go when it
@@ -67,6 +68,37 @@ private fun <T : Any> screenTransitionSpec(): AnimatedContentTransitionScope<Sce
 private fun <T : Any> screenPopTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform {
     if (screensSlide) return defaultPopTransitionSpec()
     return { fadeAndScale(isPop = true) }
+}
+
+/**
+ * What opens from a list's item, which grows into it: the rest only fades. A back gesture does that
+ * only where an item did ([GrownPages]); otherwise it moves the page as it moves any other.
+ */
+internal fun ConferencePage.transitionMetadata(grown: GrownPages, pages: List<ConferencePage>): Map<String, Any> {
+    if (screensSlide || (this !is ConferencePage.Session && this !is ConferencePage.Speaker)) return emptyMap()
+    return NavDisplay.transitionSpec { fade() } +
+        NavDisplay.popTransitionSpec { fade() } +
+        NavDisplay.predictivePopTransitionSpec { if (grown.grewFromBelow(this@transitionMetadata, pages)) fade() else null }
+}
+
+private fun fade(): ContentTransform = fadeIn(tween()) togetherWith fadeOut(tween())
+
+/** Which pages an item of the page below grew into, rather than being opened by a link or a speaker's name. */
+internal class GrownPages {
+    private val below = mutableMapOf<ConferencePage, ConferencePage>()
+
+    /** [page], the last of [pages], was seen growing from an item of the one below. */
+    fun onGrown(page: ConferencePage, pages: List<ConferencePage>) {
+        if (pages.lastOrNull() != page || pages.size < 2) return // It is on its way out.
+        below.keys.retainAll(pages)
+        below[page] = pages[pages.lastIndex - 1]
+    }
+
+    /** Whether [page] can shrink into the page below it. When a gesture has begun, [pages] still has both. */
+    fun grewFromBelow(page: ConferencePage, pages: List<ConferencePage>): Boolean {
+        val index = pages.lastIndexOf(page)
+        return index > 0 && below[page] == pages[index - 1]
+    }
 }
 
 /** The screen in front comes from, and goes to, a little larger; the one behind a little smaller. */

@@ -641,23 +641,16 @@ class DataStore internal constructor(private val datastore: Datastore) {
 
     fun readSpeakers(conf: String): List<DSpeaker> {
         log("readSpeakers")
-        val query: EntityQuery? = Query.newEntityQueryBuilder()
+        val query = Query.newEntityQueryBuilder()
             .setKind(KIND_SPEAKER)
-            .setLimit(500)
             .setFilter(
                 StructuredQuery.PropertyFilter.hasAncestor(
                     keyFactory.setKind(KIND_CONF).newKey(conf)
                 )
             )
             .build()
-        val result = datastore.run(query)
 
-        val items = mutableListOf<DSpeaker>()
-        result.forEach {
-            items.add(it.toSpeaker())
-        }
-
-        return items
+        return datastore.run(query).asSequence().map { it.toSpeaker() }.toList()
     }
 
     fun updateDays() {

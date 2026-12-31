@@ -5,6 +5,7 @@
 
 package dev.johnoreilly.confetti.ui.search
 
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,7 +59,6 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.search_placeholder
 import confetti.shared.generated.resources.sessions
 import confetti.shared.generated.resources.speakers
-import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -74,6 +74,7 @@ import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.listTags
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.growsInto
 import dev.johnoreilly.confetti.ui.speakers.SpeakerItemView
 import org.jetbrains.compose.resources.stringResource
 
@@ -202,7 +203,12 @@ private fun LazyListScope.sessionItems(
         }
     }
     itemsIndexed(sessions) { _, session ->
-        Box(modifier = Modifier.markOpenDetail(ConferencePage.Session(session.id)).padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Box(
+            modifier = Modifier
+                .markOpenDetail(ConferencePage.Session(session.id))
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .growsInto(ConferencePage.Session(session.id))
+        ) {
             components.SessionCard(
                 SessionCardModel(
                     conference = conference,

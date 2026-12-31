@@ -51,6 +51,8 @@ import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
+import dev.johnoreilly.confetti.ui.growsInto
 
 @Composable
 context(components: ConferenceComponents)
@@ -71,7 +73,11 @@ fun SpeakerGridView(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = {
             items(speakers) { speaker ->
-                Box(modifier = Modifier.markOpenDetail(ConferencePage.Speaker(speaker.id), outset = 4.dp)) {
+                Box(
+                    modifier = Modifier
+                        .markOpenDetail(ConferencePage.Speaker(speaker.id), outset = 4.dp)
+                        .growsInto(ConferencePage.Speaker(speaker.id))
+                ) {
                     components.SpeakerCard(SpeakerCardModel(conference, speaker, navigateToSpeaker))
                 }
             }
@@ -113,6 +119,7 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .sharedSpeakerPhoto(speaker.id)
                     .size(80.dp)
                     .clip(CircleShape)
             )

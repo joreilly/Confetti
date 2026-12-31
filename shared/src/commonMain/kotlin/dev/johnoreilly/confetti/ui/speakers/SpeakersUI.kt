@@ -1,11 +1,14 @@
 package dev.johnoreilly.confetti.ui.speakers
 
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.window.core.layout.WindowSizeClass
@@ -57,24 +60,26 @@ fun SpeakersUI(
 
 @Composable
 context(components: ConferenceComponents)
-fun SpeakerDetailsUI(component: SpeakerDetailsComponent) {
+fun SpeakerDetailsUI(component: SpeakerDetailsComponent, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     val uiState by component.uiState.collectAsStateWithLifecycle()
 
-    when (val state = uiState) {
-        is SpeakerDetailsUiState.Loading -> LoadingView()
-        is SpeakerDetailsUiState.Error -> ErrorView()
-        is SpeakerDetailsUiState.Success -> SpeakerDetailsView(
-            conference = state.conference,
-            speaker = state.details,
-            isBookmarked = { state.bookmarks.contains(it) },
-            addBookmark = component::addBookmark,
-            removeBookmark = component::removeBookmark,
-            onNavigateToSignIn = component::onSignInClicked,
-            isLoggedIn = component.isLoggedIn,
-            navigateToSession = component::onSessionClicked,
-            popBack = component::onCloseClicked,
-            onSocialLinkClicked = uriHandler::openUri
-        )
+    Box(modifier.background(MaterialTheme.colorScheme.background)) {
+        when (val state = uiState) {
+            is SpeakerDetailsUiState.Loading -> LoadingView()
+            is SpeakerDetailsUiState.Error -> ErrorView()
+            is SpeakerDetailsUiState.Success -> SpeakerDetailsView(
+                conference = state.conference,
+                speaker = state.details,
+                isBookmarked = { state.bookmarks.contains(it) },
+                addBookmark = component::addBookmark,
+                removeBookmark = component::removeBookmark,
+                onNavigateToSignIn = component::onSignInClicked,
+                isLoggedIn = component.isLoggedIn,
+                navigateToSession = component::onSessionClicked,
+                popBack = component::onCloseClicked,
+                onSocialLinkClicked = uriHandler::openUri
+            )
+        }
     }
 }

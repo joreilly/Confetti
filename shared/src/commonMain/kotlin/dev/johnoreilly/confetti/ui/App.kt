@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.stack.animation.fade
 import com.arkivanov.decompose.extensions.compose.stack.animation.plus
@@ -68,6 +67,7 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.johnoreilly.confetti.decompose.AppComponent
 import dev.johnoreilly.confetti.decompose.ConferenceComponent
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.decompose.DefaultAppComponent
 import dev.johnoreilly.confetti.decompose.HomeComponent
 import dev.johnoreilly.confetti.ui.bookmarks.BookmarksUI
@@ -134,17 +134,22 @@ context(components: ConferenceComponents)
 fun ConferenceView(component: ConferenceComponent) {
     val windowSizeClass = currentWindowSizeClass()
     components.ConferenceTheme(component.conference, component.conferenceThemeColor) {
-        ChildStack(
+        GrowingPages(
             stack = component.stack,
-            animation = predictiveBackAnimation(
-                backHandler = component.backHandler,
-                onBack = component::onBackClicked,
-            ),
-        ) {
-            when (val child = it.instance) {
+            animation = { pageBack, scope ->
+                predictiveBackAnimation(
+                    backHandler = component.backHandler,
+                    onBack = component::onBackClicked,
+                    growsFromItem = { it is ConferenceComponent.Child.SessionDetails || it is ConferenceComponent.Child.SpeakerDetails },
+                    pageBack = pageBack,
+                    scope = scope,
+                )
+            },
+        ) { child ->
+            when (child) {
                 is ConferenceComponent.Child.Home -> HomeView(child.component)
-                is ConferenceComponent.Child.SessionDetails -> SessionDetailsUI(child.component)
-                is ConferenceComponent.Child.SpeakerDetails -> SpeakerDetailsUI(child.component)
+                is ConferenceComponent.Child.SessionDetails -> SessionDetailsUI(child.component, Modifier.grownFromItem(ConferencePage.Session(child.sessionId)))
+                is ConferenceComponent.Child.SpeakerDetails -> SpeakerDetailsUI(child.component, Modifier.grownFromItem(ConferencePage.Speaker(child.speakerId)))
                 is ConferenceComponent.Child.Venue ->
                     VenueUI(
                         component = child.component,

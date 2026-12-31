@@ -111,6 +111,16 @@ Auto-generated from `main`. Browse inline or compare against PR branches.
 | `LiverySessionFourSpeakersPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionFourSpeakersPreview_KotlinConf_four_speakers-36e1d004.png" width="150" /> |
 | `LiverySessionKeynotePreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionKeynotePreview_KotlinConf_keynote-6252f80b.png" width="150" /> |
 | `LiverySessionKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySessionKotlinConfPreview_KotlinConf-1ea460a1.png" width="150" /> |
+| `LiverySpeakerPageAndroidMakersPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageAndroidMakersPreview_Dark-7a17f599.png" width="150" /> |
+| `LiverySpeakerPageAndroidMakersPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageAndroidMakersPreview_Light-a6d35af0.png" width="150" /> |
+| `LiverySpeakerPageConfettiPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageConfettiPreview_Dark-b9f30a4e.png" width="150" /> |
+| `LiverySpeakerPageConfettiPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageConfettiPreview_Light-9581252e.png" width="150" /> |
+| `LiverySpeakerPageDevFestPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageDevFestPreview_Dark-7036f8fa.png" width="150" /> |
+| `LiverySpeakerPageDevFestPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageDevFestPreview_Light-7842ece2.png" width="150" /> |
+| `LiverySpeakerPageDroidconPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageDroidconPreview_Dark-1bd622cd.png" width="150" /> |
+| `LiverySpeakerPageDroidconPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageDroidconPreview_Light-68598366.png" width="150" /> |
+| `LiverySpeakerPageKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageKotlinConfPreview_Dark-f89e1b42.png" width="150" /> |
+| `LiverySpeakerPageKotlinConfPreview` | <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/main/renders/livery:android/LiverySpeakerPageKotlinConfPreview_Light-b933859f.png" width="150" /> |
 
 ## shared
 

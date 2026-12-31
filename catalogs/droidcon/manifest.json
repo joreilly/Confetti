@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-droidcon",
-    "serial": 1798654100525,
-    "generatedAtEpochMs": 1798654100525,
-    "expiresAtEpochMs": 1801246100525,
+    "serial": 1798746604514,
+    "generatedAtEpochMs": 1798746604514,
+    "expiresAtEpochMs": 1801338604514,
     "minClient": 2,
     "contracts": [
         {
@@ -1650,8 +1650,8 @@
     ],
     "templates": [
         {
-            "sha256": "78c09deb205eb23785daa6e0480807c7af09ec224b2820b11bd84a068d1c1539",
-            "bytes": 3811,
+            "sha256": "205f9eb73b522131e9761d44fd5b3bbf97961cb3948ccc759ffbfbabdf7767b6",
+            "bytes": 3889,
             "designId": "droidcon-break",
             "contract": "confetti/break@1",
             "target": {
@@ -2131,8 +2131,8 @@
             ]
         },
         {
-            "sha256": "03fb085d169c8f687f683e4da56b454c002dc80b9000b91dc73e7b9fc3cb89ab",
-            "bytes": 910,
+            "sha256": "4a3070eb185169d5347225e2e60dcbc537b400fa01da71b653476027e395ed0b",
+            "bytes": 913,
             "designId": "droidcon-section",
             "contract": "confetti/section@1",
             "target": {
@@ -2153,6 +2153,7 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "theme.background",
                 "title"
             ],
             "assets": [
@@ -2189,8 +2190,8 @@
             }
         },
         {
-            "sha256": "bf005eaf79d4a78045fddb6255e4ce4970d46c7e559f5de286ac8b3a36bdf51b",
-            "bytes": 10057,
+            "sha256": "dbd6d785d3a43ca80e3032f8714e039b838d78723a2c9c182dd6fee0b0e44784",
+            "bytes": 10058,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2250,8 +2251,8 @@
             ]
         },
         {
-            "sha256": "4565409bb262bef1e5458f87ef7182e25e1e64b11d502d7b9f3d36b8272228f0",
-            "bytes": 5574,
+            "sha256": "ff34f5c215ee5d027b36e31c1a4c8dc49fd0b38213548c72ac5a287e829ba3e8",
+            "bytes": 5575,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2305,8 +2306,8 @@
             ]
         },
         {
-            "sha256": "db6fda9531a9fafbefd3802382319594186cc16495760daab2d66238e3251cd0",
-            "bytes": 3114,
+            "sha256": "c25dc5fcdaf4beb1aa457651355989484c0274c0c15854b754d5608247bbf4c6",
+            "bytes": 3119,
             "designId": "droidcon-session",
             "contract": "confetti/session@1",
             "target": {
@@ -2427,8 +2428,8 @@
             ]
         },
         {
-            "sha256": "2aff689be59f84f7e6197331c6111d04f2f8992d0b4aabffbd367ba6e67394b0",
-            "bytes": 2060,
+            "sha256": "d24739f0e33500a4881ece401ac3c549b1b833975815e7f3adb61d756dd862d4",
+            "bytes": 2138,
             "designId": "droidcon-session-header",
             "contract": "confetti/session-header@1",
             "target": {
@@ -2680,8 +2681,8 @@
             ]
         },
         {
-            "sha256": "f1d097379d3f79417d790d52ae632145b5c89d76a0ef6cb19658094e34358c9e",
-            "bytes": 4664,
+            "sha256": "f17f89231d95c32c35fe00ce42445e66c0fd9c2b97f45d6ec40ceca0c31ff5bb",
+            "bytes": 4790,
             "designId": "droidcon-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {
@@ -2702,8 +2703,8 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
-                "photo",
                 "name",
+                "photo",
                 "tagline",
                 "socials.count",
                 "socials.0.url",
@@ -2889,6 +2890,10 @@
                     "type": "color",
                     "argb": 4282549748
                 },
+                "theme.background": {
+                    "type": "color",
+                    "argb": 4278982158
+                },
                 "theme.surface": {
                     "type": "color",
                     "argb": 4279111958
@@ -2922,6 +2927,10 @@
                 "theme.tertiary": {
                     "type": "color",
                     "argb": 4279918544
+                },
+                "theme.background": {
+                    "type": "color",
+                    "argb": 4294049264
                 },
                 "theme.surface": {
                     "type": "color",

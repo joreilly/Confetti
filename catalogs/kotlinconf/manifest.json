@@ -1,8 +1,8 @@
 {
     "catalog": "confetti-kotlinconf",
-    "serial": 1798654100584,
-    "generatedAtEpochMs": 1798654100584,
-    "expiresAtEpochMs": 1801246100584,
+    "serial": 1798746604769,
+    "generatedAtEpochMs": 1798746604769,
+    "expiresAtEpochMs": 1801338604769,
     "minClient": 8,
     "contracts": [
         {
@@ -2302,8 +2302,8 @@
             ]
         },
         {
-            "sha256": "3745c6a419c741c1932de385238a197b0a201714efb68464356dc6c192f4f4b4",
-            "bytes": 1017,
+            "sha256": "df787d0f549a3eb49be424dfbd5c05b823e841c3bd888b0c1b25a9d30d3e27aa",
+            "bytes": 1020,
             "designId": "kotlinconf-section",
             "contract": "confetti/section@1",
             "target": {
@@ -2324,6 +2324,7 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
+                "theme.background",
                 "title"
             ],
             "assets": [
@@ -3235,8 +3236,8 @@
             ]
         },
         {
-            "sha256": "a8f225ff382041ca85731569af84485cf31bcfd6451a0e0577d3143a29840050",
-            "bytes": 5316,
+            "sha256": "cbdf23b7e3f41623d4271e723af8b9a8e9828e9dbe5aedcec1dcb3ee4788825b",
+            "bytes": 5364,
             "designId": "kotlinconf-speaker-header",
             "contract": "confetti/speaker-header@1",
             "target": {
@@ -3257,8 +3258,8 @@
                 "theme.surface",
                 "theme.onSurface",
                 "theme.onSurfaceVariant",
-                "photo",
                 "name",
+                "photo",
                 "tagline",
                 "socials.count",
                 "socials.0.url",
@@ -3454,6 +3455,10 @@
                     "type": "color",
                     "argb": 4293216343
                 },
+                "theme.background": {
+                    "type": "color",
+                    "argb": 4279505436
+                },
                 "theme.surface": {
                     "type": "color",
                     "argb": 4279834908
@@ -3487,6 +3492,10 @@
                 "theme.tertiary": {
                     "type": "color",
                     "argb": 4292425288
+                },
+                "theme.background": {
+                    "type": "color",
+                    "argb": 4294834175
                 },
                 "theme.surface": {
                     "type": "color",

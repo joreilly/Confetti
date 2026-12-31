@@ -1,6 +1,6 @@
 # Accessibility Report
 
-_Auto-generated from `compose-preview/a11y/pr`. 161 preview(s) across 5 module(s) · 0 error(s) · 5 warning(s) · 5 info._
+_Auto-generated from `compose-preview/a11y/pr`. 161 preview(s) across 5 module(s) · 1 error(s) · 5 warning(s) · 0 info._
 
 Browse inline; image URLs are pinned to the commit SHA on the baseline branch so links keep resolving after merge.
 
@@ -56,41 +56,31 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeBottomBarDroidconPreview_Bottom_bar_droidcon-c3952b51.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "Speakers" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `LiveryHomeBottomBarKotlinConfPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeBottomBarKotlinConfPreview_Bottom_bar_KotlinConf-2b95f158.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.widget.TextView | This non-clickable item's speakable text: "Speakers" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `LiveryHomeRailConfettiPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailConfettiPreview_Rail_Confetti-e66b2c1d.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.view.View | This non-clickable item's speakable text: "Speakers" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `LiveryHomeRailDroidconPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailDroidconPreview_Rail_droidcon-c29a6eed.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.view.View | This non-clickable item's speakable text: "Speakers" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `LiveryHomeRailKotlinConfPreview`
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/android/LiveryHomeRailKotlinConfPreview_Rail_KotlinConf-5554c0d8.a11y.png" width="400" />
 
-| # | Level | Rule | Element | Message |
-|--:|---|---|---|---|
-| 1 | INFO | DuplicateSpeakableTextCheck | android.view.View | This non-clickable item's speakable text: "Speakers" is identical to that of 1 other item(s). |
+_No findings._
 
 ### `LiveryKotlinConfPreview`
 
@@ -224,7 +214,9 @@ _No findings._
 
 <img src="https://raw.githubusercontent.com/joreilly/Confetti/compose-preview/a11y/pr/renders/androidApp/HazeBottomNavigationDetailPreview_Dark_high_contrast_blur_target-51c60974.a11y.png" width="400" />
 
-_No findings._
+| # | Level | Rule | Element | Message |
+|--:|---|---|---|---|
+| 1 | ERROR | SpeakableTextPresentCheck | android.view.View | This item may not have a label readable by screen readers. |
 
 ### `HazeBottomNavigationPreview`
 

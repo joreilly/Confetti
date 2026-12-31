@@ -17,7 +17,7 @@ fun createNotification(
 ): Notification = NotificationCompat.Builder(context, RefreshWorker.WorkChannelId)
     .setContentTitle(context.getString(R.string.work_title))
     .setTicker(context.getString(R.string.work_title))
-    .setSmallIcon(R.drawable.baseline_refresh_24)
+    .setSmallIcon(R.drawable.ic_refresh)
     .addAction(
         android.R.drawable.ic_delete,
         context.getString(R.string.work_cancel_text),

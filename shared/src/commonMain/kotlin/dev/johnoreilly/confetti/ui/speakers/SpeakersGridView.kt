@@ -16,8 +16,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,8 +42,6 @@ import dev.johnoreilly.confetti.fragment.SpeakerDetails
 import dev.johnoreilly.confetti.preview.MobilePreviews
 import dev.johnoreilly.confetti.preview.longNameSpeakers
 import dev.johnoreilly.confetti.preview.sampleSpeakers
-import dev.johnoreilly.confetti.ui.icons.ConfettiIcons
-import dev.johnoreilly.confetti.ui.icons.Person
 
 
 import dev.johnoreilly.confetti.decompose.ConferencePage
@@ -51,6 +50,9 @@ import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
+import dev.johnoreilly.confetti.ui.growsInto
 
 @Composable
 context(components: ConferenceComponents)
@@ -71,7 +73,11 @@ fun SpeakerGridView(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = {
             items(speakers) { speaker ->
-                Box(modifier = Modifier.markOpenDetail(ConferencePage.Speaker(speaker.id), outset = 4.dp)) {
+                Box(
+                    modifier = Modifier
+                        .markOpenDetail(ConferencePage.Speaker(speaker.id), outset = 4.dp)
+                        .growsInto(ConferencePage.Speaker(speaker.id))
+                ) {
                     components.SpeakerCard(SpeakerCardModel(conference, speaker, navigateToSpeaker))
                 }
             }
@@ -80,6 +86,7 @@ fun SpeakerGridView(
 }
 
 /** Confetti's own card for a speaker in the grid. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> Unit) {
     Card(
@@ -98,14 +105,11 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 model = speaker.avatarUrl(),
                 contentDescription = speaker.name,
                 loading = {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp
-                    )
+                    LoadingIndicator(Modifier.size(32.dp))
                 },
                 error = {
                     Icon(
-                        imageVector = ConfettiIcons.Person,
+                        imageVector = MaterialSymbols.Person,
                         contentDescription = speaker.name,
                         modifier = Modifier
                             .size(80.dp)
@@ -115,6 +119,7 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .sharedSpeakerPhoto(speaker.id)
                     .size(80.dp)
                     .clip(CircleShape)
             )

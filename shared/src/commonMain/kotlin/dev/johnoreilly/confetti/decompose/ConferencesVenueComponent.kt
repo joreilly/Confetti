@@ -14,8 +14,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface ConferencesVenueComponent {
 
@@ -31,12 +32,13 @@ interface ConferencesVenueComponent {
     ) : UiState
 }
 
+@AssistedInject
 class DefaultConferencesVenueComponent(
-    componentContext: ComponentContext,
-    private val onConferenceSelected: (id: String) -> Unit,
-) : ConferencesVenueComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val onConferenceSelected: (id: String) -> Unit,
+    val repository: ConfettiRepository,
+) : ConferencesVenueComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
-    val repository: ConfettiRepository = get()
 
     private var job: Job? = null
 
@@ -101,5 +103,13 @@ class DefaultConferencesVenueComponent(
 
     override fun onConferenceClicked(id: String) {
         onConferenceSelected(id)
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            onConferenceSelected: (id: String) -> Unit,
+        ): DefaultConferencesVenueComponent
     }
 }

@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: 17
+          java-version: 21
 
       # Kotlin/Native framework (:shared:embedAndSignAppleFrameworkForXcode) is compiled by the
       # Xcode build phase via Gradle; cache its dependencies and the Konan toolchain across runs.

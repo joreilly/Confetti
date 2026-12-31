@@ -13,9 +13,13 @@ import com.apollographql.apollo.interceptor.ApolloInterceptorChain
 import com.apollographql.cache.normalized.apolloStore
 import com.apollographql.cache.normalized.maxStale
 import dev.johnoreilly.confetti.cache.Cache.cache
-import dev.johnoreilly.confetti.di.getNormalizedCacheFactory
+import dev.johnoreilly.confetti.di.ConferenceCacheFactory
 import dev.johnoreilly.confetti.utils.registerApolloDebugServer
 import dev.johnoreilly.confetti.utils.unregisterApolloDebugServer
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Provider
+import dev.zacsweers.metro.SingleIn
 import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
 import kotlinx.coroutines.flow.Flow
@@ -23,8 +27,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Duration
 
 interface TokenProvider {
@@ -39,7 +41,12 @@ class TokenProviderContext(val tokenProvider: TokenProvider) : ExecutionContext.
     companion object Key : ExecutionContext.Key<TokenProviderContext>
 }
 
-class ApolloClientCache : KoinComponent {
+@SingleIn(AppScope::class)
+@Inject
+class ApolloClientCache(
+    private val clientBuilder: Provider<ApolloClient.Builder>,
+    private val cacheFactory: ConferenceCacheFactory,
+) {
     private val _clients = mutableMapOf<String, ApolloClient>()
     private val mutex = reentrantLock()
 
@@ -106,8 +113,8 @@ class ApolloClientCache : KoinComponent {
         writeToCacheAsynchronously: Boolean
     ): ApolloClient {
 
-        val normalizedCacheFactory = getNormalizedCacheFactory(conference, uid)
-        return get<ApolloClient.Builder>()
+        val normalizedCacheFactory = cacheFactory.create(conference, uid)
+        return clientBuilder()
 //            .networkMonitor(
 //                object : NetworkMonitor {
 //                    override val isOnline: Boolean

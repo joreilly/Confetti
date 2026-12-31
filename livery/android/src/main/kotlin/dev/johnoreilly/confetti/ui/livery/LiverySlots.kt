@@ -713,6 +713,11 @@ private val WarmContracts = listOf(
 private val GridCardSizes =
     listOf(DpSize(276.dp, 156.dp), DpSize(276.dp, 76.dp), DpSize(276.dp, 36.dp), DpSize(276.dp, 16.dp))
 
+/** Every slot a preview can draw, on any device: a phone's grid cards too, which [LiveryStyling.SeriesCatalog.warm] leaves out. */
+internal fun previewQueries(catalog: LiveryStyling.SeriesCatalog, conference: String): List<TemplateQuery> =
+    (WarmContracts.map { it to null } + GridCardSizes.map { ScheduleCardContract to it })
+        .map { (contract, size) -> catalog.query(contract, conference = conference, size = size) }
+
 /** The series' theme packs [LiveryStyling.SeriesCatalog.warm] read for one catalog revision. */
 
 private fun nativeTracker(

@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -26,6 +23,7 @@ import dev.johnoreilly.confetti.decompose.SessionDetailsComponent
 import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
 import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.share_session
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.share.SessionShareSheet
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.ui.bookmarks.Bookmark
@@ -50,7 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 context(components: ConferenceComponents)
-fun SessionDetailsUI(component: SessionDetailsComponent) {
+fun SessionDetailsUI(component: SessionDetailsComponent, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     var showDialog by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
@@ -61,20 +59,20 @@ fun SessionDetailsUI(component: SessionDetailsComponent) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             CenterAlignedTopAppBar(
                 title = { },
                 navigationIcon = {
                     IconButton(onClick = component::onCloseClicked ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
                     // Nothing to share until the session has loaded.
                     if (uiState is SessionDetailsUiState.Success) {
                         IconButton(onClick = { sharing = true }) {
-                            Icon(Icons.Filled.Share, contentDescription = stringResource(Res.string.share_session))
+                            Icon(MaterialSymbols.Share, contentDescription = stringResource(Res.string.share_session))
                         }
                     }
                     Bookmark(

@@ -11,15 +11,14 @@ import ConfettiKit
 
 
 class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
+    let graph: IosGraph = IosGraphKt.createIosGraph()
     let backDispatcher: BackDispatcher = BackDispatcherKt.BackDispatcher()
     private var applicationLifecycle: ApplicationLifecycle
     @Published var appComponent: DefaultAppComponent
     
     override init() {
-        KoiniOSKt.doInitKoin()
-
         applicationLifecycle = ApplicationLifecycle()
-        appComponent = DefaultAppComponent(
+        appComponent = graph.appComponent.create(
             componentContext: DefaultComponentContext(
                 lifecycle: applicationLifecycle,
                 stateKeeper: nil,
@@ -45,7 +44,6 @@ class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
                 }
             },
             initialConferenceId: nil,
-            settingsComponent: nil,
             initialSessionId: nil,
             initialRoute: nil
         )
@@ -54,7 +52,7 @@ class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
     func onConferenceDeepLink(conferenceId: String, sessionId: String? = nil) {
         applicationLifecycle.destroy()
         applicationLifecycle = ApplicationLifecycle()
-        appComponent = DefaultAppComponent(
+        appComponent = graph.appComponent.create(
             componentContext: DefaultComponentContext(
                 lifecycle: applicationLifecycle,
                 stateKeeper: nil,
@@ -64,7 +62,6 @@ class AppDelegate : NSObject, UIApplicationDelegate, ObservableObject {
             onSignOut: {},
             onSignIn: {},
             initialConferenceId: conferenceId,
-            settingsComponent: nil,
             initialSessionId: sessionId,
             initialRoute: nil
         )

@@ -1,13 +1,13 @@
 package dev.johnoreilly.confetti.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
@@ -16,7 +16,6 @@ import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.decompose.ColorStyle
 import dev.johnoreilly.confetti.decompose.DefaultSettingsComponent
 import dev.johnoreilly.confetti.decompose.DarkThemeConfig
-import org.koin.compose.koinInject
 
 /**
  * True inside a conference whose colours are the user's Material 3 dynamic colours rather than the
@@ -66,18 +65,21 @@ fun ConferenceMaterialTheme(
         style = colorStyle.toPaletteStyle(),
     )
 
-    MaterialTheme(colorScheme = colorScheme) {
-        content()
-    }
+    MaterialExpressiveTheme(colorScheme, MotionScheme.expressive(), content = content)
 }
 
 /**
+ * The settings the app's themes follow, which each platform's root provides. Null where there are
+ * none, as in previews and screenshot tests.
+ */
+val LocalAppSettings = staticCompositionLocalOf<AppSettings?> { null }
+
+/**
  * Settings-aware wrapper around [ConferenceMaterialTheme]. Reads the user's
- * theme preferences from Koin-provided [AppSettings] and forwards them as
+ * theme preferences from [LocalAppSettings] and forwards them as
  * plain parameters, so the theme function itself stays free of DI.
  *
- * Falls back to defaults under [LocalInspectionMode] (previews, screenshot
- * tests) where Koin may not be initialised.
+ * Falls back to defaults where no settings are provided (previews, screenshot tests).
  */
 @OptIn(ExperimentalSettingsApi::class)
 @Composable
@@ -85,12 +87,12 @@ fun ConferenceMaterialThemeFromSettings(
     seedColorString: String?,
     content: @Composable () -> Unit,
 ) {
-    if (LocalInspectionMode.current) {
+    val appSettings = LocalAppSettings.current
+    if (appSettings == null) {
         ConferenceMaterialTheme(seedColorString, content = content)
         return
     }
 
-    val appSettings = koinInject<AppSettings>()
     val useDynamicColor by appSettings.settings.getBooleanFlow("useDynamicColorKey", false)
         .collectAsStateWithLifecycle(false)
     val darkThemeConfigString by appSettings.settings.getStringFlow(

@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -43,10 +40,12 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.johnoreilly.confetti.decompose.Venue
 import dev.johnoreilly.confetti.preview.MobilePreviews
+import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.preview.sampleVenue
 
 
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @Composable
 fun VenueView(venue: Venue) {
@@ -100,7 +99,7 @@ fun VenueView(venue: Venue) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.LocationOn,
+                    imageVector = MaterialSymbols.LocationOn,
                     contentDescription = "Location",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
@@ -121,7 +120,7 @@ fun VenueView(venue: Venue) {
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Map,
+                        imageVector = MaterialSymbols.Map,
                         contentDescription = "Map"
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -198,15 +197,17 @@ fun VenueFloorPlanButton(
 @MobilePreviews
 @Composable
 internal fun VenueViewLoadedPreview() {
-    VenueView(venue = sampleVenue)
+    PreviewImages { VenueView(venue = sampleVenue) }
 }
 
 @Preview(name = "With floor plan", widthDp = 411, heightDp = 1200, showBackground = true)
 @Composable
 internal fun VenueViewWithFloorPlanPreview() {
-    VenueView(
-        venue = sampleVenue.copy(
-            floorPlanUrl = "https://confetti-app.dev/floorplan.png",
-        ),
-    )
+    PreviewImages {
+        VenueView(
+            venue = sampleVenue.copy(
+                floorPlanUrl = "https://confetti-app.dev/floorplan.png",
+            ),
+        )
+    }
 }

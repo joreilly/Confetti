@@ -12,8 +12,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Dispatchers
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface SpeakersComponent {
     val uiState: Value<SpeakersUiState>
@@ -21,15 +22,17 @@ interface SpeakersComponent {
     fun onSpeakerClicked(id: String)
 }
 
+@AssistedInject
 class DefaultSpeakersComponent(
-    componentContext: ComponentContext,
-    conference: String,
-    private val onSpeakerSelected: (id: String) -> Unit,
-) : SpeakersComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted conference: String,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    repository: ConfettiRepository,
+) : SpeakersComponent, ComponentContext by componentContext {
     private val simpleComponent =
         SpeakersSimpleComponent(
             componentContext = childContext(key = "Sessions"),
-            repository = get(),
+            repository = repository,
             conference = conference,
         )
 
@@ -39,13 +42,22 @@ class DefaultSpeakersComponent(
     override fun onSpeakerClicked(id: String) {
         onSpeakerSelected(id)
     }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            onSpeakerSelected: (id: String) -> Unit,
+        ): DefaultSpeakersComponent
+    }
 }
 
 class SpeakersSimpleComponent(
     componentContext: ComponentContext,
     repository: ConfettiRepository,
     conference: String,
-) : ComponentContext by componentContext, KoinComponent {
+) : ComponentContext by componentContext {
 
     private val coroutineScope = coroutineScope()
 

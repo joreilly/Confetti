@@ -16,6 +16,9 @@ import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.backhandler.BackHandlerOwner
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.ConferenceComponent.Child
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.serialization.ExperimentalSerializationApi
 
 /** A conference's lists, and the pages opened from them: Decompose's main and details panels. */
@@ -46,8 +49,8 @@ interface ConferenceComponent : BackHandlerOwner {
 
     sealed class Child {
         class Home(val component: HomeComponent) : Child()
-        class SessionDetails(val component: SessionDetailsComponent) : Child()
-        class SpeakerDetails(val component: SpeakerDetailsComponent) : Child()
+        class SessionDetails(val sessionId: String, val component: SessionDetailsComponent) : Child()
+        class SpeakerDetails(val speakerId: String, val component: SpeakerDetailsComponent) : Child()
         class Settings(val component: SettingsComponent?) : Child()
         class Agent(val component: ConferenceAgentComponent) : Child()
         class Venue(val component: VenueComponent) : Child()
@@ -56,24 +59,30 @@ interface ConferenceComponent : BackHandlerOwner {
 }
 
 @OptIn(ExperimentalDecomposeApi::class, ExperimentalSerializationApi::class)
+@AssistedInject
 class DefaultConferenceComponent(
-    componentContext: ComponentContext,
-    private val user: User?,
-    override val conference: String,
-    override val conferenceThemeColor: String?,
-    private val onSwitchConference: () -> Unit,
-    private val onSignOut: () -> Unit,
-    private val onSignIn: () -> Unit,
-    private val settingsComponent: SettingsComponent?,
-    initialPage: ConferencePage = ConferencePage.Home(),
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val user: User?,
+    @Assisted override val conference: String,
+    @Assisted override val conferenceThemeColor: String?,
+    @Assisted private val onSwitchConference: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val settingsComponent: SettingsComponent?,
+    @Assisted initialPage: ConferencePage,
+    private val homeFactory: DefaultHomeComponent.Factory,
+    private val sessionDetailsFactory: DefaultSessionDetailsComponent.Factory,
+    private val speakerDetailsFactory: DefaultSpeakerDetailsComponent.Factory,
+    private val agentFactory: DefaultConferenceAgentComponent.Factory,
+    private val venueFactory: DefaultVenueComponent.Factory,
+    private val searchFactory: DefaultSearchComponent.Factory,
 ) : ConferenceComponent, ComponentContext by componentContext {
 
     private val navigation = PanelsNavigation<ConferencePage, ConferencePage, Nothing>()
     private val initialTab = (initialPage as? ConferencePage.Home)?.tab ?: HomeTab.Sessions
 
-    // Child panels only handle back in a single pane. With two, back closes the details once their
-    // own pages are gone back through, before it changes the list beside them.
-    private val closeDetails = BackCallback(isEnabled = false, priority = -1) { navigation.dismissDetails() }
+    // Both panes' back is handled here, for the interface to put its back gesture over this one callback.
+    private val backCallback = BackCallback(isEnabled = false, onBack = ::onBackClicked)
 
     override val panes: Value<ConferencePanes> =
         childPanels(
@@ -82,17 +91,16 @@ class DefaultConferenceComponent(
             initialPanels = {
                 Panels(main = ConferencePage.Home(), details = initialPage.takeIf { it.isDetail })
             },
-            handleBackButton = true,
+            handleBackButton = false,
             mainFactory = { home, context ->
                 PaneComponent(
                     componentContext = context,
-                    initialPages = listOf(home) + listOfNotNull(initialPage.takeIf { it.isListOverHome }),
-                    childFactory = ::list,
+                    initialPages = listOfNotNull(home, initialPage.takeUnless { it.isDetail || it is ConferencePage.Home }),
+                    childFactory = ::child,
                 )
             },
             detailsFactory = { page, context ->
-                context.backHandler.register(closeDetails)
-                PaneComponent(componentContext = context, initialPages = listOf(page), childFactory = ::detail)
+                PaneComponent(componentContext = context, initialPages = listOf(page), childFactory = ::child)
             },
         )
 
@@ -100,14 +108,23 @@ class DefaultConferenceComponent(
     private val details: PaneComponent? get() = panes.value.details?.instance
 
     init {
-        panes.subscribe { closeDetails.isEnabled = it.mode == ChildPanelsMode.DUAL }
+        backHandler.register(backCallback)
+        panes.subscribe { updateBackCallback() }
+        lists.stack.subscribe { updateBackCallback() }
     }
 
-    private fun list(page: ConferencePage, componentContext: ComponentContext): Child =
+    private fun updateBackCallback() {
+        val panes = panes.value
+        backCallback.isEnabled = panes.details != null || lists.stack.value.backStack.isNotEmpty()
+        // Before the list, and its home page's tabs, when that is live beside the details.
+        backCallback.priority = if (panes.details != null && panes.mode == ChildPanelsMode.DUAL) 1 else 0
+    }
+
+    private fun child(page: ConferencePage, componentContext: ComponentContext): Child =
         when (page) {
             is ConferencePage.Home ->
                 Child.Home(
-                    DefaultHomeComponent(
+                    homeFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -126,7 +143,7 @@ class DefaultConferenceComponent(
 
             ConferencePage.Assistant ->
                 Child.Agent(
-                    DefaultConferenceAgentComponent(
+                    agentFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -137,7 +154,7 @@ class DefaultConferenceComponent(
 
             ConferencePage.Search ->
                 Child.Search(
-                    DefaultSearchComponent(
+                    searchFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -147,15 +164,10 @@ class DefaultConferenceComponent(
                     )
                 )
 
-            is ConferencePage.Session, is ConferencePage.Speaker, ConferencePage.Settings, ConferencePage.Venue ->
-                error("$page is not a list")
-        }
-
-    private fun detail(page: ConferencePage, componentContext: ComponentContext): Child =
-        when (page) {
             is ConferencePage.Session ->
                 Child.SessionDetails(
-                    DefaultSessionDetailsComponent(
+                    page.id,
+                    sessionDetailsFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         sessionId = page.id,
@@ -169,7 +181,8 @@ class DefaultConferenceComponent(
 
             is ConferencePage.Speaker ->
                 Child.SpeakerDetails(
-                    DefaultSpeakerDetailsComponent(
+                    page.id,
+                    speakerDetailsFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         speakerId = page.id,
@@ -184,14 +197,11 @@ class DefaultConferenceComponent(
 
             ConferencePage.Venue ->
                 Child.Venue(
-                    DefaultVenueComponent(
+                    venueFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                     )
                 )
-
-            is ConferencePage.Home, ConferencePage.Assistant, ConferencePage.Search ->
-                error("$page is not a detail")
         }
 
     /** Opens [page] from the list shown: beside or over it, in place of what was last opened from it. */
@@ -250,5 +260,18 @@ class DefaultConferenceComponent(
         }
     }
 
-    private val ConferencePage.isListOverHome: Boolean get() = !isDetail && this !is ConferencePage.Home
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            user: User?,
+            conference: String,
+            conferenceThemeColor: String?,
+            onSwitchConference: () -> Unit,
+            onSignOut: () -> Unit,
+            onSignIn: () -> Unit,
+            settingsComponent: SettingsComponent?,
+            initialPage: ConferencePage = ConferencePage.Home(),
+        ): DefaultConferenceComponent
+    }
 }

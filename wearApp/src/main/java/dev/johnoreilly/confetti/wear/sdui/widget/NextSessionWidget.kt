@@ -12,6 +12,7 @@ import dev.johnoreilly.confetti.livery.ConferenceSeries
 import dev.johnoreilly.confetti.livery.NextSession
 import dev.johnoreilly.confetti.livery.NextSessionSource
 import dev.johnoreilly.confetti.livery.widgetPlan
+import dev.johnoreilly.confetti.sdui.nextSessionWidgetGraph
 import dev.johnoreilly.confetti.ui.livery.LiveryStyling
 import ee.schimke.livery.client.ImageResolver
 import ee.schimke.livery.client.PlanResult
@@ -20,8 +21,6 @@ import ee.schimke.livery.widgets.wear.WearWidgetSlot
 import dev.johnoreilly.confetti.wear.widget.messageWidget
 import dev.johnoreilly.confetti.wear.widget.openApp
 import java.util.concurrent.ConcurrentHashMap
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 /**
  * The next session the user bookmarked (or the one on now), as a Glance Wear widget drawn from its
@@ -37,19 +36,20 @@ import org.koin.core.component.inject
  * subclass and service ([NextSessionSmallWidget], [NextSessionLargeWidget]); the template is
  * chosen per render from the container the watch reports.
  */
-abstract class NextSessionWidget : StyledWearWidget(), KoinComponent {
-    override val styling: LiveryStyling by inject()
-    protected open val sessions: NextSessionSource by inject()
+abstract class NextSessionWidget : StyledWearWidget() {
+    override fun styling(context: Context): LiveryStyling = context.nextSessionWidgetGraph.liveryStyling
+    protected open fun sessions(context: Context): NextSessionSource =
+        context.nextSessionWidgetGraph.nextSession
 
     override suspend fun plan(context: Context, slot: WearWidgetSlot): PlanResult {
-        val next = when (val n = sessions.next()) {
+        val next = when (val n = sessions(context).next()) {
             is NextSession.Session -> n
             is NextSession.Nothing -> return PlanResult.Fallback(n.reason)
         }
         shown[slot.instanceId] = next.conference to next.session.id
         // Keep the complete title for accessibility. The image pass fits only the visible label.
         return next.widgetPlan(
-            styling, slot.caps, slot.frame.widthDp.toInt(), slot.frame.heightDp.toInt(), ConferenceSeries.WATCH,
+            styling(context), slot.caps, slot.frame.widthDp.toInt(), slot.frame.heightDp.toInt(), ConferenceSeries.WATCH,
         )
     }
 
@@ -57,7 +57,7 @@ abstract class NextSessionWidget : StyledWearWidget(), KoinComponent {
 
     // The session design draws no images; every catalog shares the app's image rules.
     override fun images(context: Context): ImageResolver =
-        styling.catalogs.values.firstNotNullOf { it.imageResolver }
+        styling(context).catalogs.values.firstNotNullOf { it.imageResolver }
 
     override fun tapIntent(context: Context, instanceId: Int, index: Int, tap: WidgetTap): PendingIntent {
         // The session contract's one widget tap is `open`, which takes no arguments: the widget

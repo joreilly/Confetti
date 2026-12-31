@@ -3,7 +3,8 @@ plugins {
     // Firebase Remote Config's livery_enabled switches Livery on, as on the phone and watch.
     id("com.google.gms.google-services")
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.metro)
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -74,7 +75,6 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
 
     implementation(enforcedPlatform(libs.compose.bom))
-    implementation(platform(libs.koin.bom))
     implementation(platform(libs.coil3.bom))
 
     implementation(libs.activity.compose)
@@ -82,14 +82,18 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.androidx.tv.material)
     implementation(libs.coil3.compose)
-    implementation(libs.koin.android)
     implementation(libs.kotlinx.datetime)
 
     coreLibraryDesugaring(libs.desugar)
 
     debugImplementation(libs.compose.ui.tooling)
 
+    // Runs the suites: an Android unit test task looks for JUnit 4 classes, and TestBalloon makes one.
     testImplementation(libs.junit)
+    testImplementation(projects.testing.server)
+    testImplementation(libs.test.core)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
     testImplementation(kotlin("test"))
     testImplementation(libs.robolectric)
 }

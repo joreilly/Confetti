@@ -7,12 +7,13 @@ plugins {
     id("com.apollographql.apollo")
     id("org.jetbrains.compose")
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.metro)
     id("com.google.devtools.ksp")
     id("maven-publish")
     id("kotlinx-serialization")
     alias(libs.plugins.kmmbridge)
     alias(libs.plugins.buildkonfig)
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -65,7 +66,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(project.dependencies.platform(libs.coil3.bom))
-                api(project.dependencies.platform(libs.koin.bom))
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(project.dependencies.platform(libs.ktor.bom))
@@ -76,8 +76,6 @@ kotlin {
                 api(libs.kotlinx.datetime)
 
                 api(libs.bundles.multiplatform.settings)
-                api(libs.koin.core)
-                implementation(libs.koin.compose.multiplatform)
 
                 api(libs.apollo.runtime)
                 api(libs.bundles.apollo)
@@ -94,7 +92,6 @@ kotlin {
                 implementation(libs.jetbrains.compose.runtime)
                 implementation(libs.jetbrains.compose.foundation)
                 implementation(libs.jetbrains.compose.material3)
-                implementation(compose.materialIconsExtended)
                 // `@Preview`, on every target.
                 implementation(libs.jetbrains.compose.ui.tooling.preview)
                 api(libs.jetbrains.compose.components.resources)
@@ -108,7 +105,7 @@ kotlin {
                 implementation(libs.livery.share)
                 implementation(libs.haze)
                 implementation(libs.haze.blur)
-                api("com.mikepenz:multiplatform-markdown-renderer-m3:0.46.0")
+                api("com.mikepenz:multiplatform-markdown-renderer-m3:0.47.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
 
 
@@ -118,6 +115,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(kotlin("test"))
+                implementation(libs.testballoon.core)
                 implementation(libs.kotlinx.coroutines.test)
             }
         }
@@ -147,9 +145,6 @@ kotlin {
                 implementation(libs.okhttp)
                 implementation(libs.okhttp.coroutines)
                 implementation(libs.okhttp.logging.interceptor)
-                api(libs.koin.android)
-                api(libs.koin.compose.multiplatform)
-                api(libs.koin.workmanager)
                 api(libs.okio)
                 implementation(libs.horologist.datalayer)
 
@@ -187,6 +182,7 @@ kotlin {
 
         jvmTest {
             dependencies {
+                implementation(projects.testing.server)
                 // Skia's native runtime, for the tests that decode and render preview images.
                 implementation(compose.desktop.currentOs)
             }

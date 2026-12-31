@@ -5,6 +5,7 @@
 
 package dev.johnoreilly.confetti.ui.search
 
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,11 +30,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,7 +59,6 @@ import confetti.shared.generated.resources.Res
 import confetti.shared.generated.resources.search_placeholder
 import confetti.shared.generated.resources.sessions
 import confetti.shared.generated.resources.speakers
-import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.fragment.SpeakerDetails
@@ -78,6 +73,8 @@ import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.listTags
+import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
+import dev.johnoreilly.confetti.ui.growsInto
 import dev.johnoreilly.confetti.ui.speakers.SpeakerItemView
 import org.jetbrains.compose.resources.stringResource
 
@@ -131,7 +128,7 @@ fun SearchView(
                     EmptyView(
                         text = "No results found",
                         message = "No sessions or speakers match \"$search\"",
-                        icon = Icons.Default.Search,
+                        icon = MaterialSymbols.Search,
                     )
                 } else {
                     LazyColumn(
@@ -159,7 +156,7 @@ fun SearchView(
                 EmptyView(
                     text = "Search Confetti",
                     message = "Find sessions, speakers, and topics",
-                    icon = Icons.Default.Search,
+                    icon = MaterialSymbols.Search,
                 )
             }
         }
@@ -176,7 +173,7 @@ private fun LazyListScope.speakerItems(
     // Shows header if and only if there are speaker results.
     if (speakers.isNotEmpty()) {
         stickyHeader {
-            components.SectionHeader(conference, stringResource(Res.string.speakers), Icons.Filled.Person)
+            components.SectionHeader(conference, stringResource(Res.string.speakers), MaterialSymbols.Person)
         }
     }
     items(speakers) { speaker ->
@@ -202,11 +199,16 @@ private fun LazyListScope.sessionItems(
     // Shows header if and only if there are session results.
     if (sessions.isNotEmpty()) {
         stickyHeader {
-            components.SectionHeader(conference, stringResource(Res.string.sessions), Icons.Filled.Event)
+            components.SectionHeader(conference, stringResource(Res.string.sessions), MaterialSymbols.Event)
         }
     }
     itemsIndexed(sessions) { _, session ->
-        Box(modifier = Modifier.markOpenDetail(ConferencePage.Session(session.id)).padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Box(
+            modifier = Modifier
+                .markOpenDetail(ConferencePage.Session(session.id))
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .growsInto(ConferencePage.Session(session.id))
+        ) {
             components.SessionCard(
                 SessionCardModel(
                     conference = conference,

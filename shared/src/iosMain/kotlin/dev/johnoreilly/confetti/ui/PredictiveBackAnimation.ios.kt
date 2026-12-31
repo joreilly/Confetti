@@ -10,18 +10,35 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.PredictiveBackParams
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.StackAnimation
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.StackAnimator
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimator
 import com.arkivanov.decompose.extensions.compose.stack.animation.isFront
 import com.arkivanov.essenty.backhandler.BackHandler
+import kotlinx.coroutines.CoroutineScope
+
+internal actual val pagesSlide: Boolean = true
 
 @ExperimentalDecomposeApi
-internal actual fun screenAnimator(isPredictiveBack: Boolean): StackAnimator =
-    iosLikeSlide(iosAnimationSpec(isPredictiveBack = isPredictiveBack))
-
-@ExperimentalDecomposeApi
-internal actual fun screenPredictiveBack(backHandler: BackHandler, onBack: () -> Unit): PredictiveBackParams? =
-    PredictiveBackParams(backHandler = backHandler, onBack = onBack)
+internal actual fun <C : Any, T : Any> predictiveBackAnimation(
+    backHandler: BackHandler,
+    onBack: () -> Unit,
+    growsFromItem: (T) -> Boolean,
+    pageBack: PageBack,
+    scope: CoroutineScope,
+): StackAnimation<C, T> =
+    stackAnimation(
+        predictiveBackParams = {
+            PredictiveBackParams(
+                backHandler = backHandler,
+                onBack = onBack,
+            )
+        },
+        selector = { _, _, _, isPredictiveBack ->
+            iosLikeSlide(iosAnimationSpec(isPredictiveBack = isPredictiveBack))
+        },
+    )
 
 private fun iosAnimationSpec(isPredictiveBack: Boolean): FiniteAnimationSpec<Float> =
     if (isPredictiveBack) {

@@ -12,8 +12,6 @@ import com.arkivanov.decompose.childContext
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.HomeComponent.Child
 import kotlinx.serialization.Serializable
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import dev.johnoreilly.confetti.AppSettings
 import dev.johnoreilly.confetti.agent.ConferenceAssistant
 import dev.johnoreilly.confetti.utils.DateService
@@ -24,6 +22,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 @Serializable
 enum class HomeTab {
@@ -75,26 +76,32 @@ interface HomeComponent {
     }
 }
 
+@AssistedInject
 class DefaultHomeComponent(
-    componentContext: ComponentContext,
-    override val conference: String,
-    override val user: User?,
-    private val onSwitchConference: () -> Unit,
-    private val onSessionSelected: (id: String) -> Unit,
-    private val onSpeakerSelected: (id: String) -> Unit,
-    private val onSignIn: () -> Unit,
-    private val onSignOut: () -> Unit,
-    private val onShowSettings: () -> Unit,
-    private val onShowAgent: () -> Unit,
-    private val onVenueSelected: () -> Unit,
-    private val onShowSearch: () -> Unit,
-    initialTab: HomeTab = HomeTab.Sessions,
-) : HomeComponent, KoinComponent, ComponentContext by componentContext {
-
-    private val dateService: DateService by inject()
-
+    @Assisted componentContext: ComponentContext,
+    @Assisted override val conference: String,
+    @Assisted override val user: User?,
+    @Assisted private val onSwitchConference: () -> Unit,
+    @Assisted private val onSessionSelected: (id: String) -> Unit,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    @Assisted private val onShowSettings: () -> Unit,
+    @Assisted private val onShowAgent: () -> Unit,
+    @Assisted private val onVenueSelected: () -> Unit,
+    @Assisted private val onShowSearch: () -> Unit,
+    @Assisted initialTab: HomeTab,
+    private val dateService: DateService,
+    private val appSettings: AppSettings,
+    private val conferenceAssistant: ConferenceAssistant?,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+    private val sessionsTabFactory: DefaultSessionsComponent.Factory,
+    private val speakersFactory: DefaultSpeakersComponent.Factory,
+    private val bookmarksFactory: DefaultBookmarksComponent.Factory,
+    private val accountFactory: DefaultAccountComponent.Factory,
+) : HomeComponent, ComponentContext by componentContext {
     private val sessionsComponent =
-        SessionsSimpleComponent(
+        sessionsFactory.create(
             componentContext = childContext("HomeSessions"),
             conference = conference,
             user = user,
@@ -154,7 +161,7 @@ class DefaultHomeComponent(
         when (config) {
             Config.Sessions ->
                 Child.Sessions(
-                    DefaultSessionsComponent(
+                    sessionsTabFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -167,7 +174,7 @@ class DefaultHomeComponent(
 
             Config.Speakers ->
                 Child.Speakers(
-                    DefaultSpeakersComponent(
+                    speakersFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         onSpeakerSelected = onSpeakerSelected,
@@ -176,7 +183,7 @@ class DefaultHomeComponent(
 
             Config.Bookmarks ->
                 Child.Bookmarks(
-                    DefaultBookmarksComponent(
+                    bookmarksFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -188,7 +195,7 @@ class DefaultHomeComponent(
 
             Config.Account ->
                 Child.Account(
-                    DefaultAccountComponent(
+                    accountFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -202,10 +209,9 @@ class DefaultHomeComponent(
         }
 
     override suspend fun isAgentEnabled(): Boolean {
-        val appSettings: AppSettings by inject()
         val forceEnable = appSettings.settings.getBoolean(AppSettings.FORCE_ENABLE_ASSISTANT, false)
         if (forceEnable) return true
-        val assistant = getKoin().getOrNull<ConferenceAssistant>() ?: return false
+        val assistant = conferenceAssistant ?: return false
         return assistant.availability() !is ConferenceAssistant.Availability.Unavailable
     }
 
@@ -266,5 +272,24 @@ class DefaultHomeComponent(
 
         @Serializable
         data object Account : Config()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            user: User?,
+            onSwitchConference: () -> Unit,
+            onSessionSelected: (id: String) -> Unit,
+            onSpeakerSelected: (id: String) -> Unit,
+            onSignIn: () -> Unit,
+            onSignOut: () -> Unit,
+            onShowSettings: () -> Unit,
+            onShowAgent: () -> Unit,
+            onVenueSelected: () -> Unit,
+            onShowSearch: () -> Unit,
+            initialTab: HomeTab = HomeTab.Sessions,
+        ): DefaultHomeComponent
     }
 }

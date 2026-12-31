@@ -35,6 +35,14 @@ fun PreviewImages(content: @Composable () -> Unit) {
 internal fun previewImage(url: String?): Image =
     previewPhoto(previewPhotoName(url)) ?: ColorImage(color = 0xFF6E56CF.toInt(), width = 256, height = 256)
 
+/**
+ * The preview speakers' photos by URL, as JPEG bytes: for a renderer that decodes images itself
+ * (Livery's cards) rather than through Coil, which [PreviewImages] covers.
+ */
+@OptIn(ExperimentalEncodingApi::class)
+fun previewPhotoJpegs(): Map<String, ByteArray> =
+    mapOf(JohnUrl to Base64.decode(JohnPhotoJpegBase64), MartinUrl to Base64.decode(MartinPhotoJpegBase64))
+
 /** The bundled photo's name for a preview speaker's URL, or null. */
 internal fun previewPhotoName(url: String?): String? = when {
     url == null -> null

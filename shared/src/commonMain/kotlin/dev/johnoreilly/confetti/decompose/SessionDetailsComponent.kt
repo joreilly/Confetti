@@ -21,8 +21,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface SessionDetailsComponent {
 
@@ -50,17 +51,18 @@ sealed class SessionDetailsUiState {
     data class Success(val conference: String, val sessionDetails: SessionDetails) : SessionDetailsUiState()
 }
 
+@AssistedInject
 class DefaultSessionDetailsComponent(
-    componentContext: ComponentContext,
-    private val conference: String,
-    private val sessionId: String,
-    private val user: User?,
-    private val onFinished: () -> Unit = {},
-    private val onSignIn: () -> Unit = {},
-    private val onSpeakerSelected: (id: String) -> Unit,
-    private val onVenueSelected: () -> Unit = {},
-) : SessionDetailsComponent, KoinComponent, ComponentContext by componentContext {
-    private val repository: ConfettiRepository by inject()
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val conference: String,
+    @Assisted private val sessionId: String,
+    @Assisted private val user: User?,
+    @Assisted private val onFinished: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val onSpeakerSelected: (id: String) -> Unit,
+    @Assisted private val onVenueSelected: () -> Unit,
+    private val repository: ConfettiRepository,
+) : SessionDetailsComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
     override val isLoggedIn: Boolean = user != null
@@ -146,5 +148,19 @@ class DefaultSessionDetailsComponent(
 
     override fun onVenueClicked() {
         onVenueSelected()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            sessionId: String,
+            user: User?,
+            onFinished: () -> Unit = {},
+            onSignIn: () -> Unit = {},
+            onSpeakerSelected: (id: String) -> Unit,
+            onVenueSelected: () -> Unit = {},
+        ): DefaultSessionDetailsComponent
     }
 }

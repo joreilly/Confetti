@@ -27,7 +27,6 @@ class PaneComponent(
             source = navigation,
             serializer = ConferencePage.serializer(),
             initialStack = { initialPages },
-            handleBackButton = true,
             childFactory = childFactory,
         )
 

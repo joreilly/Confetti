@@ -6,18 +6,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.unit.dp
-import dev.johnoreilly.confetti.livery.confettiLiveryStyling
-import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.tv.RoomStatus
 import dev.johnoreilly.confetti.tv.TvSession
 import dev.johnoreilly.confetti.tv.TvSpeaker
 import dev.johnoreilly.confetti.tv.livery.LiveryTvComponents
+import dev.johnoreilly.confetti.ui.livery.rememberPreviewLiveryStyling
 import kotlinx.datetime.LocalDateTime
-import okhttp3.OkHttpClient
 
 private val now = LocalDateTime.parse("2026-05-21T10:40")
 
@@ -61,10 +58,8 @@ private fun HallwayNativePreview() = Hallway("kotlinconf2026", NativeTvComponent
 @Preview(device = "spec:width=960dp,height=540dp,dpi=320")
 @Composable
 private fun HallwayLiveryKotlinConfPreview() {
-    val context = LocalContext.current
-    val components = remember(context) {
-        LiveryTvComponents(confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false))
-    }
+    val styling = rememberPreviewLiveryStyling("kotlinconf2026")
+    val components = remember(styling) { LiveryTvComponents(styling) }
     Hallway("kotlinconf2026", components)
 }
 
@@ -72,9 +67,7 @@ private fun HallwayLiveryKotlinConfPreview() {
 @Preview(device = "spec:width=960dp,height=540dp,dpi=320")
 @Composable
 private fun HallwayLiveryTwoRoomsPreview() {
-    val context = LocalContext.current
-    val components = remember(context) {
-        LiveryTvComponents(confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false))
-    }
+    val styling = rememberPreviewLiveryStyling("kotlinconf2026")
+    val components = remember(styling) { LiveryTvComponents(styling) }
     Hallway("kotlinconf2026", components, rooms.take(2))
 }

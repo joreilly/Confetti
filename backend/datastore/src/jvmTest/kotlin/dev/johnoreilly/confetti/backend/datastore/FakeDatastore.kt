@@ -26,7 +26,7 @@ private val unreachable: Datastore = DatastoreOptions.newBuilder()
     .service
 
 /**
- * An in-memory [Datastore] for the calls that [DataStore.write] makes.
+ * An in-memory [Datastore] for the calls that [DataStore.write] and [DataStore.readSpeakers] make.
  *
  * As in the real one, a transaction applies its writes when it ends, and its queries do not see them.
  */
@@ -59,11 +59,19 @@ class FakeDatastore : Datastore by unreachable {
 
     override fun <T> run(query: Query<T>): QueryResults<T> {
         query as StructuredQuery<T>
-        check(query.limit == null && query.startCursor == null) { "limits and cursors are not implemented" }
+        check(query.startCursor == null) { "cursors are not implemented" }
 
         val matching = entities.values.filter { it.key.kind == query.kind && it.key.isUnder(query.filter) }
+        val limit = query.limit ?: Int.MAX_VALUE
         @Suppress("UNCHECKED_CAST")
-        return FakeResults(matching.map { if (query is KeyQuery) it.key else it } as List<T>)
+        return FakeResults(
+            results = matching.take(limit).map { if (query is KeyQuery) it.key else it } as List<T>,
+            moreResults = if (matching.size > limit) {
+                MoreResultsType.MORE_RESULTS_AFTER_LIMIT
+            } else {
+                MoreResultsType.NO_MORE_RESULTS
+            },
+        )
     }
 
     override fun <T> runInTransaction(callable: Datastore.TransactionCallable<T>): T {
@@ -97,13 +105,16 @@ class FakeDatastore : Datastore by unreachable {
     }
 }
 
-private class FakeResults<T>(results: List<T>) : QueryResults<T>, MutableIterator<T> {
+private class FakeResults<T>(
+    results: List<T>,
+    private val moreResults: MoreResultsType,
+) : QueryResults<T>, MutableIterator<T> {
     private val iterator = results.iterator()
 
     override fun hasNext() = iterator.hasNext()
     override fun next() = iterator.next()
     override fun remove() = throw UnsupportedOperationException()
-    override fun getMoreResults() = MoreResultsType.NO_MORE_RESULTS
+    override fun getMoreResults() = moreResults
     override fun getResultClass(): Class<*> = throw UnsupportedOperationException()
     override fun getCursorAfter(): Cursor = throw UnsupportedOperationException()
     override fun getSkippedResults() = 0

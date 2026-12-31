@@ -7,6 +7,7 @@ import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.p
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.scale
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.essenty.backhandler.BackHandler
+import kotlinx.coroutines.CoroutineScope
 
 internal actual val pagesSlide: Boolean = false
 
@@ -15,6 +16,8 @@ internal actual fun <C : Any, T : Any> predictiveBackAnimation(
     backHandler: BackHandler,
     onBack: () -> Unit,
     growsFromItem: (T) -> Boolean,
+    pageBack: PageBack,
+    scope: CoroutineScope,
 ): StackAnimation<C, T> =
     stackAnimation(
         selector = { child, otherChild, _, _ ->

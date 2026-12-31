@@ -1,8 +1,6 @@
 package dev.johnoreilly.confetti.ui
 
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -50,7 +48,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.stack.animation.fade
 import com.arkivanov.decompose.extensions.compose.stack.animation.plus
@@ -131,61 +128,58 @@ private fun PrepareConferences(component: ConferencesComponent) {
     }
 }
 
-@OptIn(ExperimentalDecomposeApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalDecomposeApi::class)
 @Composable
 context(components: ConferenceComponents)
 fun ConferenceView(component: ConferenceComponent) {
     val windowSizeClass = currentWindowSizeClass()
     components.ConferenceTheme(component.conference, component.conferenceThemeColor) {
-        SharedTransitionLayout {
-            val shared = this
-            ChildStack(
-                stack = component.stack,
-                animation = predictiveBackAnimation(
+        GrowingPages(
+            stack = component.stack,
+            animation = { pageBack, scope ->
+                predictiveBackAnimation(
                     backHandler = component.backHandler,
                     onBack = component::onBackClicked,
                     growsFromItem = { it is ConferenceComponent.Child.SessionDetails || it is ConferenceComponent.Child.SpeakerDetails },
-                ),
-            ) {
-                val visibility = this
-                val transition = remember(visibility) { PageTransition(shared, visibility) }.takeUnless { pagesSlide }
-                CompositionLocalProvider(LocalPageTransition provides transition) {
-                    when (val child = it.instance) {
-                        is ConferenceComponent.Child.Home -> HomeView(child.component)
-                        is ConferenceComponent.Child.SessionDetails -> SessionDetailsUI(child.component, Modifier.grownFromItem(ConferencePage.Session(child.sessionId)))
-                        is ConferenceComponent.Child.SpeakerDetails -> SpeakerDetailsUI(child.component, Modifier.grownFromItem(ConferencePage.Speaker(child.speakerId)))
-                        is ConferenceComponent.Child.Venue ->
-                            VenueUI(
-                                component = child.component,
-                                windowSizeClass = windowSizeClass,
-                                topBarNavigationIcon = {
-                                    IconButton(onClick = component::onBackClicked) {
-                                        Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
-                                    }
-                                }
-                            )
-
-                        is ConferenceComponent.Child.Settings -> {
-                            child.component?.let { childComponent ->
-                                SettingsUI(childComponent, component::onBackClicked)
+                    pageBack = pageBack,
+                    scope = scope,
+                )
+            },
+        ) { child ->
+            when (child) {
+                is ConferenceComponent.Child.Home -> HomeView(child.component)
+                is ConferenceComponent.Child.SessionDetails -> SessionDetailsUI(child.component, Modifier.grownFromItem(ConferencePage.Session(child.sessionId)))
+                is ConferenceComponent.Child.SpeakerDetails -> SpeakerDetailsUI(child.component, Modifier.grownFromItem(ConferencePage.Speaker(child.speakerId)))
+                is ConferenceComponent.Child.Venue ->
+                    VenueUI(
+                        component = child.component,
+                        windowSizeClass = windowSizeClass,
+                        topBarNavigationIcon = {
+                            IconButton(onClick = component::onBackClicked) {
+                                Icon(MaterialSymbols.ArrowBack, contentDescription = "Back")
                             }
                         }
+                    )
 
-                        is ConferenceComponent.Child.Agent -> {
-                            ConferenceAgentView(
-                                component = child.component,
-                                onCloseClick = component::onBackClicked
-                            )
-                        }
-
-                        is ConferenceComponent.Child.Search -> {
-                            SearchUI(
-                                component = child.component,
-                                windowSizeClass = currentWindowSizeClass(),
-                                onBackClick = component::onBackClicked,
-                            )
-                        }
+                is ConferenceComponent.Child.Settings -> {
+                    child.component?.let { childComponent ->
+                        SettingsUI(childComponent, component::onBackClicked)
                     }
+                }
+
+                is ConferenceComponent.Child.Agent -> {
+                    ConferenceAgentView(
+                        component = child.component,
+                        onCloseClick = component::onBackClicked
+                    )
+                }
+
+                is ConferenceComponent.Child.Search -> {
+                    SearchUI(
+                        component = child.component,
+                        windowSizeClass = currentWindowSizeClass(),
+                        onBackClick = component::onBackClicked,
+                    )
                 }
             }
         }

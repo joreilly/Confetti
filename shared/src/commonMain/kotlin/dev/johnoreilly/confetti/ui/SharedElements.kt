@@ -15,22 +15,30 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import dev.johnoreilly.confetti.decompose.ConferencePage
+import kotlinx.coroutines.flow.first
 
 /** The change from one of a conference's pages to another, which what they share moves through. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Immutable
-internal class PageTransition(val shared: SharedTransitionScope, val visibility: AnimatedVisibilityScope)
+internal class PageTransition(
+    val shared: SharedTransitionScope,
+    val visibility: AnimatedVisibilityScope,
+    /** An item of the page below was found growing into this one. */
+    val onGrown: () -> Unit,
+)
 
 /**
  * The transition of the page being drawn. Null where nothing is shared: on a platform whose
- * pages slide as its own do ([pagesSlide]), and in previews.
+ * pages slide as its own do ([pagesSlide]), while a gesture moves the page by itself, and in previews.
  */
 internal val LocalPageTransition = compositionLocalOf<PageTransition?> { null }
 
@@ -50,8 +58,15 @@ internal fun Modifier.growsInto(page: ConferencePage): Modifier =
  * start to nearly the end, so what is left of the list doesn't show through the two while they fade.
  */
 @Composable
-internal fun Modifier.grownFromItem(page: ConferencePage): Modifier =
-    sharedWithPage(page, enter = fadeIn(snap()), exit = fadeOut(tween(FADE_MS, delayMillis = FADE_MS)), zIndex = 0f)
+internal fun Modifier.grownFromItem(page: ConferencePage): Modifier {
+    val transition = LocalPageTransition.current ?: return this
+    val state = with(transition.shared) { rememberSharedContentState(page) }
+    LaunchedEffect(transition, state) {
+        snapshotFlow { state.isMatchFound }.first { it }
+        transition.onGrown()
+    }
+    return sharedWithPage(page, enter = fadeIn(snap()), exit = fadeOut(tween(FADE_MS, delayMillis = FADE_MS)), zIndex = 0f, state)
+}
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -60,12 +75,13 @@ private fun Modifier.sharedWithPage(
     enter: EnterTransition,
     exit: ExitTransition,
     zIndex: Float,
+    state: SharedTransitionScope.SharedContentState? = null,
 ): Modifier {
     val transition = LocalPageTransition.current ?: return this
     val bounds = MaterialTheme.motionScheme.defaultSpatialSpec<Rect>()
     return with(transition.shared) {
         sharedBounds(
-            sharedContentState = rememberSharedContentState(page),
+            sharedContentState = state ?: rememberSharedContentState(page),
             animatedVisibilityScope = transition.visibility,
             enter = enter,
             exit = exit,

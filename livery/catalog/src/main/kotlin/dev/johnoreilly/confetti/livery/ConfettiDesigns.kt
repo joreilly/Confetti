@@ -282,7 +282,7 @@ fun ConfettiSpeakerHeader() {
                 .size(140.rdp, 140.rdp)
                 .clip(RemoteCircleShape)
                 .background(c.surface)
-                .clickable(action { openPhoto }),
+                .photoAction(action { openPhoto }, text { name }),
             contentScale = RemoteContentScale.Crop,
             alpha = 1f.rf,
         )

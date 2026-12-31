@@ -315,7 +315,7 @@ fun DroidconSpeakerHeader() {
                     .clip(RemoteRoundedCornerShape(6.rdp))
                     .background(c.primary)
                     .padding(3.rdp)
-                    .clickable(action { openPhoto }),
+                    .photoAction(action { openPhoto }, text { name }),
             ) {
                 RemoteImage(
                     bitmap = image(106) { photo },

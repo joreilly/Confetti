@@ -308,7 +308,7 @@ fun AndroidMakersSpeakerHeader() {
             RemoteImage(
                 bitmap = image(140) { photo },
                 contentDescription = null,
-                modifier = RemoteModifier.size(140.rdp, 140.rdp).clip(RemoteCircleShape).background(c.surface).clickable(action { openPhoto }),
+                modifier = RemoteModifier.size(140.rdp, 140.rdp).clip(RemoteCircleShape).background(c.surface).photoAction(action { openPhoto }, text { name }),
                 contentScale = RemoteContentScale.Crop,
                 alpha = 1f.rf,
             )

@@ -434,7 +434,7 @@ fun KotlinConfSpeakerHeader() {
                 .clip(RemoteCircleShape)
                 .background(kotlinGradient(c))
                 .padding(5.rdp)
-                .clickable(action { openPhoto }),
+                .photoAction(action { openPhoto }, text { name }),
         ) {
             RemoteImage(
                 bitmap = image(126) { photo },

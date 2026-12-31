@@ -634,15 +634,7 @@
     {
       "annotatedBasename": "LiverySpeakerPageAndroidMakersPreview_Dark-7a17f599.a11y.png",
       "cleanBasename": "LiverySpeakerPageAndroidMakersPreview_Dark-7a17f599.png",
-      "findings": [
-        {
-          "boundsInScreen": "342,221,710,589",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiverySpeakerPageAndroidMakersPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageAndroidMakersPreview_Dark",
@@ -653,15 +645,7 @@
     {
       "annotatedBasename": "LiverySpeakerPageConfettiPreview_Dark-b9f30a4e.a11y.png",
       "cleanBasename": "LiverySpeakerPageConfettiPreview_Dark-b9f30a4e.png",
-      "findings": [
-        {
-          "boundsInScreen": "341,210,709,578",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiverySpeakerPageConfettiPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageConfettiPreview_Dark",
@@ -672,15 +656,7 @@
     {
       "annotatedBasename": "LiverySpeakerPageDevFestPreview_Dark-7036f8fa.a11y.png",
       "cleanBasename": "LiverySpeakerPageDevFestPreview_Dark-7036f8fa.png",
-      "findings": [
-        {
-          "boundsInScreen": "341,210,709,578",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiverySpeakerPageDevFestPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageDevFestPreview_Dark",
@@ -691,15 +667,7 @@
     {
       "annotatedBasename": "LiverySpeakerPageDroidconPreview_Dark-1bd622cd.a11y.png",
       "cleanBasename": "LiverySpeakerPageDroidconPreview_Dark-1bd622cd.png",
-      "findings": [
-        {
-          "boundsInScreen": "103,239,381,517",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiverySpeakerPageDroidconPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageDroidconPreview_Dark",
@@ -710,15 +678,7 @@
     {
       "annotatedBasename": "LiverySpeakerPageKotlinConfPreview_Dark-f89e1b42.a11y.png",
       "cleanBasename": "LiverySpeakerPageKotlinConfPreview_Dark-f89e1b42.png",
-      "findings": [
-        {
-          "boundsInScreen": "359,249,690,580",
-          "level": "ERROR",
-          "message": "This item may not have a label readable by screen readers.",
-          "type": "SpeakableTextPresentCheck",
-          "viewDescription": "android.view.View"
-        }
-      ],
+      "findings": [],
       "functionName": "LiverySpeakerPageKotlinConfPreview",
       "module": "android",
       "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageKotlinConfPreview_Dark",

@@ -215,6 +215,15 @@ context(t: ContractScope<C>)
 @Composable
 fun <C : ConfettiContract> colors(): BrandColors = brandColors(t.brand)
 
+/**
+ * The page a design sits on (`theme.background`), where [BrandColors.surface] is a card's colour: for
+ * a design with no edges of its own that still has to hide what scrolls under it, such as a section
+ * header, which lists pin. Apart from [colors], so only the designs that draw it read it.
+ */
+context(t: ContractScope<C>)
+@Composable
+fun <C : ConfettiContract> pageColor(): RemoteColor = themeColor(ThemeRoles.BACKGROUND, t.brand.surface)
+
 /** The scope's contract, once checked against the template being captured. */
 @Composable
 private fun <C : ConfettiContract> ContractScope<C>.checked(): C {

@@ -364,7 +364,7 @@ context(_: ContractScope<SectionContract>)
 fun ConfettiSection() {
     val c = colors()
     RemoteRow(
-        modifier = RemoteModifier.fillMaxSize().background(c.surface).padding(horizontal = 16.rdp),
+        modifier = RemoteModifier.fillMaxSize().background(pageColor()).padding(horizontal = 16.rdp),
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(10.rdp),
     ) {

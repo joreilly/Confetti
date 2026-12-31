@@ -1,9 +1,7 @@
 package dev.johnoreilly.confetti.ui
 
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,15 +20,18 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -107,37 +108,40 @@ fun App(
     // The app's own, not the settings page's, so the page opens with the settings already read.
     val settings = viewModel { viewModels.settings() }
     val navigation = viewModel.navigation
-    AppNavDisplay(
-        backStack = navigation.stack,
-        onBack = navigation::back,
-    ) { screen ->
-        when (screen) {
-            AppScreen.Loading -> LoadingView()
+    // Expressive motion and shapes, in the colours of the theme around the app or of a conference.
+    MaterialExpressiveTheme(MaterialTheme.colorScheme, MotionScheme.expressive()) {
+        AppNavDisplay(
+            backStack = navigation.stack,
+            onBack = navigation::back,
+        ) { screen ->
+            when (screen) {
+                AppScreen.Loading -> LoadingView()
 
-            AppScreen.Onboarding -> OnboardingUI(
-                viewModel {
-                    viewModels.onboarding.create(
-                        onSignInRequested = viewModel::signIn,
-                        onFinished = viewModel::onOnboardingFinished,
-                    )
+                AppScreen.Onboarding -> OnboardingUI(
+                    viewModel {
+                        viewModels.onboarding.create(
+                            onSignInRequested = viewModel::signIn,
+                            onFinished = viewModel::onOnboardingFinished,
+                        )
+                    }
+                )
+
+                is AppScreen.Conferences -> {
+                    val conferences = viewModel {
+                        viewModels.conferences.create(
+                            onBack = if (screen.isSwitching) navigation::back else null,
+                            onConferenceSelected = viewModel::onConferenceSelected,
+                        )
+                    }
+                    PrepareConferences(conferences)
+                    ConferenceListView(conferences)
                 }
-            )
 
-            is AppScreen.Conferences -> {
-                val conferences = viewModel {
-                    viewModels.conferences.create(
-                        onBack = if (screen.isSwitching) navigation::back else null,
-                        onConferenceSelected = viewModel::onConferenceSelected,
-                    )
+                is AppScreen.Conference -> {
+                    // Remembered: while another conference replaces this one, it stays as it was.
+                    val pages = remember { navigation.conference } ?: return@AppNavDisplay
+                    ConferenceView(screen, pages, viewModel, viewModels, settings)
                 }
-                PrepareConferences(conferences)
-                ConferenceListView(conferences)
-            }
-
-            is AppScreen.Conference -> {
-                // Remembered: while another conference replaces this one, it stays as it was.
-                val pages = remember { navigation.conference } ?: return@AppNavDisplay
-                ConferenceView(screen, pages, viewModel, viewModels, settings)
             }
         }
     }
@@ -386,7 +390,7 @@ fun HomeFrame(
         // not the conference's.
         Row(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             if (shouldShowNavRail) {
-                NavigationRail(component, navigation)
+                HomeNavigationRail(component, navigation)
             }
 
             val agentEnabled by produceState(initialValue = false) {
@@ -444,41 +448,21 @@ fun HomeFrame(
 }
 
 @Composable
-private fun NavigationRail(component: HomeComponent, navigation: ConferenceNavigation) {
-    NavigationRail(
+private fun HomeNavigationRail(component: HomeComponent, navigation: ConferenceNavigation) {
+    WideNavigationRail(
         modifier = Modifier.safeDrawingPadding(),
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        colors = WideNavigationRailDefaults.colors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
     ) {
         NavigationButtons(component, navigation) { isSelected, icon, text, badgeCount, onClick ->
-            val scale by animateFloatAsState(
-                targetValue = if (isSelected) 1.12f else 1.0f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                ),
-                label = "NavRailItemScale"
-            )
-            NavigationRailItem(
+            WideNavigationRailItem(
                 selected = isSelected,
                 onClick = onClick,
-                icon = {
-                    Box(modifier = Modifier.scale(scale)) {
-                        BadgedBox(
-                            badge = {
-                                if (badgeCount > 0) {
-                                    Badge {
-                                        val badgeText = if (badgeCount > 99) "99+" else badgeCount.toString()
-                                        Text(badgeText)
-                                    }
-                                }
-                            }
-                        ) {
-                            icon()
-                        }
-                    }
-                },
+                icon = { NavigationIcon(isSelected, badgeCount, icon) },
                 label = { NavigationLabel(text) },
+                railExpanded = false,
             )
         }
     }
@@ -489,9 +473,9 @@ private fun NavigationRail(component: HomeComponent, navigation: ConferenceNavig
 fun HazeBottomBar(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
+    content: @Composable () -> Unit,
 ) {
-    NavigationBar(
+    ShortNavigationBar(
         modifier = modifier.hazeBlur(
             input = HazeInput.Sources(hazeState),
             style = rememberHazeBlurStyle(
@@ -501,47 +485,43 @@ fun HazeBottomBar(
             )
         ),
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        tonalElevation = 0.dp,
         containerColor = Color.Transparent,
         content = content,
     )
 }
 
 @Composable
-private fun RowScope.BottomBarItems(component: HomeComponent, navigation: ConferenceNavigation) {
+private fun BottomBarItems(component: HomeComponent, navigation: ConferenceNavigation) {
     NavigationButtons(component, navigation) { isSelected, icon, text, badgeCount, onClick ->
-        val scale by animateFloatAsState(
-            targetValue = if (isSelected) 1.12f else 1.0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMediumLow
-            ),
-            label = "NavItemScale"
-        )
-        NavigationBarItem(
+        ShortNavigationBarItem(
             selected = isSelected,
             onClick = onClick,
-            icon = {
-                Box(modifier = Modifier.scale(scale)) {
-                    BadgedBox(
-                        badge = {
-                            if (badgeCount > 0) {
-                                Badge {
-                                    val badgeText = if (badgeCount > 99) "99+" else badgeCount.toString()
-                                    Text(badgeText)
-                                }
-                            }
-                        }
-                    ) {
-                        icon()
-                    }
-                }
-            },
+            icon = { NavigationIcon(isSelected, badgeCount, icon) },
             label = { NavigationLabel(text) },
         )
     }
 }
 
+/** A tab's [icon], larger while it is selected, with how many of its things are to come. */
+@Composable
+private fun NavigationIcon(isSelected: Boolean, badgeCount: Int, icon: @Composable () -> Unit) {
+    val scale by animateFloatAsState(
+        targetValue = if (isSelected) 1.12f else 1.0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "NavigationIconScale",
+    )
+    Box(modifier = Modifier.scale(scale)) {
+        BadgedBox(
+            badge = {
+                if (badgeCount > 0) {
+                    Badge { Text(if (badgeCount > 99) "99+" else badgeCount.toString()) }
+                }
+            },
+        ) {
+            icon()
+        }
+    }
+}
 
 /**
  * A tab's name in the conference's typeface: the one its theme gives titles, as Material's label
@@ -560,10 +540,10 @@ private fun NavigationLabel(text: String) {
 }
 
 @Composable
-private fun <T> T.NavigationButtons(
+private fun NavigationButtons(
     component: HomeComponent,
     navigation: ConferenceNavigation,
-    content: @Composable T.(
+    content: @Composable (
         isSelected: Boolean,
         icon: @Composable () -> Unit,
         text: String,

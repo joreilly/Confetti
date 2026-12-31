@@ -16,8 +16,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,6 +80,7 @@ fun SpeakerGridView(
 }
 
 /** Confetti's own card for a speaker in the grid. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> Unit) {
     Card(
@@ -97,10 +99,7 @@ fun SpeakerGridItem(speaker: SpeakerDetails, navigateToSpeaker: (id: String) -> 
                 model = speaker.avatarUrl(),
                 contentDescription = speaker.name,
                 loading = {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp
-                    )
+                    LoadingIndicator(Modifier.size(32.dp))
                 },
                 error = {
                     Icon(

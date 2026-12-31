@@ -1,0 +1,32 @@
+{
+    "schema": "livery/review-findings/v1",
+    "checks": [
+        "text-fit",
+        "curved-edge"
+    ],
+    "newErrors": 0,
+    "findings": [
+        {
+            "check": "text-fit",
+            "severity": "warning",
+            "status": "existing",
+            "message": "\"A speaker name that runs to sixty characters, just to check!\" is cut to \"A speaker name that runs to sixty characters, just…\"",
+            "case": {
+                "id": "kotlinconf-speaker-header/in-app 280-maxx0-maxdp level-7 androidx host/long",
+                "design": "kotlinconf-speaker-header",
+                "template": "in-app 280-maxx0-maxdp level-7 androidx host",
+                "example": "long",
+                "widthDp": 360,
+                "heightDp": 400,
+                "fontScale": 1.0
+            },
+            "bounds": {
+                "left": 18.0,
+                "top": 160.0,
+                "right": 342.0,
+                "bottom": 240.0
+            },
+            "text": "A speaker name that runs to sixty characters, just to check!"
+        }
+    ]
+}

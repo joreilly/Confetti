@@ -164,6 +164,7 @@ fun ConferenceAgentView(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
+                .sideInsetsPadding()
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -193,6 +194,7 @@ fun ConferenceAgentView(
             val underInputBar = !components.chatItemsOnTop
             LazyColumn(
                 modifier = Modifier.fillMaxSize()
+                    .sideInsetsPadding()
                     .padding(bottom = if (underInputBar) 0.dp else inputBarHeightDp)
                     .nestedScroll(followEnd.nestedScroll).hazeSource(hazeState),
                 state = listState,
@@ -282,6 +284,7 @@ fun ConferenceAgentView(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .sideInsetsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                         .padding(bottom = totalBottomPadding),
                     verticalAlignment = Alignment.Bottom,

@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -225,6 +229,12 @@ fun HomeView(component: HomeComponent) {
             }
 
             Scaffold(
+                // The rail keeps clear of its side, so the page beside it doesn't leave the room again.
+                modifier = if (shouldShowNavRail) {
+                    Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
+                } else {
+                    Modifier
+                },
                 bottomBar = {
                     if (!shouldShowNavRail) {
                         HazeBottomBar(hazeState = hazeState) {
@@ -296,7 +306,8 @@ fun HomeView(component: HomeComponent) {
 @Composable
 private fun HomeNavigationRail(component: HomeComponent) {
     WideNavigationRail(
-        modifier = Modifier.safeDrawingPadding(),
+        // Its own side only: a cutout at the other end is the page's to keep clear of.
+        modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)),
         colors = WideNavigationRailDefaults.colors(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,

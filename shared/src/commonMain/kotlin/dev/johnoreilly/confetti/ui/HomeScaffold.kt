@@ -92,7 +92,7 @@ fun HomeScaffold(
         CompositionLocalProvider(
             LocalTopBarCollapsedFraction provides scrollBehavior.state.collapsedFraction
         ) {
-            Box(modifier = Modifier.padding(innerPadding).fillMaxSize(),
+            Box(modifier = Modifier.padding(innerPadding).sideInsetsPadding().fillMaxSize(),
                 content = content,
             )
         }

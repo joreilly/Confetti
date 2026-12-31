@@ -19,6 +19,10 @@
       "type": "color",
       "argb": 4279918544
     },
+    "theme.background": {
+      "type": "color",
+      "argb": 4294049264
+    },
     "theme.surface": {
       "type": "color",
       "argb": 4294244341

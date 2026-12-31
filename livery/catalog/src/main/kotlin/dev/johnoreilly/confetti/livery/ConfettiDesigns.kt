@@ -282,7 +282,7 @@ fun ConfettiSpeakerHeader() {
                 .size(140.rdp, 140.rdp)
                 .clip(RemoteCircleShape)
                 .background(c.surface)
-                .clickable(action { openPhoto }),
+                .photoAction(action { openPhoto }, text { name }),
             contentScale = RemoteContentScale.Crop,
             alpha = 1f.rf,
         )
@@ -364,7 +364,7 @@ context(_: ContractScope<SectionContract>)
 fun ConfettiSection() {
     val c = colors()
     RemoteRow(
-        modifier = RemoteModifier.fillMaxSize().background(c.surface).padding(horizontal = 16.rdp),
+        modifier = RemoteModifier.fillMaxSize().background(pageColor()).padding(horizontal = 16.rdp),
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(10.rdp),
     ) {

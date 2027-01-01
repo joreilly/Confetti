@@ -632,6 +632,61 @@
       "variant": ""
     },
     {
+      "annotatedBasename": "LiverySpeakerPageAndroidMakersPreview_Dark-7a17f599.a11y.png",
+      "cleanBasename": "LiverySpeakerPageAndroidMakersPreview_Dark-7a17f599.png",
+      "findings": [],
+      "functionName": "LiverySpeakerPageAndroidMakersPreview",
+      "module": "android",
+      "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageAndroidMakersPreview_Dark",
+      "rendersDir": "android",
+      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiverySpeakerPagePreviews.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "LiverySpeakerPageConfettiPreview_Dark-b9f30a4e.a11y.png",
+      "cleanBasename": "LiverySpeakerPageConfettiPreview_Dark-b9f30a4e.png",
+      "findings": [],
+      "functionName": "LiverySpeakerPageConfettiPreview",
+      "module": "android",
+      "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageConfettiPreview_Dark",
+      "rendersDir": "android",
+      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiverySpeakerPagePreviews.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "LiverySpeakerPageDevFestPreview_Dark-7036f8fa.a11y.png",
+      "cleanBasename": "LiverySpeakerPageDevFestPreview_Dark-7036f8fa.png",
+      "findings": [],
+      "functionName": "LiverySpeakerPageDevFestPreview",
+      "module": "android",
+      "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageDevFestPreview_Dark",
+      "rendersDir": "android",
+      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiverySpeakerPagePreviews.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "LiverySpeakerPageDroidconPreview_Dark-1bd622cd.a11y.png",
+      "cleanBasename": "LiverySpeakerPageDroidconPreview_Dark-1bd622cd.png",
+      "findings": [],
+      "functionName": "LiverySpeakerPageDroidconPreview",
+      "module": "android",
+      "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageDroidconPreview_Dark",
+      "rendersDir": "android",
+      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiverySpeakerPagePreviews.kt",
+      "variant": ""
+    },
+    {
+      "annotatedBasename": "LiverySpeakerPageKotlinConfPreview_Dark-f89e1b42.a11y.png",
+      "cleanBasename": "LiverySpeakerPageKotlinConfPreview_Dark-f89e1b42.png",
+      "findings": [],
+      "functionName": "LiverySpeakerPageKotlinConfPreview",
+      "module": "android",
+      "previewId": "dev.johnoreilly.confetti.ui.livery.LiverySpeakerPagePreviewsKt.LiverySpeakerPageKotlinConfPreview_Dark",
+      "rendersDir": "android",
+      "sourceFile": "src/main/kotlin/dev/johnoreilly/confetti/ui/livery/LiverySpeakerPagePreviews.kt",
+      "variant": ""
+    },
+    {
       "annotatedBasename": "AccountIconSignedInPreview_Signed_in-69376947.a11y.png",
       "cleanBasename": "AccountIconSignedInPreview_Signed_in-69376947.png",
       "findings": [],

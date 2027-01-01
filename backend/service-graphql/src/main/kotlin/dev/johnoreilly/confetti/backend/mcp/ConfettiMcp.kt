@@ -6,9 +6,14 @@ import dev.johnoreilly.confetti.backend.graphql.DataSource
 import dev.johnoreilly.confetti.backend.graphql.Session
 import dev.johnoreilly.confetti.backend.graphql.Speaker
 import dev.johnoreilly.confetti.backend.share.SessionSharePage
+import dev.johnoreilly.confetti.livery.ConferenceSeries
+import dev.johnoreilly.confetti.livery.Input
+import dev.johnoreilly.confetti.livery.LinkImages
+import dev.johnoreilly.confetti.livery.SessionContract
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -40,6 +45,8 @@ class ConfettiMcp(
   private val conferences: () -> List<Conference>,
   /** A conference's data, or null when there is no such conference. */
   private val source: (conference: String) -> DataSource?,
+  /** Where the Livery catalogs are served: `<catalogsUrl>/<series>/manifest.json`. */
+  private val catalogsUrl: String = LinkImages.PUBLISHED,
 ) {
   private class Tool(
     val name: String,
@@ -83,7 +90,8 @@ class ConfettiMcp(
       name = "get_session",
       title = "Get a session",
       description = "Gives one session in full: its description, speakers, room, time, a link that opens it in the " +
-        "Confetti app (or on the web), and a picture of its card to show the user.",
+        "Confetti app (or on the web), and its card to show the user: as a picture, and as a Livery card " +
+        "(a Remote Compose design and its data) for a client that can draw one at its own size.",
       inputSchema = schema("conference", "session_id") {
         property("conference", CONFERENCE)
         property("session_id", "The session's id, from search_sessions.")
@@ -243,6 +251,7 @@ class ConfettiMcp(
         talk.session.recordingUrl?.let { put("recording", it) }
         put("url", url)
         put("picture", picture)
+        put("card", card(programme.conference.id, talk))
       },
       links = listOf(
         Link(url, talk.session.title, "text/html"),
@@ -285,6 +294,37 @@ class ConfettiMcp(
         }
       }
     })
+  }
+
+  /**
+   * The session as a Livery card: the contract, its data, and the signed catalog that holds the
+   * designs. The server does not choose the design. The client that draws it does, by asking the
+   * catalog with these tags and facts plus its own form factor (`form=watch`), its size and its
+   * player, as Confetti's own apps do: so a watch draws the watch's card and a phone the phone's,
+   * from one answer.
+   */
+  private fun card(conference: String, talk: Talk): JsonObject {
+    val series = ConferenceSeries.catalogFor(conference, (ConferenceSeries.ALL + ConferenceSeries.BASE).toSet())
+    val speakers = talk.speakers.take(SessionContract.MAX_SPEAKERS)
+    return buildJsonObject {
+      put("type", "livery")
+      put("contract", SessionContract.ref)
+      put("catalog", "$catalogsUrl/$series/manifest.json")
+      putJsonObject("tags") { put(ConferenceSeries.TAG, series) }
+      putJsonObject("facts") { ConferenceSeries.facts(conference).forEach { (fact, value) -> put(fact, value) } }
+      put("data", SessionContract.data(buildMap {
+        put(SessionContract.title, talk.session.title.clip(SessionContract.title))
+        put(SessionContract.speakers, speakers.joinToString { it.name }.clip(SessionContract.speakers))
+        put(SessionContract.room, talk.rooms.joinToString().clip(SessionContract.room))
+        put(SessionContract.time, "${talk.session.startsAt.time.hhmm()} – ${talk.session.endsAt.time.hhmm()}")
+        talk.session.tags.firstOrNull()?.let { put(SessionContract.tag, it.clip(SessionContract.tag)) }
+        // An agent's client has no Confetti account to bookmark with.
+        put(SessionContract.bookmarkable, false)
+        put(SessionContract.speakerList, speakers.map {
+          mapOf(SessionContract.speakerName to it.name.clip(SessionContract.speakerName), SessionContract.speakerId to it.id)
+        })
+      }))
+    }
   }
 
   /** A session with what its ids point to. */
@@ -386,6 +426,10 @@ class ConfettiMcp(
 
     private fun String.excerpt(): String =
       if (length <= EXCERPT) this else take(EXCERPT).substringBeforeLast(' ') + "…"
+
+    private fun String.clip(input: Input): String = input.maxLength?.let { max -> if (length <= max) this else take(max - 1) + "…" } ?: this
+
+    private fun LocalTime.hhmm(): String = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
 
     private fun JsonObject.text(name: String): String? =
       (this[name] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }

@@ -2,6 +2,7 @@ package dev.johnoreilly.confetti.backend.mcp
 
 import de.infix.testBalloon.framework.core.testSuite
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
+import dev.johnoreilly.confetti.livery.SessionContract
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
@@ -18,6 +19,7 @@ val ConfettiMcpTest by testSuite {
   val mcp = ConfettiMcp(
     conferences = { listOf(source.conference()) },
     source = { id -> source.takeIf { id == "test" } },
+    catalogsUrl = "https://example.com/catalogs",
   )
 
   suspend fun send(json: String): JsonObject? = mcp.handle(Json.parseToJsonElement(json).jsonObject)
@@ -106,6 +108,27 @@ val ConfettiMcpTest by testSuite {
     )
     // The text a client without structured content reads is the same JSON.
     assertEquals(session, Json.parseToJsonElement(result.getValue("content").jsonArray.first().jsonObject.getValue("text").jsonPrimitive.content))
+  }
+
+  test("aSessionComesAsALiveryCardForTheClientToDrawAtItsOwnSize") {
+    val card = call("get_session", """{"conference":"test","session_id":"session3"}""").structured().getValue("card").jsonObject
+    val data = card.getValue("data").jsonObject
+
+    assertEquals("confetti/session@1", card.getValue("contract").jsonPrimitive.content)
+    // The test conference has no series of its own: the base catalog, where its conference fact picks a look.
+    assertEquals("https://example.com/catalogs/confetti/manifest.json", card.getValue("catalog").jsonPrimitive.content)
+    assertEquals("test", card.getValue("facts").jsonObject.getValue("conference").jsonPrimitive.content)
+    assertEquals("15:00 – 15:00", data.getValue("time").jsonPrimitive.content)
+    assertEquals("Room 0", data.getValue("room").jsonPrimitive.content)
+    assertEquals("Speaker 0, Speaker 1", data.getValue("speakers").jsonPrimitive.content)
+    assertEquals(false, data.getValue("bookmarkable").jsonPrimitive.boolean)
+    assertEquals(2, data.getValue("speakerList").jsonArray.size)
+    // Only what the contract declares, within its limits: an app's binder would refuse anything else.
+    assertTrue((data.keys - SessionContract.inputs.keys - SessionContract.lists.keys).isEmpty())
+    SessionContract.inputs.values.forEach { input ->
+      val value = data[input.name]?.jsonPrimitive?.takeIf { it.isString }?.content ?: return@forEach
+      assertTrue(value.length <= (input.maxLength ?: Int.MAX_VALUE), "${input.name} is too long")
+    }
   }
 
   test("speakersAreRankedByName") {

@@ -191,6 +191,7 @@ class DefaultApplication {
                 else -> null
             }
         },
+        catalogsUrl = System.getenv("LIVERY_TEMPLATES_URL") ?: LinkImages.PUBLISHED,
     )
 
     @Bean

@@ -10,10 +10,11 @@ plugins {
     id("kotlinx-serialization")
     id("io.github.takahirom.roborazzi")
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.metro)
     alias(libs.plugins.screenshot)
     alias(libs.plugins.composeai.preview)
     id("androidx.baselineprofile")
+    alias(libs.plugins.testballoon)
 }
 
 configureCompilerOptions()
@@ -146,7 +147,6 @@ dependencies {
 dependencies {
     implementation(enforcedPlatform(libs.compose.bom))
     implementation(platform(libs.coil3.bom))
-    implementation(platform(libs.koin.bom))
     implementation(platform(libs.kotlinx.coroutines.bom))
 
     implementation(projects.shared)
@@ -164,11 +164,6 @@ dependencies {
     implementation(libs.okio)
     implementation(libs.wear.compose.material3)
     implementation(libs.androidx.protolayout.material3)
-
-    implementation(libs.koin.core)
-    implementation(libs.koin.android)
-    implementation(libs.koin.compose)
-    implementation(libs.koin.workmanager)
 
     implementation(libs.androidx.work.runtime.ktx)
 
@@ -233,21 +228,23 @@ dependencies {
     testImplementation(libs.androidx.remote.core)
     testImplementation(libs.androidx.glance.wear.tooling.preview)
     testImplementation(libs.compose.ui.tooling.preview)
+    // Runs the suites: an Android unit test task looks for JUnit 4 classes, and TestBalloon makes one.
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
-    testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.koin.test)
-    testImplementation(libs.koin.test.junit4)
+    testImplementation(libs.testballoon.core)
+    testImplementation(libs.testballoon.robolectric)
+    testImplementation(projects.testing.compose)
+    testImplementation(projects.testing.server)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.complications.rendering)
-    testImplementation(libs.horologist.roboscreenshots)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
-    testImplementation(libs.roborazzi.rule)
     testImplementation(libs.coil3.test)
     implementation(kotlin("test"))
 
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
+    // TestBalloon's compiler plugin also runs on the screenshot tests and needs its classes there.
+    screenshotTestImplementation(libs.testballoon.core)
 
     // Livery (server-driven conference designs and widgets), in every variant. Whether it draws is
     // Remote Config's call at launch (livery_enabled, off by default): otherwise the app draws its

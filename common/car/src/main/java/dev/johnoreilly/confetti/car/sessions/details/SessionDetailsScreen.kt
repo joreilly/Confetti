@@ -13,25 +13,24 @@ import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.lifecycleScope
-import dev.johnoreilly.confetti.decompose.DefaultSessionDetailsComponent
 import dev.johnoreilly.confetti.car.R
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.decompose.SessionDetailsUiState
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.car.speakers.details.SpeakerDetailsScreen
 import dev.johnoreilly.confetti.car.ui.ErrorScreen
 import dev.johnoreilly.confetti.car.utils.defaultComponentContext
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
 
 class SessionDetailsScreen(
     carContext: CarContext,
     conference: String,
     user: User?,
     sessionId: String,
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
     private val component =
-        DefaultSessionDetailsComponent(
+        carContext.carGraph.sessionDetailsComponent.create(
             componentContext = defaultComponentContext(),
             conference = conference,
             user = user,

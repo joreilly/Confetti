@@ -1,34 +1,36 @@
 package dev.johnoreilly.confetti.work
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker.Result
 import androidx.work.testing.TestListenableWorkerBuilder
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
+import dev.johnoreilly.confetti.GraphTestApp
+import dev.johnoreilly.confetti.PhoneFixture
 import kotlinx.coroutines.runBlocking
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.koin.androidx.workmanager.factory.KoinWorkerFactory
-import org.koin.core.context.stopKoin
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
-/** Runs the daily refresh as WorkManager does, on the real ConfettiApplication's Koin modules. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
-class DailyRefreshTest {
-    @After
-    fun stop() = stopKoin()
-
-    /** It names no conference, so it looks up the selected one: none here, so nothing to fetch. */
-    @Test
-    fun succeedsWithNoConferenceSelected() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val worker = TestListenableWorkerBuilder.from(context, RefreshWorker.dailyRefresh())
-            .setWorkerFactory(KoinWorkerFactory())
-            .build() as RefreshWorker
-
-        assertEquals(Result.success(), runBlocking { worker.doWork() })
-    }
+/** Runs the daily refresh as WorkManager does, on the app's own graph. */
+val DailyRefreshTest by testSuite {
+    robolectricTestSuite<DailyRefreshTestContent>("SDK 35", testConfig = TestConfig.robolectric {
+        sdk = 35
+        application = GraphTestApp::class
+    })
 }
+
+internal class DailyRefreshTestContent : RobolectricTestSuiteContent({
+    testFixture { PhoneFixture() } asContextForEach {
+        // It names no conference, so it looks up the selected one: none here, so nothing to fetch.
+        test("succeedsWithNoConferenceSelected") {
+            val worker = TestListenableWorkerBuilder.from(app, RefreshWorker.dailyRefresh())
+                .setWorkerFactory(graph.workerFactory)
+                .build() as RefreshWorker
+
+            assertEquals(Result.success(), runBlocking { worker.doWork() })
+            assertTrue(server.requests.isEmpty())
+        }
+    }
+})

@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti.ui.speakers
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import dev.johnoreilly.confetti.preview.ComponentsPreview
@@ -50,7 +52,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.CircularProgressIndicator
 import dev.johnoreilly.confetti.ui.SignInDialog
 import dev.johnoreilly.confetti.ui.bookmarks.Bookmark
 import dev.johnoreilly.confetti.ui.component.FullScreenPhotoDialog
@@ -64,6 +65,7 @@ import dev.johnoreilly.confetti.preview.johnOreillySpeaker
 import dev.johnoreilly.confetti.preview.martinBonninSpeaker
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 import dev.johnoreilly.confetti.ui.sessions.SocialIcon
+import dev.johnoreilly.confetti.ui.sharedSpeakerPhoto
 import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -174,6 +176,7 @@ fun SpeakerDetailsView(
  * The top of a speaker's page as Confetti draws it: photo, name, tagline and links. What
  * [ConferenceComponents.SpeakerHeader] draws where a conference has no design of its own.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SpeakerDetailsHeader(
     speaker: SpeakerDetails,
@@ -189,10 +192,7 @@ fun SpeakerDetailsHeader(
             model = speaker.avatarUrl(),
             contentDescription = null, // On the modifier, so it is there while loading or failed too.
             loading = {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    strokeWidth = 2.dp
-                )
+                LoadingIndicator(Modifier.size(32.dp))
             },
             error = {
                 Icon(
@@ -206,6 +206,7 @@ fun SpeakerDetailsHeader(
             },
             contentScale = ContentScale.Crop,
             modifier = Modifier
+                .sharedSpeakerPhoto(speaker.id)
                 .size(200.dp)
                 .clip(CircleShape)
                 .clickable(onClickLabel = "View full screen", onClick = onPhotoClick)

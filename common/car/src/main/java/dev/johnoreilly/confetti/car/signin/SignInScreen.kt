@@ -16,20 +16,19 @@ import androidx.car.app.model.signin.SignInTemplate
 import dev.johnoreilly.confetti.car.R
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.auth.Authentication
+import dev.johnoreilly.confetti.car.carGraph
 import dev.johnoreilly.confetti.car.utils.colorize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 class SignInScreen(
     carContext: CarContext,
     private val isAuthenticated: Boolean
-) : Screen(carContext), KoinComponent {
+) : Screen(carContext) {
 
-    private val authentication: Authentication by inject()
-    private val signInProcess: SignInProcess by inject()
+    private val authentication: Authentication = carContext.carGraph.authentication
+    private val signInProcess: SignInProcess = carContext.carGraph.signInProcess
 
     override fun onGetTemplate(): Template {
         val providerSignInMethod = if (isAuthenticated) {

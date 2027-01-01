@@ -6,13 +6,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.window.core.layout.WindowSizeClass
 import dev.johnoreilly.confetti.fragment.SessionDetails
 import dev.johnoreilly.confetti.livery.SduiExperiment
-import dev.johnoreilly.confetti.livery.confettiLiveryStyling
-import dev.johnoreilly.confetti.livery.liveryHttpClient
 import dev.johnoreilly.confetti.preview.MartinBonnin
 import dev.johnoreilly.confetti.preview.PreviewImages
 import dev.johnoreilly.confetti.preview.lightningSession
@@ -24,7 +21,6 @@ import dev.johnoreilly.confetti.ui.components.SessionCardModel
 import dev.johnoreilly.confetti.ui.sessions.SessionListGridView
 import dev.johnoreilly.confetti.utils.isShort
 import kotlinx.datetime.LocalDateTime
-import okhttp3.OkHttpClient
 
 /**
  * A conference's session card and home-feed promotion as LiveryComponents draws them, from the
@@ -68,7 +64,7 @@ internal fun LiverySessionDevFestPreview() = LiverySessionPreview("devfestlondon
 /** More names than fit on one line: they wrap, as plain text. */
 @Preview(name = "KotlinConf, four speakers", widthDp = 400, showBackground = true)
 @Composable
-internal fun LiverySessionFourSpeakersPreview() = LiveryPreviewColumn { components ->
+internal fun LiverySessionFourSpeakersPreview() = LiveryPreviewColumn("kotlinconf2026") { components ->
     SessionCard(components, "kotlinconf2026", sessionDetails.copy(speakers = sessionDetails.speakers + sessionDetails.speakers))
 }
 
@@ -96,7 +92,7 @@ internal fun LiveryGridPhoneLandscapePreview() = LiveryGridPreview("kotlinconf20
 
 /** The schedule tab as SessionsUI lays it out in a 960dp wide window, or a phone's when [heightDp] is short. */
 @Composable
-private fun LiveryGridPreview(conference: String, name: String, heightDp: Int = 600) = LiveryPreviewColumn { components ->
+private fun LiveryGridPreview(conference: String, name: String, heightDp: Int = 600) = LiveryPreviewColumn(conference) { components ->
     val window = WindowSizeClass(minWidthDp = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND, minHeightDp = heightDp)
     components.ConferenceTheme(conference, themeColor = null) {
         HomeScaffold(title = name, windowSizeClass = window, titleContent = { components.TopBarTitle(conference, name) }) {
@@ -113,7 +109,7 @@ private fun LiveryGridPreview(conference: String, name: String, heightDp: Int = 
 }
 
 @Composable
-private fun LiverySessionPreview(conference: String, sessionId: String = sessionDetails.id) = LiveryPreviewColumn { components ->
+private fun LiverySessionPreview(conference: String, sessionId: String = sessionDetails.id) = LiveryPreviewColumn(conference) { components ->
     SessionCard(components, conference, sessionDetails.copy(id = sessionId))
     val jane = MartinBonnin.copy(id = "jane", sessionSpeakerDetails = MartinBonnin.sessionSpeakerDetails.copy(id = "jane", name = "Jane Doe"))
     val another = lightningSession.copy(id = sessionId, speakers = listOf(jane))
@@ -121,7 +117,7 @@ private fun LiverySessionPreview(conference: String, sessionId: String = session
 }
 
 @Composable
-private fun LiveryPreview(conference: String) = LiveryPreviewColumn { components ->
+private fun LiveryPreview(conference: String) = LiveryPreviewColumn(conference) { components ->
     SessionCard(components, conference, sessionDetails)
     val promo = components.rememberPromo("home.feed", conference, emptyMap())
     if (!promo.isEmpty) promo.Content(Modifier.fillMaxWidth())
@@ -138,15 +134,11 @@ private fun SessionCard(
     ),
 )
 
+/** [content] drawn with [conference]'s designs, all in memory before the first frame ([rememberPreviewLiveryStyling]). */
 @Composable
-internal fun LiveryPreviewColumn(content: @Composable (LiveryComponents) -> Unit) {
-    val context = LocalContext.current
-    val components = remember(context) {
-        LiveryComponents(
-            confettiLiveryStyling(context, liveryHttpClient(OkHttpClient()), refresh = false),
-            TrackedNativeComponents(arm = SduiExperiment.LIVERY),
-        )
-    }
+internal fun LiveryPreviewColumn(conference: String, content: @Composable (LiveryComponents) -> Unit) {
+    val styling = rememberPreviewLiveryStyling(conference)
+    val components = remember(styling) { LiveryComponents(styling, TrackedNativeComponents(arm = SduiExperiment.LIVERY)) }
     MaterialTheme {
         PreviewImages {
             Column { content(components) }

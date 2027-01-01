@@ -4,6 +4,7 @@ import ConfettiKit
 
 final class ConfettiTests: XCTestCase {
     
+    private let graph = IosGraphKt.createIosGraph()
     private let lifecycle = LifecycleRegistryKt.LifecycleRegistry(initialState: .resumed)
     
     private lazy var context: ComponentContext = {
@@ -22,7 +23,7 @@ final class ConfettiTests: XCTestCase {
     }
 
     func testGetConferences() async throws {
-        let viewModel = DefaultConferencesComponent(
+        let viewModel = graph.conferencesComponent.create(
             componentContext: context,
             onBack: nil,
             onConferenceSelected: { _ in }
@@ -34,7 +35,7 @@ final class ConfettiTests: XCTestCase {
     }
     
     func testGetSessions() async throws {
-        let viewModel = DefaultSessionsComponent(
+        let viewModel = graph.sessionsComponent.create(
             componentContext: context,
             conference: "test",
             user: nil,

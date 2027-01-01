@@ -1,5 +1,9 @@
 package dev.johnoreilly.confetti.livery
 
+import ee.schimke.composeai.rccreation.compose.layout.RemoteOffset
+import ee.schimke.composeai.rccreation.compose.layout.RemoteSize
+import ee.schimke.composeai.rccreation.compose.state.RemotePaint
+import ee.schimke.composeai.rccreation.compose.state.RemoteColor
 import ee.schimke.composeai.rccreation.compose.state.RemoteBoolean
 import ee.schimke.composeai.rccreation.compose.layout.RemoteArrangement
 import ee.schimke.composeai.rccreation.compose.layout.RemoteAlignment
@@ -102,6 +106,18 @@ fun DroidconHeader() {
     }
 }
 
+/**
+ * [surface] with a 4dp [rule] down the left edge, and the content after it. The rule is only drawn
+ * where it shows: as a background under the whole card, its colour fringed the card's right corners.
+ */
+private fun RemoteModifier.ruledSurface(surface: RemoteColor, rule: RemoteColor): RemoteModifier = this
+    .background(surface)
+    .drawWithContent {
+        drawRect(RemotePaint { color = rule }, RemoteOffset(0f.rf, 0f.rf), RemoteSize(4.rdp.toPx(), height))
+        drawContent()
+    }
+    .padding(start = 4.rdp)
+
 private fun RemoteModifier.droidconSessionSurface(
     c: BrandColors, live: RemoteBoolean, bookmarked: RemoteBoolean, launcher: Boolean = false,
 ): RemoteModifier {
@@ -115,10 +131,8 @@ private fun RemoteModifier.droidconSessionSurface(
         }
         // An outline in the live colour while it's on.
         .sessionOutline(liveOutline(live, c.primary), corner, launcher)
-        // The green rule down the left edge: the row's own background, 4dp of it left showing.
-        .background(c.primary)
-        .padding(start = 4.rdp)
-        .background(c.surface)
+        // The green rule down the left edge.
+        .ruledSurface(c.surface, rule = c.primary)
 }
 
 @Composable
@@ -245,9 +259,7 @@ fun DroidconBreak() {
         modifier = RemoteModifier
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(6.rdp))
-            .background(c.muted.copy(alpha = 0.5f.rf))
-            .padding(start = 4.rdp)
-            .background(c.surface)
+            .ruledSurface(c.surface, rule = c.muted.copy(alpha = 0.5f.rf))
             .padding(horizontal = 14.rdp, vertical = 12.rdp),
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(12.rdp),
@@ -291,9 +303,7 @@ fun DroidconSpeakerHeader() {
         modifier = RemoteModifier
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(6.rdp))
-            .background(c.primary)
-            .padding(start = 4.rdp)
-            .background(c.surface),
+            .ruledSurface(c.surface, rule = c.primary),
     ) {
         RemoteColumn(
             modifier = RemoteModifier.fillMaxWidth().padding(16.rdp),
@@ -305,7 +315,7 @@ fun DroidconSpeakerHeader() {
                     .clip(RemoteRoundedCornerShape(6.rdp))
                     .background(c.primary)
                     .padding(3.rdp)
-                    .clickable(action { openPhoto }),
+                    .photoAction(action { openPhoto }, text { name }),
             ) {
                 RemoteImage(
                     bitmap = image(106) { photo },
@@ -361,9 +371,7 @@ fun DroidconSessionHeader() {
         modifier = RemoteModifier
             .fillMaxWidth()
             .clip(RemoteRoundedCornerShape(6.rdp))
-            .background(c.primary)
-            .padding(start = 4.rdp)
-            .background(c.surface),
+            .ruledSurface(c.surface, rule = c.primary),
     ) {
         RemoteColumn(
             modifier = RemoteModifier.fillMaxWidth().padding(16.rdp),
@@ -398,7 +406,7 @@ context(_: ContractScope<SectionContract>)
 fun DroidconSection() {
     val c = colors()
     RemoteRow(
-        modifier = RemoteModifier.fillMaxSize().background(c.surface).padding(horizontal = 16.rdp),
+        modifier = RemoteModifier.fillMaxSize().background(pageColor()).padding(horizontal = 16.rdp),
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(10.rdp),
     ) {

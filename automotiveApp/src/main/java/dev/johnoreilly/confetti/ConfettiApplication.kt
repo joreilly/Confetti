@@ -5,13 +5,13 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
 import com.google.firebase.Firebase
-import dev.johnoreilly.confetti.di.appModule
-import dev.johnoreilly.confetti.di.commonModule
-import org.koin.android.ext.koin.androidContext
-import org.koin.android.ext.koin.androidLogger
-import org.koin.core.context.startKoin
+import dev.johnoreilly.confetti.car.CarGraph
+import dev.johnoreilly.confetti.di.AutomotiveGraph
+import dev.zacsweers.metro.createGraphFactory
 
-class ConfettiApplication : Application() {
+class ConfettiApplication : Application(), CarGraph.Owner {
+
+    override val graph: AutomotiveGraph by lazy { createGraphFactory<AutomotiveGraph.Factory>().create(this) }
 
     private val isFirebaseInstalled
         get() = try {
@@ -33,12 +33,6 @@ class ConfettiApplication : Application() {
             } else {
                 Firebase.crashlytics.setCrashlyticsCollectionEnabled(false)
             }
-        }
-
-        startKoin {
-            androidLogger()
-            androidContext(this@ConfettiApplication)
-            modules(commonModule(), appModule)
         }
     }
 }

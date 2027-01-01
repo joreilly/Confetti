@@ -20,7 +20,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -28,9 +27,16 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import de.infix.testBalloon.framework.core.TestConfig
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectric
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.preview.sessionDetails
 import dev.johnoreilly.confetti.preview.sessionsSuccessState
+import dev.johnoreilly.confetti.testing.ComposeFixture
+import dev.johnoreilly.confetti.testing.composeTest
 import dev.johnoreilly.confetti.ui.livery.LiveryComponents
 import dev.johnoreilly.confetti.ui.sessions.SessionDetailViewShared
 import dev.johnoreilly.confetti.ui.sessions.SessionListView
@@ -43,32 +49,132 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The home and session screens' optional places, with the bundled catalog's own rules: whether to ask
  * the server at all, the card it answers, and how often that shows.
  */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h914dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class OptionalPlacesTest {
-    @get:Rule val compose = createComposeRule()
+val OptionalPlacesTest by testSuite {
+    robolectricTestSuite<OptionalPlacesTestContent>(
+        "SDK 35",
+        testConfig = TestConfig.robolectric {
+            sdk = 35
+            qualifiers = "w411dp-h914dp-420dpi"
+        },
+    )
+}
 
-    private var now = 1_800_000_000_000L
-    private val asked = CopyOnWriteArrayList<Pair<String, PlacementAsk>>()
+internal class OptionalPlacesTestContent : RobolectricTestSuiteContent({
+    testFixture { OptionalPlacesFixture() } asContextForEach {
+        composeTest("theHomeScreenShowsTheServersCard") {
+            show()
+            screen = home(launch("test"), "test")
+            waitForCard()
+            picture("home")
+            assertEquals(listOf("test" to "home.feed"), asked.map { (c, ask) -> c to ask.placement })
+            // At the top of the agenda, though it came after the talks were drawn.
+            assertTrue(compose.onNode(card).getUnclippedBoundsInRoot().top >= 0.dp)
+        }
+
+        composeTest("aTalksPageShowsItsOwnCard") {
+            show()
+            screen = talk(launch("test"), "test", "talk-1")
+            waitForCard()
+            picture("talk")
+            assertEquals(mapOf("session" to "talk-1"), asked.single().second.params)
+        }
+
+        composeTest("aTalkWithNoCardMakesNoRoomAndAsksOnce") {
+            val components = launch("test")
+            show()
+            screen = talk(components, "test", "talk-2")
+            waitFor { asked.size == 1 }
+            compose.waitForIdle()
+            assertEquals(0, cards())
+            // "Nothing" is an answer: opening the page again asks nothing.
+            screen = null
+            compose.waitForIdle()
+            screen = talk(components, "test", "talk-2")
+            compose.waitForIdle()
+            assertEquals(1, asked.size)
+        }
+
+        composeTest("otherConferencesNeverAsk") {
+            val components = launch("fosdem2025")
+            show()
+            screen = home(components, "fosdem2025")
+            compose.waitForIdle()
+            screen = talk(components, "fosdem2025", "talk-1")
+            compose.waitForIdle()
+            assertEquals(0, cards())
+            assertEquals(0, asked.size)
+        }
+
+        composeTest("aCardShowsThreeTimesAcrossLaunches") {
+            show()
+            repeat(3) {
+                screen = home(launch("test"), "test")
+                waitForCard()
+                // Seen, so counted, before the reader leaves.
+                waitFor { File(ApplicationProvider.getApplicationContext<android.content.Context>().filesDir, "livery/confetti/slots").listFiles().orEmpty().sumOf { f -> "ask:home-cards:lunch".toRegex().findAll(f.readText()).count() } >= it + 1 }
+                screen = null
+                compose.waitForIdle()
+                now += 3_600_000
+            }
+            asked.clear()
+            screen = home(launch("test"), "test")
+            waitFor { asked.isNotEmpty() }
+            compose.waitForIdle()
+            assertEquals(0, cards())
+        }
+
+        composeTest("aDismissedCardLeavesNoRoom") {
+            show()
+            screen = home(launch("test"), "test")
+            waitForCard()
+            compose.onNode(hasText("✕")).performClick()
+            waitFor { cards() == 0 }
+        }
+
+        composeTest("aServerThatDoesNotAnswerLeavesTheScreenAsItWas") {
+            answer = { error("offline") }
+            show()
+            screen = home(launch("test"), "test")
+            waitFor { asked.isNotEmpty() }
+            compose.waitForIdle()
+            assertEquals(0, cards())
+        }
+
+        /** A card that arrives while someone reads further down doesn't move what they are reading. */
+        composeTest("aLateCardDoesNotMoveTheAgenda") {
+            gate = CompletableDeferred()
+            show()
+            screen = home(launch("test"), "test")
+            waitFor { asked.isNotEmpty() && tops().isNotEmpty() }
+            compose.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.5f) }
+            compose.waitForIdle()
+            val before = tops()
+            gate.complete(Unit)
+            compose.waitForIdle()
+            compose.waitForIdle()
+            assertEquals(before, tops())
+            // It is above, for when they scroll back.
+            compose.onRoot().performTouchInput { swipeDown(startY = height * 0.4f, endY = height * 0.9f) }
+            waitForCard()
+        }
+    }
+})
+
+private class OptionalPlacesFixture : ComposeFixture() {
+    var now = 1_800_000_000_000L
+    val asked = CopyOnWriteArrayList<Pair<String, PlacementAsk>>()
     /** Holds the server's answers until it completes. */
-    private var gate = CompletableDeferred(Unit)
-    private var answer: (PlacementAsk) -> PlacementAnswer? = { ask ->
+    var gate = CompletableDeferred(Unit)
+    var answer: (PlacementAsk) -> PlacementAnswer? = { ask ->
         when {
             ask.placement == "home.feed" -> notice("lunch", "ROOM CHANGE", "Lunch is in the atrium today", "The canteen is closed. Coffee stays on every floor.")
             ask.params["session"] == "talk-1" -> notice("slides", "SLIDES", "The slides are up", "The speaker has shared the slides and the sample code.")
@@ -86,7 +192,7 @@ class OptionalPlacesTest {
     )
 
     /** One launch of the app: what it kept on disk is there for the next. */
-    private fun launch(conference: String) = LiveryComponents(
+    fun launch(conference: String) = LiveryComponents(
         confettiLiveryStyling(
             ApplicationProvider.getApplicationContext(), liveryHttpClient(OkHttpClient()), refresh = false, clock = Clock { now },
             placementServer = { c -> PlacementServer { ask -> asked += c to ask; gate.await(); answer(ask) } },
@@ -95,9 +201,9 @@ class OptionalPlacesTest {
     ).also { runBlocking { it.prepare(conference) } }
 
     /** Null shows nothing, as between two screens. */
-    private var screen by mutableStateOf<(@Composable () -> Unit)?>(null)
+    var screen by mutableStateOf<(@Composable () -> Unit)?>(null)
 
-    private fun show() = compose.setContent {
+    fun show() = compose.setContent {
         MaterialTheme(colorScheme = lightColorScheme()) {
             Surface(Modifier.fillMaxSize()) { Box { screen?.invoke() } }
         }
@@ -113,7 +219,7 @@ class OptionalPlacesTest {
         }
     }
 
-    private fun home(components: LiveryComponents, conference: String): @Composable () -> Unit = {
+    fun home(components: LiveryComponents, conference: String): @Composable () -> Unit = {
         Themed(components, conference) {
             with(components) {
                 SessionListView(
@@ -125,130 +231,33 @@ class OptionalPlacesTest {
         }
     }
 
-    private fun talk(components: LiveryComponents, conference: String, id: String): @Composable () -> Unit = {
+    fun talk(components: LiveryComponents, conference: String, id: String): @Composable () -> Unit = {
         Themed(components, conference) {
             with(components) { SessionDetailViewShared(conference, sessionDetails.copy(id = id), onSpeakerClick = {}) }
         }
     }
 
-    private val card = SemanticsMatcher("a promotion's card") { node ->
+    val card = SemanticsMatcher("a promotion's card") { node ->
         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("livery:") == true &&
             node.config.getOrNull(SemanticsProperties.TestTag)?.endsWith("-promo") == true
     }
 
-    private fun cards() = compose.onAllNodes(card).fetchSemanticsNodes().size
+    fun cards() = compose.onAllNodes(card).fetchSemanticsNodes().size
 
-    private fun waitForCard() = waitFor { cards() == 1 }
+    fun waitForCard() = waitFor { cards() == 1 }
 
     /** Lets the screen, and what it reads from disk, get on with it until [condition] holds. */
-    private fun waitFor(condition: () -> Boolean) = compose.waitUntil(10_000) { compose.waitForIdle(); condition() }
+    fun waitFor(condition: () -> Boolean) = compose.waitUntil(timeoutMillis = 10_000) { compose.waitForIdle(); condition() }
 
     /** Keeps the picture when `CONFETTI_PICTURES` names a folder. */
-    private fun picture(name: String) {
+    fun picture(name: String) {
         compose.waitForIdle()
         val folder = System.getenv("CONFETTI_PICTURES") ?: return
         File(folder).mkdirs()
         File(folder, "$name.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun theHomeScreenShowsTheServersCard() {
-        show()
-        screen = home(launch("test"), "test")
-        waitForCard()
-        picture("home")
-        assertEquals(listOf("test" to "home.feed"), asked.map { (c, ask) -> c to ask.placement })
-        // At the top of the agenda, though it came after the talks were drawn.
-        assertTrue(compose.onNode(card).getUnclippedBoundsInRoot().top >= 0.dp)
-    }
-
-    @Test fun aTalksPageShowsItsOwnCard() {
-        show()
-        screen = talk(launch("test"), "test", "talk-1")
-        waitForCard()
-        picture("talk")
-        assertEquals(mapOf("session" to "talk-1"), asked.single().second.params)
-    }
-
-    @Test fun aTalkWithNoCardMakesNoRoomAndAsksOnce() {
-        val components = launch("test")
-        show()
-        screen = talk(components, "test", "talk-2")
-        waitFor { asked.size == 1 }
-        compose.waitForIdle()
-        assertEquals(0, cards())
-        // "Nothing" is an answer: opening the page again asks nothing.
-        screen = null
-        compose.waitForIdle()
-        screen = talk(components, "test", "talk-2")
-        compose.waitForIdle()
-        assertEquals(1, asked.size)
-    }
-
-    @Test fun otherConferencesNeverAsk() {
-        val components = launch("fosdem2025")
-        show()
-        screen = home(components, "fosdem2025")
-        compose.waitForIdle()
-        screen = talk(components, "fosdem2025", "talk-1")
-        compose.waitForIdle()
-        assertEquals(0, cards())
-        assertEquals(0, asked.size)
-    }
-
-    @Test fun aCardShowsThreeTimesAcrossLaunches() {
-        show()
-        repeat(3) {
-            screen = home(launch("test"), "test")
-            waitForCard()
-            // Seen, so counted, before the reader leaves.
-            waitFor { File(ApplicationProvider.getApplicationContext<android.content.Context>().filesDir, "livery/confetti/slots").listFiles().orEmpty().sumOf { f -> "ask:home-cards:lunch".toRegex().findAll(f.readText()).count() } >= it + 1 }
-            screen = null
-            compose.waitForIdle()
-            now += 3_600_000
-        }
-        asked.clear()
-        screen = home(launch("test"), "test")
-        waitFor { asked.isNotEmpty() }
-        compose.waitForIdle()
-        assertEquals(0, cards())
-    }
-
-    @Test fun aDismissedCardLeavesNoRoom() {
-        show()
-        screen = home(launch("test"), "test")
-        waitForCard()
-        compose.onNode(hasText("✕")).performClick()
-        waitFor { cards() == 0 }
-    }
-
-    @Test fun aServerThatDoesNotAnswerLeavesTheScreenAsItWas() {
-        answer = { error("offline") }
-        show()
-        screen = home(launch("test"), "test")
-        waitFor { asked.isNotEmpty() }
-        compose.waitForIdle()
-        assertEquals(0, cards())
-    }
-
-    /** A card that arrives while someone reads further down doesn't move what they are reading. */
-    @Test fun aLateCardDoesNotMoveTheAgenda() {
-        gate = CompletableDeferred()
-        show()
-        screen = home(launch("test"), "test")
-        waitFor { asked.isNotEmpty() && tops().isNotEmpty() }
-        compose.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.5f) }
-        compose.waitForIdle()
-        val before = tops()
-        gate.complete(Unit)
-        compose.waitForIdle()
-        compose.waitForIdle()
-        assertEquals(before, tops())
-        // It is above, for when they scroll back.
-        compose.onRoot().performTouchInput { swipeDown(startY = height * 0.4f, endY = height * 0.9f) }
-        waitForCard()
-    }
-
-    private fun tops() = compose.onAllNodes(SemanticsMatcher("a talk's card") {
+    fun tops() = compose.onAllNodes(SemanticsMatcher("a talk's card") {
         it.config.getOrNull(SemanticsProperties.TestTag)?.endsWith("-session") == true
     }).fetchSemanticsNodes().map { it.positionInRoot.y }
 }

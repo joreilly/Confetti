@@ -13,6 +13,7 @@ import dev.johnoreilly.confetti.wear.decompose.SwipeToDismissBox
 import dev.johnoreilly.confetti.wear.home.HomeRoute
 import dev.johnoreilly.confetti.wear.navigation.Child
 import dev.johnoreilly.confetti.wear.navigation.WearAppComponent
+import dev.johnoreilly.confetti.wear.components.WearComponents
 import dev.johnoreilly.confetti.wear.components.WithWearComponents
 import dev.johnoreilly.confetti.wear.sessiondetails.SessionDetailsRoute
 import dev.johnoreilly.confetti.wear.sessions.SessionsRoute
@@ -21,7 +22,8 @@ import dev.johnoreilly.confetti.wear.speakerdetails.SpeakerDetailsRoute
 
 @Composable
 fun ConfettiApp(
-    component: WearAppComponent
+    component: WearAppComponent,
+    components: WearComponents,
 ) {
     val appState by component.appState.collectAsStateWithLifecycle()
     // Curated conference theme overrides the backend-supplied seedColor +
@@ -35,7 +37,7 @@ fun ConfettiApp(
         typography = conferenceTheme?.typography ?: ExpressiveTypography,
     ) {
         // The conference's restyled cards and headers, where Livery is on.
-        WithWearComponents {
+        WithWearComponents(components) {
             AppScaffold(timeText = { TimeText() }) {
                 SwipeToDismissBox(
                     component.stack,

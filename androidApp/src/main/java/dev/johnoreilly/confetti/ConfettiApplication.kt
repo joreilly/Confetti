@@ -5,36 +5,32 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.work.Configuration
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.watch
-import dev.johnoreilly.confetti.auth.Authentication
+import dev.johnoreilly.confetti.di.PhoneGraph
+import dev.zacsweers.metro.createGraphFactory
 import ee.schimke.livery.widgets.launcher.LiveryLauncherWidgetProvider
 import kotlinx.coroutines.flow.combine
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import androidx.work.WorkManager
 import com.google.firebase.FirebaseApp
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.crashlytics.setCustomKeys
-import dev.johnoreilly.confetti.di.appModule
-import dev.johnoreilly.confetti.di.commonModule
 import dev.johnoreilly.confetti.livery.ConfettiLiveryDevOptions
-import dev.johnoreilly.confetti.sdui.sduiModule
-import dev.johnoreilly.confetti.work.SessionNotificationSender
 import dev.johnoreilly.confetti.work.setupDailyRefresh
 import kotlin.time.Duration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.koin.android.ext.android.get
-import org.koin.android.ext.koin.androidContext
-import org.koin.android.ext.koin.androidLogger
-import org.koin.androidx.workmanager.koin.workManagerFactory
-import org.koin.core.context.GlobalContext
-import org.koin.core.context.startKoin
 
-class ConfettiApplication : Application() {
+class ConfettiApplication : Application(), PhoneGraph.Owner, Configuration.Provider {
+
+    override val graph: PhoneGraph by lazy { createGraphFactory<PhoneGraph.Factory>().create(this) }
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(graph.workerFactory).build()
 
     override fun onCreate() {
         super.onCreate()
@@ -53,24 +49,15 @@ class ConfettiApplication : Application() {
             }
         }
 
-        if (GlobalContext.getOrNull() == null) {
-            startKoin {
-                androidLogger()
-                androidContext(this@ConfettiApplication)
-                modules(commonModule(), appModule)
-                // After the app's own: rebinds ConferenceComponents to the sdui experiment's,
-                // which draws Livery only where Remote Config turns it on.
-                modules(sduiModule)
-
-                workManagerFactory()
-            }
+        // The paired watch follows the selected conference.
+        graph.repository.addConferenceListener { conference, colorScheme ->
+            graph.wearSettingsSync.setConference(conference, colorScheme)
         }
 
-        val workManager = get<WorkManager>()
-        setupDailyRefresh(workManager)
+        setupDailyRefresh(graph.workManager)
 
         ProcessLifecycleOwner.get().lifecycleScope.launch {
-            get<SessionNotificationSender>().updateSchedule()
+            graph.sessionNotificationSender.updateSchedule()
         }
 
         // While the user edits bookmarks, refresh placed widgets from the same Apollo cache.
@@ -84,7 +71,7 @@ class ConfettiApplication : Application() {
 
         // All Livery developer options read from one AppSettings row in a single subscription.
         ProcessLifecycleOwner.get().lifecycleScope.launch {
-            val settings = get<AppSettings>()
+            val settings = graph.appSettings
             settings.liveryDevSettingsFlow.collectLatest { dev ->
                 ConfettiLiveryDevOptions.backgroundDelay = if (dev.slowLoading) ConfettiLiveryDevOptions.SLOW else Duration.ZERO
                 ConfettiLiveryDevOptions.armOverride = dev.enabledOverride
@@ -104,8 +91,8 @@ class ConfettiApplication : Application() {
         val provider = NextSessionProvider::class.java
         val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, provider))
         if (ids.isEmpty()) return
-        val repository = get<ConfettiRepository>()
-        combine(get<Authentication>().currentUser, repository.getConferenceFlow()) { user, conference ->
+        val repository = graph.repository
+        combine(graph.authentication.currentUser, repository.getConferenceFlow()) { user, conference ->
             user to conference
         }.collectLatest { (user, conference) ->
             fun refresh() = LiveryLauncherWidgetProvider.updateAll(this@ConfettiApplication, provider)

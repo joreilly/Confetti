@@ -143,6 +143,9 @@ include(":livery:contracts")
 include(":livery:link-images")
 include(":livery:wear-designs")
 include(":livery:benchmark")
+// What the tests share: TestBalloon with Compose, and a stand-in for the server.
+include(":testing:compose")
+include(":testing:server")
 
 check(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
     "This project needs to be run with Java 17 or higher (found: ${JavaVersion.current()})."

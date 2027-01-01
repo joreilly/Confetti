@@ -7,8 +7,9 @@ import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.work.NotificationSender
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface OnboardingComponent {
     val supportsNotifications: Boolean
@@ -20,19 +21,19 @@ interface OnboardingComponent {
     fun completeOnboarding()
 }
 
+@AssistedInject
 class DefaultOnboardingComponent(
-    componentContext: ComponentContext,
-    private val onSignInRequested: () -> Unit,
-    private val onFinished: () -> Unit,
-) : OnboardingComponent, KoinComponent, ComponentContext by componentContext {
-
-    private val appSettings: AppSettings by inject()
-    private val notificationSender: NotificationSender? by inject()
-    private val authentication: Authentication by inject()
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val onSignInRequested: () -> Unit,
+    @Assisted private val onFinished: () -> Unit,
+    private val appSettings: AppSettings,
+    private val notificationSender: NotificationSender,
+    private val authentication: Authentication,
+) : OnboardingComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
     override val supportsNotifications: Boolean
-        get() = notificationSender != null
+        get() = true
 
     override val notificationsEnabled: Flow<Boolean>
         get() = appSettings.notificationsEnabledFlow
@@ -56,5 +57,14 @@ class DefaultOnboardingComponent(
             appSettings.setOnboardingCompleted(true)
             onFinished()
         }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            onSignInRequested: () -> Unit,
+            onFinished: () -> Unit,
+        ): DefaultOnboardingComponent
     }
 }

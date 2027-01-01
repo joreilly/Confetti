@@ -10,6 +10,9 @@ import com.google.android.horologist.data.WearDataLayerRegistry
 import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.wear.proto.WearSettings
 import dev.johnoreilly.confetti.wear.ui.toColor
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -17,6 +20,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEmpty
 
+@SingleIn(AppScope::class)
+@Inject
 class PhoneSettingsSync(
     dataLayerRegistry: WearDataLayerRegistry,
     val repository: ConfettiRepository

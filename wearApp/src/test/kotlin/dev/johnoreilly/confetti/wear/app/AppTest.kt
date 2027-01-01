@@ -1,50 +1,50 @@
 package dev.johnoreilly.confetti.wear.app
 
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import de.infix.testBalloon.framework.core.testSuite
+import de.infix.testBalloon.integration.robolectric.RobolectricTestSuiteContent
+import de.infix.testBalloon.integration.robolectric.robolectricTestSuite
 import dev.johnoreilly.confetti.wear.navigation.Config
 import dev.johnoreilly.confetti.wear.preview.TestFixtures
-import org.junit.Assert.assertEquals
-import org.junit.Ignore
-import org.junit.Test
-import org.junit.runner.Description
+import kotlin.test.assertEquals
 
-class AppTest : BaseAppTest() {
-
-    override suspend fun configure(description: Description) {
-        if (description.methodName.contains("WithConference")) {
-            appSettings.setConference(TestFixtures.kotlinConf2023.id)
-        }
-    }
-
-    @Test(timeout = 15_000)
-    fun launchHomeWithNoConference() {
-        val activity = rule.activity
-
-        val appComponent = activity.appComponent
-
-        rule.waitUntil {
-            appComponent.config !is Config.Loading
-        }
-
-        assertEquals(Config.Conferences, appComponent.config)
-
-        rule.onNodeWithText("Conferences")
-            .assertExists()
-    }
-
-    @Test
-    fun launchHomeWithConference() {
-        val activity = rule.activity
-
-        val appComponent = activity.appComponent
-
-        rule.waitUntil {
-            appComponent.config !is Config.Loading
-        }
-
-        assertEquals(Config.Home(null, TestFixtures.kotlinConf2023.id), appComponent.config)
-
-        rule.onNodeWithText("Conference Days")
-            .assertExists()
-    }
+val AppTest by testSuite {
+    robolectricTestSuite<AppTestContent>("SDK 30", testConfig = wearApp())
 }
+
+internal class AppTestContent : RobolectricTestSuiteContent({
+    testFixture { AppFixture() } asContextForEach {
+        appTest("launchHomeWithNoConference") {
+            compose.waitUntil {
+                appComponent.config !is Config.Loading
+            }
+
+            assertEquals(Config.Conferences, appComponent.config)
+
+            compose.onNodeWithText("Conferences")
+                .assertExists()
+            compose.waitForText("KotlinConf 2023")
+        }
+    }
+
+    testFixture { AppFixture(TestFixtures.kotlinConf2023.id) } asContextForEach {
+        appTest("launchHomeWithConference") {
+            compose.waitUntil {
+                appComponent.config !is Config.Loading
+            }
+
+            assertEquals(Config.Home(null, TestFixtures.kotlinConf2023.id), appComponent.config)
+
+            compose.onNodeWithText("Conference Days")
+                .assertExists()
+            // Its first day, 12 April 2023, which only the server knows.
+            compose.waitForText("Wednesday")
+        }
+    }
+})
+
+/** The server's answer arrives in real time, so a little after the screen does. */
+private fun ComposeUiTest.waitForText(text: String) =
+    waitUntil("\"$text\" shows", timeoutMillis = 10_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }

@@ -434,7 +434,7 @@ fun KotlinConfSpeakerHeader() {
                 .clip(RemoteCircleShape)
                 .background(kotlinGradient(c))
                 .padding(5.rdp)
-                .clickable(action { openPhoto }),
+                .photoAction(action { openPhoto }, text { name }),
         ) {
             RemoteImage(
                 bitmap = image(126) { photo },
@@ -518,7 +518,7 @@ context(_: ContractScope<SectionContract>)
 fun KotlinConfSection() {
     val c = colors()
     RemoteColumn(
-        modifier = RemoteModifier.fillMaxSize().background(c.surface).padding(horizontal = 18.rdp),
+        modifier = RemoteModifier.fillMaxSize().background(pageColor()).padding(horizontal = 18.rdp),
         verticalArrangement = RemoteArrangement.spacedBy(3.rdp, RemoteAlignment.CenterVertically),
     ) {
         Label(text { title }, c.onSurface, size = 16, weight = FontWeight.Bold)

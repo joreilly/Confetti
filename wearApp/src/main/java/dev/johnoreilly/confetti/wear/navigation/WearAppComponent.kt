@@ -37,8 +37,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import dev.johnoreilly.confetti.decompose.DefaultConferencesComponent
+import dev.johnoreilly.confetti.decompose.DefaultSessionDetailsComponent
+import dev.johnoreilly.confetti.decompose.DefaultSpeakerDetailsComponent
+import dev.johnoreilly.confetti.wear.bookmarks.DefaultBookmarksComponent
+import dev.johnoreilly.confetti.wear.home.DefaultHomeComponent
+import dev.johnoreilly.confetti.wear.sessions.DefaultConferenceSessionsComponent
+import dev.johnoreilly.confetti.wear.settings.DefaultSettingsComponent
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 
 interface WearAppComponent {
@@ -64,20 +72,28 @@ interface WearAppComponent {
     suspend fun waitForConference(): String
 }
 
+@AssistedInject
 class DefaultWearAppComponent(
-    componentContext: ComponentContext,
-    intent: Intent,
-    val onSignOut: () -> Unit,
-    val onSignIn: () -> Unit,
-) : WearAppComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted intent: Intent,
+    @Assisted val onSignOut: () -> Unit,
+    @Assisted val onSignIn: () -> Unit,
+    private val authentication: Authentication,
+    internal val repository: ConfettiRepository,
+    val phoneSettingsSync: PhoneSettingsSync,
+    private val wearAppHelper: WearDataLayerAppHelper,
+    internal val phoneRequests: PhoneRequests,
+    private val components: WearComponents,
+    internal val conferencesFactory: DefaultConferencesComponent.Factory,
+    internal val conferenceSessionsFactory: DefaultConferenceSessionsComponent.Factory,
+    internal val sessionDetailsFactory: DefaultSessionDetailsComponent.Factory,
+    internal val speakerDetailsFactory: DefaultSpeakerDetailsComponent.Factory,
+    internal val settingsFactory: DefaultSettingsComponent.Factory,
+    internal val homeFactory: DefaultHomeComponent.Factory,
+    internal val bookmarksFactory: DefaultBookmarksComponent.Factory,
+) : WearAppComponent, ComponentContext by componentContext {
     internal val coroutineScope = coroutineScope()
-    private val authentication: Authentication by inject()
-    internal val repository: ConfettiRepository by inject()
     internal val navigation = StackNavigation<Config>()
-    val phoneSettingsSync: PhoneSettingsSync by inject()
-    private val wearAppHelper: WearDataLayerAppHelper by inject()
-    internal val phoneRequests: PhoneRequests by inject()
-    private val components: WearComponents by inject()
 
     override val appState: StateFlow<AppUiState?> = combine(
         phoneSettingsSync.conferenceFlow,
@@ -257,6 +273,16 @@ class DefaultWearAppComponent(
             }
         }
         return stack
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            intent: Intent,
+            onSignOut: () -> Unit,
+            onSignIn: () -> Unit,
+        ): DefaultWearAppComponent
     }
 }
 

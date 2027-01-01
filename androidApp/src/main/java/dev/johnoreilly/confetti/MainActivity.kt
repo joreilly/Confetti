@@ -1,5 +1,7 @@
 package dev.johnoreilly.confetti
 
+import dev.johnoreilly.confetti.di.PhoneGraph
+import dev.johnoreilly.confetti.di.phoneGraph
 import dev.johnoreilly.confetti.ui.components.WithConferenceComponents
 import android.content.Intent
 import android.os.Bundle
@@ -23,18 +25,17 @@ import com.arkivanov.decompose.handleDeepLink
 import dev.johnoreilly.confetti.account.SignInProcess
 import dev.johnoreilly.confetti.decompose.AppComponent
 import dev.johnoreilly.confetti.decompose.DarkThemeConfig
-import dev.johnoreilly.confetti.decompose.DefaultAppComponent
 import dev.johnoreilly.confetti.decompose.ThemeBrand
 import dev.johnoreilly.confetti.decompose.UserEditableSettings
 import dev.johnoreilly.confetti.ui.App
-import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import org.koin.android.ext.android.inject
 import kotlin.time.Clock
 
 class MainActivity : ComponentActivity() {
+    private val graph: PhoneGraph by lazy { phoneGraph }
+
     /** A pull request a link asked to preview Livery's catalogs from, until the user answers. */
     private var previewRequest by mutableStateOf<Int?>(null)
 
@@ -50,14 +51,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         var userEditableSettings by mutableStateOf<UserEditableSettings?>(null)
-        val signInProcess: SignInProcess by inject()
+        val signInProcess = graph.signInProcess
 
         val appComponent =
             handleDeepLink { uri ->
                 val deepLinkInfo = uri?.extractDeepLinkInfoOrNull()
                 val rootComponentContext = defaultComponentContext(discardSavedState = deepLinkInfo != null)
 
-                val appComponent = DefaultAppComponent(
+                val appComponent = graph.appComponent.create(
                     componentContext = rootComponentContext.childContext("app"),
                     initialConferenceId = deepLinkInfo?.conferenceId,
                     initialSessionId = deepLinkInfo?.sessionId,
@@ -76,13 +77,13 @@ class MainActivity : ComponentActivity() {
             } ?: return
 
         if (savedInstanceState == null) previewRequest = intent?.data?.liveryPreviewPullRequestOrNull()
-        val appSettings: AppSettings by inject()
+        val appSettings = graph.appSettings
 
         // The splash screen stays until the first screen can draw complete: past initializing, and
         // for a conference, its components prepared (Livery's designs chosen and readied), for at
         // most SPLASH_PREPARE_MS so a slow disk never holds the app back. Past that, the conference
         // draws Confetti's own components until the next launch.
-        val components: ConferenceComponents by inject()
+        val components = graph.conferenceComponents
         var prepared = false
         var preparing: Job? = null
         splashScreen.setKeepOnScreenCondition {
@@ -106,8 +107,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            // The screens draw their conference components with the ones bound in Koin.
-            WithConferenceComponents { App(component = appComponent) }
+            WithConferenceComponents(graph) { App(component = appComponent) }
 
             previewRequest?.let { pr ->
                 LiveryPreviewDialog(

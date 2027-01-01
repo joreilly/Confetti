@@ -14,6 +14,9 @@ import com.arkivanov.essenty.backhandler.BackHandlerOwner
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.ConferenceComponent.Child
 import kotlinx.serialization.Serializable
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface ConferenceComponent : BackHandlerOwner {
 
@@ -35,8 +38,8 @@ interface ConferenceComponent : BackHandlerOwner {
 
     sealed class Child {
         class Home(val component: HomeComponent) : Child()
-        class SessionDetails(val component: SessionDetailsComponent) : Child()
-        class SpeakerDetails(val component: SpeakerDetailsComponent) : Child()
+        class SessionDetails(val sessionId: String, val component: SessionDetailsComponent) : Child()
+        class SpeakerDetails(val speakerId: String, val component: SpeakerDetailsComponent) : Child()
         class Settings(val component: SettingsComponent?) : Child()
         class Agent(val component: ConferenceAgentComponent) : Child()
         class Venue(val component: VenueComponent) : Child()
@@ -44,18 +47,24 @@ interface ConferenceComponent : BackHandlerOwner {
     }
 }
 
+@AssistedInject
 class DefaultConferenceComponent(
-    componentContext: ComponentContext,
-    private val user: User?,
-    override val conference: String,
-    override val conferenceThemeColor: String?,
-    private val onSwitchConference: () -> Unit,
-    private val onSignOut: () -> Unit,
-    private val onSignIn: () -> Unit,
-    private val settingsComponent: SettingsComponent?,
-    initialPage: ConferencePage = ConferencePage.Home(),
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val user: User?,
+    @Assisted override val conference: String,
+    @Assisted override val conferenceThemeColor: String?,
+    @Assisted private val onSwitchConference: () -> Unit,
+    @Assisted private val onSignOut: () -> Unit,
+    @Assisted private val onSignIn: () -> Unit,
+    @Assisted private val settingsComponent: SettingsComponent?,
+    @Assisted initialPage: ConferencePage,
+    private val homeFactory: DefaultHomeComponent.Factory,
+    private val sessionDetailsFactory: DefaultSessionDetailsComponent.Factory,
+    private val speakerDetailsFactory: DefaultSpeakerDetailsComponent.Factory,
+    private val agentFactory: DefaultConferenceAgentComponent.Factory,
+    private val venueFactory: DefaultVenueComponent.Factory,
+    private val searchFactory: DefaultSearchComponent.Factory,
 ) : ConferenceComponent, ComponentContext by componentContext {
-
     private val navigation = StackNavigation<Config>()
     private val initialTab = (initialPage as? ConferencePage.Home)?.tab ?: HomeTab.Sessions
 
@@ -74,7 +83,7 @@ class DefaultConferenceComponent(
         when (config) {
             is Config.Home ->
                 Child.Home(
-                    DefaultHomeComponent(
+                    homeFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -93,7 +102,8 @@ class DefaultConferenceComponent(
 
             is Config.SessionDetails ->
                 Child.SessionDetails(
-                    DefaultSessionDetailsComponent(
+                    config.sessionId,
+                    sessionDetailsFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         sessionId = config.sessionId,
@@ -107,7 +117,8 @@ class DefaultConferenceComponent(
 
             is Config.SpeakerDetails ->
                 Child.SpeakerDetails(
-                    DefaultSpeakerDetailsComponent(
+                    config.speakerId,
+                    speakerDetailsFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         speakerId = config.speakerId,
@@ -122,7 +133,7 @@ class DefaultConferenceComponent(
 
             is Config.Agent ->
                 Child.Agent(
-                    DefaultConferenceAgentComponent(
+                    agentFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -133,7 +144,7 @@ class DefaultConferenceComponent(
 
             is Config.Venue ->
                 Child.Venue(
-                    DefaultVenueComponent(
+                    venueFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                     )
@@ -141,7 +152,7 @@ class DefaultConferenceComponent(
 
             is Config.Search ->
                 Child.Search(
-                    DefaultSearchComponent(
+                    searchFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
@@ -229,5 +240,20 @@ class DefaultConferenceComponent(
 
         @Serializable
         data object Search : Config()
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            user: User?,
+            conference: String,
+            conferenceThemeColor: String?,
+            onSwitchConference: () -> Unit,
+            onSignOut: () -> Unit,
+            onSignIn: () -> Unit,
+            settingsComponent: SettingsComponent?,
+            initialPage: ConferencePage = ConferencePage.Home(),
+        ): DefaultConferenceComponent
     }
 }

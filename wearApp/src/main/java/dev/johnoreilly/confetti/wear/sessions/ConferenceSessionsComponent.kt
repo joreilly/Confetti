@@ -12,9 +12,10 @@ import dev.johnoreilly.confetti.decompose.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Duration.Companion.seconds
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 
 interface ConferenceSessionsComponent {
     val uiState: Value<SessionsUiState>
@@ -29,24 +30,26 @@ interface ConferenceSessionsComponent {
     fun refresh() {}
 }
 
+@AssistedInject
 class DefaultConferenceSessionsComponent(
-    componentContext: ComponentContext,
-    private val conference: String,
-    date: LocalDate,
-    private val user: User?,
-    private val onSessionSelected: (String) -> Unit,
-) : ConferenceSessionsComponent, KoinComponent, ComponentContext by componentContext {
+    @Assisted componentContext: ComponentContext,
+    @Assisted private val conference: String,
+    @Assisted date: LocalDate,
+    @Assisted private val user: User?,
+    @Assisted private val onSessionSelected: (String) -> Unit,
+    val repository: ConfettiRepository,
+    sessionsFactory: SessionsSimpleComponent.Factory,
+) : ConferenceSessionsComponent, ComponentContext by componentContext {
     private val coroutineScope = coroutineScope()
 
     private val simpleComponent =
-        SessionsSimpleComponent(
+        sessionsFactory.create(
             componentContext = childContext(key = "Sessions"),
             conference = conference,
             user = user,
             date = date
         )
 
-    val repository: ConfettiRepository = get()
 
     override val canBookmark: Boolean = user != null
 
@@ -70,5 +73,16 @@ class DefaultConferenceSessionsComponent(
 
     override fun refresh() {
         simpleComponent.refresh(forceRefresh = true)
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(
+            componentContext: ComponentContext,
+            conference: String,
+            date: LocalDate,
+            user: User?,
+            onSessionSelected: (String) -> Unit,
+        ): DefaultConferenceSessionsComponent
     }
 }

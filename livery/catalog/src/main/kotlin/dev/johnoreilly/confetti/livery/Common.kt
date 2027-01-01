@@ -196,6 +196,10 @@ internal fun RemoteModifier.widgetAction(action: RemoteAction, label: RemoteStri
 internal fun RemoteModifier.bookmarkAction(action: RemoteAction, bookmarked: RemoteBoolean): RemoteModifier =
     widgetAction(action, bookmarked.select("Remove bookmark".rs, "Add bookmark".rs))
 
+/** A speaker's photo, which opens full screen: read out as whose it is, as Confetti's own page does. */
+internal fun RemoteModifier.photoAction(action: RemoteAction, name: RemoteString): RemoteModifier =
+    widgetAction(action, "Photo of ".rs + name)
+
 /** Share the agenda card surface, with a static status and one tap for the whole widget. */
 @Composable
 internal fun LauncherSession(

@@ -298,7 +298,7 @@ fun DevFestSpeakerHeader() {
                 .size(140.rdp, 140.rdp)
                 .clip(RemoteCircleShape)
                 .background(tint(DevFestLook.primary, 0.12f))
-                .clickable(action { openPhoto }),
+                .photoAction(action { openPhoto }, text { name }),
             contentScale = RemoteContentScale.Crop,
             alpha = 1f.rf,
         )
@@ -369,7 +369,7 @@ context(_: ContractScope<SectionContract>)
 fun DevFestSection() {
     val c = dfColors()
     RemoteRow(
-        modifier = RemoteModifier.fillMaxSize().background(c.surface).padding(horizontal = 16.rdp),
+        modifier = RemoteModifier.fillMaxSize().background(pageColor()).padding(horizontal = 16.rdp),
         verticalAlignment = RemoteAlignment.CenterVertically,
         horizontalArrangement = RemoteArrangement.spacedBy(10.rdp),
     ) {

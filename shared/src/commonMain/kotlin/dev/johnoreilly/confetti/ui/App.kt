@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -305,9 +304,11 @@ fun HomeView(component: HomeComponent) {
 
 @Composable
 private fun HomeNavigationRail(component: HomeComponent) {
+    val insets = railInsets(tabs = 4)
     WideNavigationRail(
         // Its own side only: a cutout at the other end is the page's to keep clear of.
-        modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)),
+        windowInsets = insets.windowInsets,
+        arrangement = insets.arrangement,
         colors = WideNavigationRailDefaults.colors(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,

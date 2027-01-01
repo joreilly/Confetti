@@ -140,6 +140,21 @@ To try them, run `./gradlew :compose-web:wasmJsBrowserDevelopmentRun`, then use 
 In Chrome, visitors only get the tools with that flag, until the site joins the
 [origin trial](https://developer.chrome.com/blog/ai-webmcp-origin-trial).
 
+### Tools for any agent (MCP)
+
+The backend is also a [Model Context Protocol](https://modelcontextprotocol.io) server, at `/mcp` (`ConfettiMcp`), for an
+agent that has neither a browser tab for WebMCP nor the system's permission to call another app's AppFunctions: it
+only needs the URL. It offers four tools, which only read: `list_conferences`, `search_sessions`, `get_session` and
+`search_speakers`. A session comes with its link, which opens it in the app where Confetti is installed, and a picture
+of its Livery card.
+
+Each POST is one JSON-RPC message answered in JSON (the protocol's Streamable HTTP transport, with no sessions or
+streams). Once deployed, add it to Claude Code with:
+
+```
+claude mcp add --transport http confetti https://confetti-app.dev/mcp
+```
+
 ### API
 
 The API is available at https://confetti-app.dev/graphql ([IDE](https://confetti-app.dev/playground)).

@@ -53,7 +53,9 @@ resource "google_compute_url_map" "default" {
         "/graphql",
         "/images/*",
         # Shared session links: a preview page for people without the app and for social crawlers.
-        "/conference/*"
+        "/conference/*",
+        # Tools for any agent (Model Context Protocol).
+        "/mcp"
       ]
       service = google_compute_backend_service.graphql.id
     }

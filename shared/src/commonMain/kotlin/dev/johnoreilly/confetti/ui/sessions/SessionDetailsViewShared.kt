@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.ui.sessions
 
+import dev.johnoreilly.confetti.ui.sideInsetsPadding
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SessionHeaderModel
@@ -93,6 +94,7 @@ fun SessionDetailViewShared(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(state = scrollState)
+                    .sideInsetsPadding()
                     .padding(bottom = 16.dp + navigationBarsPadding)
             ) {
                 Column(modifier = Modifier.padding(contentPadding)) {

@@ -4,6 +4,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import dev.johnoreilly.confetti.ui.sideInsetsPadding
 import dev.johnoreilly.confetti.preview.ComponentsPreview
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SpeakerHeaderModel
@@ -114,6 +115,7 @@ fun SpeakerDetailsView(
                 .padding(top = innerPadding.calculateTopPadding())
                 .fillMaxSize()
                 .verticalScroll(state = scrollState)
+                .sideInsetsPadding()
                 .padding(bottom = 16.dp + navigationBarsPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

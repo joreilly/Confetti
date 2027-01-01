@@ -144,8 +144,9 @@ In Chrome, visitors only get the tools with that flag, until the site joins the
 
 The backend is also a [Model Context Protocol](https://modelcontextprotocol.io) server, at `/mcp` (`ConfettiMcp`), for an
 agent that has neither a browser tab for WebMCP nor the system's permission to call another app's AppFunctions: it
-only needs the URL. It offers four tools, which only read: `list_conferences`, `search_sessions`, `get_session` and
-`search_speakers`. A session comes with its link, which opens it in the app where Confetti is installed, and its card
+only needs the URL. (The app's own assistants, `AdkConferenceAssistant` and `MlKitConferenceAssistant`, call those
+AppFunctions directly and don't use this server.) It offers four tools, which only read: `list_conferences`,
+`search_sessions`, `get_session` and `search_speakers`. A session comes with its link, which opens it in the app where Confetti is installed, and its card
 in two forms:
 
 - a picture, for any client;

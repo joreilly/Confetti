@@ -31,9 +31,9 @@ import kotlinx.serialization.json.putJsonObject
 /**
  * Confetti for any agent, as a Model Context Protocol server: the conferences, their sessions and
  * their speakers, read-only. It is the server-side twin of the web app's WebMCP tools
- * (`ConferenceTools` in `shared`) and of the Android app's AppFunctions, for an agent that has
- * neither a browser tab nor the system's permission to call another app's functions: it only needs
- * the URL.
+ * (`ConferenceTools` in `shared`) and of the Android app's AppFunctions, which the app's own ADK and
+ * ML Kit assistants call, for an outside agent that has neither a browser tab nor the system's
+ * permission to call another app's functions: it only needs the URL.
  *
  * Transport-free: [handle] takes one JSON-RPC message and gives its response, so the HTTP route
  * (`POST /mcp`, the protocol's Streamable HTTP transport answering in plain JSON) is a few lines and

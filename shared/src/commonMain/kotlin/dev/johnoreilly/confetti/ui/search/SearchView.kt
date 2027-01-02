@@ -5,6 +5,7 @@
 
 package dev.johnoreilly.confetti.ui.search
 
+import dev.johnoreilly.confetti.ui.sideInsetsPadding
 import dev.johnoreilly.confetti.decompose.ConferencePage
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -117,6 +118,7 @@ fun SearchView(
         Box(
             modifier = Modifier
                 .padding(top = innerPadding.calculateTopPadding())
+                .sideInsetsPadding()
                 .fillMaxSize()
                 .imePadding()
         ) {

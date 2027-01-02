@@ -138,6 +138,7 @@ private fun ConferenceListContent(component: ConferencesComponent) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())
+                .sideInsetsPadding()
                 .imePadding()
         ) {
             when (val uiState1 = uiState) {

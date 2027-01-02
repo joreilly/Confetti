@@ -41,6 +41,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import dev.johnoreilly.confetti.ui.sideInsetsPadding
 import dev.johnoreilly.confetti.ui.component.ConfettiAlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -237,6 +238,7 @@ fun SettingsUI(
             Modifier
                 .clipToBounds()
                 .padding(top = innerPadding.calculateTopPadding())
+                .sideInsetsPadding()
                 .fillMaxSize()
         ) {
             LazyColumn(

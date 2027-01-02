@@ -29,6 +29,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import dev.johnoreilly.confetti.ui.sideInsetsPadding
 import dev.johnoreilly.confetti.ui.icons.MaterialSymbols
 
 @Composable
@@ -51,6 +52,7 @@ fun ConfettiSearch(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
+            .sideInsetsPadding()
             .padding(vertical = 4.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

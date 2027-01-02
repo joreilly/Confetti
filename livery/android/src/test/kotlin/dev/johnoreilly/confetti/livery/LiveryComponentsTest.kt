@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -48,6 +47,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
+import dev.johnoreilly.confetti.ConfettiRepository
 import dev.johnoreilly.confetti.analytics.AnalyticsEvent
 import dev.johnoreilly.confetti.analytics.AnalyticsLogger
 import dev.johnoreilly.confetti.fragment.SessionDetails
@@ -108,9 +108,11 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
         test("sduiBindingsProvideTheExperimentsComponents") {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val client = OkHttpClient()
+            val noRepository = Provider<ConfettiRepository> { error("nothing asks the server yet") }
             val components = SduiBindings.conferenceComponents(
                 context, client, analytics, SduiBindings.sduiArms(),
-                liveryStyling = Provider { SduiBindings.liveryStyling(context, client, analytics) },
+                liveryStyling = Provider { SduiBindings.liveryStyling(context, client, analytics, noRepository) },
+                repository = noRepository,
             )
             assertTrue(components is SduiComponents)
             // No Remote Config value (no Firebase here): Livery draws, built only once a slot draws it.
@@ -200,7 +202,7 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
                 MaterialTheme(colorScheme = lightColorScheme()) {
                     Column {
                         for (conference in listOf("kotlinconf2026", "droidconlondon2025")) components.SessionCard(card(conference))
-                        components.Promo("home.feed", "droidconlondon2026", Modifier.fillMaxWidth())
+                        assertTrue(components.rememberPromo("home.feed", "droidconlondon2026", emptyMap()).isEmpty)
                     }
                 }
             }
@@ -868,7 +870,11 @@ internal class LiveryComponentsTestContent : RobolectricTestSuiteContent({
             Snapshot.withMutableSnapshot { scrolled = true }
             compose.mainClock.advanceTimeByFrame()
             assertEquals(0, compose.onAllNodes(hasText(next.title) and !hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size, "Confetti's row drew first")
-            assertEquals(1, compose.onAllNodes(hasText(next.title) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size)
+            fun drawn() = compose.onAllNodes(hasText(next.title) and hasAnyAncestor(liverySlot)).fetchSemanticsNodes().size
+            // rc-players 4.21 composes the card more than once for its first frame, in one place.
+            assertTrue(drawn() > 0, "Its design didn't draw")
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals(1, drawn())
         }
 
         /**

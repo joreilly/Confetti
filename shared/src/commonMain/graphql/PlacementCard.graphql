@@ -1,0 +1,8 @@
+query GetPlacementCard($placement: String!, $sessionId: String) {
+    placementCard(placement: $placement, sessionId: $sessionId) {
+        id
+        kind
+        value
+        revision
+    }
+}

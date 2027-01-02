@@ -14,9 +14,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -83,7 +85,8 @@ fun SessionListView(
                 // Items above the first sticky header: the conference's header and its home-feed
                 // promotion, each when it has one.
                 val hasHeader = components.hasConferenceHeader(uiState.conference)
-                val hasPromo = components.hasPromo(HOME_FEED, uiState.conference)
+                val promo = components.rememberPromo(HOME_FEED, uiState.conference, emptyMap())
+                val hasPromo = !promo.isEmpty
                 val headerItems = (if (hasHeader) 1 else 0) + (if (hasPromo) 1 else 0)
 
                 ScheduleHeader(pagerState, uiState, onTrackSelectionChanged, scrollBehavior)
@@ -138,6 +141,20 @@ fun SessionListView(
 
                     val listState = rememberLazyListState(initialItemIndex)
 
+                    // The items above the talks can come and go while the agenda is open. The talks
+                    // have keys, so what the reader is looking at stays where it is; at the very top
+                    // that would hide a new item above the screen, so the top stays the top.
+                    val atTop = Snapshot.withoutReadObservation {
+                        listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+                    }
+                    val shownHeaderItems = remember { intArrayOf(headerItems) }
+                    SideEffect {
+                        if (shownHeaderItems[0] != headerItems) {
+                            shownHeaderItems[0] = headerItems
+                            if (atTop) listState.requestScrollToItem(0)
+                        }
+                    }
+
                     Box(
                         Modifier
                             .clipToBounds()
@@ -162,17 +179,17 @@ fun SessionListView(
                             // A promotion on the home feed, likewise its own item.
                             if (hasPromo) {
                                 item(key = "promo-$HOME_FEED") {
-                                    components.Promo(HOME_FEED, uiState.conference, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
+                                    promo.Content(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
                                 }
                             }
 
                             sessions.forEach { (startTime, sessions) ->
 
-                                stickyHeader {
+                                stickyHeader(key = startTime) {
                                     components.SectionHeader(uiState.conference, startTime, MaterialSymbols.Schedule)
                                 }
 
-                                itemsIndexed(sessions) { _, session ->
+                                itemsIndexed(sessions, key = { index, _ -> "$startTime#$index" }) { _, session ->
                                     val card = SessionCardModel(
                                         conference = uiState.conference,
                                         session = session,

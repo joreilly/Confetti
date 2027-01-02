@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -103,14 +104,13 @@ interface ConferenceComponents {
     fun SectionHeader(conference: String, text: String, icon: ImageVector)
 
     /**
-     * Whether [conference] may show a promotion at [placement] (`home.feed`, `session.footer`,
-     * `speaker.footer`): a screen only makes room for one where it may.
+     * What [conference] has for one of a screen's optional places now: [placement] is `home.feed`,
+     * `session.footer` or `speaker.footer`, and [params] what the screen is about (`session` or
+     * `speaker`, an id). Called where the screen is, not in a list's item: the item is added only
+     * once there is something to show.
      */
-    fun hasPromo(placement: String, conference: String): Boolean
-
-    /** A promotion at [placement], when [hasPromo]. */
     @Composable
-    fun Promo(placement: String, conference: String, modifier: Modifier)
+    fun rememberPromo(placement: String, conference: String, params: Map<String, String>): Promo
 
     /**
      * The top bar's title on [conference]'s screens: its name on the agenda, a tab's name
@@ -319,10 +319,8 @@ open class NativeComponents : ConferenceComponents {
     override fun SectionHeader(conference: String, text: String, icon: ImageVector) =
         ConfettiHeader(icon = icon, text = text)
 
-    override fun hasPromo(placement: String, conference: String) = false
-
     @Composable
-    override fun Promo(placement: String, conference: String, modifier: Modifier) {}
+    override fun rememberPromo(placement: String, conference: String, params: Map<String, String>): Promo = Promo.None
 
     @Composable
     override fun TopBarTitle(conference: String, title: String) =
@@ -352,5 +350,23 @@ fun WithConferenceComponents(
 ) {
     CompositionLocalProvider(LocalAppSettings provides graph.appSettings) {
         content(graph.conferenceComponents)
+    }
+}
+
+/** What an optional place of a screen shows ([ConferenceComponents.rememberPromo]). */
+@Stable
+interface Promo {
+    /** Whether there is nothing to show, so a screen makes no room. Changes while the screen is open. */
+    val isEmpty: Boolean
+
+    @Composable
+    fun Content(modifier: Modifier)
+
+    /** Never anything. */
+    object None : Promo {
+        override val isEmpty get() = true
+
+        @Composable
+        override fun Content(modifier: Modifier) {}
     }
 }

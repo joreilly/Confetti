@@ -1,5 +1,20 @@
 package dev.johnoreilly.confetti.ui.livery
 
+import androidx.compose.runtime.MutableState
+import dev.johnoreilly.confetti.ui.components.Promo
+import ee.schimke.livery.client.KeyValueFrequencyStore
+import ee.schimke.livery.client.KeyValueStore
+import ee.schimke.livery.client.OptionalSlots
+import ee.schimke.livery.client.PlacementServer
+import ee.schimke.livery.client.SlotShown
+import ee.schimke.livery.compose.LiveryOptionalSlot
+import ee.schimke.livery.compose.OptionalSlotState
+import ee.schimke.livery.compose.rememberOptionalSlot
+import ee.schimke.livery.projection.ProjectedAnswers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import java.util.concurrent.ConcurrentHashMap
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -121,7 +136,17 @@ class LiveryStyling(
      * builds pick it ([cardFailurePolicy]); [CardFailurePolicy.Crash], Livery's default, elsewhere.
      */
     val failurePolicy: CardFailurePolicy = CardFailurePolicy.Crash,
+    /**
+     * How a conference's server is asked for the card of an optional place, where the catalog's
+     * rules say it may have one. By default it never has any.
+     */
+    private val placementServer: (conference: String) -> PlacementServer = { PlacementServer { null } },
+    /** Where a series keeps its answers and how often it showed what. Null: only for this run. */
+    private val stores: (series: String) -> KeyValueStore? = { null },
 ) {
+    /** Counts what optional places showed, whatever becomes of the screen. */
+    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     val catalogs: Map<String, SeriesCatalog> = catalogs.mapValues { (series, repo) -> SeriesCatalog(series, repo) }
 
     /** The conference's catalog: its series', else the base one (Confetti's own look). */
@@ -198,7 +223,27 @@ class LiveryStyling(
             })
         }
         val planner = SlotPlanner(repository, experiments.sink, clock, experiments)
-        val decider = LocalRulesDecider({ repository.current() }, MemoryFrequencyStore(), LocalBucketing)
+
+        private val store = stores(series)
+        private val rules = LocalRulesDecider({ repository.current() }, store?.let { KeyValueFrequencyStore(it) } ?: MemoryFrequencyStore(), LocalBucketing)
+        private val answers = ProjectedAnswers()
+        private val optional = ConcurrentHashMap<String, OptionalSlots>()
+
+        /**
+         * What [conference]'s screens show in their optional places. What was shown how often is
+         * kept in [stores], so a limit of three times holds between launches.
+         */
+        fun optionalSlots(conference: String): OptionalSlots = optional.getOrPut(conference) {
+            OptionalSlots(
+                repository, rules, placementServer(conference), answers, planner, clock,
+                context = { context(conference) },
+                query = { contract ->
+                    TemplateQuery(contract, capabilities, tags = mapOf(ConferenceSeries.TAG to series), facts = conferenceFacts(conference))
+                },
+                store = store?.let { ConferenceStore(it, conference) },
+            )
+        }
+
         val imageResolver: ImageResolver? = images(repository)
 
         /**
@@ -233,6 +278,8 @@ class LiveryStyling(
                 }
             }
             val warmed = try {
+                // Which optional places have something, before a screen asks: an empty one takes no room.
+                conference?.let { optionalSlots(it).prepare() }
                 // With the conference's facts too: a design made for it is the one its slots draw.
                 val slots = WarmContracts.map { it to null } +
                     // A tablet opens on the schedule grid.
@@ -414,19 +461,12 @@ class LiveryStyling(
         /** Whether the catalog has a design for [contract]: a screen makes room for a slot only then. */
         fun hasDesign(contract: ConfettiContract): Boolean = designed?.contains(contract.ref) == true
 
-        /** The placements this catalog has rules for; null until [watchDesigns] reads it. */
-        private var placed by mutableStateOf<Set<String>?>(null)
-
-        /** Whether the catalog has a rule for [placement] (its rules may still decide on none). */
-        fun hasPlacement(placement: String): Boolean = placed?.contains(placement) == true
-
-        /** Keeps [hasDesign] and [hasPlacement] current: reads the catalog now and on every new revision. */
+        /** Keeps [hasDesign] current: reads the catalog now and on every new revision. */
         suspend fun watchDesigns(conference: String? = null) {
             if (conference != null) warmConference = conference
             repository.revision.collect {
                 val manifest = repository.current()
                 designed = manifest?.designs.orEmpty().filterNot { it.revoked }.mapTo(mutableSetOf()) { it.contract }
-                placed = manifest?.placements.orEmpty().mapTo(mutableSetOf()) { it.placement }
                 warm()
             }
         }
@@ -734,33 +774,55 @@ private fun nativeTracker(
 }
 
 /**
- * A growth placement (`home.feed`, `session.footer`, `speaker.footer`): whatever the conference
- * catalog's rules decide for its attendees right now. Draws nothing when nothing is decided or
- * when it is dismissed.
+ * An optional place of a screen (`home.feed`, `session.footer`, `speaker.footer`): nothing, what the
+ * catalog's rules put there, or, where they say the server may have a card, the server's answer
+ * (Livery's [OptionalSlots]). Empty once dismissed.
  */
 @Composable
-fun PromoSlot(
+internal fun rememberLiveryPromo(
     styling: LiveryStyling,
+    catalog: LiveryStyling.SeriesCatalog,
     placement: String,
     conference: String,
-    modifier: Modifier = Modifier.fillMaxWidth(),
-    segments: Set<String> = emptySet(),
-) {
-    val catalog = styling.catalog(conference) ?: return
-    var dismissed by rememberSaveable(placement, conference) { mutableStateOf(false) }
-    if (dismissed) return
+    params: Map<String, String>,
+): Promo {
     LaunchedEffect(catalog) { catalog.refreshIfDue() }
-    val uriHandler = LocalUriHandler.current
-    val host = rememberHost(styling, catalog, conference, mapOf(
-        PromoContract.ctaAction to { args -> args["url"]?.let(uriHandler::openUri) },
-        PromoContract.dismiss to { _ -> dismissed = true },
-    ))
-    val colors = rememberSlotColors()
-    LiverySlot(key = Triple(placement, conference, colors), host = host, modifier = modifier) {
-        catalog.readSerial()
-        val decision = catalog.decider.decide(placement, styling.context(conference, segments))
-            ?: return@LiverySlot PlanResult.Fallback("no decision for $placement")
-        catalog.planner.forDecision(catalog.query(PromoContract, conference = conference), decision, extra = colors.app ?: catalog.theme(colors.dark)() ?: Bindings.EMPTY)
+    val slot = rememberOptionalSlot(catalog.optionalSlots(conference), placement, params)
+    // The card dismissed, by its id: the next one still shows.
+    val dismissed = rememberSaveable(placement, conference, params.toString()) { mutableStateOf<String?>(null) }
+    return remember(styling, catalog, conference, slot, dismissed) { LiveryPromo(styling, catalog, conference, slot, dismissed) }
+}
+
+@Stable
+private class LiveryPromo(
+    private val styling: LiveryStyling,
+    private val catalog: LiveryStyling.SeriesCatalog,
+    private val conference: String,
+    private val slot: OptionalSlotState,
+    dismissed: MutableState<String?>,
+) : Promo {
+    private var dismissed by dismissed
+
+    private val shownId: String?
+        get() = when (val shown = slot.shown) {
+            SlotShown.Nothing -> null
+            is SlotShown.Local -> shown.decision.decisionId
+            is SlotShown.Answered -> shown.answer.id
+        }
+
+    override val isEmpty: Boolean get() = slot.isEmpty || shownId == dismissed
+
+    @Composable
+    override fun Content(modifier: Modifier) {
+        if (isEmpty) return
+        val uriHandler = LocalUriHandler.current
+        val host = rememberHost(styling, catalog, conference, mapOf(
+            PromoContract.ctaAction to { args -> args["url"]?.let(uriHandler::openUri) },
+            PromoContract.dismiss to { _ -> dismissed = shownId },
+        ), optional = true)
+        val colors = rememberSlotColors()
+        val pack = catalog.rememberThemePack(colors.dark)
+        LiveryOptionalSlot(slot, host, modifier, theme = colors.app ?: pack ?: Bindings.EMPTY)
     }
 }
 
@@ -807,11 +869,12 @@ private val ActionKinds = listOf(
 )
 
 @Composable
-private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCatalog, conference: String, actions: ActionHandlers): LiveryHost {
+private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCatalog, conference: String, actions: ActionHandlers, optional: Boolean = false): LiveryHost {
     // The latest handlers, so a recomposition with new lambdas never rebuilds the host.
     val current by rememberUpdatedState(actions)
-    return remember(styling, catalog, conference) {
-        val events = catalog.slotEvents(conference)
+    return remember(styling, catalog, conference, optional) {
+        // An optional place's impressions count for its rules' limits too.
+        val events = catalog.slotEvents(conference).let { if (optional) catalog.optionalSlots(conference).events(it, styling.scope) else it }
         LiveryHost(
             repository = catalog.repository,
             actions = ActionRouter(
@@ -829,6 +892,13 @@ private fun rememberHost(styling: LiveryStyling, catalog: LiveryStyling.SeriesCa
             failurePolicy = styling.failurePolicy,
         )
     }
+}
+
+/** [store], with the answers of each conference of a series apart. */
+private class ConferenceStore(private val store: KeyValueStore, private val conference: String) : KeyValueStore {
+    override suspend fun get(key: String) = store.get("$key.$conference")
+    override suspend fun put(key: String, value: String) = store.put("$key.$conference", value)
+    override suspend fun remove(key: String) = store.remove("$key.$conference")
 }
 
 /** The series' theme pack per mode (dark → pack), read at one catalog [revision]. */

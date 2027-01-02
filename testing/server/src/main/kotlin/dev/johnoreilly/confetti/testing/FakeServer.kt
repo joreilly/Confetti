@@ -12,6 +12,7 @@ import dev.johnoreilly.confetti.GetBookmarkedSessionsQuery
 import dev.johnoreilly.confetti.GetBookmarksQuery
 import dev.johnoreilly.confetti.GetConferenceDataQuery
 import dev.johnoreilly.confetti.GetConferencesQuery
+import dev.johnoreilly.confetti.GetPlacementCardQuery
 import dev.johnoreilly.confetti.GetSessionQuery
 import dev.johnoreilly.confetti.GetSessionsQuery
 import dev.johnoreilly.confetti.GetSpeakerQuery
@@ -114,6 +115,8 @@ class FakeServer : NetworkTransport, AutoCloseable {
                 config = GetBookmarkedSessionsQuery.Config("Conference", conference.id, conference.timezone, conference.days, conference.name),
                 bookmarkConnection = null,
             )
+            // No extra cards on any screen.
+            is GetPlacementCardQuery -> GetPlacementCardQuery.Data(null)
             is GetBookmarksQuery -> GetBookmarksQuery.Data(null)
             else -> {
                 unanswered += operation.name()

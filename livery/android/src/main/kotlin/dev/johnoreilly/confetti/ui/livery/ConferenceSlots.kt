@@ -1,5 +1,6 @@
 package dev.johnoreilly.confetti.ui.livery
 
+import dev.johnoreilly.confetti.ui.components.Promo
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -420,13 +421,9 @@ class LiveryComponents(
         ))
     }
 
-    /** Only where the conference's catalog has a rule for [placement]: a screen adds no empty item. */
-    override fun hasPromo(placement: String, conference: String) =
-        styling.catalog(conference)?.hasPlacement(placement) == true
-
     @Composable
-    override fun Promo(placement: String, conference: String, modifier: Modifier) =
-        PromoSlot(styling, placement, conference, modifier)
+    override fun rememberPromo(placement: String, conference: String, params: Map<String, String>): Promo =
+        styling.catalog(conference)?.let { rememberLiveryPromo(styling, it, placement, conference, params) } ?: Promo.None
 }
 
 /** A speaker, in the conference's speaker design, or [fallback]: the speakers grid's cards. */

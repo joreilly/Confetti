@@ -119,7 +119,8 @@ private fun LiverySessionPreview(conference: String, sessionId: String = session
 @Composable
 private fun LiveryPreview(conference: String) = LiveryPreviewColumn(conference) { components ->
     SessionCard(components, conference, sessionDetails)
-    components.Promo("home.feed", conference, Modifier.fillMaxWidth())
+    val promo = components.rememberPromo("home.feed", conference, emptyMap())
+    if (!promo.isEmpty) promo.Content(Modifier.fillMaxWidth())
 }
 
 @Composable

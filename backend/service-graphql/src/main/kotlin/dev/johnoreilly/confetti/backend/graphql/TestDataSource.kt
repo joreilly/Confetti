@@ -8,6 +8,9 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import kotlin.time.Duration.Companion.hours
 
 private const val SESSION_COUNT = 1000
@@ -149,4 +152,32 @@ class TestDataSource : DataSource {
 
     override fun deleteUserData() {
     }
+
+    override fun placementCard(placement: String, sessionId: String?): PlacementCard? = when {
+        placement == "home.feed" -> notice(
+            "test-lunch-moved", "ROOM CHANGE", "Lunch is in the atrium today",
+            "The canteen is closed. Coffee stays on every floor.",
+        )
+        // One talk has a card; the server says "nothing" for every other.
+        placement == "session.footer" && sessionId == "session0" -> notice(
+            "test-session0-slides", "SLIDES", "The slides are up",
+            "The speaker has shared the slides and the sample code.",
+        )
+        else -> null
+    }
+
+    private fun notice(id: String, label: String, title: String, text: String) = PlacementCard(
+        id = id,
+        kind = "confetti.notice",
+        value = buildJsonObject {
+            put("label", label)
+            put("title", title)
+            put("text", text)
+            putJsonObject("link") {
+                put("label", "Read more")
+                put("url", "https://confetti-app.dev")
+            }
+        }.toString(),
+        revision = 1,
+    )
 }

@@ -95,7 +95,7 @@ livery/contracts/   Contracts.kt: the contracts, typed (KMP: Android, iOS, JVM, 
         ├── livery/catalog/   designs as @RemoteComposable functions (rc-players' CMP fork of
         │                     remote-creation-compose), captured to .rc on the JVM at build time
         │       └── catalogs/<series>/  each series' hand-edited data only: themes, placements,
-        │                     experiments, fonts. The build adds the captured designs and
+        │                     asks, projections, experiments, fonts. The build adds the captured designs and
         │                     contracts in build/livery/captured/<series>/, what `livery build`
         │                     publishes to the livery-templates branch
         │
@@ -297,10 +297,17 @@ app fills them from its `MaterialTheme.colorScheme`, and a theme pack replaces t
    template follows, with no new document.
 3. **Promotions.** `catalogs/<series>/placements/` holds rules for `home.feed`, `session.footer` and
    `speaker.footer`: schedules, conference segments (`conference:<id>`), sticky rollouts and
-   frequency caps, decided on the device. A promotion server could answer the same placements
-   later (`FirstDecider`). None ships today: the sample promotions (a sponsor booth, a party, a
-   survey, workshops) were placeholder copy and came out before testers saw them as real. Add one
-   here with a conference's real content, and its screens make room for it.
+   frequency caps, decided on the device. None ships today: the sample promotions (a sponsor booth,
+   a party, a survey, workshops) were placeholder copy and came out before testers saw them as real.
+   Add one here with a conference's real content, and its screens make room for it.
+   **Cards from the server** go in the same places. A rule in `catalogs/<series>/asks/` says where and
+   when the server may have one, so the app knows ahead of a screen whether its place shows nothing (no
+   rule), always something (a placement rule), or maybe something: only then does it ask
+   (`placementCard` in the GraphQL API), keep the answer for the rule's `ttlSeconds`, and show each card
+   at most as often as `answerFrequency` says. The answer is a kind and plain JSON;
+   `catalogs/<series>/projections/` turns each kind into a contract's data. The two asks here are for
+   the `test` conference only: add a conference's segment (`conference:<id>`) once its server has cards.
+   See [Livery's guide](https://livery.coo.ee/use-cases/optional-slots/).
 4. **Animation and polish.** Animations are remote expressions on the player's clock, not
    recomposition: the "live" pills breathe, the KotlinConf gradient drifts and its diamond
    turns. They cost nothing on the app side and work in a widget host that can play them.

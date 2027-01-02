@@ -20,8 +20,12 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provider
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import ee.schimke.livery.client.PlacementAnswer
+import ee.schimke.livery.client.PlacementServer
 import ee.schimke.livery.protocol.PlayerCapabilities
 import ee.schimke.livery.protocol.Surfaces
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
 
 /**
@@ -48,10 +52,16 @@ object SduiBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun liveryStyling(context: Context, client: OkHttpClient, analytics: AnalyticsLogger): LiveryStyling =
+    fun liveryStyling(
+        context: Context,
+        client: OkHttpClient,
+        analytics: AnalyticsLogger,
+        repository: Provider<ConfettiRepository>,
+    ): LiveryStyling =
         confettiLiveryStyling(
             context, liveryHttpClient(client), analytics, BuildConfig.TEMPLATES_URL,
             extraTargets = listOf(launcherCapabilities),
+            placementServer = placementServer(repository),
         )
 
     @Provides
@@ -62,6 +72,7 @@ object SduiBindings {
         analytics: AnalyticsLogger,
         arms: FirebaseSduiArms,
         liveryStyling: Provider<LiveryStyling>,
+        repository: Provider<ConfettiRepository>,
     ): ConferenceComponents = confettiComponents(
         context = context,
         okHttp = client,
@@ -70,7 +81,17 @@ object SduiBindings {
         arms = arms,
         publishedStyling = { liveryStyling() },
         pullRequestTemplatesUrl = BuildConfig.PULL_REQUEST_TEMPLATES_URL,
+        placementServer = placementServer(repository),
     )
+}
+
+/** Asks Confetti's own server. [repository] is made when a card is first asked for, not before. */
+private fun placementServer(repository: Provider<ConfettiRepository>): (conference: String) -> PlacementServer = { conference ->
+    PlacementServer { ask ->
+        repository().placementCard(conference, ask.placement, ask.params["session"])?.let {
+            PlacementAnswer(it.id, it.kind, Json.parseToJsonElement(it.value).jsonObject, it.revision.toLong())
+        }
+    }
 }
 
 /** What a widget that draws the user's next session needs from its app's graph. */

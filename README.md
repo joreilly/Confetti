@@ -140,6 +140,28 @@ To try them, run `./gradlew :compose-web:wasmJsBrowserDevelopmentRun`, then use 
 In Chrome, visitors only get the tools with that flag, until the site joins the
 [origin trial](https://developer.chrome.com/blog/ai-webmcp-origin-trial).
 
+### Tools for any agent (MCP)
+
+The backend is also a [Model Context Protocol](https://modelcontextprotocol.io) server, at `/mcp` (`ConfettiMcp`), for an
+agent that has neither a browser tab for WebMCP nor the system's permission to call another app's AppFunctions: it
+only needs the URL. (The app's own assistants, `AdkConferenceAssistant` and `MlKitConferenceAssistant`, call those
+AppFunctions directly and don't use this server.) It offers four tools, which only read: `list_conferences`,
+`search_sessions`, `get_session` and `search_speakers`. A session comes with its link, which opens it in the app where Confetti is installed, and its card
+in two forms:
+
+- a picture, for any client;
+- a Livery card (`card`): the contract (`confetti/session@1`), its data, and the signed catalog that holds the designs.
+  The server doesn't choose the design. A client with a Remote Compose player asks the catalog with the card's tags and
+  facts plus its own form factor and size, as Confetti's apps do, so a watch draws the watch's card from the same
+  answer a phone gets.
+
+Each POST is one JSON-RPC message answered in JSON (the protocol's Streamable HTTP transport, with no sessions or
+streams). Once deployed, add it to Claude Code with:
+
+```
+claude mcp add --transport http confetti https://confetti-app.dev/mcp
+```
+
 ### API
 
 The API is available at https://confetti-app.dev/graphql ([IDE](https://confetti-app.dev/playground)).

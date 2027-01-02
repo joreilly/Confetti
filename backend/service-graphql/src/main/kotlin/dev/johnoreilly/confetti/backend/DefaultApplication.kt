@@ -12,6 +12,12 @@ import dev.johnoreilly.confetti.backend.datastore.ConferenceId
 import dev.johnoreilly.confetti.backend.graphql.DataSource
 import dev.johnoreilly.confetti.backend.graphql.DataStoreDataSource
 import dev.johnoreilly.confetti.backend.graphql.TestDataSource
+import dev.johnoreilly.confetti.backend.graphql.toConference
+import dev.johnoreilly.confetti.backend.datastore.DDirection
+import dev.johnoreilly.confetti.backend.datastore.DOrderBy
+import dev.johnoreilly.confetti.backend.datastore.DataStore
+import dev.johnoreilly.confetti.backend.mcp.ConfettiMcp
+import dev.johnoreilly.confetti.backend.mcp.mcpRoutes
 import dev.johnoreilly.confetti.backend.resize.AvatarFetcher
 import dev.johnoreilly.confetti.backend.resize.AvatarSize
 import dev.johnoreilly.confetti.backend.share.pageFont
@@ -172,6 +178,22 @@ class DefaultApplication {
         storeDir = File(System.getProperty("java.io.tmpdir"), "confetti-livery"),
     )
 
+    /** Confetti's tools for any agent (Model Context Protocol), over the same data as the GraphQL API. */
+    @Bean
+    fun confettiMcp(): ConfettiMcp = ConfettiMcp(
+        conferences = {
+            DataStore().readConfigs(DOrderBy("days", DDirection.DESCENDING)).map { it.toConference() }
+        },
+        source = { conference ->
+            when {
+                conference == ConferenceId.TestConference.id -> TestDataSource()
+                ConferenceId.entries.any { it.id == conference } -> DataStoreDataSource(conference)
+                else -> null
+            }
+        },
+        catalogsUrl = System.getenv("LIVERY_TEMPLATES_URL") ?: LinkImages.PUBLISHED,
+    )
+
     @Bean
     fun executableSchema(): ExecutableSchema {
         return ServiceExecutableSchemaBuilder()
@@ -192,7 +214,10 @@ class DefaultApplication {
         executableSchema: ExecutableSchema,
         avatarFetcher: AvatarFetcher,
         linkImages: LinkImages,
+        confettiMcp: ConfettiMcp,
     ) = coRouter {
+        mcpRoutes(confettiMcp)
+
         GET("/images/avatar/{conference}/{avatar}") {
             val size = AvatarSize.fromParam(it.queryParamOrNull("size"))
 

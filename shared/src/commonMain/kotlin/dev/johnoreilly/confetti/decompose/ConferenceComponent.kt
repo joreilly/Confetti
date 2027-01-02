@@ -2,33 +2,44 @@ package dev.johnoreilly.confetti.decompose
 
 import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.router.stack.StackNavigation
-import com.arkivanov.decompose.router.stack.bringToFront
-import com.arkivanov.decompose.router.stack.childStack
-import com.arkivanov.decompose.router.stack.navigate
-import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.router.stack.push
+import com.arkivanov.decompose.ExperimentalDecomposeApi
+import com.arkivanov.decompose.router.panels.ChildPanels
+import com.arkivanov.decompose.router.panels.ChildPanelsMode
+import com.arkivanov.decompose.router.panels.Panels
+import com.arkivanov.decompose.router.panels.PanelsNavigation
+import com.arkivanov.decompose.router.panels.activateDetails
+import com.arkivanov.decompose.router.panels.childPanels
+import com.arkivanov.decompose.router.panels.dismissDetails
+import com.arkivanov.decompose.router.panels.setMode
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.backhandler.BackHandlerOwner
 import dev.johnoreilly.confetti.auth.User
 import dev.johnoreilly.confetti.decompose.ConferenceComponent.Child
-import kotlinx.serialization.Serializable
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.serialization.ExperimentalSerializationApi
 
+/** A conference's lists, and the pages opened from them: Decompose's main and details panels. */
+@OptIn(ExperimentalDecomposeApi::class)
+typealias ConferencePanes = ChildPanels<ConferencePage, PaneComponent, ConferencePage, PaneComponent, Nothing, Nothing>
+
+@OptIn(ExperimentalDecomposeApi::class)
 interface ConferenceComponent : BackHandlerOwner {
 
-    val stack: Value<ChildStack<*, Child>>
+    val panes: Value<ConferencePanes>
     val conference: String
     val conferenceThemeColor: String?
 
     fun currentHomeTab(): HomeTab =
-        (stack.value.active.instance as? Child.Home)?.component?.currentTab() ?: HomeTab.Sessions
+        (panes.value.main.instance.stack.value.active.instance as? Child.Home)?.component?.currentTab()
+            ?: HomeTab.Sessions
+
+    /** Whether the window has room for a list and what was opened from it, side by side. */
+    fun setTwoPanes(twoPanes: Boolean)
 
     fun onBackClicked()
-    fun onBackClicked(toIndex: Int)
 
     /** Calls [observer] with the page shown, now and each time it changes. */
     fun observePage(observer: (ConferencePage) -> Unit): Cancellation
@@ -47,6 +58,7 @@ interface ConferenceComponent : BackHandlerOwner {
     }
 }
 
+@OptIn(ExperimentalDecomposeApi::class, ExperimentalSerializationApi::class)
 @AssistedInject
 class DefaultConferenceComponent(
     @Assisted componentContext: ComponentContext,
@@ -65,181 +77,187 @@ class DefaultConferenceComponent(
     private val venueFactory: DefaultVenueComponent.Factory,
     private val searchFactory: DefaultSearchComponent.Factory,
 ) : ConferenceComponent, ComponentContext by componentContext {
-    private val navigation = StackNavigation<Config>()
+
+    private val navigation = PanelsNavigation<ConferencePage, ConferencePage, Nothing>()
     private val initialTab = (initialPage as? ConferencePage.Home)?.tab ?: HomeTab.Sessions
 
-    override val stack: Value<ChildStack<*, Child>> =
-        childStack(
+    // Both panes' back is handled here, for the interface to put its back gesture over this one callback.
+    private val backCallback = BackCallback(isEnabled = false, onBack = ::onBackClicked)
+
+    override val panes: Value<ConferencePanes> =
+        childPanels(
             source = navigation,
-            serializer = Config.serializer(),
-            initialStack = {
-                listOf(Config.Home, initialPage.toConfig()).distinct()
+            serializers = ConferencePage.serializer() to ConferencePage.serializer(),
+            initialPanels = {
+                Panels(main = ConferencePage.Home(), details = initialPage.takeIf { it.isDetail })
             },
-            handleBackButton = true,
-            childFactory = ::child,
+            handleBackButton = false,
+            mainFactory = { home, context ->
+                PaneComponent(
+                    componentContext = context,
+                    initialPages = listOfNotNull(home, initialPage.takeUnless { it.isDetail || it is ConferencePage.Home }),
+                    childFactory = ::child,
+                )
+            },
+            detailsFactory = { page, context ->
+                PaneComponent(componentContext = context, initialPages = listOf(page), childFactory = ::child)
+            },
         )
 
-    private fun child(config: Config, componentContext: ComponentContext): Child =
-        when (config) {
-            is Config.Home ->
+    private val lists: PaneComponent get() = panes.value.main.instance
+    private val details: PaneComponent? get() = panes.value.details?.instance
+
+    init {
+        backHandler.register(backCallback)
+        panes.subscribe { updateBackCallback() }
+        lists.stack.subscribe { updateBackCallback() }
+    }
+
+    private fun updateBackCallback() {
+        val panes = panes.value
+        backCallback.isEnabled = panes.details != null || lists.stack.value.backStack.isNotEmpty()
+        // Before the list, and its home page's tabs, when that is live beside the details.
+        backCallback.priority = if (panes.details != null && panes.mode == ChildPanelsMode.DUAL) 1 else 0
+    }
+
+    private fun child(page: ConferencePage, componentContext: ComponentContext): Child =
+        when (page) {
+            is ConferencePage.Home ->
                 Child.Home(
                     homeFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
                         onSwitchConference = onSwitchConference,
-                        onSessionSelected = { navigation.push(Config.SessionDetails(sessionId = it)) },
-                        onSpeakerSelected = { navigation.push(Config.SpeakerDetails(speakerId = it)) },
+                        onSessionSelected = { openFromList(ConferencePage.Session(it)) },
+                        onSpeakerSelected = { openFromList(ConferencePage.Speaker(it)) },
                         onSignIn = onSignIn,
                         onSignOut = onSignOut,
-                        onShowSettings = { navigation.push(Config.Settings) },
-                        onShowAgent = { navigation.push(Config.Agent) },
-                        onVenueSelected = { navigation.push(Config.Venue) },
-                        onShowSearch = { navigation.push(Config.Search) },
+                        onShowSettings = { openFromList(ConferencePage.Settings) },
+                        onShowAgent = { openFromList(ConferencePage.Assistant) },
+                        onVenueSelected = { openFromList(ConferencePage.Venue) },
+                        onShowSearch = { openFromList(ConferencePage.Search) },
                         initialTab = initialTab,
                     )
                 )
 
-            is Config.SessionDetails ->
-                Child.SessionDetails(
-                    config.sessionId,
-                    sessionDetailsFactory.create(
-                        componentContext = componentContext,
-                        conference = conference,
-                        sessionId = config.sessionId,
-                        user = user,
-                        onFinished = navigation::pop,
-                        onSignIn = onSignIn,
-                        onSpeakerSelected = { navigation.bringToFront(Config.SpeakerDetails(speakerId = it)) },
-                        onVenueSelected = { navigation.bringToFront(Config.Venue) },
-                    )
-                )
-
-            is Config.SpeakerDetails ->
-                Child.SpeakerDetails(
-                    config.speakerId,
-                    speakerDetailsFactory.create(
-                        componentContext = componentContext,
-                        conference = conference,
-                        speakerId = config.speakerId,
-                        user = user,
-                        onSessionSelected = { navigation.bringToFront(Config.SessionDetails(sessionId = it)) },
-                        onSignIn = onSignIn,
-                        onFinished = navigation::pop,
-                    )
-                )
-
-            is Config.Settings -> Child.Settings(settingsComponent)
-
-            is Config.Agent ->
+            ConferencePage.Assistant ->
                 Child.Agent(
                     agentFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                         user = user,
-                        onSessionSelected = { navigation.push(Config.SessionDetails(sessionId = it)) },
-                        onSpeakerSelected = { navigation.push(Config.SpeakerDetails(speakerId = it)) },
+                        onSessionSelected = { openFromList(ConferencePage.Session(it)) },
+                        onSpeakerSelected = { openFromList(ConferencePage.Speaker(it)) },
                     )
                 )
 
-            is Config.Venue ->
+            ConferencePage.Search ->
+                Child.Search(
+                    searchFactory.create(
+                        componentContext = componentContext,
+                        conference = conference,
+                        user = user,
+                        onSessionSelected = { openFromList(ConferencePage.Session(it)) },
+                        onSpeakerSelected = { openFromList(ConferencePage.Speaker(it)) },
+                        onSignIn = onSignIn,
+                    )
+                )
+
+            is ConferencePage.Session ->
+                Child.SessionDetails(
+                    page.id,
+                    sessionDetailsFactory.create(
+                        componentContext = componentContext,
+                        conference = conference,
+                        sessionId = page.id,
+                        user = user,
+                        onFinished = ::onBackClicked,
+                        onSignIn = onSignIn,
+                        onSpeakerSelected = { details?.open(ConferencePage.Speaker(it)) },
+                        onVenueSelected = { details?.open(ConferencePage.Venue) },
+                    )
+                )
+
+            is ConferencePage.Speaker ->
+                Child.SpeakerDetails(
+                    page.id,
+                    speakerDetailsFactory.create(
+                        componentContext = componentContext,
+                        conference = conference,
+                        speakerId = page.id,
+                        user = user,
+                        onSessionSelected = { details?.open(ConferencePage.Session(it)) },
+                        onSignIn = onSignIn,
+                        onFinished = ::onBackClicked,
+                    )
+                )
+
+            ConferencePage.Settings -> Child.Settings(settingsComponent)
+
+            ConferencePage.Venue ->
                 Child.Venue(
                     venueFactory.create(
                         componentContext = componentContext,
                         conference = conference,
                     )
                 )
-
-            is Config.Search ->
-                Child.Search(
-                    searchFactory.create(
-                        componentContext = componentContext,
-                        conference = conference,
-                        user = user,
-                        onSessionSelected = { navigation.push(Config.SessionDetails(sessionId = it)) },
-                        onSpeakerSelected = { navigation.push(Config.SpeakerDetails(speakerId = it)) },
-                        onSignIn = onSignIn,
-                    )
-                )
         }
+
+    /** Opens [page] from the list shown: beside or over it, in place of what was last opened from it. */
+    private fun openFromList(page: ConferencePage) {
+        val details = details
+        when {
+            !page.isDetail -> {
+                // The list first: while details are shown, only closing them is seen as a change.
+                lists.open(page)
+                navigation.dismissDetails()
+            }
+            details != null -> details.replaceAll(page)
+            else -> navigation.activateDetails(page)
+        }
+    }
+
+    override fun setTwoPanes(twoPanes: Boolean) {
+        navigation.setMode(if (twoPanes) ChildPanelsMode.DUAL else ChildPanelsMode.SINGLE)
+    }
 
     override fun onBackClicked() {
-        navigation.pop()
+        val details = details
+        when {
+            details == null -> lists.back()
+            !details.back() -> navigation.dismissDetails()
+        }
     }
 
-    override fun onBackClicked(toIndex: Int) {
-        navigation.navigate { it.take(toIndex + 1) }
-    }
-
-    override fun observePage(observer: (ConferencePage) -> Unit): Cancellation =
-        stack.observeActive { active ->
-            val config = active.configuration as Config
-            when (val child = active.instance) {
-                is Child.Home -> child.component.stack.subscribe {
-                    observer(ConferencePage.Home(child.component.currentTab()))
-                }
-                else -> {
-                    observer(config.toPage())
-                    null
-                }
+    override fun observePage(observer: (ConferencePage) -> Unit): Cancellation {
+        var shown: PaneComponent? = null
+        var inner: Cancellation? = null
+        val outer = panes.subscribe { panes ->
+            val pane = panes.details?.instance ?: panes.main.instance
+            if (pane !== shown) {
+                shown = pane
+                inner?.cancel()
+                inner = pane.observePage(observer)
             }
         }
+        return Cancellation {
+            outer.cancel()
+            inner?.cancel()
+        }
+    }
 
     override fun showPage(page: ConferencePage) {
-        if (page is ConferencePage.Home) {
-            // The tab first: while a page covers it, only the move back to it is seen as a change.
-            val home = stack.value.items.firstNotNullOfOrNull { (it.instance as? Child.Home)?.component }
-            if (home != null && home.currentTab() != page.tab) home.showTab(page.tab)
+        val details = details
+        when {
+            !page.isDetail -> {
+                // The list first: while a page covers it, only the move back to it is seen as a change.
+                lists.show(page)
+                navigation.dismissDetails()
+            }
+            details != null -> details.show(page)
+            else -> navigation.activateDetails(page)
         }
-        val config = page.toConfig()
-        navigation.navigate { stack ->
-            val index = stack.indexOf(config)
-            if (index >= 0) stack.take(index + 1) else stack + config
-        }
-    }
-
-    private fun ConferencePage.toConfig(): Config = when (this) {
-        is ConferencePage.Home -> Config.Home
-        is ConferencePage.Session -> Config.SessionDetails(sessionId = id)
-        is ConferencePage.Speaker -> Config.SpeakerDetails(speakerId = id)
-        ConferencePage.Settings -> Config.Settings
-        ConferencePage.Assistant -> Config.Agent
-        ConferencePage.Venue -> Config.Venue
-        ConferencePage.Search -> Config.Search
-    }
-
-    private fun Config.toPage(): ConferencePage = when (this) {
-        Config.Home -> ConferencePage.Home()
-        is Config.SessionDetails -> ConferencePage.Session(sessionId)
-        is Config.SpeakerDetails -> ConferencePage.Speaker(speakerId)
-        Config.Settings -> ConferencePage.Settings
-        Config.Agent -> ConferencePage.Assistant
-        Config.Venue -> ConferencePage.Venue
-        Config.Search -> ConferencePage.Search
-    }
-
-    @Serializable
-    private sealed class Config {
-        @Serializable
-        data object Home : Config()
-
-        @Serializable
-        data class SessionDetails(val sessionId: String) : Config()
-
-        @Serializable
-        data class SpeakerDetails(val speakerId: String) : Config()
-
-        @Serializable
-        data object Settings : Config()
-
-        @Serializable
-        data object Agent : Config()
-
-        @Serializable
-        data object Venue : Config()
-
-        @Serializable
-        data object Search : Config()
     }
 
     @AssistedFactory

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.Child
 import com.arkivanov.decompose.ExperimentalDecomposeApi
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.essenty.backhandler.BackDispatcher
@@ -121,7 +122,7 @@ private class PageBackFixture : AutoCloseable {
 
     private val scene = ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
         GrowingPages(
-            stack = stack,
+            stack = stack.subscribeAsState().value,
             animation = { pageBack, scope ->
                 gestureBackAnimation(back, ::pop, growsFromItem = { !it.startsWith(LIST_PAGE) }, pageBack, scope)
             },

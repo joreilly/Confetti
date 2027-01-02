@@ -19,28 +19,38 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.decompose.SessionsUiState
+import dev.johnoreilly.confetti.ui.LocalOpenDetail
 import dev.johnoreilly.confetti.ui.LocalTopBarCollapsedFraction
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * The day the schedule shows, a page per day, starting on today's during the conference. A screen
- * that switches between the list and the grid (a phone turned on its side) remembers it once, above
- * both, so the chosen day stays.
+ * The day the schedule shows, a page per day, starting on that of the session open beside it or on
+ * today's during the conference. A screen that switches between the list and the grid (a phone
+ * turned on its side) remembers it once, above both, so the chosen day stays.
  */
 @Composable
 fun rememberSchedulePagerState(uiState: SessionsUiState): PagerState {
     val success = uiState as? SessionsUiState.Success
+    val openSession = (LocalOpenDetail.current as? ConferencePage.Session)?.id
     // The first day to show is only known with the schedule, so what loading remembered is dropped.
     return key(success != null) {
         rememberPagerState(
-            initialPage = success?.run { confDates.indexOf(now.date) }?.coerceAtLeast(0) ?: 0,
+            initialPage = success?.initialPage(openSession)?.coerceAtLeast(0) ?: 0,
         ) {
             success?.confDates?.size ?: 0
         }
     }
 }
+
+/** The day of [openSession], or else today's; -1 for neither. */
+internal fun SessionsUiState.Success.initialPage(openSession: String?): Int =
+    sessionsByStartTimeList
+        .indexOfFirst { day -> day.values.any { slot -> slot.any { it.id == openSession } } }
+        .takeIf { it >= 0 }
+        ?: confDates.indexOf(now.date)
 
 @Composable
 fun SessionListTabRow(pagerState: PagerState, uiState: SessionsUiState.Success) {

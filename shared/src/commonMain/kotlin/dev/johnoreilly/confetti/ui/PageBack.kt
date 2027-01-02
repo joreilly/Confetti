@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
@@ -23,9 +24,7 @@ import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.p
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.scale
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.materialPredictiveBackAnimatable
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.backhandler.BackEvent
 import com.arkivanov.essenty.backhandler.BackHandler
@@ -38,23 +37,23 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalDecomposeApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun <C : Any, T : Any> GrowingPages(
-    stack: Value<ChildStack<C, T>>,
+    stack: ChildStack<C, T>,
     animation: (PageBack, CoroutineScope) -> StackAnimation<C, T>,
     content: @Composable (T) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val pageBack = remember { PageBack() }
-    val current by stack.subscribeAsState()
-    LaunchedEffect(current.active.instance) { pageBack.onPageChanged(current.active.instance) }
+    val current by rememberUpdatedState(stack)
+    LaunchedEffect(stack.active.instance) { pageBack.onPageChanged(stack.active.instance) }
     SharedTransitionLayout {
         val shared = this
-        ChildStack(stack = current, animation = animation(pageBack, scope)) { child ->
+        ChildStack(stack = stack, animation = animation(pageBack, scope)) { child ->
             val visibility = this
             val transition = remember(visibility, child.instance) {
-                PageTransition(shared, visibility, onGrown = { pageBack.onGrown(child.instance, stack.value) })
+                PageTransition(shared, visibility, onGrown = { pageBack.onGrown(child.instance, current) })
             }
             CompositionLocalProvider(
-                LocalPageTransition provides transition.takeIf { !pagesSlide && pageBack.shares(current) },
+                LocalPageTransition provides transition.takeIf { !pagesSlide && pageBack.shares(stack) },
             ) {
                 content(child.instance)
             }

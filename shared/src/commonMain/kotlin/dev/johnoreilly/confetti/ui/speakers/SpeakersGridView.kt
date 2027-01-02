@@ -1,9 +1,8 @@
 package dev.johnoreilly.confetti.ui.speakers
 
-import androidx.compose.foundation.layout.Box
-import dev.johnoreilly.confetti.decompose.ConferencePage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -45,7 +44,9 @@ import dev.johnoreilly.confetti.preview.longNameSpeakers
 import dev.johnoreilly.confetti.preview.sampleSpeakers
 
 
+import dev.johnoreilly.confetti.decompose.ConferencePage
 import dev.johnoreilly.confetti.ui.LocalBottomNavigationPadding
+import dev.johnoreilly.confetti.ui.markOpenDetail
 import dev.johnoreilly.confetti.ui.components.ConferenceComponents
 import dev.johnoreilly.confetti.ui.components.SpeakerCardModel
 import dev.johnoreilly.confetti.preview.ComponentsPreview
@@ -72,7 +73,11 @@ fun SpeakerGridView(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = {
             items(speakers) { speaker ->
-                Box(modifier = Modifier.growsInto(ConferencePage.Speaker(speaker.id))) {
+                Box(
+                    modifier = Modifier
+                        .markOpenDetail(ConferencePage.Speaker(speaker.id), outset = 4.dp)
+                        .growsInto(ConferencePage.Speaker(speaker.id))
+                ) {
                     components.SpeakerCard(SpeakerCardModel(conference, speaker, navigateToSpeaker))
                 }
             }

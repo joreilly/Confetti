@@ -143,9 +143,13 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
                         val type = if (probe.small) ContainerInfo.CONTAINER_TYPE_SMALL else ContainerInfo.CONTAINER_TYPE_LARGE
                         val params = WearWidgetParams(WidgetInstanceId("test", 1), type, 187.392f, if (probe.small) 72f else 112f, 8f, 8f, 26f)
                         val content = probe.widget.provideWidgetData(context, params).captureRawContent(context, params, false)
-                        val constants = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
-                            .filterIsInstance<RcFloatConstant>().mapNotNull { it.value.takeUnless { word -> word.isNaNEncoded }?.value }
-                        assertTrue(constants.none { abs(it - params.widthDp * density) < 0.01f }, "$series $kind small=${probe.small}")
+                        val operations = RcDocumentCodec.decode(content.rcDocument, RcWireLimits()).operations
+                        // rc-players may leave the size in a constant that nothing reads, which draws nothing.
+                        val fixed = operations.filterIsInstance<RcFloatConstant>()
+                            .filter { !it.value.isNaNEncoded && abs(it.value.value - params.widthDp * density) < 0.01f }
+                            .map { NAMED_FLOAT or it.id }
+                        val readers = operations.filter { operation -> fixed.any { Regex("(?<![0-9-])$it(?![0-9])") in operation.toString() } }
+                        assertEquals(emptyList(), readers, "$series $kind small=${probe.small}")
                     }
                 }
             }
@@ -175,6 +179,9 @@ internal class ConferenceLiveryWidgetsTestContent : RobolectricTestSuiteContent(
         }
     }
 })
+
+/** A float that names a value: an id in a NaN. */
+private const val NAMED_FLOAT = 0xFF800000.toInt()
 
 /** An application with only what these tests need of the graph. */
 class ConferenceWidgetTestApp : Application(), ConferenceWidgetGraph.Owner {
